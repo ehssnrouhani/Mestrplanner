@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>دفترچهٔ مشاهدات معلم | ارزشیابی هوشمند، ۵۰ حالت یادگیری و گزارش رشد | مستر پلنر</title>
+<script src="assets/gate/gate.js"></script>
+<meta name="description" content="دفترچهٔ مشاهدات و ارزشیابی هوشمند مستر پلنر: ثبت ۳۰ ثانیه‌ای، ۵۰ حالت یادگیری، سنجش با بلوم، کراتول، سیمپسون، سولو و دیگر چارچوب‌ها، نمودار روند، تصویر و بازخورد خودکار." />
+<link rel="canonical" href="https://ehssnrouhani.github.io/Mestrplanner/observation-log.html" />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0f172a;--p:#1e293b;--bd:#334155;--tx:#f8fafc;--mu:#94a3b8;--ac:#e8971f;--gr:#10b981}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9}
+button,input,textarea,select{font-family:inherit;font-size:14.5px;color:var(--tx)}
+.top{position:sticky;top:0;z-index:10;background:var(--p);border-bottom:1px solid var(--bd)}
+.th{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:980px;margin:0 auto}
+.th a{color:var(--ac);text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
+.th h1{font-size:16px;margin:0;font-weight:800;flex:1}
+.tabs{display:flex;max-width:980px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1 0 auto;padding:11px 14px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mu);font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ac);border-color:var(--ac)}
+main{max-width:980px;margin:0 auto;padding:16px 16px 80px}
+.cd{background:var(--p);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px}
+.cd.hero{text-align:center}
+h2{font-size:17px;margin:0 0 4px}h4{margin:14px 0 6px;font-size:13.5px;color:#fbbf24}
+.hn{font-size:13px;color:var(--mu);margin:0 0 10px}
+.f{width:100%;background:#0f172a;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{border:1.5px solid var(--bd);background:#0f172a;border-radius:999px;padding:6px 15px;cursor:pointer;font-weight:600}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.chip.g.on{background:var(--gr);border-color:var(--gr)}.chip.r.on{background:#ef4444;border-color:#ef4444}
+.rt .chip{min-width:42px;padding:4px 10px;text-align:center}
+.b{background:#0f172a;border:1px solid var(--bd);border-radius:10px;padding:9px 16px;cursor:pointer;font-weight:700}
+.b:hover{border-color:var(--ac)}.b.pr{background:var(--ac);border-color:var(--ac);color:#fff}.b.dg{color:#f87171}.b.sm{padding:2px 10px;font-size:12px}
+.b.w{width:100%;margin-top:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.st{display:flex;align-items:center;gap:10px;background:#0f172a;border:1.5px solid var(--bd);border-radius:12px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
+.st.on{border-color:var(--ac)}.st b{flex:1}
+.tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 10px;background:rgba(59,130,246,.2);color:#93c5fd;display:inline-block;line-height:1.7}
+.tag.p{background:rgba(16,185,129,.2);color:#6ee7b7}
+.hi{border-top:1px solid var(--bd);padding:9px 0;font-size:13.5px;color:#cbd5e1;display:flex;gap:8px;align-items:flex-start}.hi>span{flex:1;min-width:0}
+.vt{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ac);min-width:84px;text-align:center}
+.rep{background:#fff;color:#12222e;border-radius:16px;padding:22px;white-space:pre-wrap;line-height:2;font-size:14.5px}.rep b{color:#0a4a44}
+#toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:#0b1120;border:1px solid var(--ac);border-radius:999px;padding:9px 18px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.chb{margin-bottom:14px;min-width:0}.cht{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}.cht b{font-size:13.5px}
+.ch svg{display:block;border-radius:14px;max-width:100%;height:auto}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.kp>div{background:var(--p);border:1px solid var(--bd);border-radius:14px;padding:10px;text-align:center;font-size:12.5px;color:var(--mu)}.kp b{display:block;font-size:24px;color:var(--ac)}.kp .dg b{color:#ef4444}
+.kp.s{grid-template-columns:repeat(2,minmax(90px,1fr));margin:0}.kp.s .tr b{font-size:22px}.tr.up b{color:#10b981}.tr.dn b{color:#ef4444}
+.pfh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.al{border-right:4px solid;border-radius:10px;padding:8px 12px;margin-bottom:8px;background:#0f172a;font-size:13.5px}.al small{display:block;color:var(--mu);font-size:12.5px}
+.al.d{border-color:#ef4444}.al.w{border-color:#f59e0b}.al.g{border-color:#10b981}
+.tw{overflow-x:auto}.ht{border-collapse:separate;border-spacing:4px;width:100%;font-size:13px}.ht th{color:var(--mu);font-weight:600;padding:2px 6px;white-space:nowrap}.ht td{padding:2px 6px;text-align:center;white-space:nowrap}.ht td:first-child{text-align:right}.ht tr.clk{cursor:pointer}.ht tr.clk:hover td{background:#243049}
+.hc{display:block;border-radius:8px;padding:2px 8px;font-weight:700}
+.pls{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pl{--c:#94a3b8;border:1.5px solid var(--c);color:var(--c);background:transparent;border-radius:999px;padding:2px 11px;font-size:12.5px;cursor:pointer;display:inline-block}
+.pl.on{background:var(--c);color:#0f172a;font-weight:700}
+.sgb{background:#0f172a;border:1px dashed var(--ac);border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:13px}
+.sd{border-right:4px solid var(--c);background:#0f172a;border-radius:10px;padding:8px 12px;margin-bottom:8px}.sd p{margin:2px 0;font-size:13.5px}.sd small,.kd small{display:block;color:var(--mu);font-size:12.5px;line-height:1.8}
+.dr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 0;border-top:1px solid #243049}.dr>span{font-weight:700;font-size:13.5px}
+.lv{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #243049;padding:7px 0}.lv small{display:block;color:var(--mu);font-size:12px;max-width:520px}
+details summary{cursor:pointer;padding:4px 0}.kd summary{list-style:none}.kd p{margin:6px 0}
+.th2{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.tb{position:relative;display:inline-block}.tb img{width:92px;height:70px;object-fit:cover;border-radius:10px;border:1px solid var(--bd);background:#0f172a;cursor:zoom-in;display:block}.tb .x{position:absolute;top:-6px;left:-6px;background:#ef4444;color:#fff;border:0;border-radius:50%;width:20px;height:20px;line-height:18px;cursor:pointer;padding:0}
+#ann{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:none;flex-direction:column;align-items:center;padding:12px;gap:10px}#ann.on{display:flex}
+#ac{max-width:100%;max-height:calc(100vh - 100px);border-radius:10px;touch-action:none;background:#fff;cursor:crosshair}
+.ab{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.dot{width:28px;height:28px;border-radius:50%;border:2px solid #fff;cursor:pointer;padding:0}.dot.on{outline:3px solid var(--ac)}
+@media(max-width:700px){.g2{grid-template-columns:1fr}.kp{grid-template-columns:repeat(2,1fr)}.hi{flex-wrap:wrap}}
+@media print{body{background:#fff}.top,.noprint{display:none!important}main{padding:0;max-width:100%}.rep{border-radius:0;padding:0;font-size:12pt}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="th"><a href="index.html">→ مستر پلنر</a><h1>دفترچهٔ مشاهدات و ارزشیابی هوشمند</h1></div>
+  <div class="tabs" id="tabs"></div>
+</div>
+<main id="v"></main>
+<div id="toast" role="status"></div>
+<input type="file" id="fi" accept=".json" hidden />
+<input type="file" id="fimg" accept="image/*" multiple hidden />
+<div id="ann" role="dialog" aria-label="علامت‌گذاری تصویر"><div class="ab"><button class="dot on" data-ac="#ef4444" style="background:#ef4444" aria-label="قرمز"></button><button class="dot" data-ac="#10b981" style="background:#10b981" aria-label="سبز"></button><button class="dot" data-ac="#facc15" style="background:#facc15" aria-label="زرد"></button><button class="dot" data-ac="#2563eb" style="background:#2563eb" aria-label="آبی"></button><button class="b" data-aa="undo">↶ بازگشت</button><button class="b pr" data-aa="save">✓ ذخیره</button><button class="b" data-aa="png">⬇ PNG</button><button class="b" data-aa="close">بستن</button></div><canvas id="ac"></canvas></div>
+<script>
+/* ================= داده‌های دانشنامه ================= */
+const DOM={cog:['شناختی','#60a5fa'],aff:['عاطفی','#f472b6'],psy:['روانی‌حرکتی','#34d399'],meta:['فراشناختی','#a78bfa'],soc:['اجتماعی','#fbbf24'],att:['توجه و تمرکز','#fb923c']};
+const DK=Object.keys(DOM);
+const SC=['نیازمند حمایت جدی','در حال رشد','قابل‌قبول','خوب','عالی'];
+const DOMGOAL={cog:'فهم عمیق و توضیح مفاهیم با زبان خودت',aff:'اعتمادبه‌نفس و آرامش در یادگیری',psy:'دقت و روانی در اجرای مهارت‌ها',meta:'برنامه‌ریزی و بررسی کار خودت',soc:'همکاری و مشارکت در گروه',att:'تمرکز پایدار و مدیریت حواس‌پرتی'};
+const HOME={cog:'از او بخواهید درس را مثل یک معلم برای شما توضیح دهد؛ اگر توانست، یعنی واقعاً یاد گرفته است.',aff:'به‌جای نمره، تلاش و روش را تحسین کنید («دیدم چقدر روی این مسئله ماندی»).',psy:'روزی ۱۰ دقیقه تمرین کوتاه و منظم بهتر از یک تمرین طولانی است.',meta:'پیش از آزمون از او بخواهید نمره‌اش را پیش‌بینی کند و بعد با نتیجه مقایسه کنید.',soc:'فرصتی بدهید که مطلبی را به خواهر/برادر یا دوستش یاد بدهد.',att:'محیط مطالعه را بی‌گوشی نگه دارید و بازه‌های کوتاه با استراحت برنامه‌ریزی کنید.'};
+
+/* ۵۰ حالت: id|قطب(+ مطلوب، - نامطلوب، ~ نیازمند پایش)|حیطه|عنوان|توضیح|نشانه‌های قابل‌مشاهده|بازخورد و اقدام پیشنهادی */
+const STR=`c1|+|cog|فهم مفهومی عمیق|مفهوم را با زبان و مثال خودش توضیح می‌دهد و ارتباط آن با مفاهیم دیگر را می‌بیند.|توضیح بدون نگاه به کتاب؛ مثال تازه؛ پاسخ به «چرا؟»|تأیید دقیق: «توضیحت قوی بود چون…». چالش بعدی: مسئلهٔ تغییریافته یا آموزش به یک همکلاسی.
+c2|+|cog|انتقال یادگیری|دانستهٔ خود را در موقعیت یا مسئلهٔ ناآشنا به‌کار می‌برد.|حل مسئلهٔ نو؛ ربط دادن درس‌ها؛ تعمیم قاعده|نشان بده کدام بخش راه‌حل انتقال بود؛ مسئله‌های بین‌مبحثی بده.
+c3|+|cog|استدلال و توجیه|برای پاسخ خود دلیل می‌آورد و راه‌حل‌های جایگزین را مقایسه می‌کند.|«چون…»؛ مقایسهٔ دو روش؛ بررسی پاسخ|بخواه دو راه‌حل را از نظر کارایی ارزیابی کند (سطح ارزشیابی بلوم).
+c4|+|cog|پرسشگری کنجکاو|پرسش‌های «چرا» و «اگر…» می‌پرسد و از تکلیف فراتر می‌رود.|پرسش خودجوش؛ جست‌وجوی بیشتر|پرسش‌هایش را ثبت کن و یکی را به پروژهٔ کوچک تبدیل کن.
+c5|-|cog|یادگیری سطحی و حفظی|فرمول یا تعریف را حفظ کرده ولی با تغییر صورت مسئله می‌ماند.|حل فقط مسئلهٔ شبیه نمونه؛ ناتوانی در توضیح «چرا»|پرسش «چرا» و مسئلهٔ تغییریافته؛ نقشهٔ مفهومی؛ پرهیز از تمرین تکراری صرف.
+c6|-|cog|پندار نادرست پایدار|باوری نادرست دارد که با توضیح ساده اصلاح نمی‌شود.|تکرار همان خطا؛ پاسخ مطمئن ولی غلط|به‌جای تکرار توضیح، تعارض شناختی بساز: پیش‌بینی، آزمایش یا مثال نقض؛ سپس بازگویی به زبان خودش.
+c7|-|cog|سربار شناختی|با چند گام هم‌زمان کلافه می‌شود و حافظهٔ کاری‌اش پر است.|رها کردن مسئلهٔ چندمرحله‌ای؛ فراموشی گام میانی|مسئله را به گام‌های کوچک تقسیم کن؛ مثال حل‌شدهٔ نیمه‌تمام بده و حمایت را کم‌کم کم کن.
+c8|-|cog|وابستگی به الگوی حل‌شده|فقط وقتی حل می‌کند که نمونهٔ مشابه جلوی چشمش باشد.|مراجعهٔ مداوم به مثال؛ ناتوانی در شروع|مثال‌ها را درهم‌آمیخته کن و شروع حل را بدون نمونه تمرین بده.
+c9|-|cog|شکاف پیش‌نیاز|ضعف در مبحث پایه مانع یادگیری مبحث فعلی است.|خطا در مهارت‌های پایه (کسر، جبر، واحدها)|آزمون تشخیصی کوتاه از پیش‌نیاز؛ ۱۰ دقیقه ترمیم هدفمند قبل از درس جدید.
+c10|-|cog|توهم تسلط|با دوباره‌خوانی احساس بلدبودن دارد ولی عملکردش ضعیف است.|«همه را خواندم ولی نشد»؛ اطمینان بالا و نمرهٔ پایین|بازیابی فعال: بدون کتاب بنویس؛ پیش‌بینی نمره پیش از آزمون و مقایسه با نتیجه.
+c11|~|cog|فراموشی پس از یادگیری|مطلب را دیروز بلد بود ولی امروز به‌خاطر نمی‌آورد.|افت بین جلسه‌ها؛ نیاز به شروع از اول|مرور فاصله‌دار (۱، ۳، ۷، ۲۱ روز) و آزمونک بازیابی در ابتدای هر جلسه.
+c12|~|cog|فهم چندساختاری (در گذار)|جزئیات را درست می‌داند اما هنوز آن‌ها را به هم وصل نمی‌کند.|فهرست حقایق؛ ناتوانی در جمع‌بندی|نقشهٔ مفهومی یا جدول مقایسه بساز؛ بپرس «این سه مورد چه ربطی دارند؟»
+a1|+|aff|انگیزهٔ درونی|به‌خاطر علاقه و لذت یادگیری ادامه می‌دهد.|ادامه بدون تشویق؛ پرسش بیشتر|خودمختاری بده: انتخاب موضوع یا روش؛ تلاش را تشویق کن نه نمره را.
+a2|+|aff|خودکارآمدی بالا|به توانایی خود برای حل مسئله باور سازنده دارد.|«می‌تونم»؛ شروع بدون ترس|اعتماد را به شواهد گره بزن («چون دیروز … را حل کردی») و چالش اندکی بالاتر بده.
+a3|+|aff|تاب‌آوری و ذهنیت رشد|پس از خطا یا شکست دوباره تلاش می‌کند و از اشتباه یاد می‌گیرد.|واژهٔ «هنوز»؛ بررسی اشتباه|فرایند را تحسین کن؛ دفترچهٔ «اشتباه‌های ارزشمند» بساز.
+a4|+|aff|تجربهٔ جریان (Flow)|درگیر کامل با چالشی متناسب است و زمان را فراموش می‌کند.|غرق‌شدن؛ مقاومت در برابر قطع کار|این سطح چالش را حفظ کن، از وقفهٔ بی‌دلیل بپرهیز و ثبت کن چه چیزی آن را ساخت.
+a5|-|aff|اضطراب عملکرد و آزمون|نگرانی شدیدی دارد که کیفیت یادگیری و بازیابی را کم می‌کند.|تپش قلب، «ذهنم خالی شد»، پرهیز از آزمون|آزمون‌های کم‌ریسک مکرر؛ تنفس ۴-۴-۶؛ بازتعبیر اضطراب به آمادگی؛ در صورت شدت، ارجاع به مشاور.
+a6|-|aff|ذهنیت ثابت|توانایی را ذاتی می‌داند («من ریاضی‌ام ضعیفه»).|برچسب‌زنی به خود؛ پرهیز از چالش|واژهٔ «هنوز» را جایگزین کن؛ پیشرفت گذشته‌اش را نشان بده؛ راهبرد را تحسین کن.
+a7|-|aff|بی‌انگیزگی و بی‌تفاوتی|هدفی برای یادگیری نمی‌بیند و تلاش حداقلی دارد.|پاسخ کوتاه، بی‌علاقگی، تأخیر|علت را بپرس (ارزش؟ توانایی؟ فشار؟)؛ درس را به هدف شخصی‌اش وصل کن؛ هدف‌های کوچک و دیدنی بگذار.
+a8|-|aff|ترس از اشتباه و کمال‌گرایی|از ترس خطا شروع نمی‌کند یا مدام پاک می‌کند.|پاک‌کردن زیاد؛ کندی؛ نشروع|اشتباه را عادی کن؛ پیش‌نویس بدون پاک‌کردن؛ کار زمان‌دار؛ اشتباه‌های خودت را الگو کن.
+a9|-|aff|خستگی و فرسودگی|انرژی و علاقه به‌طور پایدار پایین است.|خمیازه و بی‌حوصلگی طولانی|بار را سبک کن؛ خواب و استراحت؛ گفت‌وگو با خانواده؛ اولویت‌بندی تکالیف.
+a10|~|aff|انگیزهٔ بیرونی صرف|فقط برای نمره، رتبه یا خواست والدین تلاش می‌کند.|«این میاد تو امتحان؟»؛ توقف پس از تأیید|بدون حذف نمره، معنا و کاربرد اضافه کن و به او انتخاب و هدف شخصی بده.
+m1|+|meta|خودنظارتی دقیق|توانایی‌اش را تقریباً درست برآورد می‌کند و می‌داند چه چیزی را نمی‌داند.|پیش‌بینی نمرهٔ نزدیک به واقعیت|پیش‌بینی-و-مقایسه را ادامه بده و این مهارت را در تکالیف دشوارتر نشانش بده.
+m2|+|meta|برنامه‌ریزی و هدف‌گذاری|هدف مشخص و برنامهٔ زمان‌بندی‌شده دارد.|برنامهٔ هفتگی؛ هدف SMART|بازنگری هفتگی هدف؛ پیوند هدف به شواهد پیشرفت.
+m3|+|meta|استفادهٔ راهبردی از بازخورد|بازخورد را اجرا می‌کند و نتیجه را بازبینی می‌کند.|اصلاح و ارسال دوباره؛ پرسش دربارهٔ گام بعد|بازخورد را کوتاه و عملی نگه دار؛ چرخهٔ «بازخورد، اصلاح، بازبینی» را حفظ کن.
+m4|-|meta|دوباره‌خوانی بدون خودآزمایی|فقط می‌خواند و خط می‌کشد ولی خودش را نمی‌آزماید.|هایلایت زیاد؛ بدون تمرین تست|خودآزمایی با کارت پرسش؛ «کتاب را ببند و بنویس»؛ مرور فاصله‌دار.
+m5|-|meta|اهمال‌کاری|شروع تکلیف را عقب می‌اندازد و آخرین لحظه انجام می‌دهد.|تکلیف شب آخر؛ شروع دیرهنگام|قانون ۲ دقیقه؛ شکستن تکلیف؛ مهلت‌های میانی؛ دلیل هیجانی را بپرس.
+m6|-|meta|اتکای افراطی به هوش مصنوعی یا کمک بیرونی|پاسخ آماده می‌گیرد ولی نمی‌تواند خودش توضیح دهد.|پاسخ درست و توضیح ناتوان؛ سبک نگارش ناهمگون|آزمون شفاهی (Viva) کوتاه؛ قاعدهٔ «اول خودت حل کن، بعد بپرس»؛ ثبت فرایند فکر.
+m7|-|meta|ناکالیبره بودن خودارزیابی|برآورد او از خودش با عملکرد واقعی فاصلهٔ زیاد دارد.|پیش‌بینی بسیار بالا یا پایین؛ تعجب از نتیجه|پیش‌بینی و مقایسهٔ منظم؛ رُبریک دانش‌آموزی؛ مثال‌های شاخص هر سطح.
+p1|+|psy|اجرای دقیق و روان|مهارت عملی (نوشتن، رسم، آزمایش، محاسبه) را درست و روان انجام می‌دهد.|رسم دقیق؛ ابزار درست؛ ترتیب گام‌ها|به‌جای تکرار، تنوع و پیچیدگی بده (انطباق و ابداع).
+p2|+|psy|خودکار شدن مهارت|مهارت پایه بدون تمرکز آگاهانه اجرا می‌شود و ظرفیت ذهنی برای فکر باقی می‌ماند.|سرعت و دقت هم‌زمان|مهارت‌های ترکیبی و مسئله‌های سطح بالاتر را معرفی کن.
+p3|-|psy|کندی و ناهماهنگی در اجرا|گام‌های عملی را آهسته یا نامنظم انجام می‌دهد.|رسم ناکامل؛ دست‌پاچگی با ابزار|تمرین هدایت‌شدهٔ گام‌به‌گام، نمایش الگو، تمرین کوتاه روزانه و بازخورد فوری.
+p4|-|psy|خطای فرایندی تکرارشونده|یک لغزش مشخص (علامت، واحد، انتقال رقم) پیوسته تکرار می‌شود.|همان خطا در چند مسئله|چک‌لیست خطا؛ بازبینی نهایی ۳۰ ثانیه‌ای؛ تحلیل خطا.
+p5|-|psy|مدیریت نامناسب زمان در اجرا|در بخش اول زمان زیاد می‌گذارد و بقیه ناتمام می‌ماند.|ناتمام‌ماندن؛ گیر کردن روی یک تست|تمرین زمان‌دار؛ قاعدهٔ «بپر و برگرد»؛ ثبت زمان هر تست.
+p6|~|psy|اجرای کند ولی دقیق|دقت بالاست ولی سرعت پایین است و مهارت هنوز خودکار نشده.|بدون خطا ولی ناتمام|زمان‌محدودی نرم اضافه کن و روی روش‌های میان‌بر تمرین بده.
+s1|+|soc|همکاری مؤثر و یاددهی به همتا|کار گروهی را سازنده پیش می‌برد و به دیگران می‌آموزد.|توضیح به همکلاسی؛ گوش‌دادن فعال|نقش «مربی همتا» بده؛ توضیح‌دادن را آزمون فهم او بدان.
+s2|+|soc|مشارکت فعال|در بحث و فعالیت کلاس منظم و سازنده مشارکت می‌کند.|پرسش و پاسخ؛ ایده دادن|تأیید مشخص و نقش‌های رهبری کوچک.
+s3|-|soc|انزوا و عدم مشارکت|از تعامل و فعالیت گروهی دوری می‌کند.|سکوت؛ ترجیح کار تنها|با یک هم‌گروه امن شروع کن؛ نقش مشخص بده؛ علت را بسنج و در صورت تداوم مشاوره.
+s4|-|soc|غلبه بر گروه|بحث را در دست می‌گیرد و فرصت دیگران را کم می‌کند.|قطع کردن حرف؛ تقسیم کار ناعادلانه|نقش‌های چرخشی؛ ارزیابی همتا؛ نوبت‌دهی.
+s5|-|soc|وابستگی به تأیید معلم|برای هر گام از معلم تأیید می‌خواهد.|«درسته؟» مداوم|«اول خودت بررسی کن» با چک‌لیست خودارزیابی؛ کاهش تدریجی حمایت.
+s6|~|soc|یادگیری بهتر در تعامل شفاهی|در گفت‌وگو بهتر از نوشتن فکر می‌کند و یاد می‌گیرد.|توضیح شفاهی خوب و نوشتار ضعیف|از توضیح شفاهی پل بساز: ضبط صدا، سپس تبدیل به متن.
+t1|+|att|تمرکز پایدار|مدتی متناسب با سن بدون حواس‌پرتی کار می‌کند.|ادامهٔ کار؛ تحمل تکلیف دشوار|عمق کار را کم‌کم بیشتر کن؛ بازهٔ ۲۵ تا ۳۰ دقیقه‌ای را حفظ کن.
+t2|+|att|آمادگی و نظم|با وسایل و تکلیف آماده می‌آید و برنامه دارد.|تکلیف کامل؛ وسایل آماده|تأیید رفتار؛ مسئولیت‌های مدیریتی کوچک.
+t3|-|att|افت تمرکز زودهنگام|پس از چند دقیقه توجه افت می‌کند.|نگاه به اطراف؛ نیمه‌کاره‌گذاشتن|بازه‌های کوتاه (۱۵ تا ۲۰ دقیقه)؛ وقفهٔ حرکتی؛ ثبت دقیقهٔ افت.
+t4|-|att|حواس‌پرتی دیجیتال|گوشی یا اعلان‌ها تمرکز را قطع می‌کند.|چک‌کردن گوشی؛ تعویض تب|گوشی در اتاق دیگر؛ حالت تمرکز؛ قرارداد روشن با خانواده.
+t5|-|att|خستگی جسمی یا کم‌خوابی|کم‌خوابی یا بی‌انرژی بودن روی یادگیری اثر گذاشته است.|خمیازه، سردرد، فراموشی|هدف خواب ۸ ساعته و فعالیت بدنی؛ در جلسه کار سبک‌تر بده؛ والدین را مطلع کن.
+t6|-|att|بی‌نظمی در تکالیف|تکالیف ناقص یا گم‌شده است و فهرست کار ندارد.|دفتر شلوغ؛ فراموشی|دفتر برنامه و چک‌لیست؛ بازبینی ابتدای جلسه؛ سازمان‌دهی میز کار.
+t7|~|att|تمرکز نوسانی|در ساعت‌های خاص خوب و در برخی ساعت‌ها ضعیف است.|الگوی زمانی تکرارشونده|ساعت اوج را بیاب و کار سنگین را به آن ببر؛ دقیقهٔ افت را ثبت کن.
+t8|+|att|بازیابی سریع تمرکز|پس از حواس‌پرتی سریع به کار برمی‌گردد.|«کجا بودم؟»؛ برگشت خودجوش|راهبردش را بپرس و ثبت کن؛ از او بخواه به دیگران پیشنهاد دهد.
+t9|-|att|ناآمادگی برای جلسه|بدون تکلیف یا وسایل می‌آید و وقت صرف آماده‌سازی می‌شود.|تکلیف ناقص؛ ناآگاهی از مبحث|روال پیش از جلسه و یادآور؛ دربارهٔ مانع بدون سرزنش بپرس.`.trim().split('\n').map(l=>{const [id,pol,dom,t,d,s,a]=l.split('|');return{id,pol,dom,t,d,s,a}});
+const SB=Object.fromEntries(STR.map(s=>[s.id,s]));
+const POL={'+':['مطلوب','#10b981'],'-':['نامطلوب','#ef4444'],'~':['نیازمند پایش','#f59e0b']};
+
+/* چارچوب‌ها: نام|توضیح|شاهد|فعالیت گام بعد */
+const mk=t=>t.trim().split('\n').map(l=>{const [n,d,e,a]=l.split('|');return{n,d,e,a}});
+const FW={
+bloom:{n:'بلوم بازنگری‌شده (شناختی)',dom:'cog',hier:1,about:'طبقه‌بندی اندرسون و کراتول از اهداف شناختی؛ از یادآوری تا آفرینش.',L:mk(`یادآوری|بازشناسی و به‌خاطر آوردن حقایق و تعاریف|تعریف می‌کند، فهرست می‌کند|بازیابی با کارت پرسش و آزمونک کوتاه
+فهمیدن|توضیح معنا با کلمات خود، دسته‌بندی و خلاصه‌کردن|بازگو می‌کند، مثال می‌زند|بخواه برای یک همکلاسی به زبان خودش توضیح دهد
+به‌کارگیری|استفادهٔ روش در موقعیت مشخص|حل می‌کند، اجرا می‌کند|مسئله‌های درهم‌آمیخته با گام‌های مرحله‌ای
+تحلیل|تجزیهٔ مسئله، یافتن رابطه و ساختار|مقایسه می‌کند، خطا را پیدا می‌کند|تحلیل خطای یک راه‌حل غلط و جدول مقایسه
+ارزشیابی|داوری با معیار و دفاع از آن|نقد می‌کند، دفاع می‌کند|ارزیابی دو راه‌حل با رُبریک و توجیه انتخاب
+آفرینش|ساختن چیزی تازه از اجزا|طراحی می‌کند، می‌سازد|طراحی مسئلهٔ جدید یا پروژهٔ کوچک`)},
+kra:{n:'کراتول (عاطفی)',dom:'aff',hier:1,about:'درونی‌شدن تدریجی ارزش‌ها و نگرش‌ها؛ از توجه تا شخصیت‌یافتگی.',L:mk(`دریافت|آگاهی و توجه به محرک یا موضوع|گوش می‌دهد، نگاه می‌کند|با پرسش کوتاه کنجکاوی‌اش را روشن کن
+پاسخ‌دهی|مشارکت داوطلبانه و واکنش|داوطلب می‌شود، پاسخ می‌دهد|نقش‌های مشارکتی کوچک و تأیید مشخص
+ارزش‌گذاری|پذیرش ارزش و تعهد به آن|دفاع می‌کند، وقت می‌گذارد|گفت‌وگو دربارهٔ «چرا این برایت مهم است؟»
+سازمان‌دهی|جای‌دادن ارزش در نظام ارزشی و اولویت‌بندی|مقایسه ارزش‌ها، اولویت‌دهی|بازتاب هفتگی دربارهٔ تصمیم‌ها و اولویت‌ها
+درونی‌سازی|رفتار پایدار و سازگار با ارزش|پایدار و بی‌نیاز به نظارت|نقش الگو و مسئولیت برای دیگران`)},
+sim:{n:'سیمپسون (روانی‌حرکتی)',dom:'psy',hier:1,about:'پیشرفت مهارت‌های عملی از ادراک تا ابداع.',L:mk(`ادراک|درک نشانه‌ها برای راهنمایی عمل|مشاهده و تشخیص گام‌ها|نمایش الگو با توضیح همزمان
+آمادگی|آمادگی ذهنی، جسمی و هیجانی برای اجرا|وضعیت و ابزار را آماده می‌کند|چک‌لیست آماده‌سازی پیش از اجرا
+پاسخ هدایت‌شده|تقلید و آزمون و خطا با راهنمایی|از روی الگو اجرا می‌کند|تمرین گام‌به‌گام با بازخورد فوری
+مکانیزم|اجرا به‌صورت عادت و با اطمینان|اجرای ثابت بدون راهنما|تکرار فاصله‌دار و افزایش تدریجی سرعت
+پاسخ آشکار پیچیده|اجرای ماهرانه، سریع و دقیق|روان، کم‌خطا|مهارت‌های ترکیبی و تکلیف زمان‌دار
+انطباق|تغییر مهارت برای شرایط تازه|مهارت را بازسازی می‌کند|تغییر شرایط (ابزار، زمان، داده) در همان مهارت
+ابداع|ساختن الگوها و روش‌های نو|روش تازه می‌سازد|پروژهٔ طراحی یا ساخت مستقل`)},
+solo:{n:'سولو (SOLO)',dom:'cog',hier:1,about:'ساختار پاسخ: از ناپیوسته بودن تا انتزاع و تعمیم (بیگز و کالیس).',L:mk(`پیش‌ساختاری|بی‌ربط یا بدون درک موضوع|پاسخ نامربوط|تمرین پیش‌نیاز و مثال محسوس
+تک‌ساختاری|فقط یک جنبهٔ مربوط|یک واقعیت را می‌داند|افزودن جنبهٔ دوم و سوم با مثال
+چندساختاری|چند جنبه بدون ارتباط|فهرست می‌کند، پیوند نمی‌دهد|جدول مقایسه و پرسش «چه ربطی دارند؟»
+رابطه‌ای|یکپارچه‌کردن اجزا در یک کل|توضیح علّی و ساختاری|مسئله‌ای که نیاز به ترکیب چند مفهوم دارد
+انتزاعی گسترده|تعمیم به حوزهٔ ناآشنا و فرضیه‌سازی|اصل کلی می‌سازد، پیش‌بینی می‌کند|پروژهٔ پژوهشی و پرسش‌های «اگر… آنگاه؟»`)},
+dok:{n:'عمق دانش وب (DOK)',dom:'cog',hier:1,about:'پیچیدگی تفکر مورد نیاز تکلیف؛ نه سختی، بلکه عمق.',L:mk(`سطح ۱: یادآوری|بازتولید حقیقت یا روال ساده|تعریف، محاسبهٔ یک‌مرحله‌ای|آزمونک سریع و مرور فاصله‌دار
+سطح ۲: مهارت و مفهوم|استفادهٔ مفهوم در چند گام|طبقه‌بندی، تفسیر نمودار|مسئله‌های چندمرحله‌ای با انتخاب روش
+سطح ۳: تفکر راهبردی|استدلال، برنامه‌ریزی و چند پاسخ ممکن|توجیه و نقد راه‌حل‌ها|مسئلهٔ باز با ارزیابی چند راه‌حل
+سطح ۴: تفکر گسترده|پروژه یا پژوهش در زمان طولانی|ترکیب منابع، پروژهٔ هفتگی|پروژهٔ بین‌رشته‌ای با بازتاب`)},
+dre:{n:'دریفوس (کسب مهارت)',dom:'psy',hier:1,about:'مراحل تبدیل شدن از تازه‌کار به خبره.',L:mk(`تازه‌کار|اجرای قواعد صلب بدون درک زمینه|کاملاً وابسته به دستور|قواعد روشن و مثال‌های حل‌شده
+مبتدی پیشرفته|تشخیص الگوهای موقعیتی|الگوها را می‌بیند|موقعیت‌های متنوع و بازخورد فوری
+شایسته|برنامه‌ریزی آگاهانه و اولویت‌بندی|هدف و برنامه دارد|مسئله‌های نیازمند تصمیم‌گیری
+ماهر|شهود و نگاه کل‌نگر|سریع تشخیص می‌دهد|موارد استثنایی و دشوار
+خبره|شهود روان و نوآوری|بدون تأمل آگاهانه عمل می‌کند|نقش مربی و مسائل باز`)},
+fink:{n:'یادگیری معنادار فینک',dom:'cog',hier:0,about:'شش بُعد غیرترتیبی؛ نشان می‌دهد کدام جنبهٔ یادگیری هنوز دیده نشده است.',L:mk(`دانش پایه|درک و یادآوری اطلاعات و مفاهیم|توضیح و بازگو|آزمونک و نقشهٔ مفهومی
+کاربرد|مهارت، تفکر انتقادی و حل مسئله|حل و تحلیل|مسئلهٔ واقعی و پروژه
+یکپارچه‌سازی|ارتباط ایده‌ها و رشته‌ها|ربط دادن موضوعات|مسئلهٔ بین‌مبحثی
+بُعد انسانی|شناخت خود و دیگران|بازتاب دربارهٔ خود|کار گروهی و بازتاب
+دلبستگی|علاقه و ارزش‌گذاری|ادامهٔ داوطلبانه|انتخاب پروژه و ارتباط با علاقه
+یادگیریِ یادگرفتن|راهبردهای خودتنظیم|برنامه و خودسنجی|رُبریک خودارزیابی و دفتر بازتاب`)},
+srl:{n:'خودتنظیمی زیمرمن',dom:'meta',hier:0,about:'سه فاز چرخهٔ یادگیری خودتنظیم: پیش‌اندیشی، اجرا، خودبازتابی.',L:mk(`پیش‌اندیشی|هدف‌گذاری، برنامه، خودکارآمدی|هدف و برنامه دارد|هدف SMART و برنامهٔ هفتگی
+اجرا|خودنظارتی، راهبرد و تمرکز|خود را کنترل می‌کند|چک‌لیست میانی و ثبت زمان
+خودبازتابی|ارزیابی نتیجه و علت‌یابی|علت موفقیت و خطا را می‌گوید|دفتر بازتاب و پیش‌بینی-مقایسه`)},
+zpd:{n:'منطقهٔ تقریبی رشد (میزان کمک)',dom:'meta',hier:1,about:'مقدار حمایت لازم برای انجام کار؛ هدف کاهش تدریجی حمایت است.',L:mk(`ناتوان حتی با کمک|حتی با راهنمایی نمی‌تواند|متوقف می‌شود|بازگشت به پیش‌نیاز و نمایش کامل
+با کمک زیاد|گام‌به‌گام همراهی لازم است|هر گام نیاز به راهنما دارد|مثال حل‌شدهٔ نیمه‌تمام
+با کمک اندک|با یک اشاره ادامه می‌دهد|با اشارهٔ کوتاه حل می‌کند|اشاره‌های تدریجی و کم‌کردن حمایت
+مستقل|بدون کمک انجام می‌دهد|حل مستقل|مسئله‌های سخت‌تر و بازخورد کم
+مستقل و آموزش‌دهنده|می‌تواند به دیگری یاد دهد|توضیح و رفع اشکال دیگران|نقش مربی همتا`)}
+};
+const RUB_LV=['نیازمند تلاش','در حال رشد','توانا','نمونه'];
+const TRI=['bloom','kra','sim'];
+
+/* تکنیک‌های سنجش و بازخورد: شناسه|نام|نوع|زمان|روش|حالت‌های مرتبط */
+const TECH=`tq1|خروج‌بلیت (Exit Ticket)|تکوینی|۳ دقیقه|در پایان جلسه ۲ تا ۳ پرسش کوتاه بده؛ پاسخ‌ها را برای تنظیم جلسهٔ بعد بخوان.|c10,c12,m7,c9
+tq2|بازیابی فعال و آزمونک|تکوینی|۵ دقیقه|ابتدای جلسه بدون کتاب از مطالب قبل بپرس؛ تلاش برای به‌یادآوری خودش یادگیری را تقویت می‌کند.|c10,c11,m4,c5
+tq3|آزمون شفاهی (Viva)|تأییدی|۳ دقیقه|مفهوم را بدون کاغذ و بدون ابزار بیرونی توضیح دهد یا مسئلهٔ تغییریافته را حل کند.|m6,c5,c8
+tq4|تحلیل خطا|تکوینی|۱۰ دقیقه|خطاهای چند مسئله را دسته‌بندی کن (مفهومی، محاسباتی، بی‌دقتی) و برای هر دسته یک راهکار بنویس.|p4,c6,p3,a8
+tq5|نقشهٔ مفهومی|تکوینی|۱۰ دقیقه|مفاهیم را در دایره بنویس و روی خطوط ارتباط بنویس؛ پیوندهای جاافتاده، ضعف فهم را نشان می‌دهد.|c12,c5,c1
+tq6|فکر با صدای بلند (Think-aloud)|تشخیصی|۵ دقیقه|هنگام حل مسئله فرایند فکرش را بلند بگوید؛ مشاهده کن کجا گیر می‌کند.|c7,c8,c6,m6
+tq7|یادداشت یک‌دقیقه‌ای (۳-۲-۱)|تکوینی|۱ دقیقه|سه چیز یاد گرفتم، دو سؤال دارم، یک چیز را می‌توانم آموزش بدهم.|c9,a7,c12
+tq8|مبهم‌ترین نکته|تکوینی|۲ دقیقه|بپرس: «کدام قسمت امروز از همه مبهم‌تر بود؟» و جلسهٔ بعد از همان شروع کن.|c9,c7,s5
+tq9|خودارزیابی با رُبریک|خودسنجی|۱۰ دقیقه|معیارهای روشن بده؛ خودش کارش را نمره بدهد و دلیل بیاورد، سپس با نظر معلم مقایسه شود.|m7,m1,s5,a8
+tq10|ارزیابی همتا|همتا|۱۰ دقیقه|دو همکلاسی کار هم را با رُبریک می‌سنجند و یک نقطهٔ قوت و یک پیشنهاد می‌نویسند.|s4,s3,s1,s5
+tq11|پیش‌بینی و مقایسه (Calibration)|فراشناختی|۳ دقیقه|پیش از آزمون یا تکلیف نمره را پیش‌بینی کند؛ پس از نتیجه فاصله را بررسی کنید.|c10,m7,m1
+tq12|ارزیابی پویا (آزمون، آموزش، آزمون)|پویا|۱۵ دقیقه|مسئله بده، با اشارهٔ تدریجی کمک کن، دوباره مسئلهٔ مشابه بده؛ میزان بهره‌گیری از کمک را بسنج.|c9,c7,c8
+tq13|پروندهٔ کار (Portfolio)|ایپسایتیو|مستمر|نمونه‌کارهای دورهٔ مختلف را کنار هم بگذار تا پیشرفت خودش دیده شود.|a3,a6,m2,a7
+tq14|چک‌لیست مشاهدهٔ عملکرد|مشاهده‌ای|حین اجرا|گام‌های مهارت را فهرست کن و هنگام اجرا علامت بزن؛ برای مهارت‌های عملی و آزمایش.|p3,p4,p5,p6
+tq15|تمرین درهم‌آمیخته (Interleaving)|تکوینی|۱۰ دقیقه|مسائل مباحث مختلف را درهم بده تا انتخاب روش را تمرین کند.|c8,c11,c5
+tq16|ارزیابی ایپسایتیو (مقایسه با خود)|ایپسایتیو|۵ دقیقه|عملکرد فعلی را با کار یک ماه قبل خودش مقایسه کن، نه با دیگران.|a6,a5,a8,a7,a9
+tq17|تنفس و آزمون کم‌ریسک|حمایتی|۵ دقیقه|پیش از آزمونک تنفس آرام و سپس آزمون کم‌نمره یا بی‌نمره تا اضطراب کم شود.|a5,a8
+tq18|دفتر اشتباه‌های ارزشمند|فراشناختی|۵ دقیقه|برای هر اشتباه بنویس: چه شد؟ چرا؟ دفعهٔ بعد چه کنم؟|c6,a8,a6,p4`.trim().split('\n').map(l=>{const [id,n,type,time,how,fits]=l.split('|');return{id,n,type,time,how,fits:fits.split(',')}});
+
+/* نظام‌های ارزشیابی */
+const SYS=`تشخیصی (Diagnostic)|سنجش پیش‌دانسته‌ها و پندارهای نادرست پیش از آموزش.|ابتدای مبحث یا ترم؛ آزمون کوتاه و نقشهٔ ذهنی.|نمره نمی‌دهد؛ فقط برای برنامه‌ریزی است.
+تکوینی (Formative)|سنجش مداوم حین یادگیری برای تنظیم آموزش و بازخورد.|خروج‌بلیت، پرسش کلاسی، مشاهده.|بازخورد باید سریع و قابل‌اجرا باشد.
+تراکمی / پایانی (Summative)|قضاوت دربارهٔ سطح دستیابی در پایان دوره.|آزمون پایانی، پروژهٔ نهایی.|یک‌بار سنجش است و کمتر به یادگیری کمک می‌کند.
+ایپسایتیو (مقایسه با خود)|مقایسهٔ عملکرد فعلی با گذشتهٔ خود دانش‌آموز.|نمودار روند، پروندهٔ کار.|برای انگیزه عالی است ولی جایگزین معیار نیست.
+ملاک‌مرجع (Criterion-referenced)|مقایسه با معیار از پیش تعیین‌شده.|رُبریک و فهرست شاخص.|معیارها باید روشن و از پیش اعلام شده باشد.
+هنجارمرجع (Norm-referenced)|مقایسه با گروه هم‌سال (رتبه و درصد).|آزمون‌های رقابتی.|اضطراب را بالا می‌برد و بازخورد توصیفی ندارد.
+تسلطی (Mastery)|عبور تنها پس از رسیدن به آستانه (مثلاً ۸۰ درصد) و فرصت اصلاح.|واحدهای کوتاه و بازآزمایی.|به زمان و برنامهٔ اصلاح نیاز دارد.
+پویا (Dynamic)|آزمون، آموزش، آزمون مجدد؛ سنجش ظرفیت یادگیری در منطقهٔ رشد.|مسئلهٔ سخت با اشارهٔ تدریجی.|به زمان یک‌به‌یک نیاز دارد.
+اصیل و عملکردی (Authentic)|ارزیابی در تکلیف واقعی و معنادار.|پروژه، آزمایش، ارائه.|رُبریک دقیق لازم است.
+پوشه‌کار (Portfolio)|مجموعهٔ هدفمند نمونه‌کار همراه با بازتاب.|عکس کار، بازتاب هفتگی.|نیاز به نظم و معیار انتخاب دارد.
+خود و همتا (Self / Peer)|دانش‌آموز خودش یا همکلاسی را با معیار می‌سنجد.|چک‌لیست خودارزیابی.|آموزش رُبریک لازم است.
+بازخورد هتی و تیمپرلی (۴ سطح)|بازخورد بر چهار سطح: تکلیف، فرایند، خودتنظیمی، فرد؛ با سه پرسش: کجا می‌روم؟ چطور پیش می‌روم؟ گام بعد چیست؟|بازخورد این صفحه بر همین چارچوب ساخته می‌شود.|تحسین شخص («باهوشی») کم‌اثر است؛ فرایند را تحسین کن.`.trim().split('\n').map(l=>{const [n,d,u,c]=l.split('|');return{n,d,u,c}});
+/* ================= ابزارها و ذخیره‌سازی ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=n=>n==null||n===''||isNaN(n)?'—':Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1});
+const num=x=>{const v=parseFloat(String(x??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));return isNaN(v)?null:v};
+const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const uniq=a=>[...new Set(a)];
+const KEY='mp_observation_v2',KEY1='mp_observation_v1';
+let D={v:2,st:[],se:[],as:[],cur:null,rub:['درک مفهوم','دقت اجرا','استدلال و توجیه','بیان و ارتباط']};
+try{let o=JSON.parse(localStorage.getItem(KEY)||'null')||JSON.parse(localStorage.getItem(KEY1)||'null');if(o&&o.st){D={...D,...o};D.as=D.as||[];if(!D.rub||!D.rub.length)D.rub=['درک مفهوم','دقت اجرا','استدلال و توجیه','بیان و ارتباط']}}catch(e){}
+let saveErr=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));saveErr=false}catch(e){if(!saveErr)toast('ذخیره‌سازی مرورگر پر یا بسته است؛ از «ابزارها» پشتیبان بگیر.');saveErr=true}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const stu=()=>D.st.find(s=>s.id==D.cur);
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const dayN=d=>Math.floor(new Date(d+'T12:00:00').getTime()/864e5);
+const nDay=n=>new Date(n*864e5+432e5);
+const isoOf=n=>{const d=nDay(n);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fd=d=>new Date(d+'T12:00:00').toLocaleDateString('fa-IR');
+const fdS=n=>nDay(n).toLocaleDateString('fa-IR',{month:'numeric',day:'numeric'});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2800)}
+const ss=sid=>D.se.filter(e=>e.sid==sid).sort((a,b)=>a.d.localeCompare(b.d)||String(a.id).localeCompare(String(b.id)));
+
+/* ================= ذخیرهٔ تصویر (IndexedDB) ================= */
+const IDB={db:null,mem:new Map(),
+ open(){return this.p||(this.p=new Promise(r=>{try{const q=indexedDB.open('mp_obs_img',1);q.onupgradeneeded=()=>q.result.createObjectStore('i');q.onsuccess=()=>{this.db=q.result;r(1)};q.onerror=()=>r(0)}catch(e){r(0)}}))},
+ async put(id,v){this.mem.set(id,v);if(!(await this.open()))return;return new Promise(r=>{const t=this.db.transaction('i','readwrite');t.objectStore('i').put(v,id);t.oncomplete=()=>r(1);t.onerror=()=>r(0)})},
+ async get(id){if(this.mem.has(id))return this.mem.get(id);if(!(await this.open()))return null;return new Promise(r=>{const q=this.db.transaction('i').objectStore('i').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})},
+ async del(id){this.mem.delete(id);if(!(await this.open()))return;this.db.transaction('i','readwrite').objectStore('i').delete(id)}};
+function compress(file,max=1100,q=.75){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
+async function addImgs(files,target){let n=0;for(const f of files){if(!/^image\//.test(f.type))continue;try{const u=await compress(f),id='im_'+uid();await IDB.put(id,u);(target.imgs=target.imgs||[]).push(id);n++}catch(e){}}if(n){toast(fa(n)+' تصویر افزوده شد.');render()}}
+const hydrate=()=>$$('img[data-img]').forEach(async i=>{const u=await IDB.get(i.dataset.img);if(u)i.src=u});
+
+/* ================= آمار و تحلیل ================= */
+const reg=p=>{if(p.length<2)return null;const mx=avg(p.map(a=>a.t)),my=avg(p.map(a=>a.y));let sx=0,sy=0;p.forEach(a=>{sx+=(a.t-mx)**2;sy+=(a.t-mx)*(a.y-my)});if(!sx)return null;const m=sy/sx;return{m,b:my-m*mx}};
+const sd=a=>{const m=avg(a);return a.length>1?Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)):0};
+function trendOf(p,sc=1){if(p.length<3)return{k:'nd',l:'داده کم',a:'•',w:0};const r=reg(p),w=(r?r.m:0)*7/sc,f=avg(p.slice(0,3).map(x=>x.y)),l=avg(p.slice(-3).map(x=>x.y)),d=(l-f)/sc;
+ if(w>.08&&d>=.2)return{k:'up',l:'صعودی',a:'▲',w,d};if(w<-.08&&d<=-.2)return{k:'dn',l:'نزولی',a:'▼',w,d};return{k:'fl',l:'پایدار',a:'■',w,d}}
+const ser=(sid,k)=>ss(sid).filter(e=>e.dom&&e.dom[k]>0).map(e=>({t:dayN(e.d),y:e.dom[k],d:e.d}));
+const compOf=e=>e.dom?avg(DK.map(k=>e.dom[k]).filter(v=>v>0)):null;
+const serComp=sid=>ss(sid).map(e=>({t:dayN(e.d),y:compOf(e),d:e.d})).filter(p=>p.y!=null);
+const serEff=sid=>ss(sid).map(e=>({t:dayN(e.d),y:num(e.f&&e.f.effort),d:e.d})).filter(p=>p.y);
+const serOf=(sid,k)=>k=='comp'?serComp(sid):k=='eff'?serEff(sid):ser(sid,k);
+const SERS={...Object.fromEntries(DK.map(k=>[k,[DOM[k][0],DOM[k][1]]])),comp:['شاخص کلی','#e8971f'],eff:['سیگنال تلاش','#94a3b8']};
+const hon=e=>{const f=e.f||{},o=['فهمید','نیمه‌فهمید','تقلید کرد'],x=['به زبان خودش توضیح داد','نیمه‌توضیح داد','نتوانست توضیح دهد'],a=[];if(f.viva)a.push([100,50,0][o.indexOf(f.viva)]);if(f.explain)a.push([100,50,0][x.indexOf(f.explain)]);return avg(a)};
+const inDays=(S,days)=>days?S.filter(e=>dayN(e.d)>=dayN(today())-days):S;
+const stFreq=S=>{const m={};S.forEach(e=>(e.st||[]).forEach(i=>m[i]=(m[i]||0)+1));return Object.entries(m).map(([id,n])=>({s:SB[id],n})).filter(x=>x.s).sort((a,b)=>b.n-a.n)};
+const domAvg=(S,k)=>avg(S.map(e=>e.dom&&e.dom[k]).filter(v=>v>0));
+function calib(sid){const o={};DK.forEach(k=>{const g=ss(sid).filter(e=>e.sr&&e.sr[k]>0&&e.dom&&e.dom[k]>0).map(e=>e.sr[k]-e.dom[k]);if(g.length)o[k]={g:avg(g),n:g.length}});return o}
+function rec(sid,n=2,S){S=S||ss(sid).slice(-6);const w={};S.forEach(e=>(e.st||[]).forEach(i=>{const s=SB[i];if(s&&s.pol!='+')w[i]=(w[i]||0)+(s.pol=='-'?2:1)}));
+ return TECH.map(t=>({t,sc:t.fits.reduce((a,i)=>a+(w[i]||0),0)})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,n).map(x=>x.t)}
+function alerts(sid){
+ const A=[],S=ss(sid),n=S.length;if(!n)return A;
+ const gap=dayN(today())-dayN(S[n-1].d);
+ if(gap>=14)A.push({lv:'w',t:`${fa(gap)} روز از آخرین ثبت گذشته است`,adv:'یک مرور ۳۰ ثانیه‌ای یا گفت‌وگوی کوتاه انجام بده؛ وقفهٔ ثبت می‌تواند وقفهٔ ارتباط باشد.'});
+ DK.forEach(k=>{const p=ser(sid,k);if(p.length<3)return;const l3=avg(p.slice(-3).map(x=>x.y)),tr=trendOf(p);
+  if(l3<=2)A.push({lv:'d',t:`امتیاز «${DOM[k][0]}» در سه جلسهٔ اخیر پایین است (${fa(l3)} از ۵)`,adv:'برای ریشه‌یابی، حالت‌های مرتبط را در دانشنامه ببین و یک تکنیک تکوینی کوتاه اجرا کن.'});
+  else if(tr.k=='dn'&&p.length>=4)A.push({lv:'w',t:`روند «${DOM[k][0]}» نزولی است`,adv:'پیش از افت بیشتر، علت را (فشار، خواب، دشواری مبحث) با یک گفت‌وگوی کوتاه بررسی کن.'})});
+ const r5=S.slice(-5),r4=S.slice(-4),r3=S.slice(-3);
+ if(r5.filter(e=>e.f&&e.f.ai=='با کمک هوش مصنوعی').length>=2)A.push({lv:'w',t:'در چند جلسهٔ اخیر کمک هوش مصنوعی ثبت شده',adv:'یک آزمون شفاهی کوتاه (Viva) بگیر و قاعدهٔ «اول خودت حل کن» را اجرا کن.'});
+ if(r4.filter(e=>e.f&&e.f.viva=='تقلید کرد').length>=2)A.push({lv:'d',t:'در آزمون‌های شفاهی اخیر «تقلید» دیده شده، نه فهم',adv:'سطح تکلیف را پایین بیاور و فهم مفهومی را با نقشهٔ مفهومی و مثال تازه بساز.'});
+ if(r3.filter(e=>e.f&&e.f.mood=='مضطرب').length>=2)A.push({lv:'d',t:'اضطراب در چند جلسهٔ پیاپی ثبت شده',adv:'بار تکلیف را سبک کن، با خانواده در تماس باش و در صورت تداوم مشاورهٔ مدرسه را پیشنهاد بده.'});
+ const cb=calib(sid),gs=Object.values(cb).filter(x=>x.n>=3).map(x=>x.g);if(gs.length&&Math.abs(avg(gs))>=1.2)A.push({lv:'w',t:avg(gs)>0?'دانش‌آموز خودش را بیش از ارزیابی معلم برآورد می‌کند':'دانش‌آموز خودش را کمتر از ارزیابی معلم برآورد می‌کند',adv:'تمرین «پیش‌بینی و مقایسه» و رُبریک خودارزیابی را اجرا کن.'});
+ let pos=0,neg=0;r5.forEach(e=>(e.st||[]).forEach(i=>{const s=SB[i];if(s){if(s.pol=='+')pos++;if(s.pol=='-')neg++}}));
+ if(neg>=4&&neg>=2*pos)A.push({lv:'w',t:'در پنج جلسهٔ اخیر حالت‌های نامطلوب بیش از دو برابر مطلوب‌هاست',adv:'یک اولویت انتخاب کن (نه همه‌چیز)؛ ابتدا سازهٔ پرتکرار را حل کن.'});
+ const rep={};S.slice(-6).forEach(e=>(e.st||[]).forEach(i=>{if(SB[i]&&SB[i].pol=='-')rep[i]=(rep[i]||0)+1}));
+ Object.entries(rep).filter(([,c])=>c>=3).forEach(([i])=>A.push({lv:'w',t:`«${SB[i].t}» سه بار یا بیشتر در شش جلسهٔ اخیر تکرار شده`,adv:SB[i].a}));
+ const cp=serComp(sid);if(cp.length>=6){const f=avg(cp.slice(0,3).map(x=>x.y)),l=avg(cp.slice(-3).map(x=>x.y));if(l-f>=.5)A.push({lv:'g',t:`شاخص کلی ${fa(l-f)} امتیاز نسبت به ابتدا رشد کرده است`,adv:'این پیشرفت را به‌صورت مشخص (راهبرد و تلاش) به خود دانش‌آموز بازخورد بده.'})}
+ if(pos>=4&&pos>=2*neg)A.push({lv:'g',t:'غلبهٔ حالت‌های مطلوب در جلسه‌های اخیر',adv:'چالش را اندکی بالاتر ببر تا در منطقهٔ رشد بماند.'});
+ return A.sort((a,b)=>'dwg'.indexOf(a.lv)-'dwg'.indexOf(b.lv))}
+
+/* ================= تحلیل چارچوب‌ها ================= */
+function analyze(fid,r){
+ const F=FW[fid],L=F.L,v=L.map((_,i)=>r[fid+':'+i]||0),obs=v.filter(x=>x>0).length,score=obs?v.reduce((a,x)=>a+x,0)/(4*L.length)*100:null,out={fid,F,v,obs,score,txt:[]};
+ if(!obs){out.txt.push('هنوز سطحی رتبه‌بندی نشده است.');return out}
+ const hi=v.map((x,i)=>x>=3?i:-1).filter(i=>i>=0);
+ if(F.hier){let c=-1;for(let k=0;k<L.length;k++){if(v[k]>=3&&v.slice(0,k+1).every(x=>x>=2))c=k}out.ceil=c;
+  out.next=c+1<L.length?c+1:null;
+  const top=hi.length?Math.max(...hi):-1;out.holes=[];for(let j=0;j<top;j++)if(v[j]<=1)out.holes.push(j);
+  out.txt.push(c>=0?`بیشترین تسلط پایدار در سطح «${L[c].n}» دیده می‌شود (${fa(score)}٪ از حداکثر).`:`هنوز تسلط پایداری در هیچ سطحی ثبت نشده؛ امتیاز کلی ${fa(score)}٪ است.`);
+  if(c>=0&&v[c]==4)out.txt.push(`عملکرد در «${L[c].n}» پایدار و قابل‌انتقال است.`);
+  if(out.next!=null)out.txt.push(`گام بعدی: «${L[out.next].n}» — ${L[out.next].d}. فعالیت پیشنهادی: ${L[out.next].a}.`);else out.txt.push('به بالاترین سطح رسیده است؛ نقش مربی همتا یا پروژهٔ آزاد پیشنهاد می‌شود.');
+  if(out.holes.length)out.txt.push(`نکتهٔ مهم: در «${out.holes.map(j=>L[j].n).join('، ')}» ضعیف است ولی در سطح بالاتر عملکرد خوب ثبت شده. این الگوی ناهمخوان می‌تواند نشانهٔ حفظ، تقلید یا کمک بیرونی باشد؛ با آزمون شفاهی کوتاه بررسی کن و پایه را ترمیم کن.`)}
+ else{const wk=v.map((x,i)=>[x,i]).filter(a=>a[0]>0).sort((a,b)=>a[0]-b[0]),st=v.map((x,i)=>[x,i]).filter(a=>a[0]>=3);
+  out.weak=wk[0][1];out.txt.push(`امتیاز کلی ${fa(score)}٪ از حداکثر است.`);
+  if(st.length)out.txt.push('نقاط قوت: '+st.map(a=>`«${L[a[1]].n}»`).join('، ')+'.');
+  out.txt.push(`اولویت رشد: «${L[out.weak].n}» — ${L[out.weak].d}. فعالیت پیشنهادی: ${L[out.weak].a}.`);
+  const no=v.map((x,i)=>x==0?i:-1).filter(i=>i>=0);if(no.length)out.txt.push('هنوز مشاهده نشده: '+no.map(i=>`«${L[i].n}»`).join('، ')+'؛ برای تکمیل تصویر، شاهد این ابعاد را ثبت کن.')}
+ return out}
+function analyzeRub(r,crit){
+ const v=crit.map((_,i)=>r['rub:'+i]||0),obs=v.filter(x=>x>0);if(!obs.length)return{score:null,v,txt:['هنوز معیاری رتبه‌بندی نشده است.']};
+ const score=obs.reduce((a,x)=>a+x,0)/(4*obs.length)*100,mx=Math.max(...v),mn=Math.min(...obs),hiC=crit.filter((_,i)=>v[i]==mx),loC=crit.filter((_,i)=>v[i]==mn);
+ const lv=RUB_LV[Math.round(obs.reduce((a,x)=>a+x,0)/obs.length)-1]||'';
+ return{score,v,txt:[`میانگین رُبریک ${fa(score)}٪ — سطح کلی «${lv}».`,`قوی‌ترین معیار: ${hiC.map(x=>'«'+x+'»').join('، ')}.`,mn<mx?`معیار نیازمند تمرکز: ${loC.map(x=>'«'+x+'»').join('، ')} — برای آن یک نمونهٔ شاخص نشان بده و یک گام عملی بخواه.`:'همهٔ معیارها هم‌سطح‌اند؛ برای رشد، سطح چالش را اندکی بالا ببر.']}}
+const radarFromDoms=(sid,S)=>DK.map(k=>domAvg(S,k)||0);
+
+/* ================= بازخورد سه‌مخاطبه (هتی) ================= */
+function fbText(c,aud,days){
+ const S=inDays(ss(c.id),days);if(!S.length)return null;
+ const fq=stFreq(S),pos=fq.filter(x=>x.s.pol=='+').slice(0,2),neg=fq.filter(x=>x.s.pol=='-').slice(0,2),
+  da=DK.map(k=>[k,domAvg(S,k)]).filter(a=>a[1]!=null),lo=da.length?da.slice().sort((a,b)=>a[1]-b[1])[0]:null,hi=da.length?da.slice().sort((a,b)=>b[1]-a[1])[0]:null,
+  cp=serComp(c.id),tr=trendOf(cp),rc=rec(c.id,2,S),al=alerts(c.id),B=x=>`<b>${x}</b>`,n=c.name;
+ const strengths=pos.map(x=>`• ${x.s.t}: ${x.s.d}`);if(!strengths.length&&hi&&hi[1]>=3)strengths.push(`• در حوزهٔ «${DOM[hi[0]][0]}» عملکرد خوبی دیده می‌شود (${fa(hi[1])} از ۵).`);if(!strengths.length)strengths.push('• استمرار حضور و تلاش برای ادامهٔ مسیر.');
+ const L=[];
+ if(aud=='student'){
+  L.push(B(`سلام ${esc(n)} 👋`),`این بازخورد از ${fa(S.length)} جلسه ساخته شده؛ هدفش کمک به رشد توست، نه قضاوت دربارهٔ خودت.`,'');
+  L.push(B('✅ چه چیزی خوب پیش می‌رود'),...strengths.map(esc));
+  if(tr.k=='up')L.push(`• روندت رو به بالاست (${tr.a}). این نتیجهٔ تلاش و روش توست.`);
+  L.push('',B('🎯 کجا می‌رویم؟'),lo?`هدف این دوره: «${DOM[lo[0]][0]}» — ${DOMGOAL[lo[0]]}.`:'هدف: ادامهٔ تلاش و ثبت پیشرفت.');
+  L.push('',B('🛠 قدم‌های این هفته'),...neg.map(x=>`• دربارهٔ «${esc(x.s.t)}»: ${esc(x.s.a)}`),...rc.map(t=>`• تمرین پیشنهادی «${esc(t.n)}»: ${esc(t.how)}`));
+  if(!neg.length&&!rc.length)L.push('• یک چالش کمی دشوارتر انتخاب کن و روش حلش را برای یک همکلاسی توضیح بده.');
+  L.push('',B('💬 یادآوری'),'اشتباه یعنی در حال یادگیری هستی. معیار ما «هنوز» است، نه «هرگز».')}
+ else if(aud=='parent'){
+  L.push(B(`بازخورد رشد — ${esc(n)}`),`بازهٔ گزارش: ${fa(S.length)} جلسه مشاهدهٔ مستقیم معلم.`,'');
+  L.push(B('نقاط روشن'),...strengths.map(esc));
+  L.push('',B('آنچه روی آن کار می‌کنیم'),...(neg.length?neg.map(x=>`• ${esc(x.s.t)}: ${esc(x.s.d)}`):lo?[`• «${DOM[lo[0]][0]}» — ${DOMGOAL[lo[0]]}`]:['• موردی که نگران‌کننده باشد ثبت نشده است.']));
+  if(tr.k!='nd')L.push('',B('روند کلی'),tr.k=='up'?'روند عمومی رو به رشد است.':tr.k=='dn'?'اندکی افت دیده می‌شود؛ با همکاری شما برطرف‌شدنی است.':'روند ثابت و پایدار است.');
+  if(lo)L.push('',B('در خانه چه کنیم؟'),'• '+HOME[lo[0]],hi&&hi[0]!=lo[0]?'• '+HOME[hi[0]]:'');
+  L.push('',B('نکتهٔ مهم'),'این بازخورد دربارهٔ فرایند یادگیری است، نه برچسبی برای شخصیت فرزند شما.')}
+ else{
+  L.push(B(`تحلیل معلم — ${esc(n)}`),`${fa(S.length)} جلسه · شاخص کلی ${cp.length?fa(avg(cp.slice(-3).map(x=>x.y))/5*100)+'٪':'—'} · روند ${tr.l}`,'');
+  L.push(B('میانگین حیطه‌ها (از ۵)'),da.map(([k,v])=>`${DOM[k][0]} ${fa(v)}`).join(' / ')||'ثبت نشده');
+  L.push('',B('حالت‌های پرتکرار'),...(fq.slice(0,6).map(x=>`• ${POL[x.s.pol][0]} · ${esc(x.s.t)} (${fa(x.n)} بار)`)||[]));
+  if(!fq.length)L.push('ثبت نشده');
+  L.push('',B('هشدارهای هوشمند'),...(al.length?al.map(a=>`• [${{d:'فوری',w:'توجه',g:'مثبت'}[a.lv]}] ${esc(a.t)} ← ${esc(a.adv)}`):['• مورد خاصی نیست.']));
+  L.push('',B('تکنیک‌های پیشنهادی سنجش'),...(rc.length?rc.map(t=>`• ${esc(t.n)} (${t.type}، ${t.time}): ${esc(t.how)}`):['• در حال حاضر پیشنهاد خاصی نیست.']));
+  const cb=calib(c.id),cl=Object.entries(cb).filter(([,x])=>x.n>=2);
+  if(cl.length)L.push('',B('کالیبراسیون خودارزیابی'),cl.map(([k,x])=>`${DOM[k][0]}: ${x.g>0?'+':''}${fa(x.g)}`).join(' / '))}
+ return L.join('\n')}
+
+/* ================= نمودارهای SVG ================= */
+const FF='Vazirmatn,Tahoma,sans-serif',BGC='#16213a';
+const svgW=(w,h,inner)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="100%" font-family="${FF}" style="direction:ltr"><rect width="${w}" height="${h}" rx="14" fill="${BGC}"/>${inner}</svg>`;
+const emptyCh=(m,w=640,h=160)=>svgW(w,h,`<text x="${w/2}" y="${h/2}" fill="#94a3b8" font-size="14" text-anchor="middle">${m}</text>`);
+function chRadar(labels,sets,{max=5,size=340}={}){
+ const n=labels.length,cx=size/2,cy=size/2-8,R=size/2-80,ang=i=>-Math.PI/2+i*2*Math.PI/n,P=(i,r)=>[cx+Math.cos(ang(i))*r,cy+Math.sin(ang(i))*r];
+ let g='';for(let k=1;k<=max;k++)g+=`<polygon points="${labels.map((_,i)=>P(i,R*k/max).join(',')).join(' ')}" fill="none" stroke="#334155" stroke-width="1"/>`;
+ labels.forEach((l,i)=>{const [x,y]=P(i,R),[tx,ty]=P(i,R+22);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#334155"/><text x="${tx}" y="${ty+4}" fill="#cbd5e1" font-size="11.5" text-anchor="${Math.abs(tx-cx)<8?'middle':tx>cx?'start':'end'}">${esc(l)}</text>`});
+ sets.forEach(s=>{const pts=s.vals.map((v,i)=>P(i,R*Math.max(0,Math.min(max,v))/max));g+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${s.color}" fill-opacity=".22" stroke="${s.color}" stroke-width="2.2"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="${s.color}"/>`).join('')});
+ const lg=sets.map((s,i)=>`<g transform="translate(${size-14-i*150},${size+10})"><circle r="5" fill="${s.color}"/><text x="-9" y="4" fill="#cbd5e1" font-size="11.5" text-anchor="end">${esc(s.name)}</text></g>`).join('');
+ return svgW(size,size+28,g+lg)}
+function chLines(series,{w=640,h=270,ymin=1,ymax=5,step=1,unit=''}={}){
+ const all=series.flatMap(s=>s.pts);if(!all.length)return emptyCh('برای رسم نمودار روند، دست‌کم یک جلسه با امتیاز حیطه‌ها لازم است.',w);
+ const L=18,Rr=44,T=36,Bm=34,iw=w-L-Rr,ih=h-T-Bm;let t0=Math.min(...all.map(p=>p.t)),t1=Math.max(...all.map(p=>p.t));if(t0==t1){t0-=3;t1+=3}
+ const X=t=>w-Rr-(t-t0)/(t1-t0)*iw,Y=v=>T+ih-(v-ymin)/(ymax-ymin)*ih;let g='';
+ for(let v=ymin;v<=ymax+1e-9;v+=step)g+=`<line x1="${L}" x2="${w-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a3a55"/><text x="${w-Rr+8}" y="${Y(v)+4}" fill="#94a3b8" font-size="11">${fa(v)}${unit}</text>`;
+ for(let i=0;i<=4;i++){const t=t0+(t1-t0)*i/4;g+=`<text x="${X(t)}" y="${h-12}" fill="#94a3b8" font-size="11" text-anchor="middle">${fdS(Math.round(t))}</text>`}
+ series.forEach(s=>{const p=s.pts.slice().sort((a,b)=>a.t-b.t);if(!p.length)return;g+=`<polyline fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" points="${p.map(q=>X(q.t)+','+Y(q.y)).join(' ')}"/>`+p.map(q=>`<circle cx="${X(q.t)}" cy="${Y(q.y)}" r="3.6" fill="${s.color}"><title>${fd(q.d)}: ${fa(q.y)}</title></circle>`).join('');
+  if(s.trend&&p.length>=3){const r=reg(p);if(r){const a=r.m*t0+r.b,b=r.m*t1+r.b;g+=`<line x1="${X(t0)}" y1="${Y(Math.max(ymin,Math.min(ymax,a)))}" x2="${X(t1)}" y2="${Y(Math.max(ymin,Math.min(ymax,b)))}" stroke="${s.color}" stroke-width="1.6" stroke-dasharray="6 5" opacity=".8"/>`}}});
+ const lg=series.map((s,i)=>`<g transform="translate(${w-Rr-i*118},18)"><circle r="5" fill="${s.color}"/><text x="-9" y="4" fill="#cbd5e1" font-size="11.5" text-anchor="end">${esc(s.name)}</text></g>`).join('');
+ return svgW(w,h,g+lg)}
+function chBars(items,{w=640,max,unit=''}={}){
+ if(!items.length)return emptyCh('داده‌ای برای نمایش نیست.',w);const rh=30,h=items.length*rh+20,mx=max||Math.max(...items.map(i=>i.v),1),lw=190;
+ return svgW(w,h,items.map((it,i)=>{const y=10+i*rh,bw=Math.max(2,(w-lw-70)*it.v/mx);return`<text x="${w-12}" y="${y+18}" fill="#e2e8f0" font-size="12.5" text-anchor="end">${esc(it.l)}</text><rect x="${w-lw-bw}" y="${y+4}" width="${bw}" height="18" rx="5" fill="${it.c||'#e8971f'}"/><text x="${w-lw-bw-8}" y="${y+18}" fill="#cbd5e1" font-size="12" text-anchor="end">${fa(it.v)}${unit}</text>`}).join(''))}
+function chCols(rows,{w=640,h=240}={}){
+ if(!rows.length)return emptyCh('هنوز حالتی ثبت نشده است.',w);const mx=Math.max(...rows.map(r=>Math.max(r.pos,r.neg)),1),mid=h/2,u=(h/2-46)/mx,bw=Math.min(34,(w-60)/rows.length-8);
+ let g=`<line x1="14" x2="${w-14}" y1="${mid}" y2="${mid}" stroke="#475569"/><text x="${w-14}" y="22" fill="#10b981" font-size="12" text-anchor="end">مطلوب ▲</text><text x="${w-14}" y="${h-10}" fill="#ef4444" font-size="12" text-anchor="end">▼ نامطلوب</text>`;
+ rows.forEach((r,i)=>{const x=w-30-i*((w-60)/rows.length)-bw/2;g+=`<rect x="${x-bw/2}" y="${mid-r.pos*u}" width="${bw}" height="${r.pos*u}" fill="#10b981" rx="3"/><rect x="${x-bw/2}" y="${mid}" width="${bw}" height="${r.neg*u}" fill="#ef4444" rx="3"/><text x="${x}" y="${h-26}" fill="#94a3b8" font-size="9.5" text-anchor="middle">${fdS(dayN(r.d))}</text>`});
+ return svgW(w,h,g)}
+const CH={};
+const chBox=(name,svg,title)=>{CH[name]=svg;return`<div class="chb"><div class="cht"><b>${title}</b><button class="b sm noprint" data-png="${name}">⬇ ذخیرهٔ تصویر</button></div><div class="ch">${svg}</div></div>`};
+function svgImg(svg,scale=2){return new Promise((res,rej)=>{const m=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),w=+m[1],h=+m[2],im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);res(c)};im.onerror=rej;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+const dlBlob=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+async function dlPng(name){try{const c=await svgImg(CH[name]);c.toBlob(b=>dlBlob(b,name+'.png'));toast('تصویر ذخیره شد.')}catch(e){toast('ساخت تصویر ممکن نشد.')}}
+function wrapT(x,text,maxW){const out=[];String(text).split('\n').forEach(p=>{let line='';p.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});out.push(line)});return out}
+async function cardPng(c,days){
+ const S=inDays(ss(c.id),days);if(!S.length){toast('جلسه‌ای در این بازه نیست.');return}
+ await document.fonts.ready;const W=1080,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0f172a');g.addColorStop(1,'#1e293b');x.fillStyle=g;x.fillRect(0,0,W,H);x.fillStyle='#e8971f';x.fillRect(0,0,W,12);
+ x.direction='rtl';x.textAlign='right';x.fillStyle='#e8971f';x.font='800 30px '+FF;x.fillText('مستر پلنر — کارت رشد یادگیری',W-60,80);
+ x.fillStyle='#f8fafc';x.font='800 56px '+FF;x.fillText(c.name,W-60,160);x.fillStyle='#94a3b8';x.font='400 26px '+FF;x.fillText(`${fa(S.length)} جلسه · ${fd(S[0].d)} تا ${fd(S[S.length-1].d)}`,W-60,210);
+ const cp=serComp(c.id),tr=trendOf(cp),ci=cp.length?avg(cp.slice(-3).map(p=>p.y))/5*100:null;
+ x.fillStyle='#e8971f';x.font='800 96px '+FF;x.textAlign='left';x.fillText(ci==null?'—':fa(ci)+'٪',60,175);x.fillStyle='#94a3b8';x.font='400 24px '+FF;x.fillText('شاخص کلی · روند '+tr.l,60,215);x.textAlign='right';
+ const da=DK.map(k=>domAvg(S,k)||0);try{const im=await svgImg(chRadar(DK.map(k=>DOM[k][0]),[{name:'میانگین',vals:da,color:'#e8971f'}],{size:420}),2);x.drawImage(im,(W-560)/2,250,560,560*im.height/im.width)}catch(e){}
+ let y=900;const sec=(t,items,col)=>{x.fillStyle=col;x.font='800 32px '+FF;x.textAlign='right';x.fillText(t,W-60,y);y+=18;x.fillStyle='#e2e8f0';x.font='400 26px '+FF;items.forEach(it=>{wrapT(x,it,W-140).forEach(l=>{y+=42;x.fillText(l,W-70,y)})});y+=50};
+ const fq=stFreq(S),pos=fq.filter(a=>a.s.pol=='+').slice(0,3).map(a=>'• '+a.s.t),neg=fq.filter(a=>a.s.pol=='-').slice(0,2).map(a=>'• '+a.s.t+': '+a.s.a.split('؛')[0].replace(/\.$/,'')),rc=rec(c.id,2,S);
+ sec('نقاط قوت',pos.length?pos:['• استمرار در تلاش و ثبت پیشرفت'],'#10b981');sec('گام‌های بعدی',[...neg,...rc.map(t=>'• '+t.n)].slice(0,4).length?[...neg,...rc.map(t=>'• '+t.n)].slice(0,4):['• چالش کمی دشوارتر انتخاب کنید'],'#f59e0b');
+ x.fillStyle='#64748b';x.font='400 22px '+FF;x.textAlign='center';x.fillText('بر پایهٔ مشاهدهٔ مستقیم معلم · ehssnrouhani.github.io/Mestrplanner',W/2,H-40);
+ cv.toBlob(b=>{dlBlob(b,'growth-card-'+c.name+'.png');toast('کارت ذخیره شد.')})}
+/* ================= وضعیت رابط ================= */
+const OPT={mood:['سرحال','خسته','مضطرب'],effort:['۱','۲','۳','۴','۵'],ai:['بدون کمک هوش مصنوعی','با کمک هوش مصنوعی','نامطمئن'],explain:['به زبان خودش توضیح داد','نیمه‌توضیح داد','نتوانست توضیح دهد'],motive:['بالا','متوسط','پایین'],viva:['فهمید','نیمه‌فهمید','تقلید کرد']};
+const FK=['mood','win','block','tries','dip','effort','gap','ai','explain','motive','vc','viva'];
+let tab='dash',F={dom:{},sr:{},st:[],imgs:[]},AS={fw:'bloom',r:{},note:'',imgs:[],d:''},days=30,kb='st',kbq='',kbd='',kbp='',pfd=['cog','aff','att','comp'],aud='parent',vtm=null,fimgT='F';
+const TABS=[['dash','داشبورد'],['st','دانش‌آموزان'],['se','ثبت جلسه'],['as','سنجش'],['rp','گزارش'],['kb','دانشنامه'],['tl','ابزارها']];
+const needStu=()=>'<div class="cd"><p class="hn">ابتدا در تب «دانش‌آموزان» یک دانش‌آموز را انتخاب کن.</p></div>';
+const chips=(k,cls=[])=>`<div class="chips">${OPT[k].map((o,i)=>`<button type="button" class="chip ${cls[i]||''} ${F[k]==o?'on':''}" data-k="${k}" data-v="${esc(o)}">${o}</button>`).join('')}</div>`;
+const rate=(attr,key,cur,n=5,from=1)=>`<div class="chips rt">${Array.from({length:n},(_,i)=>i+from).map(v=>`<button type="button" class="chip ${cur==v?'on':''}" ${attr}="${key}" data-v="${v}" title="${SC[v-1]||''}">${fa(v)}</button>`).join('')}</div>`;
+const thumbs=(arr,t)=>(arr||[]).length?`<div class="th2">${arr.map(id=>`<span class="tb"><img data-img="${id}" alt="" data-annot="${id}"><button class="x" data-rmimg="${id}" data-t="${t}" aria-label="حذف">×</button></span>`).join('')}</div>`:'';
+const pill=s=>`<span class="pl" style="--c:${POL[s.pol][1]}">${s.pol=='+'?'▲':s.pol=='-'?'▼':'●'} ${esc(s.t)}</span>`;
+function sum(e){const f=e.f||{},a=e.m=='p'?[f.mood,f.win&&'پیروزی: '+f.win,f.block&&'مانع: '+f.block]:[f.viva&&'Viva: '+f.viva+(f.vc?' ('+f.vc+')':''),f.gap&&'شکاف: '+f.gap];if(e.sj)a.unshift(e.sj+(e.tp?' / '+e.tp:''));return a.filter(Boolean).join(' · ')}
+
+/* ================= داشبورد ================= */
+function viewDash(){
+ if(!D.st.length)return`<div class="cd hero"><h2>به دفترچهٔ مشاهدات خوش آمدی</h2><p class="hn">ثبت ۳۰ ثانیه‌ای پایان هر جلسه، ۵۰ حالت آمادهٔ یادگیری، سنجش با بلوم و ده چارچوب دیگر، نمودار روند، تصویر و بازخورد خودکار برای دانش‌آموز، والدین و معلم. همهٔ داده‌ها فقط در همین مرورگر می‌ماند.</p><div class="row"><button class="b pr" data-a="demo">بارگذاری داده نمونه (برای دیدن قابلیت‌ها)</button><button class="b" data-tab="st">افزودن دانش‌آموز</button></div></div>`;
+ const wk=D.se.filter(e=>dayN(e.d)>=dayN(today())-7).length,al=D.st.map(s=>({s,a:alerts(s.id)})),dang=al.filter(x=>x.a.some(a=>a.lv=='d')).length;
+ const rad=chRadar(DK.map(k=>DOM[k][0]),[{name:'میانگین کلاس (۳ جلسهٔ اخیر)',vals:DK.map(k=>avg(D.st.map(s=>domAvg(ss(s.id).slice(-3),k)))||0),color:'#e8971f'}]);
+ const heat=`<div class="tw"><table class="ht"><tr><th>دانش‌آموز</th>${DK.map(k=>`<th>${DOM[k][0]}</th>`).join('')}<th>روند</th></tr>${D.st.map(s=>{const S=ss(s.id).slice(-3),tr=trendOf(serComp(s.id));return`<tr data-s="${s.id}" class="clk"><td><b>${esc(s.name)}</b></td>${DK.map(k=>{const v=domAvg(S,k);return`<td><span class="hc" style="background:${v?`hsla(${(v-1)/4*130},62%,36%,.95)`:'#243049'}">${v?fa(v):'—'}</span></td>`}).join('')}<td>${tr.a} ${tr.l}</td></tr>`}).join('')}</table></div>`;
+ const fl=al.flatMap(x=>x.a.map(a=>({n:x.s.name,...a}))).sort((a,b)=>'dwg'.indexOf(a.lv)-'dwg'.indexOf(b.lv)).slice(0,8);
+ const fq=stFreq(D.se).slice(0,8);
+ return`<div class="kp"><div><b>${fa(D.st.length)}</b>دانش‌آموز</div><div><b>${fa(D.se.length)}</b>جلسه</div><div><b>${fa(wk)}</b>جلسه این هفته</div><div class="${dang?'dg':''}"><b>${fa(dang)}</b>نیازمند توجه فوری</div></div>
+ <div class="cd"><h2>هشدارهای هوشمند</h2>${fl.length?fl.map(a=>`<div class="al ${a.lv}"><b>${esc(a.n)}</b> — ${esc(a.t)}<small>${esc(a.adv)}</small></div>`).join(''):'<p class="hn">فعلاً هشداری نیست.</p>'}</div>
+ <div class="cd"><h2>نقشهٔ حرارتی حیطه‌ها</h2><p class="hn">میانگین سه جلسهٔ اخیر هر دانش‌آموز (از ۵). روی ردیف بزن تا پروفایل باز شود.</p>${heat}</div>
+ <div class="g2">${chBox('class-radar',rad,'پروفایل کلاس')}${chBox('class-states',chBars(fq.map(x=>({l:x.s.t,v:x.n,c:POL[x.s.pol][1]}))),'حالت‌های پرتکرار کلاس')}</div>`}
+
+/* ================= دانش‌آموزان و پروفایل ================= */
+function viewSt(){
+ const s=D.st.map(x=>`<div class="st ${x.id==D.cur?'on':''}" data-s="${x.id}"><b>${esc(x.name)}</b><span class="tag ${x.mode=='p'?'p':''}">${x.mode=='p'?'ابتدایی':'متوسطه'}</span><span class="hn" style="margin:0">${fa(D.se.filter(e=>e.sid==x.id).length)} جلسه</span><button class="b dg" data-del="${x.id}" aria-label="حذف">✕</button></div>`).join('');
+ const c=stu();
+ return`<div class="cd"><h2>دانش‌آموز تازه</h2><p class="hn">نام‌ها فقط در همین مرورگر ذخیره می‌شوند و به هیچ سروری فرستاده نمی‌شوند.</p><input class="f" id="nm" placeholder="نام دانش‌آموز"><div class="row"><select class="f" id="md" style="flex:1;margin:0"><option value="p">حالت ابتدایی: رشد و رابطه</option><option value="s">حالت متوسطه: فهم تأییدشده</option></select><button class="b pr" data-a="add">افزودن</button></div></div>
+ <div class="cd"><h2>فهرست دانش‌آموزان</h2>${s||'<p class="hn">هنوز دانش‌آموزی اضافه نکرده‌ای.</p>'}</div>${c?pf(c):''}`}
+function pf(c){
+ const S=ss(c.id),n=S.length;
+ if(!n)return`<div class="cd"><h2>پروفایل «${esc(c.name)}»</h2><p class="hn">هنوز جلسه‌ای ثبت نشده است.</p><button class="b pr" data-tab="se">ثبت جلسه</button></div>`;
+ const cp=serComp(c.id),tr=trendOf(cp),ci=cp.length?avg(cp.slice(-3).map(p=>p.y))/5*100:null,al=alerts(c.id);
+ const rad=chRadar(DK.map(k=>DOM[k][0]),[{name:'میانگین کل',vals:DK.map(k=>domAvg(S,k)||0),color:'#94a3b8'},{name:'۳ جلسهٔ اخیر',vals:DK.map(k=>domAvg(S.slice(-3),k)||0),color:'#e8971f'}]);
+ const lines=chLines(pfd.map((k,i)=>({name:SERS[k][0],color:SERS[k][1],pts:serOf(c.id,k),trend:i==0})));
+ const cols=chCols(S.slice(-14).map(e=>{let p=0,q=0;(e.st||[]).forEach(i=>{const s=SB[i];if(s&&s.pol=='+')p++;if(s&&s.pol=='-')q++});return{d:e.d,pos:p,neg:q}}).reverse());
+ const fq=stFreq(S).slice(0,8),hp=S.map(e=>({t:dayN(e.d),y:hon(e),d:e.d})).filter(p=>p.y!=null);
+ const cb=calib(c.id),cbs=Object.entries(cb);
+ return`<div class="cd pfh"><div><h2>پروفایل «${esc(c.name)}»</h2><p class="hn" style="margin:0">${fa(n)} جلسه · از ${fd(S[0].d)} تا ${fd(S[n-1].d)}</p></div><div class="kp s"><div><b>${ci==null?'—':fa(ci)+'٪'}</b>شاخص کلی</div><div class="tr ${tr.k}"><b>${tr.a}</b>${tr.l}</div></div></div>
+ <div class="row noprint" style="margin-bottom:12px"><button class="b pr" data-tab="se">ثبت جلسه</button><button class="b" data-tab="as">سنجش</button><button class="b" data-tab="rp">گزارش و بازخورد</button><button class="b" data-a="card">🖼 کارت رشد (PNG)</button></div>
+ <div class="cd"><h2>هشدارها و پیشنهادهای هوشمند</h2>${al.length?al.map(a=>`<div class="al ${a.lv}">${esc(a.t)}<small>${esc(a.adv)}</small></div>`).join(''):'<p class="hn">هشداری نیست.</p>'}</div>
+ <div class="cd"><h2>روند پیشرفت</h2><p class="hn">خط‌چین، خط روند (رگرسیون) برای نخستین سری است. سری‌ها را انتخاب کن:</p><div class="chips">${Object.keys(SERS).map(k=>`<button class="chip ${pfd.includes(k)?'on':''}" data-pfd="${k}" style="${pfd.includes(k)?`background:${SERS[k][1]};border-color:${SERS[k][1]}`:''}">${SERS[k][0]}</button>`).join('')}</div>${chBox('trend-'+c.name,lines,'روند در زمان')}</div>
+ <div class="g2">${chBox('radar-'+c.name,rad,'پروفایل حیطه‌ها')}${chBox('polarity-'+c.name,cols,'حالت‌های مطلوب و نامطلوب در هر جلسه')}</div>
+ <div class="g2">${chBox('states-'+c.name,chBars(fq.map(x=>({l:x.s.t,v:x.n,c:POL[x.s.pol][1]}))),'پرتکرارترین حالت‌ها')}${hp.length?chBox('honesty-'+c.name,chLines([{name:'امتیاز صداقت یادگیری',color:'#10b981',pts:hp,trend:1}],{ymin:0,ymax:100,step:25,unit:'٪'}),'صداقت یادگیری (Viva + توضیح)'):''}</div>
+ ${cbs.length?`<div class="cd"><h2>کالیبراسیون خودارزیابی</h2><p class="hn">فاصلهٔ برآورد دانش‌آموز از ارزیابی معلم؛ مثبت یعنی بیش‌برآورد.</p><div class="tw"><table class="ht"><tr><th>حیطه</th><th>اختلاف</th><th>تفسیر</th></tr>${cbs.map(([k,x])=>`<tr><td>${DOM[k][0]}</td><td>${x.g>0?'+':''}${fa(x.g)}</td><td>${Math.abs(x.g)<.5?'کالیبره ✓':x.g>0?'بیش‌برآورد — تمرین پیش‌بینی و مقایسه':'کم‌برآورد — نشان‌دادن شواهد پیشرفت'}</td></tr>`).join('')}</table></div></div>`:''}
+ <div class="cd"><h2>سابقهٔ جلسه‌ها</h2>${S.slice().reverse().map(e=>`<div class="hi"><b>${fd(e.d)}</b><span>${esc(sum(e))}${(e.st||[]).length?`<div class="pls">${e.st.map(i=>SB[i]?pill(SB[i]):'').join('')}</div>`:''}${e.note?`<div class="hn">${esc(e.note)}</div>`:''}${thumbs(e.imgs,'')}</span><button class="b" data-es="${e.id}" aria-label="ویرایش">✎</button><button class="b dg" data-ds="${e.id}" aria-label="حذف">✕</button></div>`).join('')}</div>`}
+
+/* ================= ثبت جلسه ================= */
+function stList(){
+ const q=(F.sq||'').trim(),d=F.sd||'';
+ const L=STR.filter(s=>(!d||s.dom==d)&&(!q||(s.t+s.d+s.s).includes(q)));
+ return L.map(s=>`<button type="button" class="pl ${F.st.includes(s.id)?'on':''}" style="--c:${POL[s.pol][1]}" data-state="${s.id}" title="${esc(s.d)}">${s.pol=='+'?'▲':s.pol=='-'?'▼':'●'} ${esc(s.t)}</button>`).join('')||'<p class="hn">موردی یافت نشد.</p>'}
+function sug(){const o=[];DK.forEach(k=>{const v=F.dom[k];if(!v)return;if(v<=2)o.push(...STR.filter(s=>s.dom==k&&s.pol=='-').slice(0,2));else if(v>=4)o.push(...STR.filter(s=>s.dom==k&&s.pol=='+').slice(0,1))});return o.filter(s=>!F.st.includes(s.id)).slice(0,6)}
+function viewSe(){
+ const c=stu();if(!c)return needStu();
+ const inp=(k,ph,t='text')=>`<input class="f" data-f="${k}" type="${t}" value="${esc(F[k]||'')}" placeholder="${ph}">`,sg=sug();
+ let h=`<div class="cd"><h2>${F.eid?'ویرایش جلسهٔ':'جلسهٔ'} «${esc(c.name)}»</h2><p class="hn">ثبت ۳۰ ثانیه‌ای پایان جلسه</p><div class="row"><input class="f" type="date" data-f="date" value="${esc(F.date||today())}" style="flex:1"><input class="f" data-f="sj" placeholder="درس" value="${esc(F.sj||'')}" style="flex:1"><input class="f" data-f="tp" placeholder="مبحث" value="${esc(F.tp||'')}" style="flex:1.4"><input class="f" data-f="dur" type="number" placeholder="دقیقه" value="${esc(F.dur||'')}" style="width:90px"></div></div>
+ <div class="cd"><h2>ارزیابی حیطه‌ها (۱ تا ۵)</h2><p class="hn">نگاه معلم. برای هر حیطه فقط آنچه امروز دیدی. با این امتیازها نمودار روند ساخته می‌شود.</p>${DK.map(k=>`<div class="dr"><span style="color:${DOM[k][1]}">● ${DOM[k][0]}</span>${rate('data-dom',k,F.dom[k])}</div>`).join('')}
+ <details><summary>خودارزیابی دانش‌آموز (اختیاری، برای سنجش کالیبراسیون)</summary>${DK.map(k=>`<div class="dr"><span>${DOM[k][0]}</span>${rate('data-sr',k,F.sr[k])}</div>`).join('')}</details></div>
+ <div class="cd"><h2>حالت‌های یادگیری (۵۰ حالت آماده)</h2><p class="hn">▲ مطلوب · ▼ نامطلوب · ● نیازمند پایش. روی حالت بزن تا انتخاب شود؛ توضیح و بازخورد در پایین نشان داده می‌شود.</p>
+  ${sg.length?`<div class="sgb"><b>پیشنهاد هوشمند بر اساس امتیازها:</b><div class="pls">${sg.map(s=>`<button type="button" class="pl" style="--c:${POL[s.pol][1]}" data-state="${s.id}">+ ${esc(s.t)}</button>`).join('')}</div></div>`:''}
+  <input class="f" id="sq" placeholder="جستجوی حالت…" value="${esc(F.sq||'')}"><div class="chips"><button class="chip ${!F.sd?'on':''}" data-sd="">همه</button>${DK.map(k=>`<button class="chip ${F.sd==k?'on':''}" data-sd="${k}">${DOM[k][0]}</button>`).join('')}</div><div class="pls" id="stlist">${stList()}</div>
+  ${F.st.length?`<h4>انتخاب‌شده‌ها</h4>${F.st.map(i=>{const s=SB[i];return`<div class="sd" style="--c:${POL[s.pol][1]}"><b>${esc(s.t)}</b> <span class="tag">${DOM[s.dom][0]}</span><p>${esc(s.d)}</p><small><b>نشانه‌ها:</b> ${esc(s.s)}</small><small><b>بازخورد/اقدام:</b> ${esc(s.a)}</small></div>`}).join('')}`:''}</div>`;
+ if(c.mode=='p')h+=`<div class="cd"><h4>حال عاطفی</h4>${chips('mood',['g','','r'])}<h4>یک پیروزی کوچک</h4>${inp('win','مثلاً: بدون کمک، مسئلهٔ دوم را حل کرد')}<h4>یک مانع مشخص</h4>${inp('block','مثلاً: با کسرها دست‌پاچه می‌شود')}<h4>چند بار پیش از کمک خواستن خودش تلاش کرد؟</h4><div class="row"><button class="b" data-n="-1">−</button><b style="font-size:20px;min-width:30px;text-align:center">${fa(F.tries||0)}</b><button class="b" data-n="1">+</button></div><h4>افت تمرکز در چه دقیقه‌ای دیده شد؟ (اختیاری)</h4>${inp('dip','دقیقه، مثلاً ۲۰','number')}</div>`;
+ else h+=`<div class="cd"><h4>سیگنال تلاش (۱ کم تا ۵ زیاد)</h4>${chips('effort')}<h4>شکاف مفهومی امروز</h4>${inp('gap','کدام مفهوم هنوز جا نیفتاده؟')}<h4>لحظهٔ صداقت: آیا از هوش مصنوعی کمک گرفت؟</h4>${chips('ai')}<h4>آیا می‌تواند به زبان خودش توضیح دهد؟</h4>${chips('explain',['g','','r'])}<h4>وضعیت انگیزه</h4>${chips('motive')}<h4>آزمون شفاهی کوتاه (Viva)</h4><p class="hn">سه دقیقه، بدون کاغذ و بدون هوش مصنوعی: مفهوم را با صدای بلند توضیح بدهد یا مسئلهٔ تغییریافته را حل کند.</p><div class="row" style="margin-bottom:8px"><span class="vt" id="vt">۳:۰۰</span><button class="b" data-a="vt">⏱ شروع / توقف</button></div>${inp('vc','مفهومِ پرسیده‌شده')}${chips('viva',['g','','r'])}</div>`;
+ h+=`<div class="cd"><h2>یادداشت و تصویر</h2><textarea class="f" data-f="note" rows="3" placeholder="یادداشت آزاد (شاهد رفتاری، جملهٔ دانش‌آموز، …)">${esc(F.note||'')}</textarea><div class="row"><button class="b" data-addimg="F">📷 افزودن تصویر (دوربین/فایل)</button><span class="hn" style="margin:0">یا تصویر را با Ctrl+V بچسبان. روی تصویر بزن تا علامت‌گذاری کنی.</span></div>${thumbs(F.imgs,'F')}</div>
+ <div class="row"><button class="b pr w" data-a="save" style="flex:1">✓ ${F.eid?'به‌روزرسانی جلسه':'ذخیرهٔ جلسه'}</button>${F.eid?'<button class="b" data-a="cancel">انصراف</button>':''}</div>`;
+ return h}
+function toggleTimer(){if(vtm){clearInterval(vtm);vtm=null;return}let t=180;const e=$('#vt');vtm=setInterval(()=>{t--;e.textContent=fa(Math.floor(t/60))+':'+(t%60<10?'۰':'')+fa(t%60);if(t<=0){clearInterval(vtm);vtm=null;toast('زمان تمام شد.');navigator.vibrate&&navigator.vibrate(300)}},1000)}
+function saveSe(){
+ const c=stu(),f={};FK.forEach(k=>{if(F[k]!==undefined&&F[k]!==''&&!(k=='tries'&&!F[k]))f[k]=F[k]});
+ const dom=Object.fromEntries(Object.entries(F.dom).filter(([,v])=>v)),sr=Object.fromEntries(Object.entries(F.sr).filter(([,v])=>v));
+ if(!Object.keys(f).length&&!F.st.length&&!Object.keys(dom).length)return toast('دست‌کم یک امتیاز حیطه، یک حالت یا یکی از فیلدها را ثبت کن.');
+ const r={id:F.eid||uid(),sid:c.id,d:F.date||today(),m:c.mode,f,st:[...F.st],dom,sr,sj:F.sj||'',tp:F.tp||'',dur:F.dur||'',note:F.note||'',imgs:[...(F.imgs||[])]};
+ if(F.eid)D.se=D.se.map(e=>e.id==F.eid?r:e);else D.se.push(r);
+ F={dom:{},sr:{},st:[],imgs:[]};save();toast('جلسه ذخیره شد.');tab='st';render()}
+
+/* ================= سنجش ================= */
+const FWN={...Object.fromEntries(Object.entries(FW).map(([k,v])=>[k,v.n])),tri:'سه‌حیطه‌ای (بلوم + کراتول + سیمپسون)',rub:'رُبریک تحلیلی سفارشی'};
+function asBlock(fid){const L=FW[fid].L;return`<div class="cd"><h2>${FW[fid].n}</h2><p class="hn">${FW[fid].about}</p>${L.map((l,i)=>`<div class="lv"><div><b>${fa(i+1)}. ${esc(l.n)}</b><small>${esc(l.d)} · شاهد: ${esc(l.e)}</small></div>${rate('data-r',fid+':'+i,AS.r[fid+':'+i]||'',5,0)}</div>`).join('')}</div>`}
+function asResult(){
+ const parts=AS.fw=='tri'?TRI:AS.fw=='rub'?[]:[AS.fw];let h='',scs=[];
+ if(AS.fw=='rub'){const R=analyzeRub(AS.r,D.rub);scs.push(R.score);h+=`<div class="cd"><h2>تحلیل رُبریک</h2>${R.txt.map(t=>`<p>${esc(t)}</p>`).join('')}${chBox('rubric-bars',chBars(D.rub.map((c,i)=>({l:c,v:R.v[i],c:'#e8971f'})),{max:4}),'رتبهٔ هر معیار')}</div>`;return{h,sc:R.score}}
+ const res=parts.map(f=>analyze(f,AS.r));
+ res.forEach(R=>{scs.push(R.score);h+=`<div class="cd"><h2>تحلیل: ${R.F.n}</h2>${R.txt.map(t=>`<p>${esc(t)}</p>`).join('')}${R.obs?chBox('as-'+R.fid,chBars(R.F.L.map((l,i)=>({l:l.n,v:R.v[i],c:R.v[i]>=3?'#10b981':R.v[i]>=2?'#e8971f':'#ef4444'})),{max:4}),'رتبهٔ هر سطح (۰ تا ۴)'):''}</div>`});
+ if(AS.fw=='tri'&&scs.some(x=>x!=null)){h=`<div class="cd"><h2>پروفایل سه‌حیطه‌ای</h2>${chBox('tri-radar',chRadar(['شناختی','عاطفی','روانی‌حرکتی'],[{name:'امتیاز ٪ (۰ تا ۵)',vals:scs.map(s=>(s||0)/20),color:'#e8971f'}],{size:300}),'تعادل حیطه‌ها')}${triFb(res)}</div>`+h}
+ else if(parts.length==1&&res[0].F.L.length>=3&&res[0].obs)h=h.replace('</div>',`${chBox('as-radar',chRadar(res[0].F.L.map(l=>l.n),[{name:'رتبه (۰ تا ۴)',vals:res[0].v,color:'#e8971f'}],{max:4,size:340}),'نمای راداری')}</div>`);
+ const vs=scs.filter(x=>x!=null);return{h,sc:vs.length?avg(vs):null}}
+function triFb(res){const s=res.map(R=>R.score),o=[],nm=['شناختی','عاطفی','روانی‌حرکتی'];const v=s.map(x=>x==null?null:x);if(v.some(x=>x==null))return'<p class="hn">برای تحلیل تعادل، هر سه حیطه را رتبه‌بندی کن.</p>';
+ const mx=v.indexOf(Math.max(...v)),mn=v.indexOf(Math.min(...v));o.push(`قوی‌ترین حیطه: ${nm[mx]} (${fa(v[mx])}٪)، نیازمندترین به رشد: ${nm[mn]} (${fa(v[mn])}٪).`);
+ if(v[mx]-v[mn]>=25)o.push('فاصلهٔ حیطه‌ها زیاد است؛ رشد متوازن مهم است. برای حیطهٔ ضعیف‌تر، همان فعالیت گام بعدی را در جلسهٔ بعد اجرا کن.');else o.push('تعادل حیطه‌ها مطلوب است؛ سطح چالش هر سه را هم‌زمان کمی بالا ببر.');
+ return o.map(t=>`<p>${esc(t)}</p>`).join('')}
+function viewAs(){
+ const c=stu();if(!c)return needStu();
+ const body=AS.fw=='tri'?TRI.map(asBlock).join(''):AS.fw=='rub'?`<div class="cd"><h2>رُبریک سفارشی</h2><p class="hn">هر خط یک معیار. سطح‌ها: ${RUB_LV.map((x,i)=>fa(i+1)+' '+x).join(' · ')}</p><textarea class="f" data-rub rows="4">${esc(D.rub.join('\n'))}</textarea>${D.rub.map((cr,i)=>`<div class="lv"><div><b>${esc(cr)}</b></div>${rate('data-r','rub:'+i,AS.r['rub:'+i]||'',4,1)}</div>`).join('')}</div>`:asBlock(AS.fw);
+ const R=asResult(),H=D.as.filter(a=>a.sid==c.id).sort((a,b)=>a.d.localeCompare(b.d));
+ const hp=H.filter(a=>a.fw==AS.fw&&a.sc!=null).map(a=>({t:dayN(a.d),y:a.sc,d:a.d}));
+ return`<div class="cd"><h2>سنجش هوشمند «${esc(c.name)}»</h2><p class="hn">یک چارچوب را انتخاب کن، سطح‌ها را از ۰ (مشاهده نشد) تا ۴ (تسلط پایدار و قابل‌انتقال) رتبه بده؛ تحلیل و بازخورد همان لحظه ساخته می‌شود. ۱ گاه‌به‌گاه، ۲ در حال رشد، ۳ تسلط.</p><div class="chips">${Object.keys(FWN).map(k=>`<button class="chip ${AS.fw==k?'on':''}" data-fw="${k}">${FWN[k]}</button>`).join('')}</div></div>${body}${R.h}
+ <div class="cd"><h2>ثبت شاهد</h2><div class="row"><input class="f" type="date" data-an="d" value="${esc(AS.d||today())}" style="flex:1"></div><textarea class="f" data-an="note" rows="2" placeholder="یادداشت یا شاهد (مثلاً: «حل مسئلهٔ ۳ با دو روش»)">${esc(AS.note||'')}</textarea><div class="row"><button class="b" data-addimg="AS">📷 تصویر نمونه‌کار</button></div>${thumbs(AS.imgs,'AS')}<button class="b pr w" data-a="asave">✓ ذخیرهٔ سنجش در پوشهٔ دانش‌آموز</button></div>
+ ${hp.length?`<div class="cd"><h2>روند این چارچوب</h2>${chBox('as-trend',chLines([{name:FWN[AS.fw],color:'#e8971f',pts:hp,trend:1}],{ymin:0,ymax:100,step:25,unit:'٪'}),'روند امتیاز (٪)')}</div>`:''}
+ ${H.length?`<div class="cd"><h2>سابقهٔ سنجش‌ها</h2>${H.slice().reverse().map(a=>`<div class="hi"><b>${fd(a.d)}</b><span>${FWN[a.fw]}${a.sc!=null?` · ${fa(a.sc)}٪`:''}${a.note?`<div class="hn">${esc(a.note)}</div>`:''}${thumbs(a.imgs,'')}</span><button class="b dg" data-das="${a.id}" aria-label="حذف">✕</button></div>`).join('')}</div>`:''}`}
+
+/* ================= گزارش ================= */
+function v1body(c,S,P){
+ const L=[],f=S.map(e=>e.f||{}),pf2=P.map(e=>e.f||{});
+ if(c.mode=='p'){const mo=OPT.mood.map(v=>`${v}: ${fa(f.filter(x=>x.mood==v).length)} جلسه`).join(' / ');if(f.some(x=>x.mood))L.push('','<b>حال عاطفی</b>',mo);
+  const t=avg(f.map(x=>num(x.tries))),tb=avg(pf2.map(x=>num(x.tries)));if(t!=null)L.push('','<b>تلاش مستقل</b>',`${esc(c.name)} در این دوره به‌طور میانگین ${fa(t)} بار پیش از کمک خواستن تلاش کرد`+(tb!=null?` (دورهٔ قبل: ${fa(tb)}).`:'.'));
+  const w=uniq(f.map(x=>x.win).filter(Boolean)),k=uniq(f.map(x=>x.block).filter(Boolean)),dp=avg(f.map(x=>num(x.dip)));
+  if(w.length)L.push('','<b>پیروزی‌های کوچک</b>',...w.map(x=>'• '+esc(x)));if(k.length)L.push('','<b>موانعی که روی آن‌ها کار می‌کنیم</b>',...k.map(x=>'• '+esc(x)));if(dp)L.push('','<b>الگوی تمرکز</b>',`افت تمرکز معمولاً حدود دقیقهٔ ${fa(dp)} جلسه دیده می‌شود؛ زمان استراحت را بر همین اساس تنظیم می‌کنیم.`)}
+ else{const V=f.filter(x=>x.viva);if(V.length)L.push('','<b>آزمون شفاهی (Viva)</b>',`از ${fa(V.length)} آزمون شفاهی: `+OPT.viva.map(v=>`${v} ${fa(V.filter(x=>x.viva==v).length)}`).join('، '));
+  const sc=S.map(hon).filter(x=>x!=null);if(sc.length)L.push('',`<b>امتیاز صداقت یادگیری: ${fa(avg(sc))} از ۱۰۰</b>`,'این امتیاز از میانگین نتیجهٔ Viva و توانایی توضیح شفاهی همین بازه محاسبه شده است.');
+  const ef=avg(f.map(x=>num(x.effort))),eb=avg(pf2.map(x=>num(x.effort)));if(ef)L.push('','<b>تلاش</b>',`میانگین سیگنال تلاش ${fa(ef)} از ۵`+(eb?` (دورهٔ قبل: ${fa(eb)}).`:'.'));
+  const g=uniq(f.map(x=>x.gap).filter(Boolean));if(g.length)L.push('','<b>شکاف‌های مفهومی در دست رفع</b>',...g.map(x=>'• '+esc(x)));
+  const ai=f.filter(x=>x.ai=='با کمک هوش مصنوعی').length;if(ai)L.push('',`در ${fa(ai)} جلسه، دانش‌آموز از هوش مصنوعی کمک گرفته بود و فهمش با پرسش شفاهی سنجیده شد.`)}
+ return L}
+function repHtml(c){
+ const all=ss(c.id),S=inDays(all,days);if(!S.length)return null;
+ const P=days?all.filter(e=>dayN(e.d)<dayN(today())-days&&dayN(e.d)>=dayN(today())-2*days):[];
+ const fb=fbText(c,aud,days),extra=aud=='student'?[]:v1body(c,S,P);
+ return fb+(extra.length?'\n'+extra.join('\n'):'')+'\n\n— ثبت‌شده با مشاهدهٔ مستقیم معلم — مستر پلنر'}
+function viewRp(){
+ const c=stu();if(!c)return needStu();const r=repHtml(c);
+ const ch=(a,b,t)=>`<button class="chip ${a}" ${t}>${b}</button>`;
+ return`<div class="cd noprint"><h2>گزارش و بازخورد «${esc(c.name)}»</h2><p class="hn">بر پایهٔ سه پرسش بازخورد هتی: کجا می‌رویم؟ چطور پیش می‌رویم؟ گام بعد چیست؟</p><div class="chips" style="margin-top:8px">${[['parent','والدین'],['student','دانش‌آموز'],['teacher','معلم (تحلیلی)']].map(([k,t])=>ch(aud==k?'on':'',t,`data-aud="${k}"`)).join('')}</div><div class="chips">${[[7,'۷ روز اخیر'],[30,'۳۰ روز اخیر'],[0,'همهٔ جلسه‌ها']].map(([d,t])=>ch(days==d?'on':'',t,`data-d="${d}"`)).join('')}</div></div>`+
+ (r?`<div class="rep" id="rp">${r}</div><div class="row noprint" style="margin-top:12px"><button class="b pr" data-a="copy">📋 کپی برای ارسال (روبیکا/پیام‌رسان)</button><button class="b" onclick="print()">🖨 چاپ / PDF</button><button class="b" data-a="card">🖼 کارت رشد (PNG)</button></div>`:'<div class="cd"><p class="hn">در این بازه جلسه‌ای ثبت نشده است.</p></div>')}
+
+/* ================= دانشنامه ================= */
+function viewKb(){
+ const sub=[['st','۵۰ حالت یادگیری'],['fw','چارچوب‌های سنجش'],['te','تکنیک‌ها'],['sy','نظام‌های ارزشیابی']];let h=`<div class="chips">${sub.map(([k,t])=>`<button class="chip ${kb==k?'on':''}" data-kb="${k}">${t}</button>`).join('')}</div>`;
+ if(kb=='st'){const L=STR.filter(s=>(!kbd||s.dom==kbd)&&(!kbp||s.pol==kbp)&&(!kbq||(s.t+s.d+s.s+s.a).includes(kbq)));
+  h+=`<input class="f" id="kq" placeholder="جستجو در حالت‌ها…" value="${esc(kbq)}"><div class="chips"><button class="chip ${!kbd?'on':''}" data-kd="">همهٔ حیطه‌ها</button>${DK.map(k=>`<button class="chip ${kbd==k?'on':''}" data-kd="${k}">${DOM[k][0]}</button>`).join('')}</div><div class="chips">${[['','همه'],['+','مطلوب'],['-','نامطلوب'],['~','پایش']].map(([k,t])=>`<button class="chip ${kbp==k?'on':''}" data-kp="${k}">${t}</button>`).join('')}</div><p class="hn">${fa(L.length)} حالت</p>`+L.map(s=>`<details class="cd kd" style="border-right:4px solid ${POL[s.pol][1]}"><summary><b>${esc(s.t)}</b> <span class="tag">${DOM[s.dom][0]}</span> <span class="tag" style="color:${POL[s.pol][1]}">${POL[s.pol][0]}</span></summary><p>${esc(s.d)}</p><small><b>نشانه‌های قابل‌مشاهده:</b> ${esc(s.s)}</small><small><b>بازخورد و اقدام:</b> ${esc(s.a)}</small><small><b>تکنیک‌های مرتبط:</b> ${TECH.filter(t=>t.fits.includes(s.id)).map(t=>esc(t.n)).join('، ')||'—'}</small></details>`).join('')}
+ else if(kb=='fw')h+=Object.values(FW).map(F=>`<details class="cd kd"><summary><b>${F.n}</b> <span class="tag">${DOM[F.dom][0]}</span> ${F.hier?'<span class="tag p">ترتیبی</span>':''}</summary><p>${F.about}</p>${F.L.map((l,i)=>`<small><b>${fa(i+1)}. ${esc(l.n)}:</b> ${esc(l.d)} — شاهد: ${esc(l.e)} — گام بعد: ${esc(l.a)}</small>`).join('')}</details>`).join('')+`<div class="cd"><p>هر چارچوب در تب «سنجش» عملیاتی است؛ حالت «سه‌حیطه‌ای» بلوم، کراتول و سیمپسون را هم‌زمان می‌سنجد و رُبریک سفارشی معیارهای خودت را.</p></div>`;
+ else if(kb=='te')h+=TECH.map(t=>`<details class="cd kd"><summary><b>${esc(t.n)}</b> <span class="tag">${t.type}</span> <span class="tag">${t.time}</span></summary><p>${esc(t.how)}</p><small><b>مناسب برای:</b> ${t.fits.map(i=>SB[i]?esc(SB[i].t):'').filter(Boolean).join('، ')}</small></details>`).join('');
+ else h+=SYS.map(s=>`<details class="cd kd"><summary><b>${esc(s.n)}</b></summary><p>${esc(s.d)}</p><small><b>نمونه:</b> ${esc(s.u)}</small><small><b>نکته:</b> ${esc(s.c)}</small></details>`).join('');
+ return h}
+
+/* ================= ابزارها و داده نمونه ================= */
+function viewTl(){return`<div class="cd"><h2>پشتیبان‌گیری</h2><p class="hn">فایل پشتیبان شامل دانش‌آموزان، جلسه‌ها، سنجش‌ها و تصاویر است. داده‌ها فقط در همین مرورگر هستند؛ پاک‌کردن اطلاعات مرورگر آن‌ها را حذف می‌کند.</p><div class="row"><button class="b pr" data-a="exp">⬇ ذخیرهٔ پشتیبان (JSON)</button><button class="b" data-a="imp">⬆ بارگذاری فایل</button><button class="b" data-a="csv">📊 خروجی جدول (CSV)</button></div></div>
+ <div class="cd"><h2>داده نمونه</h2><p class="hn">سه دانش‌آموز با ۱۴ جلسه برای دیدن نمودارها، هشدارها و بازخوردها.</p><div class="row"><button class="b" data-a="demo">بارگذاری داده نمونه</button><button class="b dg" data-a="undemo">حذف داده نمونه</button></div></div>
+ <div class="cd"><h2>خطر</h2><button class="b dg" data-a="clear">پاک‌کردن همهٔ داده‌ها</button></div>`}
+function demo(){
+ if(D.st.some(s=>s.demo))return toast('داده نمونه قبلاً بارگذاری شده است.');
+ let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,cl=v=>Math.max(1,Math.min(5,Math.round(v)));
+ const P=[{n:'نمونه · سارا (رو به رشد)',m:'s',b:{cog:2.2,aff:2.4,psy:3,meta:2.1,soc:3.2,att:2.8},s:{cog:.14,aff:.1,psy:.06,meta:.15,soc:.05,att:.08},ai:0},
+  {n:'نمونه · آرش (نیازمند توجه)',m:'s',b:{cog:3.6,aff:3.4,psy:3.2,meta:2.8,soc:3,att:3.8},s:{cog:-.05,aff:-.16,psy:-.02,meta:-.12,soc:-.08,att:-.2},ai:1},
+  {n:'نمونه · مینا (ابتدایی)',m:'p',b:{cog:3.4,aff:3.8,psy:3.5,meta:3,soc:3.9,att:3.2},s:{cog:.04,aff:.02,psy:.03,meta:.05,soc:.0,att:.04},ai:0}];
+ P.forEach(p=>{const s={id:uid(),name:p.n,mode:p.m,demo:1};D.st.push(s);
+  for(let i=0;i<14;i++){const dom={},sr={},st=[];DK.forEach(k=>{const v=cl(p.b[k]+p.s[k]*i+(rnd()-.5)*1.1);dom[k]=v;sr[k]=cl(v+(p.ai?1.6:(rnd()-.5)*.8));
+    if(v<=2&&rnd()<.6){const c=STR.filter(x=>x.dom==k&&x.pol=='-');st.push(c[Math.floor(rnd()*c.length)].id)}else if(v>=4&&rnd()<.5){const c=STR.filter(x=>x.dom==k&&x.pol=='+');st.push(c[Math.floor(rnd()*c.length)].id)}});
+   const comp=avg(Object.values(dom)),f={};
+   if(p.m=='s'){f.effort=OPT.effort[cl(comp)-1];f.viva=comp>=3.5?'فهمید':comp>=2.6?'نیمه‌فهمید':'تقلید کرد';f.explain=comp>=3.5?OPT.explain[0]:comp>=2.6?OPT.explain[1]:OPT.explain[2];f.ai=p.ai&&rnd()<.5?OPT.ai[1]:OPT.ai[0];f.gap=comp<3?'مفهوم مول و جرم مولی':''}
+   else{f.mood=comp>=3.6?'سرحال':comp>=3?'خسته':'مضطرب';f.tries=String(Math.round(1+comp*.8));f.win=comp>=3.4?'مسئله را بدون کمک حل کرد':'';f.block=comp<3.4?'دست‌پاچگی با کسرها':'';f.dip=String(15+Math.round(rnd()*10))}
+   Object.keys(f).forEach(k=>f[k]===''&&delete f[k]);
+   D.se.push({id:uid(),sid:s.id,d:isoOf(dayN(today())-2-(13-i)*5),m:p.m,f,st:[...new Set(st)],dom,sr,sj:'ریاضی',tp:'',dur:'45',note:'',imgs:[]})}});
+ D.cur=D.st[0].id;save();toast('داده نمونه بارگذاری شد.');tab='dash';render()}
+async function exportAll(){const ids=uniq([...D.se.flatMap(e=>e.imgs||[]),...D.as.flatMap(a=>a.imgs||[])]),imgs={};for(const i of ids){const u=await IDB.get(i);if(u)imgs[i]=u}dlBlob(new Blob([JSON.stringify({...D,imgs})],{type:'application/json'}),'observation-log-'+today()+'.json');toast('پشتیبان ذخیره شد.')}
+function exportCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',H=['دانش‌آموز','تاریخ','درس','مبحث','مدت',...DK.map(k=>DOM[k][0]),...DK.map(k=>'خود-'+DOM[k][0]),'حالت‌ها','تلاش','Viva','توضیح','هوش مصنوعی','حال عاطفی','یادداشت'],rows=[H.map(q).join(',')];
+ D.st.forEach(s=>ss(s.id).forEach(e=>{const f=e.f||{};rows.push([s.name,e.d,e.sj,e.tp,e.dur,...DK.map(k=>e.dom&&e.dom[k]||''),...DK.map(k=>e.sr&&e.sr[k]||''),(e.st||[]).map(i=>SB[i]?SB[i].t:'').join('؛ '),f.effort,f.viva,f.explain,f.ai,f.mood,e.note].map(q).join(','))}));dlBlob(new Blob(['﻿'+rows.join('\n')],{type:'text/csv;charset=utf-8'}),'observation-log.csv')}
+
+/* ================= رندر و رویدادها ================= */
+function render(){
+ $('#tabs').innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" class="${tab==k?'on':''}">${t}</button>`).join('');
+ const V={dash:viewDash,st:viewSt,se:viewSe,as:viewAs,rp:viewRp,kb:viewKb,tl:viewTl};
+ $('#v').innerHTML=V[tab]();hydrate()}
+const imgOwner=t=>t=='F'?F:AS;
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;render();scrollTo(0,0)}};
+$('#v').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.f)F[d.f]=t.value;else if(d.an)AS[d.an]=t.value;else if('rub' in d){D.rub=t.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);save();clearTimeout(input.t);input.t=setTimeout(()=>{if(document.activeElement===t){const p=t.selectionStart;render();const n=$('[data-rub]');n.focus();n.setSelectionRange(p,p)}},700)}
+ else if(t.id=='sq'){F.sq=t.value;$('#stlist').innerHTML=stList()}else if(t.id=='kq'){kbq=t.value;const p=t.selectionStart;render();const n=$('#kq');n.focus();n.setSelectionRange(p,p)}});
+function input(){}
+$('#v').addEventListener('click',e=>{
+ const g=s=>e.target.closest(s);let t;
+ if(t=g('[data-del]')){e.stopPropagation();if(confirm('این دانش‌آموز و همهٔ جلسه‌ها و سنجش‌هایش حذف شود؟')){D.st=D.st.filter(x=>x.id!=t.dataset.del);D.se=D.se.filter(x=>x.sid!=t.dataset.del);D.as=D.as.filter(x=>x.sid!=t.dataset.del);if(D.cur==t.dataset.del)D.cur=null;save();render()}return}
+ if(t=g('[data-es]')){const r=D.se.find(x=>x.id==t.dataset.es);if(r){F={...r.f,eid:r.id,date:r.d,sj:r.sj,tp:r.tp,dur:r.dur,note:r.note,dom:{...r.dom},sr:{...r.sr},st:[...(r.st||[])],imgs:[...(r.imgs||[])]};tab='se';render();scrollTo(0,0)}return}
+ if(t=g('[data-ds]')){if(confirm('این جلسه حذف شود؟')){D.se=D.se.filter(x=>x.id!=t.dataset.ds);save();render()}return}
+ if(t=g('[data-das]')){if(confirm('این سنجش حذف شود؟')){D.as=D.as.filter(x=>x.id!=t.dataset.das);save();render()}return}
+ if(t=g('[data-rmimg]')){const o=imgOwner(t.dataset.t);o.imgs=(o.imgs||[]).filter(i=>i!=t.dataset.rmimg);IDB.del(t.dataset.rmimg);render();return}
+ if(t=g('[data-annot]')){openAnn(t.dataset.annot);return}
+ if(t=g('[data-addimg]')){fimgT=t.dataset.addimg;$('#fimg').click();return}
+ if(t=g('[data-png]')){dlPng(t.dataset.png);return}
+ if(t=g('[data-s]')){D.cur=t.dataset.s;save();if(tab=='dash')tab='st';F={dom:{},sr:{},st:[],imgs:[]};render();return}
+ if(t=g('[data-k]')){F[t.dataset.k]=F[t.dataset.k]==t.dataset.v?'':t.dataset.v;render();return}
+ if(t=g('[data-dom]')){F.dom[t.dataset.dom]=F.dom[t.dataset.dom]==t.dataset.v?0:+t.dataset.v;render();return}
+ if(t=g('[data-sr]')){F.sr[t.dataset.sr]=F.sr[t.dataset.sr]==t.dataset.v?0:+t.dataset.v;render();return}
+ if(t=g('[data-state]')){const i=t.dataset.state;F.st=F.st.includes(i)?F.st.filter(x=>x!=i):[...F.st,i];render();return}
+ if(t=g('[data-sd]')){F.sd=t.dataset.sd;render();return}
+ if(t=g('[data-r]')){const k=t.dataset.r;AS.r[k]=AS.r[k]==t.dataset.v?'':+t.dataset.v;render();return}
+ if(t=g('[data-fw]')){AS.fw=t.dataset.fw;render();return}
+ if(t=g('[data-n]')){F.tries=Math.max(0,(+F.tries||0)+ +t.dataset.n);render();return}
+ if(t=g('[data-d]')){days=+t.dataset.d;render();return}
+ if(t=g('[data-aud]')){aud=t.dataset.aud;render();return}
+ if(t=g('[data-pfd]')){const k=t.dataset.pfd;pfd=pfd.includes(k)?(pfd.length>1?pfd.filter(x=>x!=k):pfd):[...pfd,k];render();return}
+ if(t=g('[data-kb]')){kb=t.dataset.kb;render();return}
+ if(t=g('[data-kd]')){kbd=t.dataset.kd;render();return}
+ if(t=g('[data-kp]')){kbp=t.dataset.kp;render();return}
+ if(t=g('[data-tab]')){tab=t.dataset.tab;render();scrollTo(0,0);return}
+ if(t=g('[data-a]')){const a=t.dataset.a;
+  if(a=='add'){const n=$('#nm').value.trim();if(!n)return toast('نام را بنویس.');const s={id:uid(),name:n,mode:$('#md').value};D.st.push(s);D.cur=s.id;save();render();toast('افزوده شد. حالا از دکمهٔ «ثبت جلسه» شروع کن.')}
+  if(a=='save')saveSe();if(a=='cancel'){F={dom:{},sr:{},st:[],imgs:[]};render()}if(a=='vt')toggleTimer();
+  if(a=='asave'){const c=stu(),R=asResult();if(R.sc==null)return toast('دست‌کم یک سطح را رتبه بده.');D.as.push({id:uid(),sid:c.id,d:AS.d||today(),fw:AS.fw,r:{...AS.r},note:AS.note,imgs:[...AS.imgs],sc:R.sc});AS={fw:AS.fw,r:{},note:'',imgs:[],d:''};save();toast('سنجش ذخیره شد.');render()}
+  if(a=='copy')navigator.clipboard.writeText($('#rp').innerText).then(()=>toast('گزارش کپی شد.'),()=>toast('کپی نشد؛ متن را دستی انتخاب کن.'));
+  if(a=='card'){const c=stu();c&&cardPng(c,tab=='rp'?days:0)}
+  if(a=='exp')exportAll();if(a=='imp')$('#fi').click();if(a=='csv')exportCsv();if(a=='demo')demo();
+  if(a=='undemo'){const ids=D.st.filter(s=>s.demo).map(s=>s.id);D.st=D.st.filter(s=>!s.demo);D.se=D.se.filter(e=>!ids.includes(e.sid));D.as=D.as.filter(e=>!ids.includes(e.sid));if(ids.includes(D.cur))D.cur=null;save();render();toast('داده نمونه حذف شد.')}
+  if(a=='clear'&&confirm('همهٔ داده‌ها برای همیشه پاک شود؟ (پیشنهاد: ابتدا پشتیبان بگیر)')){D={...D,st:[],se:[],as:[],cur:null};save();render()}}});
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=async()=>{try{const o=JSON.parse(r.result);if(!o.st||!o.se)throw 0;const im=o.imgs||{};delete o.imgs;for(const k in im)await IDB.put(k,im[k]);D={...D,...o,as:o.as||[]};save();render();toast('بارگذاری شد.')}catch(x){toast('فایل معتبر نیست.')}};r.readAsText(f);e.target.value=''};
+$('#fimg').onchange=e=>{addImgs([...e.target.files],imgOwner(fimgT));e.target.value=''};
+document.addEventListener('paste',e=>{if(tab!='se'&&tab!='as')return;const fs=[...(e.clipboardData?.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();addImgs(fs,tab=='se'?F:AS)}});
+
+/* ----- علامت‌گذاری روی تصویر ----- */
+const ann={id:null,ctx:null,hist:[],col:'#ef4444',on:false};
+async function openAnn(id){const u=await IDB.get(id);if(!u)return toast('تصویر در این مرورگر موجود نیست.');const im=new Image();im.onload=()=>{const c=$('#ac');c.width=im.width;c.height=im.height;ann.ctx=c.getContext('2d');ann.ctx.drawImage(im,0,0);ann.hist=[];ann.id=id;$('#ann').classList.add('on')};im.src=u}
+const acPos=e=>{const c=$('#ac'),r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+$('#ac').addEventListener('pointerdown',e=>{if(!ann.ctx)return;e.target.setPointerCapture(e.pointerId);ann.hist.push(ann.ctx.getImageData(0,0,$('#ac').width,$('#ac').height));if(ann.hist.length>15)ann.hist.shift();ann.on=true;const[x,y]=acPos(e);ann.ctx.strokeStyle=ann.col;ann.ctx.lineWidth=Math.max(3,$('#ac').width/180);ann.ctx.lineCap='round';ann.ctx.beginPath();ann.ctx.moveTo(x,y)});
+$('#ac').addEventListener('pointermove',e=>{if(!ann.on)return;const[x,y]=acPos(e);ann.ctx.lineTo(x,y);ann.ctx.stroke()});
+['pointerup','pointercancel'].forEach(ev=>$('#ac').addEventListener(ev,()=>{ann.on=false}));
+$('#ann').addEventListener('click',async e=>{const b=e.target.closest('[data-ac],[data-aa]');if(!b)return;if(b.dataset.ac){ann.col=b.dataset.ac;$$('[data-ac]').forEach(x=>x.classList.toggle('on',x==b))}
+ const a=b.dataset.aa;if(a=='undo'&&ann.hist.length)ann.ctx.putImageData(ann.hist.pop(),0,0);
+ if(a=='close')$('#ann').classList.remove('on');
+ if(a=='save'){await IDB.put(ann.id,$('#ac').toDataURL('image/jpeg',.85));$('#ann').classList.remove('on');hydrate();toast('علامت‌گذاری ذخیره شد.')}
+ if(a=='png')$('#ac').toBlob(x=>dlBlob(x,'annotated.png'))});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#ann').classList.remove('on')});
+render();
+</script>
+</body>
+</html>
