@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>شبکهٔ معلمان انسانی | دایرکتوری، رتبه‌بندی و بانک درسنامه | مستر پلنر</title>
+<meta name="description" content="شبکهٔ معلمان انسانی مستر پلنر: پروفایل و سوابق معلم، ویدئوی معرفی آپارات، رتبه‌بندی بر پایهٔ پنج مؤلفه، بانک درسنامه و ارتباط مستقیم از روبیکا، بله و تلگرام." />
+<link rel="canonical" href="https://ehssnrouhani.github.io/Mestrplanner/teacher-network.html" />
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0f172a;--p:#1e293b;--bd:#334155;--tx:#f8fafc;--mu:#94a3b8;--ac:#e8971f;--gr:#10b981}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9}
+button,input,textarea,select{font-family:inherit;font-size:14.5px;color:var(--tx)}
+a{color:var(--ac)}
+.top{position:sticky;top:0;z-index:10;background:var(--p);border-bottom:1px solid var(--bd)}
+.th{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1000px;margin:0 auto}
+.th a{color:var(--ac);text-decoration:none;font-weight:700;font-size:13px;white-space:nowrap}
+.th h1{font-size:16px;margin:0;font-weight:800;flex:1}
+.tabs{display:flex;max-width:1000px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1 0 auto;padding:11px 14px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mu);font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ac);border-color:var(--ac)}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 80px}
+.cd{background:var(--p);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px;min-width:0}
+h2{font-size:17px;margin:0 0 4px}h3{margin:0 0 4px;font-size:16px}h4{margin:14px 0 6px;font-size:13.5px;color:#fbbf24}
+.hn{font-size:13px;color:var(--mu);margin:0 0 10px}
+.f{width:100%;background:#0f172a;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{border:1.5px solid var(--bd);background:#0f172a;border-radius:999px;padding:5px 14px;cursor:pointer;font-weight:600}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}.chip.g.on{background:var(--gr);border-color:var(--gr)}
+.b{background:#0f172a;border:1px solid var(--bd);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700;text-decoration:none;color:var(--tx);display:inline-block;text-align:center}
+.b:hover{border-color:var(--ac)}.b.pr{background:var(--ac);border-color:var(--ac);color:#fff}.b.dg{color:#f87171}.b.sm{padding:2px 10px;font-size:12.5px}.b.w{width:100%;margin-top:6px;display:block}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}.grid>.cd{margin:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 10px;background:rgba(59,130,246,.2);color:#93c5fd;display:inline-block;line-height:1.7}
+.tag.p{background:rgba(16,185,129,.2);color:#6ee7b7}.tag.a{background:rgba(232,151,31,.2);color:#fbbf24}.tag.w{background:rgba(148,163,184,.2);color:#cbd5e1}
+#toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:#0b1120;border:1px solid var(--ac);border-radius:999px;padding:9px 18px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;max-width:92vw;text-align:center}#toast.on{opacity:1}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.st{display:flex;align-items:center;gap:10px;background:#0f172a;border:1.5px solid var(--bd);border-radius:12px;padding:8px 14px;margin-bottom:8px}.st b{flex:1}
+.bar{height:10px;background:#0f172a;border-radius:6px;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:var(--gr);transition:width .3s}
+.pln{border-top:4px solid var(--bd)}.pln.hot{border-top-color:var(--ac)}.pln ul{padding-right:20px;margin:8px 0 12px;font-size:13.5px;color:#cbd5e1}.pr2{font-size:20px;font-weight:800;color:#fbbf24}
+.msg{background:#0f172a;border:1px dashed var(--bd);border-radius:12px;padding:10px 14px;white-space:pre-wrap;font-size:13.5px;margin:8px 0;color:#cbd5e1}
+.stars{--p:0%;display:inline-block;font-size:17px;letter-spacing:1px;line-height:1.3;direction:ltr;background:linear-gradient(90deg,#fbbf24 var(--p),#475569 var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.sb{background:none;border:0;font-size:26px;cursor:pointer;color:#475569;padding:0 2px;line-height:1}.sb.on{color:#fbbf24}
+.av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#e8971f,#b45309);display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;flex:none}
+.tier{display:inline-block;border:1.5px solid var(--c);color:var(--c);border-radius:999px;padding:0 12px;font-weight:800;font-size:12.5px}
+.big{font-size:44px;font-weight:800;line-height:1.1;color:#fff}
+.hr{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu)}.hr .tr{flex:1;height:8px;background:#0f172a;border-radius:6px;overflow:hidden}.hr .tr i{display:block;height:100%;background:#fbbf24}
+.cmpb{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}.cmpb span{width:150px;flex:none}.cmpb .tr{flex:1;height:8px;background:#0f172a;border-radius:6px;overflow:hidden}.cmpb .tr i{display:block;height:100%;background:var(--gr)}.cmpb b{width:34px;text-align:left}
+.tlh{border-right:2px solid var(--bd);padding:0 14px 8px 0;margin-right:6px;position:relative}.tlh::before{content:'';position:absolute;right:-6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--ac)}.tlh small{color:var(--mu)}
+.vwrap{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.vwrap iframe,.vwrap video{width:100%;height:100%;border:0}
+.vp{position:absolute;inset:0;border:0;cursor:pointer;background:linear-gradient(135deg,#0f172a,#1e3a5f) center/cover;color:#fff;width:100%}.vp span{display:grid;place-items:center;width:64px;height:64px;margin:auto;border-radius:50%;background:rgba(232,151,31,.92);font-size:26px}
+.rv{border-top:1px solid var(--bd);padding:10px 0;font-size:13.5px}.rv small{color:var(--mu)}
+.sbr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0}.sbr span.n{width:150px;font-size:13px}
+.res{display:flex;gap:8px;align-items:flex-start;border-top:1px solid #243049;padding:8px 0}.res>div{flex:1;min-width:0}.res pre{white-space:pre-wrap;background:#0f172a;border-radius:10px;padding:10px;font-family:inherit;font-size:13.5px;margin:6px 0}
+.ct a{margin-left:6px}
+.tw{overflow-x:auto}table.ct2{border-collapse:collapse;width:100%;font-size:13px}.ct2 th,.ct2 td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:center}.ct2 td:first-child,.ct2 th:first-child{text-align:right;color:var(--mu)}
+.note{background:rgba(232,151,31,.1);border:1px solid rgba(232,151,31,.4);border-radius:12px;padding:8px 12px;font-size:12.5px;color:#fcd9a0;margin-bottom:12px}
+details summary{cursor:pointer}
+@media(max-width:700px){.g2{grid-template-columns:1fr}.cmpb span,.sbr span.n{width:110px}}
+@media print{body{background:#fff;color:#000}.top,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="th"><a href="index.html">→ مستر پلنر</a><h1>شبکهٔ معلمان انسانی</h1></div>
+  <div class="tabs" id="tabs"></div>
+</div>
+<main id="v"></main>
+<div id="toast" role="status"></div>
+<input type="file" id="fi" accept=".json" hidden />
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],RB='https://rubika.ir/Alfanet2828';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=n=>n==null||n===''||isNaN(n)?'—':Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1});
+const safeUrl=u=>{try{const x=new URL(String(u||'').trim());return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const avg=a=>{a=a.filter(x=>x!=null&&!isNaN(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const uniq=a=>[...new Set(a)];
+const fdate=d=>{try{return new Date(d).toLocaleDateString('fa-IR')}catch(e){return ''}};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3200)}
+function send(m,url){try{navigator.clipboard.writeText(m).catch(()=>{})}catch(e){}toast('متن کپی شد؛ در پیام‌رسان فقط ارسال (Paste) کن.');open(url||RB,'_blank','noopener')}
+const copy=(t,m)=>{try{navigator.clipboard.writeText(t).then(()=>toast(m||'کپی شد'),()=>toast('کپی نشد'))}catch(e){toast('کپی نشد')}};
+const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+
+/* ===== این بخش را خودت ویرایش کن ===== */
+const PLANS=[
+ {n:'شروع رایگان',p:'رایگان',f:['دفترچهٔ مشاهدات تا ۳ دانش‌آموز','گزارش والدین ساده','چند کارت اقدام نمونه']},
+ {n:'معلم حرفه‌ای',p:'۰۰۰٬۰۰۰ تومان در ماه',hot:1,f:['دانش‌آموز و گزارش نامحدود','کتابخانهٔ کامل کارت‌های اقدام','Viva و امتیاز صداقت یادگیری','قالب گزارش با نام و لوگوی تو']},
+ {n:'مدرسه و مرکز',p:'توافقی',f:['چند معلم زیر یک حساب','گزارش یکپارچه برای مدیر','همکاری سازمانی (B2B)'],link:'schools.html'}
+];
+// پروفایل‌های زیر نمونه‌اند و فقط تا زمانی که فایل teachers.json منتشر نشده نمایش داده می‌شوند.
+const SAMPLES=[
+ {id:'s1',n:'معلم نمونهٔ ۱',st:'بازی‌محور',lv:'ابتدایی',c:'اصفهان',b:'آموزش ریاضی با اشیا و بازی فیزیکی، بدون صفحه‌نمایش.',subj:['ریاضی'],mode:['حضوری'],exp:6,hist:[{y:'۱۴۰۰',t:'شروع تدریس خصوصی ریاضی ابتدایی',p:'اصفهان'}],video:'',contact:{},res:[],rev:[],sample:1},
+ {id:'s2',n:'معلم نمونهٔ ۲',st:'آرام',lv:'ابتدایی',c:'تهران',b:'همراهی کودکان مضطرب با تمرکز بر امنیت عاطفی.',subj:['علوم','فارسی'],mode:['حضوری','آنلاین'],exp:4,hist:[],video:'',contact:{},res:[],rev:[],sample:1},
+ {id:'s3',n:'معلم نمونهٔ ۳',st:'ساختارمند',lv:'متوسطه',c:'مشهد',b:'آمادگی آزمون با Viva هفتگی و تحلیل خطا.',subj:['فیزیک','ریاضی'],mode:['آنلاین'],exp:9,hist:[],video:'',contact:{},res:[],rev:[],sample:1}
+];
+const STYLES=['بازی‌محور','آرام','ساختارمند','پرانرژی','پروژه‌محور'],LEVELS=['ابتدایی','متوسطه','هر دو'],MODES=['حضوری','آنلاین'];
+/* ===================================== */
+const COMP=[['comm','ارتباط مؤثر','گوش‌دادن، پاسخ‌گویی و ارتباط با دانش‌آموز و والدین'],['expr','بیان عالی','روشنی، سادگی و جذابیت توضیح'],['know','دانش غنی','تسلط علمی و به‌روز بودن'],['pers','هنر قانع‌کنندگی','ایجاد انگیزه و متقاعد کردن به یادگیری'],['order','نظم در برگزاری کلاس‌ها','وقت‌شناسی، برنامه‌ریزی و پیوستگی جلسه‌ها']];
+const WHO=['والدین','دانش‌آموز','همکار','شاگرد قدیمی'];
+
+/* ===== تشخیص هوشمند لینک ویدئو (آپارات، یوتیوب، فایل) ===== */
+function parseVideo(raw){
+ let s=String(raw||'').trim();if(!s)return{ok:false};const fr=/<iframe[^>]+src=["']([^"']+)["']/i.exec(s);if(fr)s=fr[1];s=s.replace(/^["'\s]+|["'\s]+$/g,'');
+ let m;if((m=/^(?:ap|aparat)[:\s]+([A-Za-z0-9]{4,14})$/i.exec(s)))s='https://www.aparat.com/v/'+m[1];
+ if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)){if(/^\/\//.test(s))s='https:'+s;else if(/^(www\.)?[\w-]+(\.[\w-]+)+\//.test(s))s='https://'+s}
+ let u;try{u=new URL(s)}catch(e){return{ok:false}}if(!/^https?:$/.test(u.protocol))return{ok:false};
+ const h=u.hostname.replace(/^(www|m)\./,'').toLowerCase(),p=u.pathname,q=u.searchParams;
+ if(/(^|\.)aparat\.(com|cam)$/.test(h)){let id='';if((m=/\/v\/([A-Za-z0-9]+)\/?$/.exec(p)))id=m[1];else if((m=/\/videohash\/([A-Za-z0-9]+)(?:\/|$)/.exec(p)))id=m[1];else if((m=/\/embed\/([A-Za-z0-9]+)\/?$/.exec(p)))id=m[1];
+  if(id)return{ok:true,pl:'آپارات',id,embed:'https://www.aparat.com/video/video/embed/videohash/'+id+'/vt/frame',watch:'https://www.aparat.com/v/'+id,thumb:''}}
+ if(/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be)$/.test(h)){let id='';if(h=='youtu.be')id=p.split('/')[1]||'';else if(p=='/watch')id=q.get('v')||'';else if((m=/^\/(?:embed|shorts|live)\/([\w-]{11})(?:\/|$)/.exec(p)))id=m[1];
+  if(/^[\w-]{11}$/.test(id))return{ok:true,pl:'یوتیوب',id,embed:'https://www.youtube-nocookie.com/embed/'+id+'?rel=0&modestbranding=1&playsinline=1&autoplay=1',watch:'https://www.youtube.com/watch?v='+id,thumb:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'}}
+ if(/\.(mp4|webm|ogg)(\?|$)/i.test(p))return{ok:true,pl:'فایل',id:p.split('/').pop(),embed:u.href,watch:u.href,thumb:'',file:1};
+ return{ok:false};
+}
+const vidBox=(v,title)=>{const i=parseVideo(v);if(!i.ok)return'';return`<div class="vwrap"><button class="vp" data-play="${esc(i.embed)}" data-file="${i.file?1:''}" aria-label="پخش: ${esc(title)}" ${i.thumb?`style="background-image:url('${esc(i.thumb)}')"`:''}><span>▶</span></button></div><div class="row" style="margin-top:6px"><a class="b sm" target="_blank" rel="noopener noreferrer" href="${esc(i.watch)}">باز کردن در ${i.pl}</a></div>`};
+
+/* ===== راه‌های ارتباط ===== */
+const CH={rubika:['روبیکا','https://rubika.ir/'],bale:['بله','https://ble.ir/'],telegram:['تلگرام','https://t.me/']};
+function handle(raw){let s=String(raw||'').trim().replace(/^https?:\/\/(www\.)?(rubika\.ir|ble\.ir|t\.me|telegram\.me)\//i,'').replace(/^@/,'').split(/[?#/]/)[0];return /^[A-Za-z0-9_.]{3,40}$/.test(s)?s:''}
+const contactLinks=t=>Object.keys(CH).map(k=>{const h=handle((t.contact||{})[k]);return h?{k,n:CH[k][0],h,url:CH[k][1]+h}:null}).filter(Boolean);
+
+/* ===== پاک‌سازی ورودی بیرونی ===== */
+const S=(x,n=200)=>String(x??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').trim().slice(0,n);
+function cleanRev(r){if(!r||!Array.isArray(r.r)||r.r.length!=5)return null;const v=r.r.map(x=>Math.round(+x));if(v.some(x=>!(x>=1&&x<=5)))return null;return{id:S(r.id||uid(),30),r:v,who:WHO.includes(r.who)?r.who:'',x:S(r.x,600),d:S(r.d,12)}}
+function cleanT(o){if(!o||typeof o!='object'||!S(o.n))return null;
+ return{id:S(o.id||'t_'+uid(),40).replace(/[^\w-]/g,'_'),n:S(o.n,60),st:S(o.st,30),lv:S(o.lv,20),c:S(o.c,40),b:S(o.b,600),subj:(Array.isArray(o.subj)?o.subj:[]).map(x=>S(x,30)).filter(Boolean).slice(0,8),mode:(Array.isArray(o.mode)?o.mode:[]).filter(x=>MODES.includes(x)),exp:Math.max(0,Math.min(60,+o.exp||0)),
+  hist:(Array.isArray(o.hist)?o.hist:[]).slice(0,20).map(h=>({y:S(h.y,12),t:S(h.t,120),p:S(h.p,60)})).filter(h=>h.t),video:S(o.video,300),contact:{rubika:S((o.contact||{}).rubika,60),bale:S((o.contact||{}).bale,60),telegram:S((o.contact||{}).telegram,60)},
+  res:(Array.isArray(o.res)?o.res:[]).slice(0,60).map(r=>({id:S(r.id||uid(),30),t:S(r.t,120),k:r.k=='text'?'text':'link',u:S(r.u,400),x:S(r.x,8000),s:S(r.s,30),g:S(r.g,30)})).filter(r=>r.t&&(r.k=='text'?r.x:safeUrl(r.u))),
+  rev:(Array.isArray(o.rev)?o.rev:[]).slice(0,500).map(cleanRev).filter(Boolean),verified:o.verified?1:0,sample:o.sample?1:0}}
+
+/* ===== وضعیت ===== */
+const KL='mp_net_v2',KEY='mp_net_v1';
+let L={mine:[],votes:{},favs:[],cmp:[],adm:{rev:[],teachers:[]}},T=[],PUB=[],pubLoaded=false;
+try{const o=JSON.parse(localStorage.getItem(KL)||'null');if(o){L={...L,...o};L.adm=L.adm||{rev:[],teachers:[]};L.adm.rev=L.adm.rev||[];L.adm.teachers=L.adm.teachers||[]}}catch(e){}
+try{T=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const saveL=()=>{try{localStorage.setItem(KL,JSON.stringify(L))}catch(e){toast('ذخیره‌سازی مرورگر پر یا بسته است.')}},saveT=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}};
+function teachers(){const base=PUB.length?PUB:SAMPLES,mine=L.mine.map(cleanT).filter(Boolean).map(m=>({...m,local:1})),adm=L.adm.teachers.map(cleanT).filter(Boolean).filter(a=>!base.some(b=>b.id==a.id)&&!mine.some(b=>b.id==a.id));
+ return[...base,...adm,...mine].map(t=>({...t,rev:[...(t.rev||[]),...L.adm.rev.filter(r=>r.t==t.id).map(cleanRev).filter(Boolean)]}))}
+const reviews=t=>{const a=(t.rev||[]).map(r=>({...r,ver:1}));const v=L.votes[t.id];if(v&&!t.local)a.push({id:'me',r:v.r,who:v.who,x:v.x,d:v.d,me:1});return a};
+const MP=5,CP=3.5;
+function agg(t){const R=reviews(t),n=R.length,comp=COMP.map((_,i)=>avg(R.map(r=>r.r[i]))),all=n?avg(R.map(r=>avg(r.r))):null,hist=[0,0,0,0,0,0];R.forEach(r=>hist[Math.round(avg(r.r))]++);
+ const bay=n?(n*all+MP*CP)/(n+MP):null;return{R,n,comp,all,hist,bay,tier:tier(bay,n)}}
+function tier(b,n){if(n<5)return{k:'new',n:'جدید',c:'#94a3b8',d:'هنوز رأی کافی (حداقل ۵) ندارد'};
+ if(b>=4.6&&n>=20)return{k:'dia',n:'الماسی',c:'#67e8f9',d:'امتیاز وزنی ≥ ۴٫۶ با دست‌کم ۲۰ رأی'};if(b>=4.3&&n>=10)return{k:'gold',n:'طلایی',c:'#fbbf24',d:'امتیاز وزنی ≥ ۴٫۳ با دست‌کم ۱۰ رأی'};
+ if(b>=3.8)return{k:'silver',n:'نقره‌ای',c:'#cbd5e1',d:'امتیاز وزنی ≥ ۳٫۸'};if(b>=3)return{k:'bronze',n:'برنزی',c:'#d28a4b',d:'امتیاز وزنی ≥ ۳٫۰'};return{k:'low',n:'در حال بهبود',c:'#f87171',d:'امتیاز وزنی کمتر از ۳٫۰'}}
+const stars=v=>`<span class="stars" style="--p:${v==null?0:Math.max(0,Math.min(100,v/5*100))}%" role="img" aria-label="${v==null?'بدون رأی':fa(v)+' از ۵'}">★★★★★</span>`;
+const tierB=a=>`<span class="tier" style="--c:${a.tier.c}" title="${esc(a.tier.d)}">${a.tier.n}</span>`;
+function radar(vals,size=300){const n=5,cx=size/2,cy=size/2,R=size/2-66,P=(i,r)=>[cx+Math.cos(-Math.PI/2+i*2*Math.PI/n)*r,cy+Math.sin(-Math.PI/2+i*2*Math.PI/n)*r];let g='';
+ for(let k=1;k<=5;k++)g+=`<polygon points="${COMP.map((_,i)=>P(i,R*k/5).join(',')).join(' ')}" fill="none" stroke="#334155"/>`;
+ COMP.forEach((c,i)=>{const[x,y]=P(i,R),[tx,ty]=P(i,R+18);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#334155"/><text x="${tx}" y="${ty+4}" fill="#cbd5e1" font-size="11.5" text-anchor="${Math.abs(tx-cx)<8?'middle':tx>cx?'start':'end'}">${['ارتباط','بیان','دانش','قانع‌سازی','نظم'][i]}</text>`});
+ const pts=vals.map((v,i)=>P(i,R*(v||0)/5));g+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="#e8971f" fill-opacity=".25" stroke="#e8971f" stroke-width="2.2"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="#e8971f"/>`).join('');
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="100%" style="direction:ltr;max-width:340px;display:block;margin:auto" font-family="Vazirmatn,Tahoma,sans-serif">${g}</svg>`}
+/* ================= وضعیت رابط ================= */
+let tab='dir',sel=null,F={},df={q:'',st:'',lv:'',c:'',sj:'',md:'',vid:0,ver:0,sort:'score'},R={r:[0,0,0,0,0],who:'',x:''},M=blankM(),RS={k:'link'},bq={q:'',s:'',g:'',k:'',fav:0},revMax=8,admOut='';
+const TABS=[['dir','دایرکتوری'],['bank','بانک درسنامه'],['me','پروفایل معلم'],['inv','دعوت و بازخورد'],['plan','اشتراک'],['tl','ابزارها']];
+const ST=['دعوت‌شده','در حال استفاده','بازخورد داد'];
+function blankM(){return{id:'',n:'',c:'',lv:'',st:'',subj:'',mode:[],exp:'',b:'',video:'',rubika:'',bale:'',telegram:'',hist:[{y:'',t:'',p:''}]}}
+const chips=(k,o,cls='')=>`<div class="chips">${o.map(v=>`<button class="chip ${cls} ${F[k]==v?'on':''}" data-k="${k}" data-v="${esc(v)}">${v}</button>`).join('')}</div>`;
+const inp=(k,ph,a)=>a?`<textarea class="f" rows="2" data-f="${k}" placeholder="${ph}">${esc(F[k]||'')}</textarea>`:`<input class="f" data-f="${k}" value="${esc(F[k]||'')}" placeholder="${ph}">`;
+const byId=id=>teachers().find(t=>t.id==id);
+const isNew=t=>t.local||0;
+
+/* ================= دایرکتوری ================= */
+function cardT(t,a){const ct=contactLinks(t);
+ return`<div class="cd"><div class="row" style="flex-wrap:nowrap"><div class="av">${esc(t.n.trim()[0]||'؟')}</div><div style="min-width:0"><h3>${esc(t.n)} ${t.verified?'<span class="tag p" title="تأییدشده توسط مستر پلنر">✓ تأییدشده</span>':''}${t.sample?' <span class="tag w">نمونه</span>':''}${t.local?' <span class="tag a">پیش‌نمایش محلی</span>':''}</h3><div class="row" style="gap:6px">${stars(a.all)}<span class="hn" style="margin:0">${a.n?fa(a.all)+' ('+fa(a.n)+' رأی)':'بدون رأی'}</span></div></div></div>
+ <div style="margin:8px 0">${tierB(a)} ${t.lv?`<span class="tag ${t.lv=='ابتدایی'?'p':''}">${esc(t.lv)}</span>`:''} ${t.st?`<span class="tag a">${esc(t.st)}</span>`:''} ${(t.mode||[]).map(m=>`<span class="tag w">${m}</span>`).join(' ')}${t.video&&parseVideo(t.video).ok?' <span class="tag">🎬 ویدئوی معرفی</span>':''}</div>
+ <p class="hn">${esc(t.c)}${t.exp?` · ${fa(t.exp)} سال سابقه`:''}${(t.subj||[]).length?' · '+t.subj.map(esc).join('، '):''}<br>${esc(t.b)}</p>
+ <div class="row"><button class="b pr" data-open="${esc(t.id)}" style="flex:1">مشاهدهٔ پروفایل</button><label class="chip ${L.cmp.includes(t.id)?'on':''}" style="cursor:pointer"><input type="checkbox" data-cmp="${esc(t.id)}" ${L.cmp.includes(t.id)?'checked':''} hidden>مقایسه</label></div>${ct.length?`<div class="ct" style="margin-top:6px">${ct.map(c=>`<span class="tag">${c.n}</span>`).join(' ')}</div>`:''}</div>`}
+function viewDir(){
+ if(sel){const t=byId(sel);if(t)return viewT(t);sel=null}
+ const all=teachers().map(t=>({t,a:agg(t)}));
+ const city=uniq(all.map(x=>x.t.c).filter(Boolean)),sj=uniq(all.flatMap(x=>x.t.subj||[]));
+ const q=df.q.trim();
+ let L2=all.filter(({t,a})=>(!q||(t.n+t.b+t.c+(t.subj||[]).join(' ')).includes(q))&&(!df.st||t.st==df.st)&&(!df.lv||t.lv==df.lv||t.lv=='هر دو')&&(!df.c||t.c==df.c)&&(!df.sj||(t.subj||[]).includes(df.sj))&&(!df.md||(t.mode||[]).includes(df.md))&&(!df.vid||(t.video&&parseVideo(t.video).ok))&&(!df.ver||t.verified));
+ const S={score:(x,y)=>(y.a.bay||0)-(x.a.bay||0)||y.a.n-x.a.n,votes:(x,y)=>y.a.n-x.a.n,exp:(x,y)=>(y.t.exp||0)-(x.t.exp||0),res:(x,y)=>(y.t.res||[]).length-(x.t.res||[]).length};L2.sort(S[df.sort]);
+ const cm=L.cmp.map(byId).filter(Boolean);
+ const opt=(v,list,ph)=>`<select class="f" data-df="${v}" style="flex:1;min-width:130px;margin:0"><option value="">${ph}</option>${list.map(x=>`<option ${df[v]==x?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+ return`<div class="cd"><h2>دایرکتوری معلمان انسانی</h2><p class="hn">والدین معلم را بر اساس سبک تدریس، رتبهٔ کیفیت و رأی دیگران پیدا می‌کنند. از معرفی، کمیسیون دریافت می‌شود و توضیح آن باید پیش از ثبت، به معلم گفته شود.</p>
+ ${PUB.length?'':'<div class="note">فایل <code>teachers.json</code> هنوز منتشر نشده؛ پروفایل‌های «نمونه» نشان داده می‌شوند. در «ابزارها» خروجی آماده می‌گیری.</div>'}
+ <input class="f" data-dq placeholder="جستجوی نام، شهر، درس یا معرفی…" value="${esc(df.q)}">
+ <div class="row" style="margin-bottom:8px">${opt('st',STYLES,'همهٔ سبک‌ها')}${opt('lv',['ابتدایی','متوسطه'],'همهٔ مقاطع')}${opt('c',city,'همهٔ شهرها')}${opt('sj',sj,'همهٔ درس‌ها')}${opt('md',MODES,'حضوری/آنلاین')}</div>
+ <div class="chips"><button class="chip ${df.vid?'on':''}" data-tg="vid">🎬 دارای ویدئو</button><button class="chip ${df.ver?'on':''}" data-tg="ver">✓ تأییدشده</button>${[['score','بهترین امتیاز'],['votes','بیشترین رأی'],['exp','بیشترین سابقه'],['res','بیشترین درسنامه']].map(([k,n])=>`<button class="chip ${df.sort==k?'on':''}" data-sort="${k}">${n}</button>`).join('')}</div></div>
+ ${cm.length>=2?cmpTable(cm):''}
+ <div class="grid">${L2.map(x=>cardT(x.t,x.a)).join('')||'<div class="cd"><p class="hn">معلمی با این ویژگی ثبت نشده.</p></div>'}</div>
+ <div class="cd" style="margin-top:14px"><h2>معلم هستی؟</h2><p class="hn">پروفایل، سوابق، ویدئوی معرفی آپارات، درسنامه‌ها و راه‌های ارتباطی‌ات را در تب «پروفایل معلم» بساز.</p><button class="b pr" data-tab="me">ساخت پروفایل</button></div>`}
+function cmpTable(cm){const A=cm.map(agg);return`<div class="cd"><h2>مقایسهٔ معلمان</h2><div class="tw"><table class="ct2"><tr><th></th>${cm.map(t=>`<th>${esc(t.n)} <button class="b sm dg" data-cmp="${esc(t.id)}" data-rm="1">×</button></th>`).join('')}</tr>
+ <tr><td>رتبهٔ کیفیت</td>${A.map(a=>`<td>${tierB(a)}</td>`).join('')}</tr><tr><td>میانگین کل</td>${A.map(a=>`<td>${a.n?fa(a.all)+' ('+fa(a.n)+' رأی)':'—'}</td>`).join('')}</tr>
+ ${COMP.map((c,i)=>{const best=Math.max(...A.map(a=>a.comp[i]||0));return`<tr><td>${c[1]}</td>${A.map(a=>`<td style="${a.comp[i]&&a.comp[i]==best&&A.length>1?'color:#6ee7b7;font-weight:800':''}">${fa(a.comp[i])}</td>`).join('')}</tr>`}).join('')}
+ <tr><td>سابقه</td>${cm.map(t=>`<td>${t.exp?fa(t.exp)+' سال':'—'}</td>`).join('')}</tr><tr><td>درسنامه</td>${cm.map(t=>`<td>${fa((t.res||[]).length)}</td>`).join('')}</tr><tr><td>درس‌ها</td>${cm.map(t=>`<td>${(t.subj||[]).map(esc).join('، ')||'—'}</td>`).join('')}</tr></table></div></div>`}
+
+/* ================= صفحهٔ معلم ================= */
+function viewT(t){
+ const a=agg(t),ct=contactLinks(t),top=COMP.map((c,i)=>[c,a.comp[i]]).filter(x=>a.n>=5&&x[1]>=4.5);
+ const mine=L.votes[t.id];
+ const form=t.local?'<p class="hn">این پروفایل خودت است؛ رأی‌دادن به پروفایل خود ممکن نیست.</p>':`<h4>${mine?'رأی شما (قابل ویرایش)':'به این معلم رأی بده'}</h4><p class="hn">هر مؤلفه را از ۱ تا ۵ بسنج. رأی فقط برای تجربهٔ واقعی خودت باشد.</p>
+  ${COMP.map((c,i)=>`<div class="sbr"><span class="n"><b>${c[1]}</b></span><span>${[1,2,3,4,5].map(v=>`<button class="sb ${R.r[i]>=v?'on':''}" data-rv="${i}" data-v="${v}" aria-label="${v} ستاره">★</button>`).join('')}</span><small class="hn" style="margin:0">${c[2]}</small></div>`).join('')}
+  <div class="chips" style="margin-top:8px">${WHO.map(w=>`<button class="chip ${R.who==w?'on':''}" data-who="${w}">${w}</button>`).join('')}</div>
+  <textarea class="f" rows="3" data-rx placeholder="تجربهٔ خودت را کوتاه بنویس (اختیاری، حداکثر ۶۰۰ نویسه)">${esc(R.x)}</textarea>
+  <div class="row"><button class="b pr" data-a="vote" style="flex:1">ثبت رأی</button>${mine?'<button class="b dg" data-a="unvote">حذف رأی من</button>':''}</div>
+  <div class="note" style="margin-top:8px">رأی ثبت‌شده فقط روی همین دستگاه دیده می‌شود. برای اینکه در امتیاز رسمی بیاید، دکمهٔ «ارسال رأی برای ثبت رسمی» را بزن؛ تیم مستر پلنر پس از بررسی آن را اعمال می‌کند.</div>
+  ${mine?`<button class="b w" data-a="sendvote">ارسال رأی برای ثبت رسمی (روبیکا)</button>`:''}`;
+ return`<div class="row noprint" style="margin-bottom:10px"><button class="b" data-back>→ بازگشت به دایرکتوری</button><button class="b" data-a="share">🔗 کپی لینک این پروفایل</button></div>
+ <div class="cd"><div class="row" style="flex-wrap:nowrap"><div class="av" style="width:68px;height:68px;font-size:30px">${esc(t.n.trim()[0]||'؟')}</div><div style="min-width:0"><h2>${esc(t.n)} ${t.verified?'<span class="tag p">✓ تأییدشده</span>':''}${t.sample?' <span class="tag w">نمونه</span>':''}</h2><div>${tierB(a)} ${t.lv?`<span class="tag">${esc(t.lv)}</span>`:''} ${t.st?`<span class="tag a">${esc(t.st)}</span>`:''} ${(t.mode||[]).map(m=>`<span class="tag w">${m}</span>`).join(' ')}</div><p class="hn" style="margin:4px 0 0">${esc(t.c)}${t.exp?` · ${fa(t.exp)} سال سابقه`:''}</p></div></div>
+ ${(t.subj||[]).length?`<p class="hn" style="margin-top:8px">درس‌ها: ${t.subj.map(esc).join('، ')}</p>`:''}<p>${esc(t.b)}</p>
+ ${ct.length?`<div class="row ct noprint">${ct.map(c=>`<button class="b pr" data-contact="${c.k}" data-h="${esc(c.h)}">ارتباط در ${c.n}</button>`).join('')}</div><p class="hn" style="margin-top:6px">با دکمه، پیام آمادهٔ معرفی کپی می‌شود و گفت‌وگو باز می‌شود؛ فقط کافی است ارسال کنی.</p>`:'<p class="hn">این معلم هنوز راه ارتباطی ثبت نکرده است. «درخواست معرفی» را از طریق مستر پلنر بفرست:</p><button class="b" data-req="'+esc(t.n)+'">درخواست معرفی</button>'}</div>
+ ${t.video&&parseVideo(t.video).ok?`<div class="cd"><h2>ویدئوی معرفی</h2>${vidBox(t.video,t.n)}</div>`:''}
+ <div class="g2"><div class="cd"><h2>رتبهٔ کیفیت</h2><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div><div class="big">${a.n?fa(a.all):'—'}</div>${stars(a.all)}<div class="hn">${fa(a.n)} رأی</div></div><div style="flex:1">${[5,4,3,2,1].map(s=>`<div class="hr">${fa(s)}<div class="tr"><i style="width:${a.n?a.hist[s]/a.n*100:0}%"></i></div>${fa(a.hist[s])}</div>`).join('')}</div></div>
+  <p style="margin:10px 0 0">${tierB(a)} <small class="hn">${esc(a.tier.d)}</small></p>${a.n?`<p class="hn" style="margin:2px 0">امتیاز وزنی (بیزی): ${fa(a.bay)} — از اثر یک‌رأی تصادفی جلوگیری می‌کند.</p>`:''}
+  ${top.length?`<div style="margin-top:6px">${top.map(x=>`<span class="tag p">★ برتر در ${x[0][1]}</span>`).join(' ')}</div>`:''}
+  <details style="margin-top:8px"><summary class="hn">درجه‌ها چگونه تعیین می‌شوند؟</summary><div class="hn">الماسی: وزنی ≥۴٫۶ و ≥۲۰ رأی · طلایی: ≥۴٫۳ و ≥۱۰ رأی · نقره‌ای: ≥۳٫۸ · برنزی: ≥۳٫۰ · در حال بهبود: کمتر از ۳ · جدید: کمتر از ۵ رأی. امتیاز وزنی = (n·میانگین + ۵×۳٫۵)/(n+۵).</div></details></div>
+ <div class="cd"><h2>پنج مؤلفهٔ کیفیت</h2>${a.n?radar(a.comp):''}${COMP.map((c,i)=>`<div class="cmpb"><span>${c[1]}</span><div class="tr"><i style="width:${(a.comp[i]||0)/5*100}%"></i></div><b>${fa(a.comp[i])}</b></div>`).join('')}${a.n?'':'<p class="hn">هنوز رأیی ثبت نشده است.</p>'}</div></div>
+ <div class="cd"><h2>سوابق و تجربه</h2>${(t.hist||[]).length?t.hist.map(h=>`<div class="tlh"><b>${esc(h.t)}</b><br><small>${esc(h.y)}${h.p?' · '+esc(h.p):''}</small></div>`).join(''):'<p class="hn">سابقه‌ای ثبت نشده است.</p>'}</div>
+ <div class="cd"><h2>درسنامه‌ها و فایل‌های معلم</h2>${(t.res||[]).length?t.res.map(r=>resRow(r,t)).join(''):'<p class="hn">درسنامه‌ای ثبت نشده است.</p>'}</div>
+ <div class="cd"><h2>نظرسنجی کاربران</h2>${form}</div>
+ <div class="cd"><h2>نظرات (${fa(a.n)})</h2>${a.R.length?a.R.slice().sort((x,y)=>String(y.d).localeCompare(String(x.d))).slice(0,revMax).map(r=>`<div class="rv"><div class="row">${stars(avg(r.r))}<b>${fa(avg(r.r))}</b>${r.who?`<span class="tag">${r.who}</span>`:''}${r.ver?'<span class="tag p">تأییدشده</span>':'<span class="tag w">رأی این دستگاه</span>'}<small>${r.d?fdate(r.d):''}</small></div><small>${COMP.map((c,i)=>c[1]+' '+fa(r.r[i])).join(' · ')}</small>${r.x?`<div>${esc(r.x)}</div>`:''}${r.ver?`<button class="b sm noprint" data-report="${esc(r.id)}">گزارش نظر نامناسب</button>`:''}</div>`).join('')+(a.R.length>revMax?`<button class="b w" data-more>نمایش نظرات بیشتر (${fa(a.R.length-revMax)})</button>`:''):'<p class="hn">اولین رأی را تو بده.</p>'}</div>`}
+function resRow(r,t){const v=r.k=='link'?parseVideo(r.u):{ok:false},fav=L.favs.includes(t.id+':'+r.id);
+ return`<div class="res"><div><b>${esc(r.t)}</b> ${r.s?`<span class="tag">${esc(r.s)}</span>`:''} ${r.g?`<span class="tag p">${esc(r.g)}</span>`:''} <span class="tag a">${r.k=='text'?'متن':v.ok?'ویدئو':'لینک'}</span>
+ ${r.k=='text'?`<details><summary class="hn">خواندن درسنامه</summary><pre>${esc(r.x)}</pre><div class="row noprint"><button class="b sm" data-copytxt="${esc(t.id)}:${esc(r.id)}">کپی متن</button><button class="b sm" data-dltxt="${esc(t.id)}:${esc(r.id)}">دانلود .txt</button></div></details>`:v.ok?vidBox(r.u,r.t):`<div class="row"><a class="b sm" target="_blank" rel="noopener noreferrer" href="${esc(safeUrl(r.u))}">باز کردن لینک ↗</a><small class="hn" style="margin:0">${esc((()=>{try{return new URL(r.u).hostname}catch(e){return''}})())}</small></div>`}</div><button class="b sm" data-fav="${esc(t.id)}:${esc(r.id)}" aria-label="نشان‌کردن">${fav?'★':'☆'}</button></div>`}
+
+/* ================= بانک درسنامه ================= */
+function viewBank(){
+ const items=teachers().flatMap(t=>(t.res||[]).map(r=>({r,t}))),sj=uniq(items.map(x=>x.r.s).filter(Boolean)),gr=uniq(items.map(x=>x.r.g).filter(Boolean)),q=bq.q.trim();
+ const L2=items.filter(({r,t})=>(!q||(r.t+r.x+r.s+r.g+t.n).includes(q))&&(!bq.s||r.s==bq.s)&&(!bq.g||r.g==bq.g)&&(!bq.k||(bq.k=='text'?r.k=='text':bq.k=='video'?(r.k=='link'&&parseVideo(r.u).ok):(r.k=='link'&&!parseVideo(r.u).ok)))&&(!bq.fav||L.favs.includes(t.id+':'+r.id)));
+ const ch=(k,l,all)=>`<div class="chips"><button class="chip ${!bq[k]?'on':''}" data-bq="${k}" data-v="">${all}</button>${l.map(x=>`<button class="chip ${bq[k]==x[0]?'on':''}" data-bq="${k}" data-v="${esc(x[0])}">${esc(x[1])}</button>`).join('')}</div>`;
+ return`<div class="cd"><h2>بانک درسنامه و فایل‌های معلمان</h2><p class="hn">${fa(items.length)} مورد از ${fa(uniq(items.map(x=>x.t.id)).length)} معلم. درسنامه‌ها به‌صورت متن، لینک (دانلود/وب‌سایت) یا ویدئو (آپارات و یوتیوب) هستند. همهٔ لینک‌ها به معلم صاحب‌اثر تعلق دارند.</p>
+ <input class="f" data-bqq placeholder="جستجو در عنوان، متن، درس یا معلم…" value="${esc(bq.q)}">${ch('s',sj.map(x=>[x,x]),'همهٔ درس‌ها')}${ch('g',gr.map(x=>[x,x]),'همهٔ پایه‌ها')}${ch('k',[['text','متن'],['link','لینک'],['video','ویدئو']],'همهٔ انواع')}<button class="chip ${bq.fav?'on':''}" data-bqf>★ نشان‌شده‌ها</button></div>
+ ${L2.map(({r,t})=>`<div class="cd"><div class="hn" style="margin-bottom:2px">از <a href="#t=${esc(t.id)}" data-open="${esc(t.id)}">${esc(t.n)}</a></div>${resRow(r,t)}</div>`).join('')||'<div class="cd"><p class="hn">موردی یافت نشد.</p></div>'}`}
+
+/* ================= پروفایل معلم ================= */
+function viewMe(){
+ const mine=L.mine,cur=M.id?mine.find(x=>x.id==M.id):null,vi=parseVideo(M.video),h=handle;
+ const mi=(k,ph,t='text')=>`<input class="f" type="${t}" data-m="${k}" value="${esc(M[k])}" placeholder="${ph}">`;
+ return`<div class="cd"><h2>پروفایل‌های من</h2><p class="hn">پروفایل‌ها فقط در همین مرورگر ذخیره می‌شوند. برای انتشار در دایرکتوری رسمی، «ارسال درخواست ثبت» را بزن.</p>${mine.map(t=>`<div class="st"><b>${esc(t.n)}</b><span class="hn" style="margin:0">${fa((t.res||[]).length)} درسنامه</span><button class="b sm" data-medit="${esc(t.id)}">ویرایش</button><button class="b sm" data-open="${esc(t.id)}">نمایش</button><button class="b sm dg" data-mdel="${esc(t.id)}">✕</button></div>`).join('')||'<p class="hn">هنوز پروفایلی نساخته‌ای.</p>'}</div>
+ <div class="cd"><h2>${M.id?'ویرایش پروفایل':'ساخت پروفایل تازه'}</h2>${mi('n','نام و نام خانوادگی *')}<div class="row">${mi('c','شهر')}${mi('exp','سال سابقه','number')}</div>
+ <h4>مقطع</h4><div class="chips">${LEVELS.map(x=>`<button class="chip ${M.lv==x?'on':''}" data-mp="lv" data-v="${x}">${x}</button>`).join('')}</div><h4>سبک تدریس</h4><div class="chips">${STYLES.map(x=>`<button class="chip ${M.st==x?'on':''}" data-mp="st" data-v="${x}">${x}</button>`).join('')}</div>
+ <h4>شیوهٔ برگزاری</h4><div class="chips">${MODES.map(x=>`<button class="chip ${M.mode.includes(x)?'on':''}" data-mm="${x}">${x}</button>`).join('')}</div>${mi('subj','درس‌ها (با ویرگول جدا کن)')}<textarea class="f" rows="3" data-m="b" placeholder="معرفی کوتاه روش تدریس">${esc(M.b)}</textarea>
+ <h4>ویدئوی معرفی (آپارات یا یوتیوب)</h4>${mi('video','لینک آپارات یا کد iframe، مثل https://www.aparat.com/v/AbC123x')}${M.video?`<p class="hn" style="color:${vi.ok?'#6ee7b7':'#f87171'}">${vi.ok?'✓ '+vi.pl+' شناسایی شد: '+esc(vi.id):'لینک شناسایی نشد. لینک آپارات به شکل aparat.com/v/… یا کد iframe را بچسبان.'}</p>`:''}
+ <h4>راه‌های ارتباط (شناسهٔ کاربری، بدون شمارهٔ تلفن)</h4>${['rubika','bale','telegram'].map(k=>`${mi(k,'شناسهٔ '+CH[k][0]+' (مثلاً my_id یا @my_id)')}${M[k]&&!h(M[k])?`<p class="hn" style="color:#f87171;margin-top:-4px">شناسهٔ ${CH[k][0]} معتبر نیست (۳ تا ۴۰ حرف انگلیسی، عدد، _ یا .).</p>`:''}`).join('')}
+ <h4>سوابق (آموزشی، تدریس، دوره‌ها)</h4>${M.hist.map((x,i)=>`<div class="row" style="flex-wrap:nowrap"><input class="f" style="width:90px;margin:0 0 8px" data-mh="${i}" data-f2="y" value="${esc(x.y)}" placeholder="سال"><input class="f" style="flex:1;margin:0 0 8px" data-mh="${i}" data-f2="t" value="${esc(x.t)}" placeholder="عنوان (مثلاً: کارشناسی ارشد ریاضی)"><input class="f" style="width:130px;margin:0 0 8px" data-mh="${i}" data-f2="p" value="${esc(x.p)}" placeholder="محل"><button class="b sm dg" data-mhd="${i}">✕</button></div>`).join('')}<button class="b sm" data-a="addh">+ سابقهٔ تازه</button>
+ <div class="row" style="margin-top:12px"><button class="b pr" data-a="msave" style="flex:1">ذخیرهٔ پروفایل در این مرورگر</button>${M.id?'<button class="b" data-a="mnew">پروفایل تازه</button>':''}</div></div>
+ ${cur?meRes(cur):''}
+ ${cur?`<div class="cd"><h2>انتشار در دایرکتوری رسمی</h2><p class="hn">درخواست شامل خلاصهٔ پروفایل و دادهٔ ساختاریافته است تا مدیر سایت بتواند آن را بی‌خطا اضافه کند.</p><div class="row"><button class="b pr" data-a="mreq">ارسال درخواست ثبت در روبیکا</button><button class="b" data-a="mjson">کپی JSON پروفایل</button></div></div>`:''}`}
+function meRes(t){return`<div class="cd"><h2>بانک درسنامهٔ «${esc(t.n)}»</h2>${(t.res||[]).map(r=>`<div class="st"><b>${esc(r.t)}</b><span class="tag">${r.k=='text'?'متن':'لینک'}</span><button class="b sm dg" data-rdel="${esc(r.id)}">✕</button></div>`).join('')||'<p class="hn">هنوز موردی اضافه نشده.</p>'}
+ <h4>افزودن درسنامه یا فایل</h4><div class="chips"><button class="chip ${RS.k=='link'?'on':''}" data-rk="link">لینک (فایل، سایت، ویدئو)</button><button class="chip ${RS.k=='text'?'on':''}" data-rk="text">متن درسنامه</button></div>
+ <input class="f" data-rs="t" value="${esc(RS.t||'')}" placeholder="عنوان *"><div class="row"><input class="f" style="flex:1" data-rs="s" value="${esc(RS.s||'')}" placeholder="درس"><input class="f" style="flex:1" data-rs="g" value="${esc(RS.g||'')}" placeholder="پایه"></div>
+ ${RS.k=='text'?`<textarea class="f" rows="6" data-rs="x" placeholder="متن درسنامه (حداکثر ۸۰۰۰ نویسه)">${esc(RS.x||'')}</textarea>`:`<input class="f" style="direction:ltr;text-align:left" data-rs="u" value="${esc(RS.u||'')}" placeholder="https://… (آپارات، یوتیوب، Google Drive، سایت خودت)">`}<button class="b pr" data-a="radd">افزودن به بانک</button></div>`}
+
+/* ================= دعوت و بازخورد (حفظ از نسخهٔ قبل) ================= */
+function inviteMsg(){return`سلام ${F.tn||'[نام معلم]'} عزیز 🌿\nمن ${F.me||'[نام تو]'} هستم. یک «دفترچهٔ مشاهدات دیجیتال» ساخته‌ایم که پایان هر جلسه فقط ۳۰ ثانیه وقت می‌گیرد و گزارش هفتگی رشد را برای والدین آماده می‌کند.\nاین ابزار به شما کمک می‌کند به والدین ثابت کنید فرزندشان فقط درس نمی‌خواند، بلکه در حال رشد است.\nاستفاده برای شما رایگان است و فقط یک بازخورد صادقانه می‌خواهم. اگر موافقی، لینک را بفرستم؟`}
+function viewInv(){const n=T.filter(t=>t.s==2).length;
+ return`<div class="cd"><h2>فاز دو: شبکهٔ کوچک (۵ تا ۱۰ معلم)</h2><p class="hn">معلمان آشنا را دعوت کن تا رایگان از ابزار استفاده کنند و بازخورد بدهند.</p><div class="bar"><i style="width:${Math.min(100,n*10)}%"></i></div><p class="hn">${fa(n)} از ۱۰ معلم بازخورد داده‌اند. وضعیت هر معلم را با یک ضربه عوض کن.</p>
+ ${T.map((t,i)=>`<div class="st"><b>${esc(t.n)}</b><button class="chip ${t.s==2?'on':''}" data-st="${i}">${ST[t.s]}</button><button class="b" data-trm="${i}" aria-label="حذف">✕</button></div>`).join('')}<div class="row"><input class="f" id="nt" placeholder="نام معلم دعوت‌شده" style="flex:1;margin:0"><button class="b pr" data-a="add">افزودن</button></div></div>
+ <div class="cd"><h2>متن دعوت</h2>${inp('tn','نام معلم')}${inp('me','نام تو')}<div class="msg">${esc(inviteMsg())}</div><button class="b pr w" data-a="inv">کپی و باز کردن روبیکا</button></div>
+ <div class="cd"><h2>بازخورد ساختارمند معلم</h2><p class="hn">پرسش‌ها طوری‌اند که ارزش واقعی ابزار را بسنجند، نه تعارف.</p>
+ <h4>ثبت ۳۰ ثانیه‌ای پایان جلسه چقدر راحت بود؟ (۱ سخت تا ۵ بسیار راحت)</h4>${chips('r1',['۱','۲','۳','۴','۵'])}<h4>گزارش والدین چقدر به اثبات ارزش تو کمک کرد؟</h4>${chips('r2',['۱','۲','۳','۴','۵'])}<h4>اگر ماهانه هزینه داشت، پرداخت می‌کردی؟</h4>${chips('pay',['بله','شاید','خیر'],'g')}
+ ${inp('amt','چه مبلغی را منصفانه می‌دانی؟ (اختیاری)')}${inp('best','مفیدترین بخش چه بود؟')}${inp('miss','چه چیزی کم بود یا اذیت کرد؟',1)}<button class="b pr w" data-a="fb">ارسال بازخورد در روبیکا</button></div>`}
+function viewPlan(){return`<div class="cd"><h2>فاز سه: مدل درآمدی</h2><p class="hn">اشتراک ماهانهٔ کم‌هزینه برای معلمان. مبلغ‌ها را در بالای کد (PLANS) بنویس. پرداخت و قفل کردن امکانات به سرور نیاز دارد؛ فعلاً این صفحه فهرست انتظار می‌سازد.</p></div>
+ <div class="grid">${PLANS.map((p,i)=>`<div class="cd pln ${p.hot?'hot':''}"><h3>${p.n}</h3><div class="pr2">${p.p}</div><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul>${p.link?`<a class="b w" href="${p.link}">اطلاعات بیشتر</a>`:`<button class="b ${p.hot?'pr':''} w" data-pl="${i}">${p.hot?'ثبت در فهرست انتظار':'شروع رایگان'}</button>`}</div>`).join('')}</div>`}
+
+/* ================= ابزارها ================= */
+function exportPub(){return teachers().filter(t=>!t.sample).map(t=>{const{local,sample,...o}=t;return{...o,rev:(t.rev||[])}})}
+function viewTl(){return`<div class="cd"><h2>پشتیبان‌گیری</h2><p class="hn">پروفایل‌ها، رأی‌ها و نشان‌شده‌های این دستگاه.</p><div class="row"><button class="b pr" data-a="exp">⬇ ذخیرهٔ پشتیبان</button><button class="b" data-a="imp">⬆ بارگذاری پشتیبان</button></div></div>
+ <div class="cd"><h2>ابزار مدیر سایت: دریافت رأی و پروفایل</h2><p class="hn">پیام‌هایی که از معلمان و کاربران در روبیکا می‌رسد (شامل خط <code>#VOTE</code> یا <code>#PROFILE</code>) را اینجا بچسبان. رأی‌ها و پروفایل‌ها اعتبارسنجی و اضافه می‌شوند؛ سپس خروجی <code>teachers.json</code> بگیر و کنار این صفحه منتشر کن.</p>
+ <textarea class="f" rows="5" id="adm" style="direction:ltr;text-align:left" placeholder="پیام‌های دریافتی را اینجا بچسبان"></textarea><div class="row"><button class="b pr" data-a="admadd">افزودن</button><button class="b" data-a="pubexp">⬇ خروجی teachers.json</button></div>
+ <p class="hn" style="margin-top:8px">در حال حاضر: ${fa(L.adm.rev.length)} رأی و ${fa(L.adm.teachers.length)} پروفایل تأییدشده در این مرورگر.</p>${L.adm.rev.length||L.adm.teachers.length?'<button class="b sm dg" data-a="admclr">پاک‌کردن دادهٔ مدیر</button>':''}</div>
+ <div class="cd"><h2>دربارهٔ رتبه‌بندی</h2><p class="hn">این سایت سرور ندارد؛ بنابراین رأی‌ها پیش از انتشار در <code>teachers.json</code> توسط مدیر بررسی می‌شوند و فقط رأی‌های «تأییدشده» در رتبهٔ رسمی می‌آیند. رأی‌های این دستگاه فقط برای خود کاربر است. امتیاز وزنی از سوگیری رأی‌های اندک جلوگیری می‌کند.</p></div>`}
+
+/* ================= رندر و رویدادها ================= */
+function render(){$('#tabs').innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" class="${tab==k?'on':''}">${t}</button>`).join('');
+ const V={dir:viewDir,bank:viewBank,me:viewMe,inv:viewInv,plan:viewPlan,tl:viewTl};$('#v').innerHTML=V[tab]()}
+function openT(id){tab='dir';sel=id;revMax=8;const v=L.votes[id];R=v?{r:[...v.r],who:v.who||'',x:v.x||''}:{r:[0,0,0,0,0],who:'',x:''};try{history.replaceState(null,'','#t='+encodeURIComponent(id))}catch(e){}render();scrollTo(0,0)}
+function closeT(){sel=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render()}
+function hashOpen(){const m=/#t=([^&]+)/.exec(location.hash);if(m){const id=decodeURIComponent(m[1]);if(byId(id)){openT(id);return}}}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;if(tab!='dir')sel=null;render();scrollTo(0,0)}};
+$('#v').addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.f){F[d.f]=t.value;if(d.f=='tn'||d.f=='me'){const m=$('.msg');if(m)m.textContent=inviteMsg()}}
+ else if('dq' in d){df.q=t.value;const p=t.selectionStart;render();const n=$('[data-dq]');n.focus();n.setSelectionRange(p,p)}
+ else if('bqq' in d){bq.q=t.value;const p=t.selectionStart;render();const n=$('[data-bqq]');n.focus();n.setSelectionRange(p,p)}
+ else if('rx' in d)R.x=t.value.slice(0,600);
+ else if(d.m){M[d.m]=t.value;if(['video','rubika','bale','telegram'].includes(d.m)){clearTimeout(input.t);input.t=setTimeout(()=>{const p=t.selectionStart;render();const n=$(`[data-m="${d.m}"]`);if(n){n.focus();n.setSelectionRange(p,p)}},600)}}
+ else if(d.mh!==undefined)M.hist[+d.mh][d.f2]=t.value;
+ else if(d.rs)RS[d.rs]=t.value});
+function input(){}
+$('#v').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(d.df!==undefined){df[d.df]=t.value;render()}else if(d.cmp){const id=d.cmp;L.cmp=L.cmp.includes(id)?L.cmp.filter(x=>x!=id):[...L.cmp,id].slice(-3);saveL();render()}});
+$('#v').addEventListener('click',e=>{
+ const g=s=>e.target.closest(s);let t;
+ if(t=g('[data-play]')){const w=t.parentNode,u=t.dataset.play;if(t.dataset.file)w.innerHTML=`<video controls autoplay playsinline src="${esc(u)}"></video>`;else w.innerHTML=`<iframe src="${esc(u)}" title="ویدئو" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen"></iframe>`;return}
+ if(t=g('[data-cmp]')){if(t.dataset.rm){const id=t.dataset.cmp;L.cmp=L.cmp.filter(x=>x!=id);saveL();render()}return}
+ if(t=g('[data-open]')){e.preventDefault();openT(t.dataset.open);return}
+ if(g('[data-back]')){closeT();return}
+ if(g('[data-more]')){revMax+=10;render();return}
+ if(t=g('[data-tg]')){df[t.dataset.tg]=df[t.dataset.tg]?0:1;render();return}
+ if(t=g('[data-sort]')){df.sort=t.dataset.sort;render();return}
+ if(t=g('[data-rv]')){const i=+t.dataset.rv,v=+t.dataset.v;R.r[i]=R.r[i]==v?v-1:v;render();return}
+ if(t=g('[data-who]')){R.who=R.who==t.dataset.who?'':t.dataset.who;render();return}
+ if(t=g('[data-contact]')){const x=byId(sel),k=t.dataset.contact,h=t.dataset.h;send(`سلام ${x.n} عزیز،\nاز طریق «شبکهٔ معلمان انسانی مستر پلنر» با شما آشنا شدم و دوست دارم دربارهٔ کلاس‌ها گفت‌وگو کنم.\nمقطع و نیاز: `,CH[k][1]+h);return}
+ if(t=g('[data-req]')){send(`سلام، می‌خواهم دربارهٔ «${t.dataset.req}» از دایرکتوری معلمان مستر پلنر اطلاعات بگیرم.\nمقطع و نیاز فرزندم: `);return}
+ if(t=g('[data-report]')){const x=byId(sel);send(`گزارش نظر نامناسب\nمعلم: ${x.n} (${x.id})\nشناسهٔ نظر: ${t.dataset.report}\nدلیل: `);return}
+ if(t=g('[data-fav]')){const k=t.dataset.fav;L.favs=L.favs.includes(k)?L.favs.filter(x=>x!=k):[...L.favs,k];saveL();render();return}
+ if(t=g('[data-copytxt],[data-dltxt]')){const [tid,rid]=(t.dataset.copytxt||t.dataset.dltxt).split(':'),r=(byId(tid).res||[]).find(x=>x.id==rid);if(r){if(t.dataset.copytxt)copy(r.x,'متن کپی شد');else dl(new Blob([r.t+'\n\n'+r.x+'\n\n— '+byId(tid).n+' · مستر پلنر'],{type:'text/plain;charset=utf-8'}),r.t+'.txt')}return}
+ if(t=g('[data-bq]')){bq[t.dataset.bq]=t.dataset.v;render();return}
+ if(g('[data-bqf]')){bq.fav=bq.fav?0:1;render();return}
+ if(t=g('[data-mp]')){M[t.dataset.mp]=M[t.dataset.mp]==t.dataset.v?'':t.dataset.v;render();return}
+ if(t=g('[data-mm]')){const v=t.dataset.mm;M.mode=M.mode.includes(v)?M.mode.filter(x=>x!=v):[...M.mode,v];render();return}
+ if(t=g('[data-mhd]')){M.hist.splice(+t.dataset.mhd,1);if(!M.hist.length)M.hist=[{y:'',t:'',p:''}];render();return}
+ if(t=g('[data-medit]')){const x=L.mine.find(y=>y.id==t.dataset.medit);M={id:x.id,n:x.n,c:x.c,lv:x.lv,st:x.st,subj:(x.subj||[]).join('، '),mode:[...(x.mode||[])],exp:x.exp||'',b:x.b,video:x.video||'',rubika:(x.contact||{}).rubika||'',bale:(x.contact||{}).bale||'',telegram:(x.contact||{}).telegram||'',hist:(x.hist&&x.hist.length?x.hist.map(h=>({...h})):[{y:'',t:'',p:''}])};render();scrollTo(0,0);return}
+ if(t=g('[data-mdel]')){if(confirm('این پروفایل و درسنامه‌هایش حذف شود؟')){L.mine=L.mine.filter(x=>x.id!=t.dataset.mdel);if(M.id==t.dataset.mdel)M=blankM();saveL();render()}return}
+ if(t=g('[data-rk]')){RS.k=t.dataset.rk;render();return}
+ if(t=g('[data-rdel]')){const x=L.mine.find(y=>y.id==M.id);x.res=x.res.filter(r=>r.id!=t.dataset.rdel);saveL();render();return}
+ if(t=g('[data-st]')){const x=T[+t.dataset.st];x.s=(x.s+1)%3;saveT();render();return}
+ if(t=g('[data-trm]')){T.splice(+t.dataset.trm,1);saveT();render();return}
+ if(t=g('[data-pl]')){const p=PLANS[+t.dataset.pl];send(`سلام، به طرح «${p.n}» مستر پلنر علاقه‌مندم و می‌خواهم در فهرست انتظار ثبت شوم.\nنام: ${F.me||''}`);return}
+ if(t=g('[data-tab]')){tab=t.dataset.tab;sel=null;render();scrollTo(0,0);return}
+ if(t=g('[data-k]')){F[t.dataset.k]=F[t.dataset.k]==t.dataset.v?'':t.dataset.v;render();return}
+ if(t=g('[data-a]')){act(t.dataset.a)}});
+function voteMsg(t,v){return`رأی دربارهٔ معلم «${t.n}»\n${COMP.map((c,i)=>c[1]+': '+v.r[i]+'/۵').join('\n')}\nمن: ${v.who||'—'}\nنظر: ${v.x||'—'}\n#VOTE ${JSON.stringify({t:t.id,r:v.r,w:v.who,x:v.x,d:v.d})}`}
+function act(a){
+ if(a=='share'){copy(location.href.split('#')[0]+'#t='+encodeURIComponent(sel),'لینک پروفایل کپی شد')}
+ if(a=='vote'){if(R.r.some(x=>!x))return toast('هر پنج مؤلفه را ستاره بده.');const d=new Date().toISOString().slice(0,10);L.votes[sel]={r:[...R.r],who:R.who,x:S(R.x,600),d};saveL();toast('رأی شما ثبت شد (روی این دستگاه).');render()}
+ if(a=='unvote'){delete L.votes[sel];R={r:[0,0,0,0,0],who:'',x:''};saveL();render()}
+ if(a=='sendvote'){const t=byId(sel),v=L.votes[sel];if(v)send(voteMsg(t,v))}
+ if(a=='addh'){M.hist.push({y:'',t:'',p:''});render()}
+ if(a=='mnew'){M=blankM();render()}
+ if(a=='msave'){if(!S(M.n))return toast('نام را بنویس.');if(M.video&&!parseVideo(M.video).ok)return toast('لینک ویدئو شناسایی نشد.');
+  const o=cleanT({id:M.id||'m_'+uid(),n:M.n,c:M.c,lv:M.lv,st:M.st,b:M.b,subj:M.subj.split(/[,،]/).map(x=>x.trim()).filter(Boolean),mode:M.mode,exp:M.exp,hist:M.hist.filter(h=>h.t.trim()),video:M.video,contact:{rubika:handle(M.rubika),bale:handle(M.bale),telegram:handle(M.telegram)}});
+  const old=L.mine.find(x=>x.id==o.id);o.res=old?old.res:[];if(old)L.mine=L.mine.map(x=>x.id==o.id?o:x);else L.mine.push(o);M.id=o.id;saveL();toast('پروفایل ذخیره شد.');render()}
+ if(a=='radd'){const x=L.mine.find(y=>y.id==M.id);if(!x)return;const r={id:uid(),t:S(RS.t,120),k:RS.k,u:S(RS.u,400),x:S(RS.x,8000),s:S(RS.s,30),g:S(RS.g,30)};
+  if(!r.t)return toast('عنوان را بنویس.');if(r.k=='text'&&!r.x)return toast('متن درسنامه را بنویس.');if(r.k=='link'&&!safeUrl(r.u))return toast('لینک معتبر نیست؛ باید با https:// شروع شود.');
+  x.res=[...(x.res||[]),r];RS={k:RS.k};saveL();toast('به بانک افزوده شد.');render()}
+ if(a=='mjson'||a=='mreq'){const x=L.mine.find(y=>y.id==M.id);if(!x)return;const j=JSON.stringify(x);if(a=='mjson')return copy(JSON.stringify(x,null,2),'JSON پروفایل کپی شد');
+  send(`درخواست ثبت در دایرکتوری معلمان\nنام: ${x.n}\nشهر: ${x.c||'—'}\nمقطع: ${x.lv||'—'} · سبک: ${x.st||'—'}\nسابقه: ${x.exp||'—'} سال · درسنامه: ${(x.res||[]).length}\nمعرفی: ${x.b||'—'}\n#PROFILE ${j}`)}
+ if(a=='add'){const n=$('#nt').value.trim();if(!n)return toast('نام معلم را بنویس.');T.push({n,s:0});saveT();render()}
+ if(a=='inv')send(inviteMsg());
+ if(a=='fb'){if(!F.r1&&!F.r2&&!F.pay)return toast('دست‌کم یکی از پرسش‌ها را پاسخ بده.');send(`بازخورد معلم دربارهٔ دفترچهٔ مشاهدات:\nراحتی ثبت: ${F.r1||'—'}/۵\nکمک گزارش به اثبات ارزش: ${F.r2||'—'}/۵\nحاضر به پرداخت: ${F.pay||'—'}${F.amt?' ('+F.amt+')':''}\nمفیدترین بخش: ${F.best||'—'}\nکمبودها: ${F.miss||'—'}`)}
+ if(a=='exp')dl(new Blob([JSON.stringify({mine:L.mine,votes:L.votes,favs:L.favs,T})],{type:'application/json'}),'teacher-network-backup.json');
+ if(a=='imp')$('#fi').click();
+ if(a=='admclr'&&confirm('دادهٔ مدیر پاک شود؟')){L.adm={rev:[],teachers:[]};saveL();render()}
+ if(a=='pubexp'){dl(new Blob([JSON.stringify(exportPub(),null,2)],{type:'application/json'}),'teachers.json');toast('teachers.json ساخته شد؛ آن را کنار این صفحه منتشر کن.')}
+ if(a=='admadd'){const txt=$('#adm').value;let v=0,p=0,bad=0;const seen=new Set(L.adm.rev.map(r=>JSON.stringify([r.t,r.r,r.x,r.d])));
+  [...txt.matchAll(/#(VOTE|PROFILE)\s*(\{[^\n]*\})/g)].forEach(m=>{try{const o=JSON.parse(m[2]);if(m[1]=='VOTE'){const r=cleanRev({r:o.r,who:o.w,x:o.x,d:o.d});if(!r||!byId(S(o.t,40))){bad++;return}const k=JSON.stringify([o.t,r.r,r.x,r.d]);if(seen.has(k)){bad++;return}seen.add(k);L.adm.rev.push({...r,t:S(o.t,40)});v++}
+   else{const c=cleanT(o);if(!c){bad++;return}c.id=c.id.startsWith('m_')?c.id:c.id;L.adm.teachers=L.adm.teachers.filter(x=>x.id!=c.id);L.adm.teachers.push({...c,verified:0});p++}}catch(e){bad++}});
+  saveL();toast(`${fa(v)} رأی و ${fa(p)} پروفایل افزوده شد${bad?' ('+fa(bad)+' مورد نامعتبر یا تکراری)':''}.`);render()}}
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!='object')throw 0;L={...L,mine:(o.mine||[]).map(cleanT).filter(Boolean),votes:o.votes||{},favs:o.favs||[]};if(Array.isArray(o.T)){T=o.T;saveT()}saveL();render();toast('بارگذاری شد.')}catch(x){toast('فایل معتبر نیست.')}};r.readAsText(f);e.target.value=''};
+window.addEventListener('hashchange',()=>{if(/#t=/.test(location.hash))hashOpen();else if(sel)closeT()});
+fetch('teachers.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{if(Array.isArray(a)){PUB=a.map(cleanT).filter(Boolean)}}).catch(()=>{}).finally(()=>{pubLoaded=true;render();hashOpen()});
+render();
+</script>
+</body>
+</html>
