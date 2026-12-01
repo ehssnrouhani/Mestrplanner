@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت رمز و اشتراک | مستر پلنر</title>
+<meta name="description" content="پنل مدیریت رمزهای دسترسی و طرح‌های اشتراک ابزارهای مستر پلنر — ثبت، برداشتن و گذاشتن رمز برای هر کاربر، ویرایش قیمت‌ها و تولید خودکار فایل gate.js بدون ویرایش کد.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+  /* ═══ توکن‌ها — هماهنگ با هویت «آبی عمیق و طلایی» مستر پلنر ═══ */
+  :root{
+    --deep:#0c3846; --deep-2:#1e5a6e; --deep-3:#06202b;
+    --gold:#e8971f; --gold-2:#f5b041; --gold-deep:#c67c0e; --gold-soft:#fff8e6;
+    --ink:#1a2332; --ink2:#4a5568; --muted:#6b7c93;
+    --line:#d8e0e5; --line-soft:#edf1f4; --bg:#f7f9fb; --panel:#ffffff;
+    --success:#27ae60; --success-soft:#eaf7ee;
+    --warn:#e67e22; --warn-soft:#fef5e7;
+    --danger:#c0392b; --danger-soft:#fdeded;
+    --radius:16px; --radius-sm:10px; --pill:999px;
+    --t:.22s ease;
+    --font:'Vazirmatn',Tahoma,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.9;font-size:15px;-webkit-font-smoothing:antialiased}
+  ::selection{background:rgba(232,151,31,.3)}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+  button{font-family:inherit;cursor:pointer}
+  code{font-family:Consolas,'JetBrains Mono',monospace;direction:ltr;display:inline-block;background:var(--line-soft);padding:1px 8px;border-radius:5px;font-size:.88em;color:var(--danger)}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+
+  /* ═══ قفل ورود ═══ */
+  .lock-overlay{
+    position:fixed;inset:0;z-index:1000;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(232,151,31,.15), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(30,90,110,.25), transparent 50%),
+      linear-gradient(155deg, var(--deep-3) 0%, var(--deep) 50%, var(--deep-2) 100%);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .lock-box{background:#fff;border-radius:var(--radius);padding:40px 30px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  @keyframes mpshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  .lock-icon{font-size:3rem;line-height:1;margin-bottom:14px}
+  .lock-box h1{color:var(--deep);font-size:1.25rem;margin-bottom:8px}
+  .lock-box p{color:var(--muted);font-size:.86rem;margin-bottom:20px;line-height:1.9}
+  .lock-box input{width:100%;padding:13px 16px;border:2px solid var(--line);border-radius:var(--radius-sm);font:inherit;font-size:1rem;text-align:center;letter-spacing:.06em;margin-bottom:14px;transition:border-color var(--t)}
+  .lock-box input:focus{outline:none;border-color:var(--gold)}
+  .lock-err{color:var(--danger);font-size:.84rem;min-height:22px;margin-bottom:6px}
+
+  /* ═══ دکمه‌ها ═══ */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--radius-sm);border:none;font-size:.92rem;font-weight:700;transition:var(--t);text-decoration:none}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--deep);color:#fff}
+  .btn-primary:hover{background:var(--deep-2)}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#fff;box-shadow:0 3px 10px rgba(232,151,31,.35)}
+  .btn-gold:hover{filter:brightness(1.06);box-shadow:0 5px 14px rgba(232,151,31,.5)}
+  .btn-ghost{background:#fff;color:var(--deep);border:1px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--gold);background:var(--gold-soft)}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn-danger:hover{filter:brightness(1.1)}
+  .btn-sm{padding:6px 14px;font-size:.82rem}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+  /* ═══ سربرگ ═══ */
+  .topbar{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,var(--deep-3),var(--deep) 55%,var(--deep-2));color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.18)}
+  .topbar-inner{max-width:1080px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .b-ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.3rem;background:rgba(232,151,31,.16);border:1px solid rgba(232,151,31,.5)}
+  .brand b{display:block;font-size:1.02rem;color:var(--gold-2);line-height:1.5}
+  .brand small{display:block;font-size:.72rem;color:rgba(255,255,255,.75);line-height:1.5}
+  .top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .save-pill{font-size:.74rem;font-weight:700;color:#b8f2c9;background:rgba(39,174,96,.18);border:1px solid rgba(39,174,96,.4);border-radius:var(--pill);padding:4px 12px;display:inline-flex;align-items:center;gap:6px}
+  .save-pill::before{content:'';width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 8px rgba(46,204,113,.8)}
+  .admin-badge{font-size:.72rem;font-weight:700;color:var(--gold-2);border:1px solid rgba(232,151,31,.5);border-radius:var(--pill);padding:4px 12px}
+  .top-actions .btn{padding:7px 14px;font-size:.82rem;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+  .top-actions .btn:hover{background:rgba(192,57,43,.85);border-color:transparent}
+
+  /* ═══ تب‌ها ═══ */
+  .tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:66px;z-index:40}
+  .tabs-inner{max-width:1080px;margin:0 auto;padding:8px 18px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+  .tab-btn{flex:none;border:none;background:transparent;color:var(--muted);font-size:.88rem;font-weight:700;padding:8px 16px;border-radius:var(--pill);transition:var(--t)}
+  .tab-btn:hover{color:var(--deep);background:var(--line-soft)}
+  .tab-btn.active{background:var(--deep);color:#fff}
+  .tab-btn.active:hover{background:var(--deep-2)}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+  .tabsec{padding:26px 0 70px}
+  .tabsec[hidden]{display:none}
+
+  /* ═══ کارت‌ها ═══ */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:18px;box-shadow:0 3px 16px rgba(10,40,60,.05)}
+  .card h2{font-size:1.05rem;font-weight:800;color:var(--deep);margin-bottom:16px;padding-right:12px;border-right:4px solid var(--gold);line-height:1.7}
+  .card h2 .count-pill{font-size:.72rem;color:var(--muted);font-weight:700;background:var(--line-soft);border-radius:var(--pill);padding:2px 10px;margin-inline-start:8px}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+  .grid-3 .card{margin-bottom:0}
+  .mini-note{font-size:.8rem;color:var(--muted);line-height:1.9;margin-top:12px}
+
+  /* ═══ داشبورد ═══ */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px}
+  .stat{background:var(--bg);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:12px 8px;text-align:center}
+  .stat b{display:block;font-size:1.3rem;font-weight:900;color:var(--gold-deep);line-height:1.4}
+  .stat span{font-size:.72rem;color:var(--muted)}
+  .master-card{background:linear-gradient(160deg,var(--gold-soft),#fff 65%);border-color:var(--gold)}
+  .master-card h2{border-right-color:var(--gold-deep)}
+  .master-hint{font-size:.86rem;color:var(--ink2);margin-bottom:14px}
+  .master-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .master-code code{font-size:1.2rem;font-weight:700;background:#fff;border:1px dashed var(--gold);color:var(--deep);padding:10px 18px;border-radius:var(--radius-sm);letter-spacing:.05em}
+  .master-note{font-size:.78rem;color:var(--muted);margin-top:14px;line-height:2}
+  .acc-status{padding:14px 16px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:700;line-height:2;margin-bottom:6px}
+  .acc-status.on{background:var(--success-soft);color:#1e5f30;border-right:4px solid var(--success)}
+  .acc-status.off{background:var(--danger-soft);color:#8a2a1a;border-right:4px solid var(--danger)}
+
+  /* ═══ فرم‌ها ═══ */
+  .form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .form-grid label{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:700;color:var(--deep)}
+  .form-grid .span2{grid-column:span 2}
+  .form-grid input,.form-grid select{padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);font:inherit;font-size:.92rem;background:#fff;color:var(--ink);width:100%;transition:border-color var(--t)}
+  .form-grid input:focus,.form-grid select:focus{outline:none;border-color:var(--gold)}
+  .code-input-row{display:flex;gap:8px}
+  .code-input-row input{flex:1;letter-spacing:.05em}
+  .form-msg{color:var(--danger);font-size:.84rem;font-weight:700;min-height:20px;margin-top:10px}
+  .savings-note{background:var(--gold-soft);border:1px solid var(--gold-2);border-radius:var(--radius-sm);padding:10px 14px;font-size:.84rem;color:#7d5806;margin-top:12px}
+
+  /* ═══ جدول رمزها ═══ */
+  .codes-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .toolbar-controls{display:flex;flex-direction:column;gap:8px;min-width:260px;flex:1;max-width:460px}
+  .toolbar-controls input{padding:9px 14px;border:1px solid var(--line);border-radius:var(--pill);font:inherit;font-size:.88rem}
+  .toolbar-controls input:focus{outline:none;border-color:var(--gold)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:4px 13px;border:1px solid var(--line);border-radius:var(--pill);font-size:.78rem;font-weight:700;color:var(--muted);background:#fff;transition:var(--t)}
+  .chip:hover{color:var(--deep);border-color:var(--gold)}
+  .chip.active{background:var(--deep);border-color:var(--deep);color:#fff}
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-sm)}
+  .data-table{width:100%;border-collapse:collapse;min-width:860px;font-size:.85rem;background:#fff}
+  .data-table th{background:linear-gradient(135deg,var(--deep),var(--deep-2));color:#fff;padding:10px 12px;text-align:right;font-size:.78rem;font-weight:700;white-space:nowrap}
+  .data-table td{padding:10px 12px;border-bottom:1px solid var(--line-soft);color:var(--ink2);vertical-align:middle}
+  .data-table tr:nth-child(even) td{background:#fafcfd}
+  .data-table tr:last-child td{border-bottom:none}
+  .code-chip{background:var(--line-soft);color:var(--deep);font-weight:700;padding:2px 10px;border-radius:6px;font-size:.84em}
+  .actions{white-space:nowrap}
+  .actions button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:.95rem;margin-inline-start:3px;transition:var(--t)}
+  .actions button:hover{border-color:var(--gold);background:var(--gold-soft)}
+  .badge{display:inline-block;padding:2px 10px;border-radius:var(--pill);font-size:.72rem;font-weight:800;white-space:nowrap}
+  .badge-on{background:var(--success-soft);color:#1e5f30;border:1px solid rgba(39,174,96,.4)}
+  .badge-off{background:var(--danger-soft);color:#8a2a1a;border:1px solid rgba(192,57,43,.35)}
+  .badge-type{background:#eaf2f8;color:var(--deep-2);border:1px solid rgba(30,90,110,.3)}
+  .badge-exp{background:var(--warn-soft);color:#8a5a1a;border:1px solid rgba(230,126,34,.4)}
+  .empty-codes{text-align:center;color:var(--muted);font-size:.9rem;padding:26px 0}
+
+  /* ═══ خروجی gate.js ═══ */
+  .export-cmd{background:linear-gradient(160deg,rgba(232,151,31,.08),#fff 60%);border-color:var(--gold)}
+  .export-cmd p{font-size:.88rem;color:var(--ink2)}
+  .dest{font-size:.8rem;color:var(--muted);margin-top:8px}
+  textarea.code-out{width:100%;min-height:330px;background:var(--deep);color:#e6edf3;border:none;border-radius:12px;padding:16px 18px;font-family:Consolas,'JetBrains Mono',monospace;font-size:.78rem;line-height:1.75;direction:ltr;text-align:left;white-space:pre;overflow:auto;resize:vertical;margin-top:12px}
+  textarea#arrayPreview{min-height:150px}
+
+  /* ═══ جعبه‌ها ═══ */
+  .box{border-radius:12px;padding:16px 20px;margin:16px 0;font-size:.9rem;line-height:1.95;border-right:4px solid}
+  .box strong{display:block;margin-bottom:4px;font-size:.94rem}
+  .box p{margin:0}
+  .box-info{background:#eaf2f8;border-color:var(--deep-2);color:#1e3a5f}
+  .box-info strong{color:var(--deep-2)}
+  .box-tip{background:var(--gold-soft);border-color:var(--gold);color:#7d5806}
+  .box-tip strong{color:#7d5806}
+  .box-warn{background:var(--warn-soft);border-color:var(--warn);color:#8a5a1a}
+  .box-warn strong{color:var(--warn)}
+  .box-danger{background:var(--danger-soft);border-color:var(--danger);color:#8a2a1a}
+  .box-danger strong{color:var(--danger)}
+  .box[hidden]{display:none}
+
+  /* ═══ راهنما ═══ */
+  .guide h3{color:var(--deep-2);font-size:1rem;font-weight:800;margin:26px 0 12px;padding-right:12px;border-right:3px solid var(--gold)}
+  .guide h3:first-child{margin-top:0}
+  .guide p{color:var(--ink2);font-size:.9rem;margin-bottom:10px;text-align:justify}
+  .guide ul{padding-right:22px;color:var(--ink2);font-size:.9rem;margin-bottom:12px}
+  .guide ul li{margin-bottom:6px}
+  .step{display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line-soft);align-items:flex-start}
+  .step:last-child{border-bottom:none}
+  .step-num{flex:none;width:30px;height:30px;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.88rem;margin-top:3px}
+  .step-body strong{display:block;color:var(--deep);font-size:.9rem}
+  .step-body span{font-size:.84rem;color:var(--muted)}
+  .guide .data-table{min-width:640px}
+  .guide .data-table td:first-child{white-space:nowrap}
+
+  /* ═══ توست و بنر ═══ */
+  .toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%) translateY(16px);background:var(--deep);color:#fff;padding:11px 22px;border-radius:var(--pill);font-size:.86rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:2000;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+  .storage-banner{background:var(--warn-soft);border:1px solid var(--warn);border-radius:var(--radius-sm);padding:12px 16px;font-size:.85rem;color:#8a5a1a;margin-bottom:16px}
+  .storage-banner[hidden]{display:none}
+
+  .foot{text-align:center;color:var(--muted);font-size:.78rem;padding:26px 18px 40px;line-height:2}
+  .foot b{color:var(--gold-deep)}
+
+  @media (max-width:820px){
+    .form-grid{grid-template-columns:1fr 1fr}
+    .form-grid .span2{grid-column:span 2}
+    .tabs{top:106px}
+  }
+  @media (max-width:560px){
+    .form-grid{grid-template-columns:1fr}
+    .form-grid .span2{grid-column:span 1}
+    .card{padding:18px}
+    .topbar-inner{padding:10px 14px}
+    .save-pill{display:none}
+    .master-code code{font-size:1rem;width:100%;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- ====== قفل ورود پنل ====== -->
+<div class="lock-overlay" id="lockOverlay">
+  <div class="lock-box" id="lockBox">
+    <div class="lock-icon">🔐</div>
+    <h1>پنل مدیریت رمز و اشتراک</h1>
+    <p>این بخش فقط برای ادمین است. رمز ورود پنل را وارد کن.</p>
+    <form id="lockForm" autocomplete="off">
+      <input type="password" id="lockPass" placeholder="رمز ورود پنل" aria-label="رمز ورود پنل" required>
+      <div class="lock-err" id="lockErr" role="alert"></div>
+      <button type="submit" class="btn btn-gold" style="width:100%;justify-content:center">ورود به پنل</button>
+    </form>
+  </div>
+</div>
+
+<!-- ====== اپلیکیشن پنل ====== -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="b-ico" aria-hidden="true">🔐</span>
+        <span><b>مستر پلنر — پنل مدیریت رمز</b><small>ثبت، برداشتن و گذاشتن رمز · قیمت‌ها · تولید gate.js</small></span>
+      </div>
+      <div class="top-actions">
+        <span class="admin-badge">فقط برای ادمین</span>
+        <span class="save-pill">ذخیرهٔ خودکار</span>
+        <button type="button" id="exitPanel">خروج از پنل</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="بخش‌های پنل">
+    <div class="tabs-inner" role="tablist">
+      <button class="tab-btn active" data-tab="dashboard" role="tab" aria-selected="true">🏠 داشبورد</button>
+      <button class="tab-btn" data-tab="codes" role="tab" aria-selected="false">🔑 رمزها</button>
+      <button class="tab-btn" data-tab="plans" role="tab" aria-selected="false">💰 قیمت و طرح‌ها</button>
+      <button class="tab-btn" data-tab="export" role="tab" aria-selected="false">⚙️ خروجی gate.js</button>
+      <button class="tab-btn" data-tab="backup" role="tab" aria-selected="false">💾 پشتیبان‌گیری</button>
+      <button class="tab-btn" data-tab="guide" role="tab" aria-selected="false">📖 راهنما</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="storage-banner" id="storageBanner" hidden>
+      ⚠️ در این پیش‌نمایش، ذخیره‌سازی مرورگر در دسترس نیست. فایل را دانلود کن و روی مرورگر خودت باز کن تا داده‌ها ذخیره شوند.
+    </div>
+
+    <!-- ====== تب داشبورد ====== -->
+    <section class="tabsec" id="tab-dashboard" role="tabpanel">
+      <div class="grid-3">
+        <div class="card master-card">
+          <h2>🔑 رمز شخصی تو (مدیر)</h2>
+          <p class="master-hint">این رمز، دسترسی دائمی (~۱۰ سال) تو به همهٔ ابزارهاست و همین رمز، ورود به این پنل را هم باز می‌کند.</p>
+          <div class="master-code">
+            <code id="masterCodeTxt" dir="ltr">—</code>
+            <button type="button" class="btn btn-ghost btn-sm" id="copyMaster">📋 کپی</button>
+          </div>
+          <p class="master-note">برای تغییرش: در تب «رمزها» این رمز را ویرایش کن و gate.js را دوباره منتشر کن. رمز ورود پنل هم متغیر <code>ADMIN_PASS</code> در انتهای همین فایل است.</p>
+        </div>
+        <div class="card">
+          <h2>📊 وضعیت رمزها</h2>
+          <div class="stat-grid" id="statGrid"></div>
+          <p class="mini-note">«غیرفعال» یعنی رمز برداشته شده اما رکوردش برای سوابق حفظ شده است.</p>
+        </div>
+        <div class="card">
+          <h2>🖥️ دسترسی این مرورگر</h2>
+          <div id="accStatus" class="acc-status off">…</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnActivate">🔓 فعال‌سازی با رمز</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btnDeactivate">🔒 لغو دسترسی</button>
+          </div>
+          <p class="mini-note">همان مکانیزمی که برای مشتری‌ها کار می‌کند — برای تست سریع خودت.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== تب رمزها ====== -->
+    <section class="tabsec" id="tab-codes" role="tabpanel" hidden>
+      <div class="card">
+        <h2 id="formTitle">➕ ثبت رمز جدید</h2>
+        <form id="codeForm" autocomplete="off">
+          <div class="form-grid">
+            <label class="span2">نام و نام خانوادگی *
+              <input type="text" id="fName" placeholder="مثلاً: سارا احمدی">
+            </label>
+            <label>نوع اشتراک
+              <select id="fType">
+                <option value="monthly">ماهانه (۳۰ روز)</option>
+                <option value="yearly">سالانه (۳۶۵ روز)</option>
+                <option value="custom">سفارشی</option>
+              </select>
+            </label>
+            <label>اعتبار (روز)
+              <input type="number" id="fDays" min="1" max="3650" value="30">
+            </label>
+            <label class="span2">رمز دسترسی *
+              <span class="code-input-row">
+                <input type="text" id="fCode" dir="ltr" placeholder="مثلاً MP-M-001">
+                <button type="button" class="btn btn-ghost btn-sm" id="btnSuggest">پیشنهاد خودکار</button>
+              </span>
+            </label>
+            <label class="span2">یادداشت
+              <input type="text" id="fNote" placeholder="مثلاً: پرداخت کارت‌به‌کارت — رسید #۱۲۳">
+            </label>
+          </div>
+          <div class="form-msg" id="formMsg" role="alert"></div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btnSaveCode">💾 ذخیرهٔ رمز</button>
+            <button type="button" class="btn btn-ghost" id="btnCancelEdit" hidden>انصراف از ویرایش</button>
+          </div>
+          <p class="mini-note">رمز را می‌توانی دستی تعیین کنی (مثلاً اسم لاتین کاربر یا عدد دلخواه) یا با «پیشنهاد خودکار» به شکل MP-M-001 بسازی. حروف کوچک و بزرگ در ورود تفاوتی ندارند؛ هر رمز باید یکتا باشد و پنل جلوی تکرار را می‌گیرد.</p>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="codes-toolbar">
+          <h2 style="margin-bottom:0">📋 فهرست رمزها <span class="count-pill" id="codesCount"></span></h2>
+          <div class="toolbar-controls">
+            <input type="search" id="searchBox" placeholder="جست‌وجو: نام، رمز یا یادداشت…" aria-label="جست‌وجو در رمزها">
+            <div class="chips" id="filterChips" role="group" aria-label="فیلتر رمزها">
+              <button type="button" class="chip active" data-f="all">همه</button>
+              <button type="button" class="chip" data-f="monthly">ماهانه</button>
+              <button type="button" class="chip" data-f="yearly">سالانه</button>
+              <button type="button" class="chip" data-f="custom">سفارشی</button>
+              <button type="button" class="chip" data-f="off">غیرفعال</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" aria-label="فهرست رمزهای دسترسی">
+            <thead>
+              <tr><th>رمز</th><th>نام</th><th>نوع</th><th>اعتبار</th><th>تاریخ ثبت</th><th>انقضای تخمینی</th><th>وضعیت</th><th>عملیات</th></tr>
+            </thead>
+            <tbody id="codesBody"></tbody>
+          </table>
+        </div>
+        <p class="empty-codes" id="emptyCodes" hidden>هنوز رمزی ثبت نشده — با فرم بالا اولین رمز را بساز.</p>
+        <div class="box box-tip">
+          <strong>💡 دکمه‌های جدول</strong>
+          📋 کپی رمز · 📩 کپی پیام آمادهٔ تحویل به مشتری · 🔒 برداشتن رمز (غیرفعال) · 🔓 گذاشتن رمز (فعال) · ✏️ ویرایش · 🗑️ حذف کامل
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== تب قیمت و طرح‌ها ====== -->
+    <section class="tabsec" id="tab-plans" role="tabpanel" hidden>
+      <div class="card">
+        <h2>💰 قیمت‌ها و لینک‌های خرید</h2>
+        <form id="planForm" autocomplete="off">
+          <div class="form-grid">
+            <label>قیمت ماهانه (تومان) *
+              <input type="text" id="pMonthly" inputmode="numeric" value="500000">
+            </label>
+            <label>قیمت سالانه (تومان) *
+              <input type="text" id="pYearly" inputmode="numeric" value="1000000">
+            </label>
+            <label>قیمت راه‌اندازی (اختیاری)
+              <input type="text" id="pLaunch" inputmode="numeric" placeholder="خالی = بدون قیمت راه‌اندازی">
+            </label>
+            <label>شماره تماس
+              <input type="text" id="pPhone" dir="ltr" value="09137583008">
+            </label>
+            <label class="span2">لینک خرید ماهانه *
+              <input type="url" id="lMonthly" dir="ltr" value="https://rubika.ir/Alfanet2828">
+            </label>
+            <label class="span2">برچسب لینک ماهانه
+              <input type="text" id="lbMonthly" value="روبیکا: Alfanet2828">
+            </label>
+            <label class="span2">لینک خرید سالانه *
+              <input type="url" id="lYearly" dir="ltr" value="https://rubika.ir/mesterplanner">
+            </label>
+            <label class="span2">برچسب لینک سالانه
+              <input type="text" id="lbYearly" value="روبیکا: mesterplanner">
+            </label>
+            <label class="span2">کلید ذخیره‌سازی (پیشرفته)
+              <input type="text" id="pStorage" dir="ltr" value="mp_access_v1">
+            </label>
+          </div>
+          <div class="savings-note" id="savingsPreview">…</div>
+          <div class="form-msg" id="planMsg" role="alert"></div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">💾 ذخیرهٔ قیمت‌ها و لینک‌ها</button>
+          </div>
+          <p class="mini-note">این مقادیر در کارت‌های قیمت صفحهٔ ورود، در گام اول راهنمای خرید، در بنر قیمت راه‌اندازی (اگر پرش کنی) و در شمارهٔ تماس نمایش داده می‌شوند. بعد از ذخیره، از تب «خروجی gate.js» نسخهٔ جدید بگیر و منتشر کن.</p>
+        </form>
+      </div>
+      <div class="card">
+        <h2>🧷 کلید ذخیره‌سازی — چه زمانی به کار می‌آید؟</h2>
+        <div class="box box-warn">
+          <strong>⚠️ قطع فوری دسترسی همهٔ کاربران</strong>
+          چون دسترسی در مرورگر کاربر ذخیره می‌شود، برداشتن رمز، کاربرِ واردشده را بیرون نمی‌اندازد. اگر خواستی همهٔ کاربرانِ فعالِ فعلی فوراً بیرون بیفتند، کلید ذخیره‌سازی را عوض کن (مثلاً <code>mp_access_v2</code>) و منتشر کن. صفحهٔ reset.html تا وقتی کلید با «mp_access» شروع شود، سازگار می‌ماند.
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== تب خروجی gate.js ====== -->
+    <section class="tabsec" id="tab-export" role="tabpanel" hidden>
+      <div class="card export-cmd">
+        <h2>⚙️ تولید فایل gate.js</h2>
+        <p>این بخش، همهٔ رمزها و قیمت‌ها را در فایل gate.js تزریق می‌کند. هر بار که رمز یا قیمتی عوض کردی، نسخهٔ جدید بگیر و در گیت‌هاب جایگزین کن — بدون هیچ ویرایش دستی کد.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-gold" id="btnGen">🔄 تولید پیش‌نمایش</button>
+          <button type="button" class="btn btn-primary" id="btnDownload">⬇️ دانلود gate.js</button>
+          <button type="button" class="btn btn-ghost" id="btnCopyAll">📋 کپی کامل فایل</button>
+        </div>
+        <p class="dest">مقصد در مخزن: <code>assets/gate/gate.js</code> — جایگزین کامل فایل قبلی.</p>
+        <div class="box box-danger" id="noActiveWarn" hidden>
+          <strong>⛔ هیچ رمز فعالی نداری</strong>
+          با این فایل، هیچ‌کس (حتی خودت) نمی‌تواند وارد ابزارها شود. اول در تب «رمزها» یک رمز فعال بساز.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📄 پیش‌نمایش کامل gate.js</h2>
+        <textarea class="code-out" id="gatePreview" readonly spellcheck="false" aria-label="پیش‌نمایش فایل gate.js"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>🧩 فقط آرایهٔ رمزها — برای ویرایش دستی</h2>
+        <p style="font-size:.88rem;color:var(--ink2)">اگر ترجیح می‌دهی فایل gate.js را خودت ویرایش کنی، فقط این بلوک را داخل <code>passwords: [ … ]</code> جای‌گذاری کن. خط‌های ⛔ غیرفعال، ورود را نمی‌دهند ولی سوابق را نگه می‌دارند.</p>
+        <textarea class="code-out" id="arrayPreview" readonly spellcheck="false" aria-label="آرایهٔ رمزها"></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCopyArray">📋 کپی آرایه</button>
+        </div>
+        <div class="box box-info">
+          <strong>📌 مراحل انتشار در گیت‌هاب</strong>
+          <p>۱) «دانلود gate.js» را بزن · ۲) در گیت‌هاب به <code>assets/gate/gate.js</code> برو و «Edit» یا آپلود جایگزین · ۳) Commit changes · ۴) یک تا دو دقیقه صبر تا GitHub Pages منتشر کند · ۵) سایت را با Ctrl+Shift+R یا در تب ناشناس باز کن.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== تب پشتیبان‌گیری ====== -->
+    <section class="tabsec" id="tab-backup" role="tabpanel" hidden>
+      <div class="card">
+        <h2>💾 خروجی پشتیبان (JSON)</h2>
+        <p style="font-size:.9rem;color:var(--ink2)">کل فهرست رمزها + تنظیمات قیمت‌ها در یک فایل. این مهم‌ترین عادت توست: <strong>بعد از هر تغییر، خروجی بگیر و فایل را جای امن نگه دار.</strong></p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btnExportBackup">⬇️ دانلود فایل پشتیبان</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>♻️ بازگردانی از پشتیبان</h2>
+        <p style="font-size:.9rem;color:var(--ink2)">اگر مرورگرت داده‌ها را از دست داد یا روی دستگاه جدید رفتی، فایل پشتیبان را اینجا انتخاب کن تا همه‌چیز برگردد.</p>
+        <div class="btn-row">
+          <input type="file" id="backupFile" accept=".json,application/json" aria-label="انتخاب فایل پشتیبان" style="font-family:inherit;font-size:.85rem">
+        </div>
+      </div>
+      <div class="card">
+        <h2>🗑️ منطقهٔ خطر</h2>
+        <div class="box box-danger">
+          <strong>پاک‌کردن همهٔ داده‌های پنل</strong>
+          همهٔ رمزها و تنظیمات از این مرورگر پاک می‌شود و فقط رمز شخصی مدیر بازسازی می‌شود. اگر پشتیبان نداری، برگشت‌پذیر نیست.
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-danger" id="btnWipe">پاک‌کردن همهٔ داده‌ها</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== تب راهنما ====== -->
+    <section class="tabsec" id="tab-guide" role="tabpanel" hidden>
+      <div class="card guide">
+        <h2>📖 راهنمای کامل مدیریت رمز و اشتراک — نسخهٔ ۲</h2>
+
+        <h3>۱) چرخهٔ کامل کار — از پرداخت تا دسترسی</h3>
+        <div class="step"><span class="step-num">۱</span><div class="step-body"><strong>مشتری پرداخت می‌کند</strong><span>کارت‌به‌کارت یا هر روشی که تو تعیین می‌کنی.</span></div></div>
+        <div class="step"><span class="step-num">۲</span><div class="step-body"><strong>رمز را در تب «رمزها» ثبت می‌کنی</strong><span>نام، نوع اشتراک و رمز (دستی یا خودکار) را وارد می‌کنی.</span></div></div>
+        <div class="step"><span class="step-num">۳</span><div class="step-body"><strong>از تب «خروجی gate.js» فایل را می‌گیری</strong><span>دکمهٔ «دانلود gate.js» — همهٔ رمزها و قیمت‌ها خودکار تزریق شده‌اند.</span></div></div>
+        <div class="step"><span class="step-num">۴</span><div class="step-body"><strong>در گیت‌هاب جایگزین می‌کنی</strong><span>مسیر assets/gate/gate.js → آپلود یا Edit → Commit changes.</span></div></div>
+        <div class="step"><span class="step-num">۵</span><div class="step-body"><strong>یک تا دو دقیقه صبر</strong><span>GitHub Pages نسخهٔ جدید را منتشر می‌کند.</span></div></div>
+        <div class="step"><span class="step-num">۶</span><div class="step-body"><strong>رمز را برای مشتری می‌فرستی</strong><span>دکمهٔ 📩 در جدول رمزها، یک پیام آمادهٔ تحویل می‌سازد؛ فقط در روبیکا Paste کن.</span></div></div>
+
+        <h3>۲) ثبت رمز — دستی یا خودکار</h3>
+        <ul>
+          <li><strong>رمز دستی:</strong> خودت هر چیزی بنویس (حروف انگلیسی، عدد، خط تیره؛ بدون فاصله). مثلاً <code>sara-1404</code> یا <code>MP-Y-007</code>.</li>
+          <li><strong>پیشنهاد خودکار:</strong> پنل شمارهٔ بعدی را پیدا می‌کند — ماهانه <code>MP-M-…</code>، سالانه <code>MP-Y-…</code>، سفارشی <code>MP-X-…</code>.</li>
+          <li><strong>نوع اشتراک:</strong> ماهانه = ۳۰ روز، سالانه = ۳۶۵ روز، سفارشی = هر عددی بین ۱ تا ۳۶۵۰ روز.</li>
+          <li><strong>یکتا بودن:</strong> پنل اجازه نمی‌دهد دو نفر رمز یکسان داشته باشند؛ ویرایش رمزِ موجود هم چک می‌شود.</li>
+        </ul>
+
+        <h3>۳) برداشتن و گذاشتن رمز برای هر کاربر</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>عمل</th><th>دکمه</th><th>اثر روی کاربرِ واردشده</th><th>اثر روی ورود جدید</th></tr></thead>
+            <tbody>
+              <tr><td>گذاشتن رمز</td><td>🔓</td><td>—</td><td>می‌تواند وارد شود</td></tr>
+              <tr><td>برداشتن رمز</td><td>🔒</td><td>تا پایان اعتبارش می‌ماند</td><td>بسته است</td></tr>
+              <tr><td>حذف کامل</td><td>🗑️</td><td>تا پایان اعتبارش می‌ماند</td><td>بسته است</td></tr>
+              <tr><td>تغییر کلید ذخیره‌سازی</td><td>تب قیمت‌ها</td><td>همه فوراً بیرون می‌افتند</td><td>بسته است</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box box-warn">
+          <strong>⚠️ چرا برداشتن رمز، کاربر فعلی را بیرون نمی‌اندازد؟</strong>
+          دسترسی در <code>localStorage</code> مرورگر خود کاربر ذخیره می‌شود؛ فایل gate.js فقط هنگام تایپ رمز چک می‌شود. برای قطع فوریِ همه، کلید ذخیره‌سازی را در تب «قیمت و طرح‌ها» عوض کن (مثلاً <code>mp_access_v2</code>) و منتشر کن.
+        </div>
+        <div class="box box-tip">
+          <strong>💡 توصیه</strong>
+          به‌جای 🗑️ (حذف کامل)، از 🔒 استفاده کن. رکورد کاربر می‌ماند و اگر تمدید کرد، فقط دکمهٔ 🔓 را می‌زنی و دوباره منتشر می‌کنی.
+        </div>
+
+        <h3>۴) قیمت‌ها و لینک‌ها</h3>
+        <ul>
+          <li>قیمت‌ها در کارت‌های صفحهٔ ورود و در متن مرحلهٔ اول راهنمای خرید نمایش داده می‌شوند.</li>
+          <li>«قیمت راه‌اندازی» اختیاری است: خالی بگذاری، بنر راه‌اندازی حذف می‌شود؛ پرش کنی، بنر طلایی با دو عدد ساخته می‌شود.</li>
+          <li>درصد صرفه‌جوییِ سالانه نسبت به ۱۲ ماه، خودکار محاسبه و در ویژگی‌های اشتراک سالانه نوشته می‌شود.</li>
+          <li>لینک‌ها و شمارهٔ تماس در کارت‌های «راه‌های ارتباط» صفحهٔ ورود هم استفاده می‌شوند.</li>
+        </ul>
+
+        <h3>۵) انتشار در گیت‌هاب</h3>
+        <p>مقصد: <code>https://ehssnrouhani.github.io/Mestrplanner/</code> — مسیر فایل: <code>assets/gate/gate.js</code>. بعد از Commit، کش مرورگر ممکن است نسخهٔ قدیمی را نشان دهد: با <code>Ctrl+Shift+R</code> رفرش سخت کن یا از تب ناشناس تست بگیر.</p>
+
+        <h3>۶) تست و ریست</h3>
+        <ul>
+          <li><strong>روش ۱:</strong> باز کردن <code>assets/gate/reset.html</code> — دسترسی همین مرورگر پاک می‌شود.</li>
+          <li><strong>روش ۲:</strong> افزودن <code>?reset=1</code> به انتهای آدرس ابزار.</li>
+          <li><strong>روش ۳:</strong> تب ناشناس مرورگر — چون localStorage خالی است، صفحهٔ ورود می‌آید.</li>
+        </ul>
+        <p>برای تست، یک رمز ماهانهٔ ساختگی بساز، وارد شو، ببین صفحهٔ ابزار باز می‌شود، بعد رمز را 🔒 غیرفعال کن و دوباره منتشر کن.</p>
+
+        <h3>۷) پشتیبان‌گیری — مهم‌ترین عادت</h3>
+        <div class="box box-danger">
+          <strong>🚨 داده‌های این پنل فقط در مرورگر خودت ذخیره می‌شود</strong>
+          اگر داده‌های مرورگر پاک شود یا دستگاه عوض کنی، فهرست رمزها از بین می‌رود. بعد از هر تغییر، از تب «پشتیبان‌گیری» خروجی JSON بگیر و فایل را در جایی امن (میل شخصی، هارد، ابر) نگه دار. بازگردانی با همان تب و انتخاب فایل انجام می‌شود.
+        </div>
+
+        <h3>۸) رمزهای تو</h3>
+        <ul>
+          <li><strong>رمز ورود به این پنل:</strong> متغیر <code>ADMIN_PASS</code> در انتهای همین فایل (admin.html) — پیش‌فرض همان رمز شخصی توست؛ برای تغییر، همین یک خط را عوض کن و فایل را دوباره ذخیره کن.</li>
+          <li><strong>رمز شخصی دائمی تو برای ابزارها:</strong> در تب «رمزها» با نام «مدیر» ثبت شده و ~۱۰ سال اعتبار دارد. اگر عوضش کردی، gate.js را دوباره تولید و منتشر کن.</li>
+        </ul>
+
+        <h3>۹) امنیت — صادقانه</h3>
+        <ul>
+          <li>همه‌چیز کلاینت‌ساید است: هر کس View Source بزند، رمزها را در فایل gate.js می‌بیند (همان محدودیت نسخهٔ قبل). برای رمز شخصی‌ات، رشتهٔ سخت‌تر و طولانی‌تر انتخاب کن.</li>
+          <li>هر مرورگر و هر دستگاه، دسترسی جداگانه حساب می‌شود — این ذات این معماری است.</li>
+          <li>این فایل admin.html را اگر جایی منتشر می‌کنی، بدان قفلش فقط یک مانع ساده است؛ داده‌ای هم روی سرور نیست و هر بازدیدکننده فقط localStorage خالی خودش را می‌بیند.</li>
+        </ul>
+
+        <h3>۱۰) عیب‌یابی</h3>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>مشکل</th><th>راه‌حل</th></tr></thead>
+            <tbody>
+              <tr><td>صفحهٔ ورود نمی‌آید</td><td>localStorage این مرورگر پر است — reset.html یا تب ناشناس.</td></tr>
+              <tr><td>رمز درست است ولی کار نمی‌کند</td><td>gate.js جدید هنوز منتشر نشده یا کش است: Ctrl+Shift+R؛ و چک کن رمز در تب «خروجی» داخل آرایه و غیرکامنت باشد.</td></tr>
+              <tr><td>تغییر قیمت‌ها اعمال نشد</td><td>بعد از ذخیره در تب قیمت‌ها، باید حتماً gate.js را دوباره تولید و منتشر کنی.</td></tr>
+              <tr><td>بعد از آپلود، ابزارها خطا می‌دهند</td><td>فایل ناقص کپی شده — دوباره «دانلود gate.js» بگیر و کل فایل را کامل جایگزین کن.</td></tr>
+              <tr><td>می‌خواهم همه فوراً بیرون بیفتند</td><td>کلید ذخیره‌سازی را عوض کن (مثلاً mp_access_v2) و منتشر کن.</td></tr>
+              <tr><td>?reset=1 کار نمی‌کند</td><td>کش مرورگر — از reset.html یا تب ناشناس استفاده کن.</td></tr>
+              <tr><td>پنل فهرست رمزها را یادش رفت</td><td>فایل پشتیبان JSON را در تب «پشتیبان‌گیری» بازگردانی کن.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="box box-info">
+          <strong>📌 نکتهٔ مهاجرت از نسخهٔ قبل</strong>
+          این فایل، جایگزین کامل admin.html قدیمی است. کلید ذخیره‌سازی همان <code>mp_access_v1</code> مانده، پس reset.html و دسترسی‌های فعلی بدون تغییر کار می‌کنند. رمز قدیمی خودت (masterplanner2026) به‌عنوان رمز شخصی دائمی حفظ شده است.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <b>پنل مدیریت رمز و اشتراک — نسخهٔ ۲</b> · مستر پلنر<br>
+    همهٔ داده‌ها فقط در مرورگر خودت ذخیره می‌شود — بعد از هر تغییر، پشتیبان بگیر.
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============================================================
+     قالب کامل فایل gate.js — توسط پنل پر و دانلود می‌شود
+     ============================================================ -->
+<script type="text/plain" id="tplGate">
+/* ============================================================
+   Masterplanner Gate — نسخهٔ ۲ (تولیدشده از پنل مدیریت مستر پلنر)
+   این فایل را دستی ویرایش نکن — برای تغییر رمزها، قیمت‌ها یا لینک‌ها
+   به پنل مدیریت (admin.html) برو، تغییر بده و «دانلود gate.js» را بگیر.
+   زمان تولید: __GENERATED_AT__
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = '__STORAGE_KEY__';
+
+  // ═══════════════════════════════════════════
+  // ریست برای تست — ?reset=1 در انتهای URL
+  // ═══════════════════════════════════════════
+  if (window.location.search.indexOf('reset=1') > -1) {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      console.log('[MPGate] دسترسی این مرورگر پاک شد. حالا صفحه ورود را می‌بینی.');
+    } catch (e) {}
+  }
+
+  var CONFIG = {
+    // ═══════════════════════════════════════════
+    // رمزهای معتبر — این بخش از پنل مدیریت می‌آید
+    // خط‌های کامنت‌شده (⛔ غیرفعال) اجازهٔ ورود نمی‌دهند
+    // ═══════════════════════════════════════════
+    passwords: [
+__PASSWORD_ARRAY__
+    ],
+
+    storageKey: STORAGE_KEY,
+    defaultValidDays: 30,
+
+    // ═══════════════════════════════════════════
+    // طرح‌های اشتراک — قیمت‌ها از پنل مدیریت
+    // ═══════════════════════════════════════════
+    plans: {
+      monthly: {
+        name: 'اشتراک ماهانه',
+        price: '__PRICE_MONTHLY__',
+        period: 'ماه',
+        validityDays: 30,
+        link: '__LINK_MONTHLY__',
+        linkLabel: '__LABEL_MONTHLY__',
+        buttonText: 'خرید اشتراک ماهانه',
+        features: [
+          'دسترسی کامل به همه ابزارها',
+          '۳۰ روز اعتبار',
+          'تمدید آسان'
+        ],
+        featured: false
+      },
+      yearly: {
+        name: 'اشتراک سالانه',
+        price: '__PRICE_YEARLY__',
+        launchPrice: '__PRICE_LAUNCH__',
+        period: 'سال',
+        validityDays: 365,
+        link: '__LINK_YEARLY__',
+        linkLabel: '__LABEL_YEARLY__',
+        phone: '__PHONE_EN__',
+        phoneFa: '__PHONE_FA__',
+        buttonText: 'خرید اشتراک سالانه',
+        features: [
+          'دسترسی کامل به همه ابزارها',
+          '۳۶۵ روز اعتبار',
+          'به‌روزرسانی‌های رایگان',
+          '__SAVINGS_LINE__'
+        ],
+        featured: true
+      }
+    },
+
+    contact: {
+      rubikaSupport: '__LINK_MONTHLY__',
+      rubikaChannel: '__LINK_YEARLY__',
+      phone: '__PHONE_EN__',
+      phoneFa: '__PHONE_FA__'
+    }
+  };
+
+  // ═══════════════════════════════════════════
+  // بررسی دسترسی
+  // ═══════════════════════════════════════════
+  function hasAccess() {
+    try {
+      const raw = localStorage.getItem(CONFIG.storageKey);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data.expires) return false;
+      if (Date.now() > data.expires) {
+        localStorage.removeItem(CONFIG.storageKey);
+        return false;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function grantAccess(passwordObj) {
+    const days = (passwordObj && passwordObj.validityDays) || CONFIG.defaultValidDays;
+    const expires = Date.now() + (days * 24 * 60 * 60 * 1000);
+    localStorage.setItem(CONFIG.storageKey, JSON.stringify({
+      code: passwordObj ? passwordObj.code : 'unknown',
+      type: passwordObj ? passwordObj.type : 'unknown',
+      granted: Date.now(),
+      expires: expires
+    }));
+  }
+
+  function checkPassword(entered) {
+    if (!CONFIG.passwords || CONFIG.passwords.length === 0) return null;
+    return CONFIG.passwords.find(function (p) {
+      return p.code.toLowerCase() === entered.toLowerCase().trim();
+    }) || null;
+  }
+
+  // ═══════════════════════════════════════════
+  // ساخت صفحه ورود
+  // ═══════════════════════════════════════════
+  function buildLoginPage() {
+    const c = CONFIG.contact;
+    const m = CONFIG.plans.monthly;
+    const y = CONFIG.plans.yearly;
+
+    const container = document.createElement('div');
+    container.className = 'mp-gate-overlay';
+
+    // تابع ساخت کارت قیمت
+    function priceCard(plan, key) {
+      const featured = plan.featured ? ' mp-price-card-featured' : '';
+      const badge = plan.featured
+        ? '<div class="mp-price-badge">⭐ پیشنهاد ویژه</div>'
+        : '';
+
+      const priceHTML = plan.launchPrice
+        ? `<div class="mp-price-amount">${plan.launchPrice}<span> تومان</span></div>
+           <div class="mp-price-original"><s>${plan.price}</s> <span class="mp-price-save">قیمت راه‌اندازی</span></div>`
+        : `<div class="mp-price-amount">${plan.price}<span> تومان</span></div>`;
+
+      const phoneHTML = plan.phone
+        ? `<p class="mp-price-note">یا تماس: <a href="tel:${plan.phone}" style="color:inherit;text-decoration:underline;">${plan.phoneFa}</a></p>`
+        : '';
+
+      const featuresHTML = plan.features
+        .map(function (f) { return '<li>✓ ' + f + '</li>'; })
+        .join('');
+
+      return `
+        <div class="mp-price-card${featured}">
+          ${badge}
+          <div class="mp-price-header">
+            <h3>${plan.name}</h3>
+            ${priceHTML}
+            <div class="mp-price-period">/ ${plan.period}</div>
+          </div>
+          <ul class="mp-price-features">${featuresHTML}</ul>
+          <a href="${plan.link}" target="_blank" rel="noopener"
+             class="mp-price-btn mp-price-btn-${key}">
+            ${plan.buttonText} ←
+          </a>
+          <p class="mp-price-note">${plan.linkLabel}</p>
+          ${phoneHTML}
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="mp-gate-box">
+        <div class="mp-gate-header">
+          <div class="mp-gate-icon">🔐</div>
+          <h1>دسترسی به ابزارهای مستر پلنر</h1>
+          <p class="mp-gate-sub">
+            این بخش، مخصوص مشتریان دارای <strong>اشتراک فعال</strong> است.
+          </p>
+        </div>
+
+        <div class="mp-gate-content">
+
+          <!-- ویژگی‌ها -->
+          <div class="mp-gate-section">
+            <h2>✅ با اشتراک، به این‌ها دسترسی داری:</h2>
+            <ul class="mp-gate-list">
+              <li><strong>🗺️ اطلس مشاغل</strong> — تحلیل جامع ۱۰ مسیر شغلی + ۹ پرسش</li>
+              <li><strong>🎯 ابزار تخمین تمرین</strong> — محاسبه دقیق تمرین هر درس</li>
+              <li><strong>📐 ماشین حساب پیشرفته</strong> — مشتق، انتگرال، حد، رسم نمودار</li>
+              <li><strong>🧠 آزمایشگاه شبکه عصبی</strong> — تجربه تعاملی یادگیری <span class="mp-badge-soon">به‌زودی</span></li>
+              <li><strong>📚 به‌روزرسانی‌های آینده</strong> — همه ابزارهای جدید</li>
+            </ul>
+          </div>
+
+          <!-- قیمت -->
+          <div class="mp-gate-section mp-gate-pricing">
+            <h2>💰 قیمت اشتراک</h2>
+            <p class="mp-pricing-intro">
+              یک بار پرداخت، دسترسی کامل به همه ابزارها. تفاوت فقط در مدت اعتبار.
+            </p>
+            <div class="mp-pricing-grid">
+              ${priceCard(m, 'monthly')}
+              ${priceCard(y, 'yearly')}
+            </div>
+            __LAUNCH_BANNER__
+          </div>
+
+          <!-- مراحل -->
+          <div class="mp-gate-section">
+            <h2>🔑 چطور رمز دسترسی بگیری؟</h2>
+            <ol class="mp-gate-steps-list">
+              <li>
+                <span class="mp-step-num">۱</span>
+                <div>
+                  <strong>طرح دلخواهت را انتخاب کن</strong>
+                  <p>__STEPS_PRICES__</p>
+                </div>
+              </li>
+              <li>
+                <span class="mp-step-num">۲</span>
+                <div>
+                  <strong>روی دکمه خرید کلیک کن</strong>
+                  <p>به روبیکای ادمین مربوطه منتقل می‌شوی.</p>
+                </div>
+              </li>
+              <li>
+                <span class="mp-step-num">۳</span>
+                <div>
+                  <strong>رسید پرداخت را بفرست</strong>
+                  <p>همراه با نام و نام خانوادگی.</p>
+                </div>
+              </li>
+              <li>
+                <span class="mp-step-num">۴</span>
+                <div>
+                  <strong>رمز اختصاصی را دریافت کن</strong>
+                  <p>حداکثر تا ۳۰ دقیقه (ساعت ۹ صبح تا ۱۱ شب).</p>
+                </div>
+              </li>
+              <li>
+                <span class="mp-step-num">۵</span>
+                <div>
+                  <strong>رمز را در کادر پایین وارد کن</strong>
+                  <p>تا پایان دوره، به همه ابزارها دسترسی داری.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- ضمانت -->
+          <div class="mp-gate-guarantee">
+            <div class="mp-guarantee-icon">🔒</div>
+            <div>
+              <strong>ضمانت بازگشت وجه</strong>
+              <p>اگر تا ۷ روز بعد از دریافت رمز، راضی نبودی، بدون سؤال، مبلغ برمی‌گردد.</p>
+            </div>
+          </div>
+
+          <!-- راه‌های ارتباط -->
+          <div class="mp-gate-section">
+            <h2>📞 راه‌های ارتباط</h2>
+            <div class="mp-contact-grid">
+              <a href="${c.rubikaSupport}" target="_blank" rel="noopener" class="mp-contact-card">
+                <div class="mp-contact-icon">💬</div>
+                <div class="mp-contact-info">
+                  <strong>پشتیبانی (ماهانه)</strong>
+                  <span>__HANDLE_MONTHLY__</span>
+                </div>
+              </a>
+              <a href="${c.rubikaChannel}" target="_blank" rel="noopener" class="mp-contact-card">
+                <div class="mp-contact-icon">📢</div>
+                <div class="mp-contact-info">
+                  <strong>کانال (سالانه)</strong>
+                  <span>__HANDLE_YEARLY__</span>
+                </div>
+              </a>
+              <a href="tel:${c.phone}" class="mp-contact-card">
+                <div class="mp-contact-icon">📱</div>
+                <div class="mp-contact-info">
+                  <strong>شماره تماس</strong>
+                  <span>${c.phoneFa}</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- فرم ورود -->
+          <div class="mp-gate-section mp-gate-login-section">
+            <h2>🔓 اگر رمز داری، اینجا وارد کن:</h2>
+            <form class="mp-gate-form" autocomplete="off">
+              <label for="mp-gate-input">رمز دسترسی</label>
+              <input id="mp-gate-input" type="text"
+                     placeholder="مثلاً: MP-Y-001" autocomplete="off" required
+                     style="letter-spacing: 0.08em;">
+              <div class="mp-gate-error" id="mp-gate-error"></div>
+              <button type="submit" class="mp-gate-btn">ورود به ابزارها</button>
+            </form>
+          </div>
+
+        </div>
+
+        <div class="mp-gate-footer">
+          <a href="../sales/sales.html">مشاهده محصولات</a>
+          <span>|</span>
+          <a href="../">بازگشت به خانه</a>
+        </div>
+      </div>
+    `;
+    return container;
+  }
+
+  // ═══════════════════════════════════════════
+  // استایل
+  // ═══════════════════════════════════════════
+  function injectStyles() {
+    if (document.getElementById('mp-gate-styles')) return;
+
+    const style = document.createElement('style');
+    style.id = 'mp-gate-styles';
+    style.textContent = `
+      .mp-gate-overlay {
+        position: fixed; inset: 0;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(232,151,31,0.15), transparent 50%),
+          radial-gradient(circle at 80% 80%, rgba(30,90,110,0.20), transparent 50%),
+          linear-gradient(155deg, #06202b 0%, #0c3846 50%, #1e5a6e 100%);
+        z-index: 999999;
+        display: flex; align-items: flex-start; justify-content: center;
+        padding: 20px; overflow-y: auto;
+        font-family: 'Vazirmatn', Tahoma, sans-serif; direction: rtl;
+        animation: mp-gate-fade 0.3s ease;
+      }
+      @keyframes mp-gate-fade { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes mp-gate-shake {
+        0%,100% { transform: translateX(0); }
+        25% { transform: translateX(-8px); }
+        75% { transform: translateX(8px); }
+      }
+      .mp-gate-box {
+        background: #fff; border-radius: 16px; padding: 0;
+        max-width: 720px; width: 100%;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        margin: auto; overflow: hidden;
+      }
+      .mp-gate-header {
+        background: linear-gradient(135deg, #0c3846, #1e5a6e);
+        color: #fff; padding: 32px 24px; text-align: center;
+        position: relative;
+      }
+      .mp-gate-header::after {
+        content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, transparent, #e8971f, transparent);
+      }
+      .mp-gate-icon { font-size: 3rem; line-height: 1; margin-bottom: 12px; }
+      .mp-gate-header h1 { font-size: 1.3rem; font-weight: 800; margin: 0 0 8px; color: #fff; }
+      .mp-gate-sub { font-size: 0.9rem; color: rgba(255,255,255,0.85); margin: 0; line-height: 1.7; }
+      .mp-gate-sub strong { color: #f5b041; font-weight: 700; }
+
+      .mp-gate-content { padding: 24px; }
+      .mp-gate-section {
+        margin-bottom: 24px; padding-bottom: 24px;
+        border-bottom: 1px solid #e1e8ed;
+      }
+      .mp-gate-section:last-child {
+        border-bottom: none; margin-bottom: 0; padding-bottom: 0;
+      }
+      .mp-gate-section h2 {
+        font-size: 1rem; font-weight: 700; color: #0c3846;
+        margin: 0 0 12px; line-height: 1.6;
+      }
+
+      .mp-gate-list { list-style: none; padding: 0; margin: 0; }
+      .mp-gate-list li {
+        padding: 8px 0 8px 24px; position: relative;
+        font-size: 0.88rem; color: #2c3e50; line-height: 1.7;
+        border-bottom: 1px dashed #f0f3f5;
+      }
+      .mp-gate-list li:last-child { border-bottom: none; }
+      .mp-gate-list li::before {
+        content: '✓'; position: absolute; right: 0; top: 8px;
+        width: 18px; height: 18px; background: #27ae60; color: #fff;
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-size: 0.65rem; font-weight: 900;
+      }
+      .mp-gate-list li strong { color: #0c3846; display: block; margin-bottom: 2px; font-size: 0.9rem; }
+      .mp-badge-soon {
+        display: inline-block; background: #fff3e0; color: #e65100;
+        padding: 1px 6px; border-radius: 10px; font-size: 0.7rem;
+        font-weight: 700; margin-right: 4px;
+      }
+
+      /* Pricing */
+      .mp-pricing-intro {
+        font-size: 0.85rem; color: #5a6c7d;
+        line-height: 1.8; margin: 0 0 16px;
+      }
+      .mp-pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px; margin-bottom: 16px;
+      }
+      .mp-price-card {
+        background: #fff; border: 2px solid #e1e8ed;
+        border-radius: 14px; padding: 20px 18px;
+        text-align: center; position: relative;
+        transition: all 0.2s;
+      }
+      .mp-price-card:hover {
+        border-color: #1e5a6e;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      }
+      .mp-price-card-featured {
+        border-color: #e8971f;
+        background: linear-gradient(180deg, #fffbf3 0%, #fff 100%);
+        box-shadow: 0 4px 16px rgba(232,151,31,0.15);
+      }
+      .mp-price-badge {
+        position: absolute; top: -12px; right: 50%; transform: translateX(50%);
+        background: linear-gradient(135deg, #e8971f, #f5b041);
+        color: #fff; padding: 4px 14px; border-radius: 20px;
+        font-size: 0.72rem; font-weight: 700;
+        box-shadow: 0 2px 8px rgba(232,151,31,0.4);
+        white-space: nowrap;
+      }
+      .mp-price-header { margin-bottom: 16px; }
+      .mp-price-header h3 {
+        color: #0c3846; font-size: 1.05rem; font-weight: 800;
+        margin: 0 0 10px;
+      }
+      .mp-price-amount {
+        font-size: 1.9rem; font-weight: 900; color: #0c3846;
+        line-height: 1.1;
+      }
+      .mp-price-amount span {
+        font-size: 0.85rem; font-weight: 500; color: #6b7c93;
+      }
+      .mp-price-original {
+        margin-top: 6px; font-size: 0.82rem; color: #8a9bad;
+      }
+      .mp-price-original s { color: #c0392b; }
+      .mp-price-save {
+        display: inline-block; background: #e8f5e9; color: #27ae60;
+        padding: 1px 8px; border-radius: 10px;
+        font-weight: 700; font-size: 0.7rem; margin-right: 4px;
+      }
+      .mp-price-period {
+        font-size: 0.78rem; color: #6b7c93; margin-top: 4px;
+      }
+      .mp-price-features {
+        list-style: none; padding: 12px 0; margin: 0 0 16px;
+        border-top: 1px dashed #e1e8ed;
+        border-bottom: 1px dashed #e1e8ed;
+        text-align: right;
+      }
+      .mp-price-features li {
+        font-size: 0.8rem; color: #4a5568;
+        padding: 5px 0; line-height: 1.6;
+      }
+      .mp-price-btn {
+        display: block; width: 100%;
+        padding: 12px 16px; border-radius: 10px;
+        text-align: center; text-decoration: none;
+        font-weight: 700; font-size: 0.92rem;
+        transition: all 0.2s; margin-bottom: 8px;
+      }
+      .mp-price-btn-monthly {
+        background: #1e5a6e; color: #fff;
+      }
+      .mp-price-btn-monthly:hover {
+        background: #0c3846; transform: translateY(-1px);
+      }
+      .mp-price-btn-yearly {
+        background: linear-gradient(135deg, #e8971f, #f5b041);
+        color: #fff;
+        box-shadow: 0 3px 10px rgba(232,151,31,0.35);
+      }
+      .mp-price-btn-yearly:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(232,151,31,0.5);
+      }
+      .mp-price-note {
+        font-size: 0.72rem; color: #8a9bad;
+        line-height: 1.6; margin: 6px 0 0;
+      }
+      .mp-price-note a {
+        color: #0c3846; font-weight: 600;
+      }
+
+      .mp-pricing-launch {
+        background: #fff8e6; border: 1px solid #f5b041;
+        border-radius: 10px; padding: 12px 16px;
+        font-size: 0.85rem; color: #7d5806;
+        text-align: center; line-height: 1.7;
+      }
+      .mp-pricing-launch strong { color: #e65100; }
+
+      /* Steps */
+      .mp-gate-steps-list {
+        list-style: none; padding: 0; margin: 0;
+      }
+      .mp-gate-steps-list li {
+        display: flex; gap: 12px;
+        padding: 10px 0; align-items: flex-start;
+      }
+      .mp-step-num {
+        flex-shrink: 0; width: 28px; height: 28px;
+        background: linear-gradient(135deg, #0c3846, #1e5a6e);
+        color: #fff; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 0.85rem; margin-top: 2px;
+      }
+      .mp-gate-steps-list li strong {
+        color: #0c3846; display: block;
+        margin-bottom: 4px; font-size: 0.9rem;
+      }
+      .mp-gate-steps-list li p {
+        margin: 0; font-size: 0.83rem;
+        color: #5a6c7d; line-height: 1.75;
+      }
+
+      /* Contact */
+      .mp-contact-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px;
+      }
+      .mp-contact-card {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 14px; background: #f8fafc;
+        border: 1px solid #e1e8ed; border-radius: 10px;
+        text-decoration: none; color: inherit;
+        transition: all 0.2s; text-align: right;
+      }
+      .mp-contact-card:hover {
+        border-color: #e8971f; background: #fffbf3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(232,151,31,0.15);
+      }
+      .mp-contact-icon {
+        flex-shrink: 0; width: 38px; height: 38px;
+        background: linear-gradient(135deg, #0c3846, #1e5a6e);
+        color: #fff; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem;
+      }
+      .mp-contact-info { display: flex; flex-direction: column; }
+      .mp-contact-info strong {
+        font-size: 0.82rem; color: #0c3846;
+        font-weight: 700; margin-bottom: 2px;
+      }
+      .mp-contact-info span {
+        font-size: 0.78rem; color: #6b7c93;
+        direction: ltr; text-align: right;
+      }
+
+      /* Guarantee */
+      .mp-gate-guarantee {
+        display: flex; gap: 12px; align-items: flex-start;
+        background: #eaf7ee; border-right: 4px solid #27ae60;
+        padding: 14px 16px; border-radius: 0 10px 10px 0;
+        margin-bottom: 24px;
+      }
+      .mp-guarantee-icon {
+        font-size: 1.5rem; line-height: 1; flex-shrink: 0;
+      }
+      .mp-gate-guarantee strong {
+        display: block; color: #1e5f30;
+        font-size: 0.9rem; margin-bottom: 4px;
+      }
+      .mp-gate-guarantee p {
+        margin: 0; font-size: 0.82rem;
+        color: #2e7d32; line-height: 1.75;
+      }
+
+      /* Login form */
+      .mp-gate-login-section {
+        background: #f8fafc; padding: 20px !important;
+        border-radius: 12px; border: 2px solid #e1e8ed !important;
+        margin-bottom: 0 !important;
+      }
+      .mp-gate-form label {
+        display: block; font-size: 0.85rem; font-weight: 700;
+        color: #0c3846; margin-bottom: 8px;
+      }
+      .mp-gate-form input {
+        width: 100%; padding: 14px 16px;
+        border: 2px solid #e1e8ed; border-radius: 10px;
+        font-family: inherit; font-size: 1rem;
+        color: #1a2332; background: #fff;
+        text-align: center;
+        transition: border-color 0.2s;
+      }
+      .mp-gate-form input:focus { outline: none; border-color: #e8971f; }
+      .mp-gate-error {
+        color: #c0392b; font-size: 0.82rem;
+        margin: 8px 0; min-height: 20px; text-align: center;
+      }
+      .mp-gate-btn {
+        width: 100%; padding: 14px;
+        background: #0c3846; color: #fff;
+        border: none; border-radius: 10px;
+        font-family: inherit; font-size: 1rem;
+        font-weight: 700; cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+        margin-top: 8px;
+      }
+      .mp-gate-btn:hover { background: #1e5a6e; }
+      .mp-gate-btn:active { transform: scale(0.98); }
+
+      /* Footer */
+      .mp-gate-footer {
+        padding: 16px 24px; background: #f8fafc;
+        border-top: 1px solid #e1e8ed;
+        text-align: center; font-size: 0.82rem; color: #6b7c93;
+      }
+      .mp-gate-footer a {
+        color: #0c3846; text-decoration: none; font-weight: 600;
+      }
+      .mp-gate-footer a:hover { text-decoration: underline; }
+      .mp-gate-footer span { margin: 0 8px; color: #cbd5e1; }
+
+      /* Mobile */
+      @media (max-width: 520px) {
+        .mp-gate-overlay { padding: 8px; }
+        .mp-gate-header { padding: 24px 18px; }
+        .mp-gate-header h1 { font-size: 1.1rem; }
+        .mp-gate-content { padding: 18px; }
+        .mp-gate-icon { font-size: 2.5rem; }
+        .mp-pricing-grid { grid-template-columns: 1fr; }
+        .mp-price-amount { font-size: 1.6rem; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // ═══════════════════════════════════════════
+  // نمایش صفحه ورود
+  // ═══════════════════════════════════════════
+  function showLogin() {
+    injectStyles();
+    document.documentElement.style.overflow = 'hidden';
+
+    const page = buildLoginPage();
+    document.body.appendChild(page);
+
+    const input = page.querySelector('#mp-gate-input');
+    const form = page.querySelector('.mp-gate-form');
+    const error = page.querySelector('#mp-gate-error');
+
+    setTimeout(function () { input.focus(); }, 100);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const entered = input.value.trim();
+
+      if (!entered) {
+        error.textContent = 'رمز را وارد کن.';
+        return;
+      }
+
+      const match = checkPassword(entered);
+      if (match) {
+        grantAccess(match);
+        error.textContent = '';
+        page.style.animation = 'mp-gate-fade 0.2s reverse';
+        setTimeout(function () {
+          page.remove();
+          document.documentElement.style.overflow = '';
+          window.location.reload();
+        }, 200);
+      } else {
+        error.textContent = '❌ رمز نامعتبر است یا منقضی شده. برای دریافت رمز، روی دکمه‌های خرید کلیک کن.';
+        input.value = '';
+        input.focus();
+        page.querySelector('.mp-gate-box').style.animation = 'mp-gate-shake 0.3s';
+        setTimeout(function () {
+          page.querySelector('.mp-gate-box').style.animation = '';
+        }, 300);
+      }
+    });
+  }
+
+  // ═══════════════════════════════════════════
+  // دکمهٔ خروج شناور برای کاربر واردشده
+  // ═══════════════════════════════════════════
+  function addLogoutButton() {
+    if (document.getElementById('mp-logout-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'mp-logout-btn';
+    btn.innerHTML = '🚪 خروج';
+    btn.title = 'خروج از حساب (پاک کردن دسترسی این مرورگر)';
+    btn.style.cssText = `
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 999998;
+      background: rgba(12, 56, 70, 0.9);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 30px;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      transition: all 0.2s;
+      backdrop-filter: blur(4px);
+    `;
+
+    btn.addEventListener('mouseenter', function () {
+      btn.style.background = 'rgba(192, 57, 43, 0.95)';
+      btn.style.transform = 'translateY(-2px)';
+    });
+    btn.addEventListener('mouseleave', function () {
+      btn.style.background = 'rgba(12, 56, 70, 0.9)';
+      btn.style.transform = '';
+    });
+
+    btn.addEventListener('click', function () {
+      if (confirm('خروج از حساب؟\nبعد از خروج، برای ورود مجدد باید رمز را وارد کنی.')) {
+        localStorage.removeItem(CONFIG.storageKey);
+        window.location.reload();
+      }
+    });
+
+    document.body.appendChild(btn);
+  }
+
+  // ═══════════════════════════════════════════
+  // راه‌اندازی
+  // ═══════════════════════════════════════════
+  function init() {
+    if (hasAccess()) {
+      addLogoutButton();
+      return;
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', showLogin);
+    } else {
+      showLogin();
+    }
+  }
+
+  init();
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ═══════════════ تنظیمات ادمین ═══════════════
+     رمز ورود به پنل — برای تغییر، فقط همین مقدار را عوض کن */
+  var ADMIN_PASS = 'masterplanner2026';
+
+  var LS_CODES = 'mp_admin_codes_v2';
+  var LS_CFG   = 'mp_admin_config_v2';
+  var LS_SESS  = 'mp_admin_session_v2';
+
+  var DEFAULT_CFG = {
+    priceMonthly: 500000,
+    priceYearly: 1000000,
+    priceLaunch: 0,
+    linkMonthly: 'https://rubika.ir/Alfanet2828',
+    labelMonthly: 'روبیکا: Alfanet2828',
+    linkYearly: 'https://rubika.ir/mesterplanner',
+    labelYearly: 'روبیکا: mesterplanner',
+    phone: '09137583008',
+    storageKey: 'mp_access_v1'
+  };
+
+  var state = {
+    codes: [],
+    cfg: JSON.parse(JSON.stringify(DEFAULT_CFG)),
+    filter: 'all',
+    q: '',
+    editingId: null
+  };
+
+  /* ═══════════════ ابزارهای کمکی ═══════════════ */
+  function $(id) { return document.getElementById(id); }
+  function toFa(s) { return String(s).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
+  function enDigits(s) { return String(s).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }); }
+  function money(n) { return toFa(String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '٬')); }
+  function faDate(ts) { try { return new Date(ts).toLocaleDateString('fa-IR'); } catch (e) { return '—'; } }
+  function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function escName(s) { return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+  function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function handleOf(url) { var p = String(url || '').split('/').filter(Boolean); return p.length ? p[p.length - 1] : 'rubika'; }
+  function typeFa(t) { return t === 'monthly' ? 'ماهانه' : t === 'yearly' ? 'سالانه' : 'سفارشی'; }
+
+  var toastT;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { el.classList.remove('show'); }, 3000);
+  }
+
+  function copyText(txt, msg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.cssText = 'position:fixed;opacity:0;left:-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      toast(ok ? msg : 'کپی خودکار نشد — متن را دستی کپی کن.');
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(function () { toast(msg); }, fallback);
+    } else fallback();
+  }
+
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 400);
+  }
+
+  var HAS_LS = (function () {
+    try { localStorage.setItem('__mp_t', '1'); localStorage.removeItem('__mp_t'); return true; }
+    catch (e) { return false; }
+  })();
+
+  /* ═══════════════ ذخیره و بارگذاری داده ═══════════════ */
+  function persist() {
+    if (!HAS_LS) return false;
+    try {
+      localStorage.setItem(LS_CODES, JSON.stringify(state.codes));
+      localStorage.setItem(LS_CFG, JSON.stringify(state.cfg));
+      return true;
+    } catch (e) {
+      toast('⚠️ ذخیره‌سازی ممکن نشد — حتماً خروجی JSON بگیر.');
+      return false;
+    }
+  }
+
+  function seed() {
+    state.codes = [{
+      id: uid(),
+      code: ADMIN_PASS,
+      name: 'احسان روحانی راوری — مدیر',
+      type: 'custom',
+      days: 3650,
+      note: 'رمز شخصی مدیر — دائمی (~۱۰ سال)',
+      active: true,
+      createdAt: Date.now()
+    }];
+  }
+
+  function load() {
+    if (!HAS_LS) { seed(); return; }
+    try {
+      var raw = localStorage.getItem(LS_CODES);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) state.codes = arr; else seed();
+      } else seed();
+    } catch (e) { seed(); }
+    try {
+      var rc = localStorage.getItem(LS_CFG);
+      if (rc) {
+        var obj = JSON.parse(rc);
+        if (obj && typeof obj === 'object') {
+          Object.keys(DEFAULT_CFG).forEach(function (k) {
+            if (obj[k] !== undefined && obj[k] !== null) state.cfg[k] = obj[k];
+          });
+        }
+      }
+    } catch (e) {}
+  }
+
+  /* ═══════════════ تب‌ها ═══════════════ */
+  function initTabs() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle('active', on);
+          x.setAttribute('aria-selected', String(on));
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.tabsec'), function (s) {
+          s.hidden = (s.id !== 'tab-' + b.dataset.tab);
+        });
+        if (b.dataset.tab === 'export') refreshExport();
+        if (b.dataset.tab === 'dashboard') renderDashboard();
+      });
+    });
+  }
+
+  /* ═══════════════ داشبورد ═══════════════ */
+  function counts() {
+    var c = { total: state.codes.length, on: 0, off: 0, monthly: 0, yearly: 0, custom: 0 };
+    state.codes.forEach(function (x) {
+      if (x.active) c.on++; else c.off++;
+      if (c[x.type] !== undefined) c[x.type]++;
+    });
+    return c;
+  }
+
+  function stat(n, label) {
+    return '<div class="stat"><b>' + toFa(n) + '</b><span>' + label + '</span></div>';
+  }
+
+  function renderDashboard() {
+    var c = counts();
+    $('statGrid').innerHTML =
+      stat(c.total, 'کل رمزها') + stat(c.on, 'فعال') + stat(c.off, 'غیرفعال') +
+      stat(c.monthly, 'ماهانه') + stat(c.yearly, 'سالانه') + stat(c.custom, 'سفارشی');
+    $('masterCodeTxt').textContent = ADMIN_PASS;
+    renderAccess();
+  }
+
+  function readAccess() {
+    try {
+      var raw = localStorage.getItem(state.cfg.storageKey);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (!d.expires || Date.now() > d.expires) return null;
+      return d;
+    } catch (e) { return null; }
+  }
+
+  function renderAccess() {
+    var el = $('accStatus'), d = readAccess();
+    if (d) {
+      var days = Math.ceil((d.expires - Date.now()) / 864e5);
+      el.className = 'acc-status on';
+      el.innerHTML = '✅ دسترسی فعال است — ' + toFa(days) + ' روز باقی مانده (تا ' + faDate(d.expires) + ')' +
+        (d.code ? ' · با رمز <code dir="ltr">' + escHtml(d.code) + '</code>' : '');
+    } else {
+      el.className = 'acc-status off';
+      el.textContent = '❌ دسترسی در این مرورگر فعال نیست.';
+    }
+  }
+
+  function activateAccess() {
+    var p = prompt('رمز دسترسی را وارد کن:');
+    if (!p) return;
+    var hit = null;
+    state.codes.forEach(function (c) {
+      if (c.active && c.code.toLowerCase() === p.trim().toLowerCase()) hit = c;
+    });
+    if (!hit) { toast('❌ چنین رمز فعالی در فهرست نیست.'); return; }
+    if (!HAS_LS) { toast('⚠️ در این پیش‌نمایش ذخیره‌سازی در دسترس نیست.'); return; }
+    try {
+      localStorage.setItem(state.cfg.storageKey, JSON.stringify({
+        code: hit.code, type: hit.type, granted: Date.now(),
+        expires: Date.now() + hit.days * 864e5
+      }));
+      renderAccess();
+      toast('✅ دسترسی این مرورگر فعال شد.');
+    } catch (e) { toast('خطا در ذخیره‌سازی.'); }
+  }
+
+  /* ═══════════════ مدیریت رمزها ═══════════════ */
+  function customerMsg(c) {
+    return 'سلام ' + c.name + ' عزیز 🌿\n\n' +
+      'رمز دسترسی شما به ابزارهای مستر پلنر:\n' +
+      '🔑 ' + c.code + '\n\n' +
+      'نوع اشتراک: ' + typeFa(c.type) + '\n' +
+      'اعتبار: ' + c.days + ' روز (تا حدود ' + faDate(c.createdAt + c.days * 864e5) + ')\n\n' +
+      'ورود: در صفحهٔ ابزارها، رمز را در کادر «رمز دسترسی» وارد کن.\n' +
+      'پشتیبانی: روبیکا Alfanet2828 · ۰۹۱۳۷۵۸۳۰۰۸';
+  }
+
+  function filteredCodes() {
+    var q = state.q.trim().toLowerCase();
+    return state.codes.filter(function (c) {
+      var okF = state.filter === 'all' ? true :
+                state.filter === 'off' ? !c.active : (c.type === state.filter);
+      var hay = (c.code + ' ' + c.name + ' ' + (c.note || '')).toLowerCase();
+      return okF && (!q || hay.indexOf(q) > -1);
+    });
+  }
+
+  function renderCodes() {
+    var list = filteredCodes(), h = '';
+    list.forEach(function (c) {
+      var exp = c.createdAt + c.days * 864e5;
+      var expired = Date.now() > exp;
+      h += '<tr>' +
+        '<td><code class="code-chip" dir="ltr">' + escHtml(c.code) + '</code></td>' +
+        '<td>' + escHtml(c.name) + '</td>' +
+        '<td><span class="badge badge-type">' + typeFa(c.type) + '</span></td>' +
+        '<td>' + toFa(c.days) + ' روز</td>' +
+        '<td>' + faDate(c.createdAt) + '</td>' +
+        '<td>' + (expired ? '<span class="badge badge-exp">منقضی (تخمینی)</span>' : faDate(exp)) + '</td>' +
+        '<td>' + (c.active ? '<span class="badge badge-on">فعال</span>' : '<span class="badge badge-off">غیرفعال</span>') + '</td>' +
+        '<td class="actions">' +
+        '<button type="button" data-act="copy" data-id="' + c.id + '" title="کپی رمز" aria-label="کپی رمز">📋</button>' +
+        '<button type="button" data-act="msg" data-id="' + c.id + '" title="کپی پیام تحویل به مشتری" aria-label="کپی پیام تحویل">📩</button>' +
+        '<button type="button" data-act="toggle" data-id="' + c.id + '" title="' + (c.active ? 'برداشتن رمز (غیرفعال‌سازی)' : 'گذاشتن رمز (فعال‌سازی)') + '" aria-label="فعال/غیرفعال">' + (c.active ? '🔒' : '🔓') + '</button>' +
+        '<button type="button" data-act="edit" data-id="' + c.id + '" title="ویرایش" aria-label="ویرایش">✏️</button>' +
+        '<button type="button" data-act="del" data-id="' + c.id + '" title="حذف کامل" aria-label="حذف">🗑️</button>' +
+        '</td></tr>';
+    });
+    $('codesBody').innerHTML = h;
+    $('emptyCodes').hidden = list.length > 0;
+    $('codesCount').textContent = toFa(list.length) + ' از ' + toFa(state.codes.length) + ' رمز';
+  }
+
+  $('codesBody').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var c = null;
+    state.codes.forEach(function (x) { if (x.id === b.dataset.id) c = x; });
+    if (!c) return;
+    var act = b.dataset.act;
+    if (act === 'copy') {
+      copyText(c.code, 'رمز کپی شد: ' + c.code);
+    } else if (act === 'msg') {
+      copyText(customerMsg(c), 'پیام تحویل کپی شد — در روبیکا فقط Paste کن.');
+    } else if (act === 'toggle') {
+      c.active = !c.active;
+      persist(); renderAll();
+      toast(c.active ? '🔓 رمز گذاشته شد — ورودهای جدید باز است.' : '🔒 رمز برداشته شد — کاربرِ واردشده تا پایان اعتبارش می‌ماند.');
+    } else if (act === 'edit') {
+      startEdit(c);
+    } else if (act === 'del') {
+      if (confirm('حذف کامل «' + c.code + '»؟\nبرای نگه‌داشتن رکورد، به‌جای حذف از 🔒 استفاده کن.')) {
+        state.codes = state.codes.filter(function (x) { return x.id !== c.id; });
+        if (state.editingId === c.id) resetForm();
+        persist(); renderAll();
+        toast('🗑️ رمز حذف شد — gate.js را دوباره منتشر کن.');
+      }
+    }
+  });
+
+  function nextCode(type) {
+    var prefix = type === 'monthly' ? 'MP-M-' : type === 'yearly' ? 'MP-Y-' : 'MP-X-';
+    var max = 0;
+    state.codes.forEach(function (c) {
+      if (c.code.indexOf(prefix) === 0) {
+        var n = parseInt(c.code.slice(prefix.length), 10);
+        if (!isNaN(n) && n > max) max = n;
+      }
+    });
+    return prefix + ('00' + (max + 1)).slice(-3);
+  }
+
+  function onTypeChange() {
+    var t = $('fType').value;
+    if (t === 'monthly') $('fDays').value = 30;
+    else if (t === 'yearly') $('fDays').value = 365;
+    $('fCode').placeholder = 'مثلاً ' + nextCode(t);
+  }
+
+  function startEdit(c) {
+    state.editingId = c.id;
+    $('formTitle').textContent = '✏️ ویرایش رمز: ' + c.code;
+    $('fName').value = c.name;
+    $('fType').value = c.type;
+    $('fDays').value = c.days;
+    $('fCode').value = c.code;
+    $('fNote').value = c.note || '';
+    $('btnSaveCode').textContent = '💾 ذخیرهٔ تغییرات';
+    $('btnCancelEdit').hidden = false;
+    $('codeForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function resetForm() {
+    state.editingId = null;
+    $('codeForm').reset();
+    $('fDays').value = 30;
+    $('formTitle').textContent = '➕ ثبت رمز جدید';
+    $('btnSaveCode').textContent = '💾 ذخیرهٔ رمز';
+    $('btnCancelEdit').hidden = true;
+    $('formMsg').textContent = '';
+    onTypeChange();
+  }
+
+  $('codeForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('fName').value.trim();
+    var code = $('fCode').value.trim();
+    var type = $('fType').value;
+    var days = parseInt(enDigits($('fDays').value), 10);
+    var note = $('fNote').value.trim();
+    var msg = $('formMsg');
+
+    if (!name) { msg.textContent = '❌ نام و نام خانوادگی را وارد کن.'; return; }
+    if (!/^[A-Za-z0-9_-]+$/.test(code)) { msg.textContent = '❌ رمز فقط حروف انگلیسی، عدد، خط تیره و زیرخط — بدون فاصله.'; return; }
+    if (!(days > 0 && days <= 3650)) { msg.textContent = '❌ اعتبار باید بین ۱ و ۳۶۵۰ روز باشد.'; return; }
+    var dup = null;
+    state.codes.forEach(function (c) {
+      if (c.code.toLowerCase() === code.toLowerCase() && c.id !== state.editingId) dup = c;
+    });
+    if (dup) { msg.textContent = '❌ این رمز قبلاً به «' + dup.name + '» داده شده — رمز باید یکتا باشد.'; return; }
+    msg.textContent = '';
+
+    if (state.editingId) {
+      state.codes.forEach(function (c) {
+        if (c.id === state.editingId) { c.name = name; c.code = code; c.type = type; c.days = days; c.note = note; }
+      });
+      toast('✏️ تغییرات ذخیره شد — gate.js را دوباره تولید و منتشر کن.');
+    } else {
+      state.codes.unshift({ id: uid(), code: code, name: name, type: type, days: days, note: note, active: true, createdAt: Date.now() });
+      toast('✅ رمز ثبت شد — حالا gate.js را تولید و منتشر کن.');
+    }
+    persist(); renderAll(); resetForm();
+  });
+
+  $('btnSuggest').addEventListener('click', function () { $('fCode').value = nextCode($('fType').value); });
+  $('fType').addEventListener('change', onTypeChange);
+  $('btnCancelEdit').addEventListener('click', resetForm);
+
+  $('filterChips').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip');
+    if (!b) return;
+    state.filter = b.dataset.f;
+    Array.prototype.forEach.call(document.querySelectorAll('#filterChips .chip'), function (x) {
+      x.classList.toggle('active', x === b);
+    });
+    renderCodes();
+  });
+
+  var sT;
+  $('searchBox').addEventListener('input', function () {
+    clearTimeout(sT);
+    sT = setTimeout(function () { state.q = $('searchBox').value; renderCodes(); }, 250);
+  });
+
+  /* ═══════════════ قیمت و طرح‌ها ═══════════════ */
+  function fillPlanForm() {
+    var c = state.cfg;
+    $('pMonthly').value = c.priceMonthly || '';
+    $('pYearly').value = c.priceYearly || '';
+    $('pLaunch').value = (c.priceLaunch > 0) ? c.priceLaunch : '';
+    $('lMonthly').value = c.linkMonthly;
+    $('lbMonthly').value = c.labelMonthly;
+    $('lYearly').value = c.linkYearly;
+    $('lbYearly').value = c.labelYearly;
+    $('pPhone').value = c.phone;
+    $('pStorage').value = c.storageKey;
+    updateSavingsPreview();
+  }
+
+  function updateSavingsPreview() {
+    var m = parseInt(enDigits($('pMonthly').value), 10) || 0;
+    var y = parseInt(enDigits($('pYearly').value), 10) || 0;
+    var full = m * 12;
+    $('savingsPreview').textContent = (full > 0 && y > 0 && y < full)
+      ? 'در صفحهٔ ورود نوشته می‌شود: «صرفه‌جویی ' + toFa(Math.round((full - y) / full * 100)) + '٪ نسبت به ۱۲ ماه اشتراک ماهانه».'
+      : 'برای نمایش درصد صرفه‌جویی، قیمت سالانه باید کمتر از ۱۲ برابر ماهانه باشد.';
+  }
+  $('pMonthly').addEventListener('input', updateSavingsPreview);
+  $('pYearly').addEventListener('input', updateSavingsPreview);
+
+  $('planForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pm = parseInt(enDigits($('pMonthly').value), 10) || 0;
+    var py = parseInt(enDigits($('pYearly').value), 10) || 0;
+    var pl = parseInt(enDigits($('pLaunch').value), 10) || 0;
+    var lm = $('lMonthly').value.trim();
+    var ly = $('lYearly').value.trim();
+    var ph = enDigits($('pPhone').value).replace(/\D/g, '');
+    var sk = $('pStorage').value.trim();
+    var msg = $('planMsg');
+
+    if (pm <= 0 || py <= 0) { msg.textContent = '❌ قیمت ماهانه و سالانه را درست وارد کن.'; return; }
+    if (!/^https?:\/\/.+/i.test(lm) || !/^https?:\/\/.+/i.test(ly)) { msg.textContent = '❌ لینک‌ها باید با http:// یا https:// شروع شوند.'; return; }
+    if (ph.length < 10) { msg.textContent = '❌ شماره تماس معتبر نیست.'; return; }
+    if (!/^[A-Za-z0-9_]+$/.test(sk)) { msg.textContent = '❌ کلید ذخیره‌سازی فقط حروف انگلیسی/عدد/زیرخط، بدون فاصله.'; return; }
+
+    state.cfg = {
+      priceMonthly: pm, priceYearly: py, priceLaunch: pl,
+      linkMonthly: lm, labelMonthly: $('lbMonthly').value.trim() || handleOf(lm),
+      linkYearly: ly, labelYearly: $('lbYearly').value.trim() || handleOf(ly),
+      phone: ph, storageKey: sk
+    };
+    persist(); renderAccess();
+    if (sk.indexOf('mp_access') !== 0) {
+      msg.textContent = '⚠️ ذخیره شد؛ اما کلید با «mp_access» شروع نمی‌شود و reset.html دیگر دسترسی را پاک نمی‌کند.';
+    } else {
+      msg.textContent = '';
+      toast('✅ ذخیره شد — برای اعمال روی سایت، gate.js را تولید و منتشر کن.');
+    }
+  });
+
+  /* ═══════════════ تولید gate.js ═══════════════ */
+  function renderPasswordArray() {
+    var lines = [];
+    state.codes.forEach(function (c) {
+      if (c.active) {
+        lines.push("      { code: '" + c.code + "', name: '" + escName(c.name) + "', type: '" + c.type + "', validityDays: " + c.days + " },");
+      } else {
+        lines.push("      // { code: '" + c.code + "', name: '" + escName(c.name) + "', type: '" + c.type + "', validityDays: " + c.days + " },  // ⛔ غیرفعال");
+      }
+    });
+    if (!lines.length) lines.push('      // هیچ رمز فعالی وجود ندارد — از پنل مدیریت رمز اضافه کن');
+    return lines.join('\n');
+  }
+
+  function savingsLine() {
+    var m = +state.cfg.priceMonthly || 0;
+    var y = +state.cfg.priceYearly || 0;
+    var full = m * 12;
+    if (full > 0 && y > 0 && y < full) {
+      return 'صرفه‌جویی ' + toFa(Math.round((full - y) / full * 100)) + '٪ نسبت به ۱۲ ماه اشتراک ماهانه';
+    }
+    return 'یک پرداخت، یک سال خیال راحت';
+  }
+
+  function buildGateJS() {
+    var tpl = $('tplGate').textContent;
+    var c = state.cfg;
+    var banner = '';
+    if (c.priceLaunch > 0) {
+      banner = '<div class="mp-pricing-launch">\n' +
+        '              🎁 <strong>قیمت راه‌اندازی:</strong>\n' +
+        '              ' + money(c.priceLaunch) + ' تومان برای <strong>۱۰۰ کاربر اول</strong> — بعد از آن ' + money(c.priceYearly) + ' تومان\n' +
+        '            </div>';
+    }
+    var now = new Date();
+    var stamp = faDate(now.getTime()) + ' — ' +
+      toFa(('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2));
+
+    function rep(a, b) { tpl = tpl.split(a).join(b); }
+    rep('__GENERATED_AT__', stamp);
+    rep('__PASSWORD_ARRAY__', renderPasswordArray());
+    rep('__PRICE_MONTHLY__', money(c.priceMonthly));
+    rep('__PRICE_YEARLY__', money(c.priceYearly));
+    rep('__PRICE_LAUNCH__', c.priceLaunch > 0 ? money(c.priceLaunch) : '');
+    rep('__SAVINGS_LINE__', savingsLine());
+    rep('__LAUNCH_BANNER__', banner);
+    rep('__STEPS_PRICES__', 'ماهانه (' + money(c.priceMonthly) + ' تومان) یا سالانه (' + money(c.priceYearly) + ' تومان).');
+    rep('__LINK_MONTHLY__', c.linkMonthly);
+    rep('__LINK_YEARLY__', c.linkYearly);
+    rep('__LABEL_MONTHLY__', c.labelMonthly);
+    rep('__LABEL_YEARLY__', c.labelYearly);
+    rep('__HANDLE_MONTHLY__', handleOf(c.linkMonthly));
+    rep('__HANDLE_YEARLY__', handleOf(c.linkYearly));
+    rep('__PHONE_EN__', c.phone);
+    rep('__PHONE_FA__', toFa(c.phone));
+    rep('__STORAGE_KEY__', c.storageKey);
+    return tpl;
+  }
+
+  function refreshExport() {
+    $('gatePreview').value = buildGateJS();
+    $('arrayPreview').value = renderPasswordArray();
+    $('noActiveWarn').hidden = counts().on > 0;
+  }
+
+  $('btnGen').addEventListener('click', function () { refreshExport(); toast('🔄 پیش‌نمایش به‌روز شد.'); });
+  $('btnDownload').addEventListener('click', function () {
+    download('gate.js', buildGateJS(), 'text/javascript;charset=utf-8');
+    toast('⬇️ gate.js دانلود شد — در گیت‌هاب جایگزین assets/gate/gate.js کن.');
+  });
+  $('btnCopyAll').addEventListener('click', function () { copyText(buildGateJS(), 'کل فایل gate.js کپی شد.'); });
+  $('btnCopyArray').addEventListener('click', function () { copyText(renderPasswordArray(), 'آرایهٔ رمزها کپی شد.'); });
+
+  /* ═══════════════ پشتیبان‌گیری ═══════════════ */
+  $('btnExportBackup').addEventListener('click', function () {
+    var data = { version: 2, exportedAt: new Date().toISOString(), codes: state.codes, cfg: state.cfg };
+    download('mp-admin-backup-' + new Date().toISOString().slice(0, 10) + '.json',
+      JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+    toast('💾 پشتیبان دانلود شد — فایل را جای امن نگه دار.');
+  });
+
+  $('backupFile').addEventListener('change', function () {
+    var f = this.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || !Array.isArray(d.codes)) throw new Error('bad');
+        if (!confirm('بازگردانی پشتیبان؟ فهرست فعلی (' + toFa(state.codes.length) + ' رمز) جایگزین می‌شود.')) { $('backupFile').value = ''; return; }
+        state.codes = d.codes.map(function (c) {
+          return {
+            id: uid(),
+            code: String(c.code || '').trim(),
+            name: String(c.name || '').trim() || 'بدون نام',
+            type: ['monthly', 'yearly', 'custom'].indexOf(c.type) > -1 ? c.type : 'custom',
+            days: parseInt(c.days, 10) > 0 ? parseInt(c.days, 10) : 30,
+            note: String(c.note || ''),
+            active: c.active !== false,
+            createdAt: parseInt(c.createdAt, 10) || Date.now()
+          };
+        }).filter(function (c) { return c.code; });
+        if (d.cfg && typeof d.cfg === 'object') {
+          Object.keys(DEFAULT_CFG).forEach(function (k) {
+            if (d.cfg[k] !== undefined && d.cfg[k] !== null) state.cfg[k] = d.cfg[k];
+          });
+        }
+        persist(); fillPlanForm(); renderAll();
+        toast('✅ پشتیبان بازگردانی شد — ' + toFa(state.codes.length) + ' رمز.');
+      } catch (err) {
+        toast('❌ فایل پشتیبان معتبر نیست.');
+      }
+      $('backupFile').value = '';
+    };
+    r.readAsText(f);
+  });
+
+  $('btnWipe').addEventListener('click', function () {
+    if (!confirm('پاک‌کردن همهٔ داده‌های پنل؟')) return;
+    if (!confirm('مطمئنی؟ اگر پشتیبان نداری، این کار برگشت‌پذیر نیست!')) return;
+    try { localStorage.removeItem(LS_CODES); localStorage.removeItem(LS_CFG); } catch (e) {}
+    state.codes = [];
+    state.cfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
+    seed(); persist(); fillPlanForm(); renderAll();
+    toast('پاک شد — فقط رمز شخصی مدیر بازسازی شد.');
+  });
+
+  /* ═══════════════ قفل ورود پنل ═══════════════ */
+  function unlock() {
+    $('lockOverlay').hidden = true;
+    $('lockOverlay').style.display = 'none';
+    $('app').hidden = false;
+  }
+
+  $('lockForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if ($('lockPass').value === ADMIN_PASS) {
+      try { sessionStorage.setItem(LS_SESS, '1'); } catch (e2) {}
+      unlock();
+      toast('خوش آمدی ادمین 👋');
+    } else {
+      $('lockErr').textContent = '❌ رمز اشتباه است.';
+      var box = $('lockBox');
+      box.style.animation = 'none';
+      void box.offsetWidth;
+      box.style.animation = 'mpshake .35s';
+    }
+  });
+
+  $('exitPanel').addEventListener('click', function () {
+    try { sessionStorage.removeItem(LS_SESS); } catch (e) {}
+    location.reload();
+  });
+
+  /* ═══════════════ راه‌اندازی ═══════════════ */
+  function renderAll() {
+    renderDashboard();
+    renderCodes();
+    refreshExport();
+  }
+
+  load();
+  fillPlanForm();
+  onTypeChange();
+  initTabs();
+  renderAll();
+
+  $('copyMaster').addEventListener('click', function () { copyText(ADMIN_PASS, '🔑 رمز شخصی کپی شد.'); });
+  $('btnActivate').addEventListener('click', activateAccess);
+  $('btnDeactivate').addEventListener('click', function () {
+    if (!confirm('لغو دسترسی این مرورگر؟')) return;
+    try { localStorage.removeItem(state.cfg.storageKey); } catch (e) {}
+    renderAccess();
+    toast('🔒 دسترسی این مرورگر لغو شد.');
+  });
+
+  if (!HAS_LS) $('storageBanner').hidden = false;
+  var sess = false;
+  try { sess = sessionStorage.getItem(LS_SESS) === '1'; } catch (e) {}
+  if (sess) unlock();
+})();
+</script>
+
+</body>
+</html>
