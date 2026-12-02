@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>همراه هوشمند گزینش ارتش ۱۴۰۶–۱۴۰۷</title>
+
+<!-- فونت وزیرمتن از CDN (اگر اینترنت نبود، Tahoma جایگزین می‌شود) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+
+<style>
+/* ============ استایل‌ها ============ */
+*{box-sizing:border-box}
+:root{--ground:#EEF1F6;--main:#1B3B5F;--second:#27507E;--accent:#E67E22;--accent2:#F1C40F;--ink:#1F2A36;--muted:#66788A;--card:#FFFFFF;--line:#CCD8E8;--green:#27AE60;--red:#C0392B;--soft:#F0F4FA}
+html,body{margin:0;padding:0}
+body{font-family:"Vazirmatn",Tahoma,sans-serif;background:var(--ground);color:var(--ink);line-height:1.9}
+.topbar{background:var(--main);color:#fff;position:sticky;top:0;z-index:10}
+.topbar-inner{max-width:1150px;margin:0 auto;padding:14px 18px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.brand-mark{width:48px;height:48px;border-radius:14px;background:var(--accent);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center}
+.brand-title{font-weight:700;font-size:17px}
+.brand-sub{font-size:12.5px;opacity:.85}
+.progress-wrap{min-width:260px;flex:1;max-width:420px}
+.progress-label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
+.progress-bar{background:rgba(255,255,255,.2);border-radius:99px;height:10px;overflow:hidden}
+#progressFill{height:100%;width:8%;background:linear-gradient(90deg,var(--accent),#FFC766);border-radius:99px;transition:width .5s}
+.layout{max-width:1150px;margin:0 auto;padding:18px;display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.roadmap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;position:sticky;top:86px}
+.roadmap-title{font-weight:700;margin-bottom:10px;color:var(--main)}
+.road-user label{font-size:13px;color:var(--muted)}
+.field-choices{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.chip.active{background:var(--main);color:#fff;border-color:var(--main)}
+.stations{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.stations li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 11px;cursor:pointer;background:#fff}
+.stations li.active{border-color:var(--main);box-shadow:0 4px 14px rgba(27,59,95,.15)}
+.stations li.done{border-color:var(--green);background:#F0FBF5}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--main);font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+li.done .dot{background:var(--green);color:#fff}
+li.active .dot{background:var(--accent);color:#fff}
+.st-t{font-size:13.5px;font-weight:700;line-height:1.6}
+.st-s{font-size:12px;color:var(--muted);line-height:1.7}
+.ghost-btn{width:100%;margin-top:12px;background:none;border:1px dashed var(--muted);border-radius:12px;padding:8px;font-family:inherit;color:var(--muted);cursor:pointer;font-size:13px}
+.source-note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.9}
+.stage{min-width:0}
+.teach-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;box-shadow:0 8px 28px rgba(27,59,95,.08)}
+.kicker{display:inline-block;background:#FFF3E0;color:#7A3B00;border:1px solid #F0C48A;font-size:12.5px;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.teach-card h1{font-size:22px;margin:6px 0 8px;color:var(--main);line-height:1.6}
+.teach-card h2{font-size:17px;color:var(--main);margin:18px 0 8px}
+.teach-card p{margin:8px 0;font-size:15px}
+.lead{color:#33475B;font-size:15.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.mini{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.mini b{color:var(--main)}
+.mini .num{font-size:20px;font-weight:700;color:var(--main)}
+.example{background:#FFFBEB;border:1px solid var(--accent2);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+.tip{background:#EAF7EE;border:1px solid #A9DFC0;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+.warn{background:#FFF3E0;border:1px solid #F0C48A;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+.danger{background:#FDECEA;border:1px solid #E6A9A3;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+ol.steps,ul.steps{margin:10px 0;padding-right:20px;font-size:14.5px}
+ol.steps li,ul.steps li{margin:7px 0}
+.btn{font-family:inherit;border:none;border-radius:12px;padding:11px 22px;font-size:15px;cursor:pointer}
+.btn.primary{background:var(--main);color:#fff}
+.btn.secondary{background:#fff;border:1.5px solid var(--line);color:var(--main)}
+.btn.small{padding:8px 14px;font-size:13.5px}
+.btn.accent{background:var(--accent);color:#fff;font-weight:700}
+.btn.ghost{background:#fff;border:1.5px dashed var(--muted);color:var(--muted)}
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.nav-hint{font-size:13px;color:var(--muted)}
+.quiz{border:2px solid var(--line);border-radius:16px;padding:14px;margin:16px 0;background:#FBFDFF}
+.quiz h3{margin:0 0 6px;font-size:16px;color:var(--main)}
+.opt{display:block;width:100%;text-align:right;font-family:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer;font-size:14px}
+.opt:hover{border-color:var(--main)}
+.opt.correct{border-color:var(--green);background:#EFFBF4}
+.opt.wrong{border-color:var(--red);background:#FFF1F1}
+.feedback{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;display:none}
+.feedback.ok{display:block;background:#EFFBF4;border:1px solid #A9DFC0}
+.feedback.no{display:block;background:#FFF1F1;border:1px solid #E6A9A3}
+.remedy{display:none;background:#FFFBEB;border:1px dashed var(--accent);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
+.remedy.show{display:block}
+.understand-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+table.tbl th,table.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:right}
+table.tbl th{background:var(--main);color:#fff}
+.checkline{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.plan-box{background:var(--main);color:#fff;border-radius:16px;padding:16px;margin:14px 0;font-size:14px}
+.plan-box b{color:#FFD48A}
+.toast{position:fixed;bottom:20px;right:50%;transform:translateX(50%);background:var(--main);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;display:none;z-index:50}
+.final-score{text-align:center;background:linear-gradient(180deg,#1B3B5F,#27507E);color:#fff;border-radius:18px;padding:22px;margin:12px 0}
+.final-score .big{font-size:44px;font-weight:700}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.roadmap{position:static}.grid2{grid-template-columns:1fr}.topbar-inner{flex-direction:column;align-items:stretch}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">★</div>
+      <div>
+        <div class="brand-title">همراه هوشمند دانشگاه‌های افسری ارتش ۱۴۰۶–۱۴۰۷</div>
+        <div class="brand-sub">قدم‌به‌قدم، پا‌به‌پا با فهم تو • بر اساس آگهی رسمی گزینش آجا</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="progressText">قدم ۱ از ۱۰</span><span>پیشرفت یادگیری</span></div>
+      <div class="progress-bar"><div id="progressFill"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="roadmap">
+    <div class="roadmap-title">نقشه راه تو</div>
+    <div class="road-user">
+      <label>دیپلم تو چیست؟</label>
+      <div class="field-choices" id="fieldChoices"></div>
+    </div>
+    <ol class="stations" id="stationsList"></ol>
+    <button class="ghost-btn" id="resetBtn">شروع دوباره از اول</button>
+    <div class="source-note">منبع: آگهی «گزینش و استخدام آجا» – ۹ صفحه<br>سامانه رسمی: gozinesh.aja.ir<br>آزمون در ۲۶ حوزه سراسر کشور</div>
+  </aside>
+  <main class="stage">
+    <div id="cardBox"></div>
+    <div class="nav-row">
+      <button class="btn secondary" id="prevBtn">→ قبلی</button>
+      <div class="nav-hint" id="navHint"></div>
+      <button class="btn primary" id="nextBtn">بعدی ←</button>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ منطق برنامه ============ */
+const FIELDS=[
+{id:"riazi",name:"ریاضی‌فیزیک"},
+{id:"tajrobi",name:"علوم تجربی"},
+{id:"ensani",name:"علوم انسانی"},
+{id:"honar",name:"هنرستان"}
+];
+
+const STATIONS=[
+{t:"۱. زمان‌بندی",s:"ثبت‌نام تا آزمون ۱۴۰۵"},
+{t:"۲. نیروها و دانشگاه‌ها",s:"۵ دانشگاه + انتخاب نیرو"},
+{t:"۳. شرایط عمومی",s:"۱۲ شرط + فقط مرد"},
+{t:"۴. شرایط تحصیلی",s:"معدل، سن، تعهد"},
+{t:"۵. ویژه هنرستان",s:"۹ رشته + تبصره‌ها"},
+{t:"۶. عکس و پزشکی",s:"ضوابط حذف‌کننده"},
+{t:"۷. ثبت‌نام و پایان",s:"مزایا + مراحل + کارنامه"}
+];
+
+let state=JSON.parse(localStorage.getItem("arteshState")||'{"field":"riazi","step":0,"done":{}}');
+if(!state.field)state.field="riazi";
+if(state.step==null)state.step=0;
+if(!state.done)state.done={};
+
+function fieldName(){return FIELDS.find(f=>f.id===state.field).name;}
+
+function diplomaTip(){
+if(state.field==="ensani") return "<div class='warn'><b>تو انسانی هستی، پس دقت کن:</b> معدل کل تو باید ۱۶ باشد، و فقط در ۴ دانشگاه خاص (زمینی مدیریت دفاعی، هوایی حقوق/آماد/مدیریت آموزشی، دریایی مدیریت و کمیسر، فارابی) پذیرش داری. بیشترین جذب انسانی در زمینی و دریایی است.</div>";
+if(state.field==="honar") return "<div class='danger'><b>تو هنرستانی هستی:</b> فقط اگر رشته‌ات در فهرست ۹تایی باشد می‌توانی ثبت‌نام کنی. هوانوردی فقط هوایی، ناوبری و الکترونیک مخابرات دریایی فقط دریایی. بقیه بر اساس نیاز نیرو.</div>";
+if(state.field==="riazi"||state.field==="tajrobi") return "<div class='tip'><b>تو ریاضی/تجربی هستی:</b> حداقل معدل کل ۱۴ (ملاک یازدهم) کافی است و همه نیروها برایت باز است. فقط خلبانی معدل ۱۵ و سن ۲۰ می‌خواهد.</div>";
+return "";
+}
+
+function buildSteps(){
+return [
+{
+station:0,kicker:"ایستگاه ۱ • زمان‌بندی",
+title:"کل مسیر از ثبت‌نام تا آزمون",
+body:`<p class="lead">آزمون دانشگاه‌های افسری ارتش فقط <b>یک‌بار در سال</b> است و هم‌زمان در <b>۲۶ حوزه سراسر کشور</b> برگزار می‌شود. سال تحصیلی ۱۴۰۶–۱۴۰۷ این تاریخ‌ها اعلام شده:</p>
+<table class="tbl"><tr><th>مرحله</th><th>تاریخ</th></tr>
+<tr><td>ثبت‌نام اینترنتی</td><td>۱۴۰۵/۰۹/۰۵ تا ۱۴۰۵/۱۰/۲۱</td></tr>
+<tr><td>دریافت کارت ورود به جلسه</td><td>۱۴۰۵/۱۰/۲۸ تا ۱۴۰۵/۱۱/۰۱</td></tr>
+<tr><td>آزمون ورودی (جمعه)</td><td>۱۴۰۵/۱۱/۰۲ ساعت ۰۸:۰۰ صبح</td></tr>
+<tr><td>مهلت ارائه دیپلم دوازدهمی‌ها</td><td>تا ۱۴۰۶/۰۷/۲۰</td></tr></table>
+<div class="grid2"><div class="mini"><b>بسته شدن درب حوزه</b><br><span class="num">۰۷:۰۰</span><br>یعنی حداقل یک ساعت زودتر آنجا باش.</div><div class="mini"><b>حوزه‌ات را درست انتخاب کن</b><br>نزدیک‌ترین حوزه به محل سکونتت در وبگاه آجا.</div></div>
+<div class="danger"><b>دو جمله طلایی:</b> ۱) خرید کارت به منزله احراز شرایط نیست. ۲) خرید کارت به معنی تمام شدن ثبت‌نام نیست؛ باید همه مراحل را کامل کنی و <b>شماره پرونده</b> بگیری. کارت را هم نگه دار، بعد از قبولی در گزینش هم لازم است.</div>`,
+quiz:{q:"درب حوزه چه ساعتی بسته می‌شود؟",opts:["۰۸:۰۰ هم‌زمان با شروع","۰۷:۰۰ صبح، یک ساعت قبل","۱۰ دقیقه قبل","مهم نیست"],ans:1,ok:"آفرین! ساعت ۷ درب بسته می‌شود، پس زود برو.",remedy:"آزمون ۸ شروع می‌شود ولی درب ۷ بسته می‌شود. اگر دیر برسی، حتی با کارت هم راهت نمی‌دهند."},
+extra:`<b>مثال:</b> اگر ثبت‌نام را روز آخر انجام دهی و عکست ایراد داشته باشد، فرصت اصلاح نداری. پس هفته اول ثبت‌نام کارت بخر، عکست را بارگذاری کن و شماره پرونده بگیر.`,
+simple:`خیلی ساده: ثبت‌نام آذر و دی، کارت آخر دی، آزمون ۲ بهمن ساعت ۸ صبح. درب ۷ بسته می‌شود. زود برو و کارتت را نگه دار.`
+},
+{
+station:1,kicker:"ایستگاه ۲ • نیروها",
+title:"۵ دانشگاه، ۵ مسیر خدمت",
+body:`<p class="lead">ارتش برای تکمیل کادر افسری نیروهای زمینی، پدافند هوایی، هوایی، دریایی و سازمان‌های تابعه، از طریق <b>آزمون اختصاصی + مصاحبه حضوری</b> دانشجو می‌پذیرد و بعد <b>استخدام رسمی + آموزش نظامی کاربردی</b> می‌شوی.</p>
+<table class="tbl"><tr><th>دانشگاه</th><th>نیرو</th><th>توضیح</th></tr>
+<tr><td>امام علی (ع) – تهران</td><td>زمینی</td><td>مدیریت دفاعی: اداری، پرسنلی، دارایی، آماد، دژبان، ترابری…</td></tr>
+<tr><td>خاتم‌الانبیاء (ص)</td><td>پدافند هوایی</td><td>–</td></tr>
+<tr><td>شهید ستاری</td><td>هوایی</td><td>حقوق، آماد هوایی، مدیریت آموزشی + خلبانی هواپیما</td></tr>
+<tr><td>امام خمینی (ره) – نوشهر</td><td>دریایی</td><td>مدیریت و کمیسر دریایی</td></tr>
+<tr><td>فارابی</td><td>حفاظت اطلاعات</td><td>–</td></tr></table>
+<div class="danger"><b>فقط داوطلبان مرد</b> پذیرش می‌شوند. دانشگاه‌های افسری از داوطلب زن پذیرش ندارند.</div>
+${diplomaTip()}`,
+quiz:{q:"کدام دانشگاه مربوط به نیروی دریایی است؟",opts:["امام علی (ع)","شهید ستاری","امام خمینی (ره) نوشهر","فارابی"],ans:2,ok:"درست است! دریایی یعنی نوشهر، مدیریت و کمیسر دریایی.",remedy:"حفظ کن: زمینی=امام علی، پدافند=خاتم، هوایی=ستاری، دریایی=امام خمینی نوشهر، حفاظت=فارابی."},
+extra:`<b>مثال:</b> اگر عاشق پروازی، ستاری و خلبانی را ببین؛ اگر دریا دوست داری، نوشهر. انتخاب نیرو باید با علاقه + وضعیت تحصیلی و جسمانی‌ات جور باشد، نه فقط اسم قشنگش.`,
+simple:`۵ دانشگاه داری: زمینی، پدافند، هوایی، دریایی، حفاظت. فقط پسرها. رشته‌ات مشخص می‌کند کدام برایت باز است.`
+},
+{
+station:1,kicker:"ایستگاه ۲ • انتخاب نیرو",
+title:"انتخابی که دیگر برنمی‌گردد!",
+body:`<p class="lead">هنگام <b>خرید کارت</b> باید نیروی موردعلاقه‌ات را انتخاب کنی. این ۵ قانون را بدان:</p>
+<ol class="steps"><li>انتخاب با آگاهی از مأموریت نیرو + علاقه + وضعیت تحصیلی و جسمانی.</li><li>می‌توانی <b>اختیاری نیروی دوم</b> هم انتخاب کنی تا اگر در اولی قبول نشدی، شانس دوم داشته باشی.</li><li>انسانی‌ها بیشتر در <b>زمینی و دریایی</b> جذب می‌شوند؛ موقع انتخاب دقت کن.</li><li>اگر <b>عضویابی</b> شدی و فرم داری، حتماً همان نیرو را انتخاب کن.</li><li>هنرستانی‌های خاص (هوانوردی، ناوبری، مخابرات دریایی) فقط یک نیرو دارند – ایستگاه ۵.</li></ol>
+<div class="danger"><b>تذکر بسیار مهم:</b> مشخصات فردی، تحصیلی، استان، حوزه و نیروی موردعلاقه <b>بعد از خرید کارت در هیچ مرحله‌ای قابل ویرایش نیست!</b></div>`,
+quiz:{q:"بعد از خرید کارت چه چیزی قابل ویرایش نیست؟",opts:["فقط عکس","مشخصات، حوزه و نیروی موردعلاقه","هیچ‌کدام، همه قابل ویرایش است","فقط تاریخ آزمون"],ans:1,ok:"دقیقاً! پس موقع خرید کارت با دقت و آرامش انتخاب کن.",remedy:"خیلی‌ها عجله می‌کنند و نیروی اشتباه می‌زنند. چون ویرایش ندارد، عملاً شانسشان می‌سوزد. اول بخوان بعد بخر."},
+extra:`<b>مثال:</b> اگر بین زمینی و دریایی مرددی و عضویابی نشدی، نیروی دوم را هم بزن. یعنی شانس دوم مجانی! ولی اگر هوانوردی هستی، فقط هوایی – نیروی دوم نداری.`,
+simple:`موقع خرید کارت: نیروی ۱ اجباری، نیروی ۲ اختیاری ولی هوشمندانه. بعدش دیگر نمی‌توانی عوض کنی.`
+},
+{
+station:2,kicker:"ایستگاه ۳ • شرایط عمومی",
+title:"۱۲ شرطی که همه باید داشته باشند",
+body:`<p class="lead">قبل از خرید کارت، خودت را با این چک‌لیست بسنج. اگر یکی را نداری، ثبت‌نام نکن چون هزینه برنمی‌گردد.</p>
+<ol class="steps"><li>متدین به اسلام</li><li>تابعیت ایران، بدون سابقه تابعیت بیگانه</li><li>ایمان به انقلاب و نظام + آمادگی فداکاری</li><li>اعتقاد و التزام عملی به ولایت مطلقه فقیه</li><li>تعهد پرداخت <b>دو برابر هزینه دوره</b> اگر استعفا یا اخراج شوی</li><li>سن <b>۱۶ تا ۲۳ سال تمام</b> (سربازی رفته؟ مدتش اضافه می‌شود. شاهد/جانباز/آزاده +۵ سال)</li><li>خلبانی: حداکثر <b>۲۰ سال</b></li><li>سلامت جسم و روان در معاینات</li><li>قد حداقل <b>۱۶۵ سانتی‌متر</b> + دید چشم طبق حداقل اعلامی</li><li>بدون محکومیت مؤثر کیفری و امنیتی</li><li>بدون عضویت و هواداری احزاب و گروه‌های سیاسی</li><li>بدون فساد اخلاقی طبق ضوابط گزینش</li></ol>`,
+quiz:{q:"حداقل قد عمومی و سقف سن عادی چیست؟",opts:["۱۶۰ و ۲۵ سال","۱۶۵ و ۲۳ سال","۱۷۰ و ۲۰ سال","مهم نیست"],ans:1,ok:"آفرین! ۱۶۵ سانتی‌متر و ۱۶ تا ۲۳ سال.",remedy:"دو عدد را قفل کن: قد ۱۶۵، سن ۱۶ تا ۲۳. خلبانی استثناست: ۲۰ سال. شاهد و ایثارگر ۵ سال بیشتر."},
+extra:`<b>مثال خودسنجی:</b> ۱۷ ساله‌ای، قد ۱۷۲، بدون مشکل قضایی؟ شرط سن و قدت اوکی است. حالا برو سراغ معدل و پزشکی. اگر سابقه معافیت پزشکی داری، همان‌جا متوقف شو – در ایستگاه پزشکی می‌فهمی چرا.`,
+simple:`سن ۱۶ تا ۲۳، قد ۱۶۵ به بالا، بدون سابقه بد، فقط پسر. همین چهارتا را اول چک کن.`
+},
+{
+station:3,kicker:"ایستگاه ۴ • معدل و سن تحصیلی",
+title:"معدلت می‌رسد؟",
+body:`<p class="lead">جدول معدل کل – ملاک برای محصل‌ها <b>معدل سال یازدهم</b> است و مدرک دوازدهم را باید تا <b>۱۴۰۶/۰۷/۲۰</b> بدهی، وگرنه قبولی‌ات نادیده گرفته می‌شود.</p>
+<table class="tbl"><tr><th>دیپلم</th><th>حداقل معدل</th></tr><tr><td>ریاضی‌فیزیک</td><td>۱۴</td></tr><tr><td>علوم تجربی</td><td>۱۴</td></tr><tr><td>هنرستان</td><td>۱۴</td></tr><tr><td>علوم انسانی</td><td>۱۶</td></tr><tr><td>خلبانی (هر دیپلم)</td><td>۱۵ + حداکثر ۲۰ سال</td></tr></table>
+<div class="tip"><b>سه نکته طلایی:</b> ۱) شاهد/جانباز/آزاده از معدل معاف‌اند ولی باید دیپلم را تا همان تاریخ بدهند. ۲) معدل کتبی شرط ثبت‌نام نیست ولی در <b>رتبه‌بندی نهایی اثر دارد</b>. ۳) هوایی حتماً <b>کتبی ۹ به بالا</b> می‌خواهد.</div>
+${diplomaTip()}
+<div class="warn"><b>تعهد خدمتی:</b> جدا از تعهد مالی دو برابری، تعهد خدمتی طبق قانون ارتش هم می‌سپاری.</div>`,
+quiz:{q:"تو یازدهمی با معدل ۱۵ تجربی هستی. وضعیتت؟",opts:["مردود چون ۱۶ لازم است","قبول چون حداقل ۱۴ است","فقط خلبانی می‌توانی","هیچ‌کدام"],ans:1,ok:"درست است! تجربی ۱۴ می‌خواهد، پس ۱۵ کافی است.",remedy:"تجربی و ریاضی و هنرستان ۱۴، انسانی ۱۶، خلبانی ۱۵. تو با ۱۵ تجربی، برای همه به‌جز محدودیت انسانی اوکی هستی."},
+extra:`<b>مثال:</b> انسانی با معدل ۱۵/۵؟ متأسفانه نمی‌رسد چون ۱۶ لازم است، حتی اگر بقیه شرایط عالی باشد. ولی فرزند شاهد با همان معدل؟ چون از معدل معاف است، می‌تواند ثبت‌نام کند.`,
+simple:`ریاضی، تجربی، هنرستان ۱۴ – انسانی ۱۶ – خلبانی ۱۵. ملاک یازدهم است و دیپلم را تا مهر ۱۴۰۶ باید بدهی.`
+}
+];
+}
+
+function buildSteps2(){
+return [
+{
+station:3,kicker:"ایستگاه ۴ • انسانی و خلبانی",
+title:"انسانی کجا؟ خلبانی چطور؟",
+body:`<p class="lead">انسانی پذیرش محدود دارد؛ فقط در این رشته‌ها:</p>
+<table class="tbl"><tr><th>دانشگاه</th><th>رشته مجاز انسانی</th></tr>
+<tr><td>امام علی (ع) – زمینی</td><td>مدیریت دفاعی (اداری، پرسنلی، دارایی، آماد، دژبان، ترابری…)</td></tr>
+<tr><td>شهید ستاری – هوایی</td><td>حقوق، آماد هوایی، مدیریت آموزشی</td></tr>
+<tr><td>امام خمینی (ره) – دریایی</td><td>مدیریت و کمیسر دریایی</td></tr>
+<tr><td>فارابی</td><td>حفاظت اطلاعات</td></tr></table>
+<div class="warn"><b>خلبانی هواپیما:</b> با هر دیپلم معتبر، معدل ۱۵ + حداکثر سن ۲۰ سال + دید چشم ویژه خلبانی. اگر ۲۱ سال داری، خلبانی منتفی است ولی بقیه رشته‌ها تا ۲۳ سال باز است.</div>
+<div class="tip">بیشترین جذب انسانی در <b>زمینی و دریایی</b> است؛ پس موقع انتخاب نیرو، این را در نظر بگیر.</div>`,
+quiz:{q:"دیپلم انسانی با معدل ۱۷ کجا می‌تواند برود؟",opts:["هر رشته‌ای در هر نیرو","فقط رشته‌های جدول بالا","خلبانی حتما","هیچ‌کدام"],ans:1,ok:"آفرین! انسانی فقط همان رشته‌های خاص.",remedy:"انسانی مثل ریاضی آزاد نیست. فقط مدیریت دفاعی، حقوق و آماد و مدیریت آموزشی، مدیریت دریایی و فارابی. جدول را قفل کن."},
+extra:`<b>مثال:</b> انسانی ۱۸ ساله، معدل ۱۶/۵، علاقه به دریا؟ بهترین انتخاب: نیروی دریایی – مدیریت و کمیسر دریایی در نوشهر + نیروی دوم زمینی.`,
+simple:`انسانی = معدل ۱۶ + فقط ۴ مقصد خاص. خلبانی = معدل ۱۵ + سن حداکثر ۲۰.`
+},
+{
+station:4,kicker:"ایستگاه ۵ • ویژه هنرستان",
+title:"۹ رشته هنرستان که پذیرش دارند",
+body:`<p class="lead">هنرستان مثل نظری آزاد نیست؛ فقط این ۹ رشته، بر اساس نیاز هر نیرو:</p>
+<table class="tbl"><tr><th>#</th><th>رشته</th><th>نیروی مجاز</th></tr>
+<tr><td>۱</td><td>مکانیک موتورهای دریایی</td><td>دریایی (طبیعتا)</td></tr>
+<tr><td>۲</td><td>الکترونیک و مخابرات دریایی</td><td><b>فقط دریایی</b></td></tr>
+<tr><td>۳</td><td>الکترونیک (اول)</td><td>بر اساس نیاز نیرو</td></tr>
+<tr><td>۴</td><td>الکترونیک (دوم)</td><td>بر اساس نیاز نیرو</td></tr>
+<tr><td>۵</td><td>ناوبری</td><td><b>فقط دریایی</b></td></tr>
+<tr><td>۶</td><td>هوانوردی</td><td><b>فقط هوایی</b></td></tr>
+<tr><td>۷</td><td>شبکه و نرم‌افزار رایانه</td><td>بر اساس نیاز نیرو</td></tr>
+<tr><td>۸</td><td>ماشین ابزار</td><td>بر اساس نیاز نیرو</td></tr>
+<tr><td>۹</td><td>تاسیسات مکانیکی</td><td>بر اساس نیاز نیرو</td></tr></table>
+<div class="danger"><b>تبصره ۱:</b> هوانوردی فقط هوایی.<br><b>تبصره ۲:</b> ناوبری و مخابرات دریایی فقط دریایی.<br>اگر رشته‌ات در این فهرست نیست، امکان ثبت‌نام نداری. اگر جزو این سه رشته خاصی، فقط یک نیرو داری و نیروی دوم منتفی است.</div>`,
+quiz:{q:"هنرستانی هوانوردی کدام نیرو را باید بزند؟",opts:["دریایی","هوایی","زمینی","هر کدام"],ans:1,ok:"درست است! هوانوردی فقط نیروی هوایی.",remedy:"حفظ کن: هوانوردی=هوایی، ناوبری و مخابرات دریایی=دریایی. بقیه بر اساس نیاز نیرو."},
+extra:`<b>مثال:</b> شبکه و نرم‌افزار داری؟ هر ۵ نیرو بسته به سهمیه ممکن است تو را بخواهند، پس نیروی اول و دوم را هوشمندانه بزن. ولی ناوبری داری؟ فقط دریایی، تمام.`,
+simple:`۹ رشته بیشتر نیست. سه‌تاش تک‌مقصدی است، بقیه بسته به نیاز نیرو.`
+},
+{
+station:5,kicker:"ایستگاه ۶ • عکس",
+title:"عکسی که تو را پشت در نگه می‌دارد!",
+body:`<p class="lead">عکس برای کارت ورود به جلسه است و خیلی جدی است. مشخصات:</p>
+<table class="tbl"><tr><th>ویژگی</th><th>شرط</th></tr>
+<tr><td>زمینه</td><td>سفید</td></tr><tr><td>نوع</td><td>تمام‌رخ، مستقیم به دوربین</td></tr><tr><td>زمان</td><td>سال جاری ۱۴۰۵</td></tr><tr><td>ابعاد</td><td>رنگی ۴×۳</td></tr><tr><td>حجم</td><td>کمتر از ۳۰۰ کیلوبایت</td></tr><tr><td>فرمت</td><td>PNG یا JPG</td></tr><tr><td>لباس</td><td>شخصی</td></tr></table>
+<div class="danger"><b>سلفی ممنوع!</b> عکس نامناسب یا سلفی نفرست. اگر عکست اشکال داشته باشد، <b>از ورودت به جلسه جلوگیری می‌شود</b>، حتی اگر کارت خریده باشی.</div>`,
+quiz:{q:"کدام عکس قبول است؟",opts:["سلفی با فیلتر","پرسنلی ۴×۳ زمینه سفید ۱۴۰۵ با لباس شخصی","عکس قدیمی ۱۴۰۲","اسکرین‌شات شناسنامه"],ans:1,ok:"آفرین! دقیقاً همین مشخصات.",remedy:"سلفی، زمینه رنگی، عکس قدیمی و حجم بالا همه رد است. عکاسی برو و بگو عکس پرسنلی ۴×۳ برای سامانه می‌خواهم."},
+extra:`<b>مثال:</b> فایل ۵۰۰ کیلوبایتی داری؟ با یک ابزار کم‌حجمش کن به زیر ۳۰۰، فرمت JPG، بعد بارگذاری کن و پیش‌نمایش را چک کن که صورتت کامل و واضح باشد.`,
+simple:`عکس پرسنلی جدید، سفید، ۴×۳، کم‌حجم، لباس شخصی. سلفی نه!`
+},
+{
+station:5,kicker:"ایستگاه ۶ • پزشکی",
+title:"۱۱ مانع پزشکی که پولت را برنمی‌گرداند",
+body:`<p class="lead">این‌ها را داری؟ <b>ثبت‌نام نکن!</b> هزینه برنمی‌گردد و حذف می‌شوی. تشخیص نهایی با معاینات ارتش است ولی قبلش خودت چک کن:</p>
+<ol class="steps"><li>کوررنگی</li><li>چاقی (BMI بالای ۳۰)</li><li>تالاسمی مینور</li><li>سابقه معافیت پزشکی از نظامی و انتظامی</li><li>مشکلات عمده ارتوپدی</li><li>سابقه جراحی‌های وسیع</li><li>بیماری نیازمند داروی طولانی‌مدت</li><li>بیماری صعب‌العلاج</li><li>سابقه بیماری مزمن اعصاب و روان</li><li>اعتیاد به مخدر و روان‌گردان</li><li>کاهش شنوایی متوسط و شدید</li></ol>
+<div class="danger"><b>دو ممنوعیت دیگر:</b> دارندگان معافیت پزشکی استخدام نمی‌شوند. مشمول دارای <b>اضافه خدمت سنواتی</b> هم استخدام نمی‌شود.</div>`,
+quiz:{q:"کدام مورد مانع ثبت‌نام است؟",opts:["نمره پایین ریاضی","BMI بالای ۳۰ و کوررنگی","علاقه به فوتبال","دیپلم انسانی"],ans:1,ok:"درست است! پزشکی شوخی ندارد.",remedy:"کوررنگی، چاقی شدید، تالاسمی مینور، معافیت پزشکی قبلی و بقیه فهرست یعنی حذف قطعی. قبل از خرید کارت خودت را بسنج."},
+extra:`<b>مثال:</b> BMI یعنی وزن تقسیم بر قد به توان دو. قد ۱۷۵ و وزن ۹۵؟ BMI حدود ۳۱ می‌شود یعنی بالای ۳۰ و مانع. پس قبلش وزن را مدیریت کن.`,
+simple:`۱۱ بیماری = منع ثبت‌نام. معافیت پزشکی قبلی و اضافه خدمت هم ممنوع.`
+}
+];
+}
+
+function buildSteps3(){
+return [
+{
+station:6,kicker:"ایستگاه ۷ • مزایا و اولویت",
+title:"چرا ارتش؟ چه کسی جلوتر است؟",
+body:`<p class="lead">تحصیل <b>شبانه‌روزی</b> است و این مزایا را داری:</p>
+<ol class="steps"><li>پوشاک، تغذیه، آموزش، بهداشت و درمان <b>رایگان</b></li><li><b>کمک‌هزینه تحصیلی</b> در طول تحصیل</li><li>بعد از ۷ ترم موفق، درجه <b>ستون‌دومی</b> + در پایان <b>دانشنامه کارشناسی</b></li><li>وام مصوب، <b>کارت حکمت</b>، بیمه درمانی و عمر برای خود و خانواده + خدمات رفاهی</li></ol>
+<table class="tbl"><tr><th>گروه</th><th>مزیت</th></tr>
+<tr><td>فرزندان شهدا، آزادگان، جانبازان، ایثارگران و نظامیان</td><td>اولویت + ۵ سال سن + معافیت معدل</td></tr>
+<tr><td>بسیجیان فعال</td><td>اولویت</td></tr><tr><td>حافظان کل قرآن</td><td>اولویت</td></tr>
+<tr><td>عضویابی‌شده‌ها</td><td>اولویت + باید همان نیرو را بزنند</td></tr></table>
+<div class="tip">ضوابط دیگر: قبولی در علمی + پزشکی + آمادگی جسمانی + گزینش لازم است. دانشجوی دانشگاه دیگر؟ با شرایط می‌توانی شرکت کنی ولی آخرش <b>برگه انصراف</b> می‌خواهی. درجه‌دار گروهبان‌یکم تا استواریکم؟ فقط دانشگاه نیروی خودت. نباید به دولت یا بخش خصوصی تعهد استخدامی داشته باشی.</div>`,
+quiz:{q:"بعد از ۷ ترم موفق چه می‌شود؟",opts:["اخراج","درجه ستون‌دومی","فوق‌لیسانس فوری","پایان خدمت"],ans:1,ok:"آفرین! ستون‌دومی و بعد کارشناسی.",remedy:"۷ ترم موفق = ستون‌دومی، بعدش کارشناسی + استخدام رسمی با مزایا."},
+extra:`<b>مثال:</b> حافظ کل قرآنی؟ بسیجی فعالی؟ در مصاحبه و گزینش امتیاز داری. عضویابی شدی؟ حتما همان نیرو را در کارت بزن وگرنه اولویتت می‌پرد.`,
+simple:`درس شبانه‌روزی رایگان + حقوق دانشجویی + ستون‌دومی + کارشناسی + بیمه و حکمت.`
+},
+{
+station:6,kicker:"ایستگاه ۷ • ثبت‌نام قدم‌به‌قدم",
+title:"حالا نوبت عمل است + برنامه تو",
+body:`<p class="lead">مراحل رسمی از روی آگهی. با هم جلو می‌رویم:</p>
+<ol class="steps"><li>رفتن به سامانه <b dir="ltr">gozinesh.aja.ir</b> از ۱۴۰۵/۰۹/۰۵ تا ۱۴۰۵/۱۰/۲۱ و خواندن شرایط</li><li>انتخاب نزدیک‌ترین حوزه به سکونت</li><li>خرید کارت + انتخاب نیروی ۱ (و اختیاری نیروی ۲) – <b>غیرقابل ویرایش!</b></li><li>بارگذاری عکس پرسنلی طبق ضوابط</li><li>تکمیل همه مراحل و گرفتن <b>شماره پرونده</b></li><li>دریافت کارت ورود از ۱۴۰۵/۱۰/۲۸ تا ۱۴۰۵/۱۱/۰۱</li><li>حضور جمعه ۱۴۰۵/۱۱/۰۲ ساعت ۷ صبح در حوزه (شروع ۸)</li><li>بعدش: مصاحبه، پزشکی، آمادگی جسمانی، گزینش</li></ol>
+<div class="warn"><b>یادآوری:</b> فقط خرید کارت یعنی ثبت‌نام ناقص! باید شماره پرونده بگیری.</div>
+<div class="grid2"><div class="mini"><b>دیپلم تو؟</b><br><select id="dipSel" style="width:100%;font-family:inherit;padding:8px;border-radius:10px;border:1px solid #CCD8E8;margin-top:8px"><option value="riazi">ریاضی‌فیزیک</option><option value="tajrobi">تجربی</option><option value="ensani">انسانی</option><option value="honar">هنرستان</option></select></div>
+<div class="mini"><b>وضعیتت؟</b><br><select id="condSel" style="width:100%;font-family:inherit;padding:8px;border-radius:10px;border:1px solid #CCD8E8;margin-top:8px"><option value="ok">شرایطم اوکی است</option><option value="age">سن / قد / پزشکی شک دارم</option><option value="madrak">معدل / مدرک شک دارم</option></select></div></div>
+<div id="planOut" class="plan-box">دیپلم و وضعیتت را انتخاب کن و دکمه برنامه‌ام را بزن.</div>
+<button class="btn accent small" onclick="makePlan()">برنامه‌ام را بساز</button>
+<h2>آزمون نهایی: ۴ سؤال سرنوشت‌ساز</h2><p>بعدش دکمه نتیجه را بزن.</p>`,
+quiz:{q:"۱) خرید کارت به تنهایی یعنی چه؟",opts:["یعنی ثبت‌نام کامل است","یعنی هنوز ثبت‌نام کامل نیست، شماره پرونده لازم است"],ans:1,ok:"دقیقاً! تا شماره پرونده نگیری تمام نیست.",remedy:"خیلی‌ها فقط کارت می‌خرند و فکر می‌کنند تمام است. باید همه مراحل + شماره پرونده."},
+extra:`<b>مثال:</b> کارت خریدی ولی عکس را بارگذاری نکردی؟ کارت ورود نمی‌گیری و روز آزمون پشت در می‌مانی. چک‌لیست را کامل برو.`,
+simple:`سامانه → حوزه → کارت + نیرو → عکس → شماره پرونده → کارت ورود → آزمون ۲ بهمن.`,
+isFinal:true
+}
+];
+}
+
+function allSteps(){return [...buildSteps(),...buildSteps2(),...buildSteps3()];}
+
+const cardBox=document.getElementById("cardBox");
+const stationsList=document.getElementById("stationsList");
+const progressFill=document.getElementById("progressFill");
+const progressText=document.getElementById("progressText");
+const fieldChoices=document.getElementById("fieldChoices");
+let quizAnswered=false; let finalAnswers={};
+
+function save(){localStorage.setItem("arteshState",JSON.stringify(state));}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200);}
+
+function renderFields(){
+fieldChoices.innerHTML="";
+FIELDS.forEach(f=>{
+const b=document.createElement("button");
+b.className="chip"+(state.field===f.id?" active":"");
+b.textContent=f.name;
+b.onclick=()=>{state.field=f.id;save();renderAll();toast("دیپلم تو: "+f.name);};
+fieldChoices.appendChild(b);
+});
+}
+
+function renderRoadmap(steps){
+stationsList.innerHTML="";
+STATIONS.forEach((st,i)=>{
+const firstIdx=steps.findIndex(s=>s.station===i);
+const cur=steps[state.step].station;
+const li=document.createElement("li");
+if(i<cur)li.className="done";
+if(i===cur)li.className="active";
+li.innerHTML=`<div class="dot">${i<cur?"✓":(i+1)}</div><div><div class="st-t">${st.t}</div><div class="st-s">${st.s}</div></div>`;
+li.onclick=()=>{state.step=firstIdx>=0?firstIdx:0;save();renderAll();window.scrollTo({top:0,behavior:"smooth"});};
+stationsList.appendChild(li);
+});
+const pct=Math.round(((state.step+1)/steps.length)*100);
+progressFill.style.width=pct+"%";
+progressText.textContent=`قدم ${state.step+1} از ${steps.length} • ${pct}٪`;
+document.getElementById("prevBtn").disabled=state.step===0;
+document.getElementById("nextBtn").textContent=state.step===steps.length-1?"دیدن نتیجه نهایی 🎉":"بعدی ←";
+document.getElementById("navHint").textContent="دیپلم: "+fieldName();
+}
+
+function renderAll(){
+const steps=allSteps();
+renderFields();renderRoadmap(steps);
+const s=steps[state.step];
+quizAnswered=false;
+let html=`<div class="teach-card"><span class="kicker">${s.kicker}</span><h1>${s.title}</h1><div>${s.body}</div>`;
+html+=`<div class="quiz" id="quizBox"><h3>باهم چک کنیم: ${s.quiz.q}</h3><div id="optBox">`;
+s.quiz.opts.forEach((o,i)=>{html+=`<button class="opt" data-i="${i}">${o}</button>`;});
+html+=`</div><div class="feedback" id="fb"></div><div class="remedy" id="rem"></div></div><div id="extraBox"></div>`;
+html+=`<div class="understand-row"><button class="btn primary small" id="gotBtn">فهمیدم، برو بعدی ←</button><button class="btn secondary small" id="moreBtn">یه مثال دیگه بده</button><button class="btn ghost small" id="simpleBtn">هنوز نفهمیدم، ساده‌تر بگو</button></div>`;
+if(s.isFinal){
+html+=`<div class="quiz" style="margin-top:14px"><h3>۳ سؤال آخر آزمون نهایی</h3>
+<p style="font-size:14px">۲) آزمون چه روزی است؟<br><button class="opt fq" data-k="q2" data-v="a">جمعه ۱۴۰۵/۱۱/۰۲ ساعت ۸</button><button class="opt fq" data-k="q2" data-v="b">شنبه عادی</button></p>
+<p style="font-size:14px">۳) هوانوردی؟<br><button class="opt fq" data-k="q3" data-v="a">فقط دریایی</button><button class="opt fq" data-k="q3" data-v="b">فقط هوایی</button></p>
+<p style="font-size:14px">۴) عکس سلفی؟<br><button class="opt fq" data-k="q4" data-v="a">قبول است</button><button class="opt fq" data-k="q4" data-v="b">مردود، ورود ممنوع</button></p></div>`;
+}
+html+=`</div>`;
+cardBox.innerHTML=html;
+
+document.querySelectorAll("#optBox .opt").forEach(btn=>{
+btn.onclick=()=>{
+if(quizAnswered)return;quizAnswered=true;
+const i=+btn.dataset.i;
+const fb=document.getElementById("fb"),rem=document.getElementById("rem");
+document.querySelectorAll("#optBox .opt").forEach(b=>b.classList.remove("correct","wrong"));
+if(i===s.quiz.ans){btn.classList.add("correct");fb.className="feedback ok";fb.textContent="✓ "+s.quiz.ok;rem.className="remedy";state.done[state.step]=true;}
+else{btn.classList.add("wrong");document.querySelectorAll("#optBox .opt")[s.quiz.ans].classList.add("correct");fb.className="feedback no";fb.textContent="اشکالی ندارد! جواب درست مشخص شد.";rem.className="remedy show";rem.innerHTML="<b>راه ساده:</b> "+s.quiz.remedy;}
+save();renderRoadmap(steps);
+};
+});
+document.getElementById("moreBtn").onclick=()=>{document.getElementById("extraBox").innerHTML=`<div class="example"><b>مثال بیشتر:</b> ${s.extra}</div>`;toast("یک مثال بیشتر باز شد");};
+document.getElementById("simpleBtn").onclick=()=>{document.getElementById("extraBox").innerHTML=`<div class="tip"><b>خیلی ساده:</b> ${s.simple}</div>`;toast("باشه، ساده‌تر گفتم");};
+document.getElementById("gotBtn").onclick=()=>goNext();
+
+const corr={q2:"a",q3:"b",q4:"b"};
+document.querySelectorAll(".fq").forEach(b=>{b.onclick=()=>{document.querySelectorAll(`.fq[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.remove("correct","wrong"));b.classList.add(b.dataset.v===corr[b.dataset.k]?"correct":"wrong");finalAnswers[b.dataset.k]=b.dataset.v;};});
+}
+
+function goNext(){
+const steps=allSteps();
+if(!quizAnswered&&!state.done[state.step]){toast("اول خودت را با سؤال بالا بسنج، بعد برو بعدی");document.getElementById("quizBox").scrollIntoView({behavior:"smooth",block:"center"});return;}
+if(state.step<steps.length-1){state.step++;save();renderAll();window.scrollTo({top:0,behavior:"smooth"});}
+else{showResult();}
+}
+function goPrev(){if(state.step>0){state.step--;save();renderAll();window.scrollTo({top:0,behavior:"smooth"});}}
+
+document.getElementById("nextBtn").onclick=goNext;
+document.getElementById("prevBtn").onclick=goPrev;
+document.getElementById("resetBtn").onclick=()=>{state={field:state.field,step:0,done:{}};finalAnswers={};save();renderAll();toast("از اول شروع کردیم!");};
+
+function makePlan(){
+const d=(document.getElementById("dipSel")||{}).value||state.field;
+const c=(document.getElementById("condSel")||{}).value||"ok";
+state.field=d;save();
+let base="";
+if(d==="ensani")base=`دیپلم <b>انسانی</b>: معدل کل ۱۶ لازم داری + فقط ۴ مقصد خاص. اول انتخاب کن زمینی یا دریایی؟ بعد مدارک معدل یازدهم را آماده کن.`;
+else if(d==="honar")base=`دیپلم <b>هنرستان</b>: اول چک کن رشته‌ات در ۹تایی هست؟ هوانوردی فقط هوایی، ناوبری و مخابرات فقط دریایی. بعد معدل ۱۴ یازدهم را چک کن.`;
+else base=`دیپلم <b>${d==="riazi"?"ریاضی":"تجربی"}</b>: معدل ۱۴ کافی است و همه نیروها باز است. اگر خلبانی می‌خواهی معدل ۱۵ + سن زیر ۲۰ + چشم قوی.`;
+let extra2="";
+if(c==="age")extra2=`<br>چون در سن/قد/پزشکی شک داری: قدم را اندازه بگیر (۱۶۵+)، سن را حساب کن (۱۶ تا ۲۳، خلبانی ۲۰)، فهرست ۱۱ بیماری را خط به خط چک کن. اگر معافیت پزشکی یا اضافه خدمت داری، ثبت‌نام نکن.`;
+else if(c==="madrak")extra2=`<br>چون در معدل/مدرک شک داری: کارنامه یازدهم را ببین (۱۴ یا ۱۶؟)، کتبی‌ات برای هوایی بالای ۹ هست؟ دیپلم را تا ۱۴۰۶/۰۷/۲۰ باید بدهی.`;
+else extra2=`<br>شرایطت اوکی است: از همین هفته عکس پرسنلی جدید بگیر، حوزه نزدیک سکونت را انتخاب کن و هفته اول ثبت‌نام کارت بخر تا فرصت اصلاح داشته باشی.`;
+document.getElementById("planOut").innerHTML=`<b>برنامه تو:</b><br>${base}${extra2}<br>یادآوری: خرید کارت ≠ تمام! شماره پرونده بگیر و کارت ورود ۲۸ دی تا ۱ بهمن را فراموش نکن.`;
+renderFields();renderRoadmap(allSteps());
+toast("برنامه‌ات ساخته شد!");
+}
+
+function showResult(){
+const steps=allSteps();
+const doneCount=Object.keys(state.done).length;
+let fScore=0;const corr={q2:"a",q3:"b",q4:"b"};["q2","q3","q4"].forEach(k=>{if(finalAnswers[k]===corr[k])fScore++;});
+let msg="";
+if(doneCount>=9)msg="تو مسیر را جدی رفتی! حالا با همین چک‌لیست برو سراغ سامانه gozinesh.aja.ir و ثبت‌نام کن.";
+else if(doneCount>=6)msg="خوب پیش رفتی! برگرد قدم‌هایی که تستش را نزدی دوباره بخوان.";
+else msg="اشکالی ندارد که تازه شروع کردی؛ از ایستگاه ۱ دوباره با تست‌ها جلو بیا.";
+cardBox.innerHTML=`<div class="teach-card"><span class="kicker">کارنامه هوشمند تو</span><h1>نتیجه مسیر یادگیری‌ات</h1>
+<div class="final-score"><div>امتیاز یادگیری</div><div class="big">${doneCount} / ${steps.length}</div><div>آزمون نهایی: ${fScore} از ۳ + ۱ سؤال اصلی</div></div>
+<p class="lead">${msg}</p>
+<div class="plan-box">یادآوری طلایی:<br>• ثبت‌نام ۵ آذر تا ۲۱ دی • کارت ۲۸ دی تا ۱ بهمن • آزمون جمعه ۲ بهمن ساعت ۸ (درب ۷ بسته)<br>• فقط مرد • سن ۱۶ تا ۲۳ (خلبانی ۲۰) • قد ۱۶۵+<br>• معدل: ریاضی/تجربی/هنرستان ۱۴، انسانی ۱۶، خلبانی ۱۵<br>• عکس سفید بدون سلفی • ۱۱ مانع پزشکی • خرید کارت قابل ویرایش نیست</div>
+<div class="understand-row"><button class="btn primary" onclick="state.step=0;save();renderAll();window.scrollTo({top:0,behavior:'smooth'})">مرور دوباره از اول</button>
+<button class="btn secondary" onclick="state.step=${steps.length-1};save();renderAll()">بازگشت به برنامه شخصی</button></div>
+<p style="font-size:12.5px;color:#66788A">منبع: آگهی گزینش و استخدام آجا — gozinesh.aja.ir • مرجع نهایی تغییرات همان سامانه است.</p></div>`;
+progressFill.style.width="100%";progressText.textContent="تمام شد • ۱۰۰٪";
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+renderAll();
+</script>
+</body>
+</html>

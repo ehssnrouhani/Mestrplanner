@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>همراه هوشمند کنکور فنی ۱۴۰۶ | هنرستان‌یار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Vazirmatn";src:url("fonts/Vazirmatn-Regular.ttf");font-weight:400;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("fonts/Vazirmatn-Bold.ttf");font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+:root{
+  --ground:#F4F7FA; --main:#123B4F; --second:#2F6B6B;
+  --accent:#FF9F1C; --accent-dark:#E07E00; --ink:#16232E;
+  --muted:#66788A; --card:#FFFFFF; --line:#E2E9F0;
+  --green:#0FA968; --red:#D64545; --soft:#EAF3F3;
+}
+html,body{margin:0;padding:0}
+body{font-family:"Vazirmatn",Tahoma,sans-serif;background:var(--ground);color:var(--ink);line-height:1.9}
+.topbar{background:var(--main);color:#fff;position:sticky;top:0;z-index:10}
+.topbar-inner{max-width:1150px;margin:0 auto;padding:14px 18px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}
+.brand-mark{width:48px;height:48px;border-radius:14px;background:var(--accent);color:#3A2500;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center}
+.brand-title{font-weight:700;font-size:18px}
+.brand-sub{font-size:12.5px;opacity:.85}
+.progress-wrap{min-width:260px;flex:1;max-width:420px}
+.progress-label{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px}
+.progress-bar{background:rgba(255,255,255,.2);border-radius:99px;height:10px;overflow:hidden}
+#progressFill{height:100%;width:8%;background:linear-gradient(90deg,var(--accent),#FFC766);border-radius:99px;transition:width .5s}
+.layout{max-width:1150px;margin:0 auto;padding:18px;display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.roadmap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;position:sticky;top:86px}
+.roadmap-title{font-weight:700;margin-bottom:10px;color:var(--main)}
+.road-user label{font-size:13px;color:var(--muted)}
+.field-choices{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+.chip.active{background:var(--main);color:#fff;border-color:var(--main)}
+.stations{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.stations li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 11px;cursor:pointer;background:#fff}
+.stations li.active{border-color:var(--main);box-shadow:0 4px 14px rgba(18,59,79,.12)}
+.stations li.done{border-color:var(--green);background:#F0FBF5}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--main);font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+li.done .dot{background:var(--green);color:#fff}
+li.active .dot{background:var(--accent);color:#3A2500}
+.st-t{font-size:13.5px;font-weight:700;line-height:1.6}
+.st-s{font-size:12px;color:var(--muted);line-height:1.7}
+.ghost-btn{width:100%;margin-top:12px;background:none;border:1px dashed var(--muted);border-radius:12px;padding:8px;font-family:inherit;color:var(--muted);cursor:pointer;font-size:13px}
+.source-note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.9}
+.stage{min-width:0}
+.teach-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 24px;box-shadow:0 8px 28px rgba(18,59,79,.07)}
+.kicker{display:inline-block;background:#FFF3DD;color:#7A4A00;border:1px solid #FFE0A6;font-size:12.5px;border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.teach-card h1{font-size:23px;margin:6px 0 8px;color:var(--main);line-height:1.6}
+.teach-card h2{font-size:18px;color:var(--main);margin:18px 0 8px}
+.teach-card p{margin:8px 0;font-size:15px}
+.lead{color:#33475B;font-size:15.5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.mini{background:var(--ground);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.mini b{color:var(--main)}
+.mini .num{font-size:22px;font-weight:700;color:var(--main)}
+.example{background:#FFF9EE;border:1px solid #FFE0A6;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+.tip{background:#EFFAF5;border:1px solid #BFE8D2;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+.warn{background:#FFF0F0;border:1px solid #F3B8B8;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+ol.steps,ul.steps{margin:10px 0;padding-right:20px;font-size:14.5px}
+ol.steps li,ul.steps li{margin:7px 0}
+.btn{font-family:inherit;border:none;border-radius:12px;padding:11px 22px;font-size:15px;cursor:pointer}
+.btn.primary{background:var(--main);color:#fff}
+.btn.primary:hover{background:#0C2D3D}
+.btn.secondary{background:#fff;border:1.5px solid var(--line);color:var(--main)}
+.btn.small{padding:8px 14px;font-size:13.5px}
+.btn.accent{background:var(--accent);color:#3A2500;font-weight:700}
+.btn.ghost{background:#fff;border:1.5px dashed var(--muted);color:var(--muted)}
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.nav-hint{font-size:13px;color:var(--muted)}
+.quiz{border:2px solid var(--line);border-radius:16px;padding:14px;margin:16px 0;background:#FBFDFF}
+.quiz h3{margin:0 0 6px;font-size:16px;color:var(--main)}
+.opt{display:block;width:100%;text-align:right;font-family:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer;font-size:14px}
+.opt:hover{border-color:var(--main)}
+.opt.correct{border-color:var(--green);background:#EFFBF4}
+.opt.wrong{border-color:var(--red);background:#FFF1F1}
+.feedback{border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px;display:none}
+.feedback.ok{display:block;background:#EFFBF4;border:1px solid #BFE8D2}
+.feedback.no{display:block;background:#FFF1F1;border:1px solid #F3B8B8}
+.remedy{display:none;background:#FFF9EE;border:1px dashed var(--accent-dark);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
+.remedy.show{display:block}
+.understand-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+table.tbl th,table.tbl td{border:1px solid var(--line);padding:8px 10px;text-align:right}
+table.tbl th{background:var(--main);color:#fff}
+.checkline{display:flex;gap:8px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.plan-box{background:var(--main);color:#fff;border-radius:16px;padding:16px;margin:14px 0;font-size:14px}
+.plan-box b{color:#FFD48A}
+.toast{position:fixed;bottom:20px;right:50%;transform:translateX(50%);background:var(--main);color:#fff;padding:10px 20px;border-radius:99px;font-size:14px;display:none;z-index:50}
+.final-score{text-align:center;background:linear-gradient(180deg,#123B4F,#1C5A77);color:#fff;border-radius:18px;padding:22px;margin:12px 0}
+.final-score .big{font-size:44px;font-weight:700}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.roadmap{position:static}.grid2{grid-template-columns:1fr}.topbar-inner{flex-direction:column;align-items:stretch}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">هـ</div>
+      <div>
+        <div class="brand-title">همراه هوشمند کنکور فنی ۱۴۰۶</div>
+        <div class="brand-sub">قدم‌به‌قدم، پا‌به‌پا با فهم تو • بر اساس آموزش‌های هنرستان‌یار</div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="progressText">قدم ۱ از ۶</span><span>پیشرفت یادگیری</span></div>
+      <div class="progress-bar"><div id="progressFill"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="roadmap" id="roadmap">
+    <div class="roadmap-title">نقشه راه تو</div>
+    <div class="road-user">
+      <label>رشته‌ات را انتخاب کن:</label>
+      <div class="field-choices" id="fieldChoices"></div>
+    </div>
+    <ol class="stations" id="stationsList"></ol>
+    <button class="ghost-btn" id="resetBtn">شروع دوباره از اول</button>
+    <div class="source-note">منبع آموزشی: honarestanyar.ir<br>ساختار کنکور: ۱۵۵ تست در ۱۸۰ دقیقه</div>
+  </aside>
+
+  <main class="stage">
+    <div id="cardBox"></div>
+    <div class="nav-row">
+      <button class="btn secondary" id="prevBtn">→ قبلی</button>
+      <div class="nav-hint" id="navHint"></div>
+      <button class="btn primary" id="nextBtn">بعدی ←</button>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FIELDS = [
+  {id:"computer", name:"شبکه و نرم‌افزار (کامپیوتر)"},
+  {id:"hesab", name:"حسابداری"},
+  {id:"electro", name:"الکتروتکنیک"},
+  {id:"mechanic", name:"مکانیک خودرو"},
+  {id:"sport", name:"تربیت‌بدنی"},
+];
+const STATIONS = [
+  {t:"۱. شناخت کنکور", s:"ساختار، ضریب و قوانین بازی"},
+  {t:"۲. دروس عمومی", s:"۴۰ تست • ضریب ۳ • زودبازده"},
+  {t:"۳. دروس پایه", s:"۳۵ تست • ضریب ۶ • تمرین و استمرار"},
+  {t:"۴. دروس غیرفنی", s:"۲۰ تست • ضریب ۳ • قلق خاص"},
+  {t:"۵. دروس تخصصی", s:"۶۰ تست • ضریب ۱۲ • سرنوشت‌ساز"},
+  {t:"۶. جمع‌بندی و برنامه", s:"مرور، آزمون و مسیر شخصی تو"},
+];
+let state = JSON.parse(localStorage.getItem("honarState")||'{"field":"computer","step":0,"done":{}}');
+if(!state.field) state.field="computer";
+if(state.step==null) state.step=0;
+if(!state.done) state.done={};
+
+const SPECIAL = {
+computer: {
+  title:"تخصصی کامپیوتر — اول نوع پودمان را تشخیص بده",
+  intro:"۸ کتاب تخصصی داری: دانش فنی پایه، نصب و راه‌اندازی، تولید محتوا و برنامه‌سازی (دهم) + توسعه برنامه‌سازی و پایگاه‌داده، پیاده‌سازی سیستم‌ها و طراحی وب (یازدهم) + دانش فنی تخصصی، شبکه و سخت‌افزار، تجارت الکترونیک و امنیت (دوازدهم).",
+  types:"<div class='grid2'><div class='mini'><b>کاملاً حفظی</b><br>مثل کابل‌های شبکه، استانداردها، اصطلاحات. راهش: جدول + مرور فاصله‌دار.</div><div class='mini'><b>کاملاً مفهومی</b><br>مثل مبناها، الگوریتم، منطق. راهش: فهمیدن + ۳ مثال + تدریس به دیگری.</div></div><div class='mini'><b>ترکیبی (حفظی + مفهومی)</b> مثل کدنویسی C# و HTML: اول منطق حلقه را بفهم، بعد تگ و دستور را حفظ کن، آخر با یک برنامه کوچک وصلشان کن + <b>عملی بخوان:</b> خودت تایپ کن، اجرا کن، خطا بده و رفع کن.</div>",
+  example:"<b>مثال حفظی:</b> جدول کابل‌ها با ستون مدل / ویژگی / کاربرد بکش و هر روز یک ردیف را مرور کن.<br><b>مثال مفهومی:</b> عدد ۲۵ را قدم‌به‌قدم به مبنای ۲ ببر و برگردان؛ با ۵ عدد مختلف تکرار کن تا فرمول را فراموش نکنی.",
+  simple:"ساده‌اش این است: قبل از هر پودمان ۲ دقیقه بپرس «این حفظی است یا فهمیدنی؟» بعد فقط با روش همان دسته بخوان. قاطی نکن!",
+  quiz:{q:"برای مبحث «مبناها» کدام روش درست است؟",opts:["حفظ کردن فرمول بدون مثال","تبدیل چند عدد مختلف با دست + نقشه ذهنی","فقط نگاه کردن به کد دیگران","حذف کردن چون سخت است"],ans:1,ok:"آفرین! مفهومی را باید با مثال و دست‌ورزی یاد گرفت.",remedy:"مبنا فهمیدنی است نه حفظی. یک عدد بردار، خودت تبدیل کن، برگردان. مغزت با همین رفت‌وبرگشت یاد می‌گیرد."}
+},
+hesab:{
+  title:"تخصصی حسابداری — هوشمندانه بخوان، نه زیاد",
+  intro:"۶۰ تست از: دانش فنی پایه، وجوه نقد، خرید و فروش (دهم) + حقوق و دستمزد، اموال و انبار (یازدهم) + دانش فنی تخصصی، بهای تمام‌شده و مالیاتی، صورت‌های مالی (دوازدهم).",
+  types:"<div class='grid2'><div class='mini'><b>دسته ۱: تعاریف و قوانین</b><br>حفظی‌اند؛ جدول مقایسه بساز.</div><div class='mini'><b>دسته ۲: تحلیلی و محاسباتی</b><br>مثل استهلاک و سود؛ با مثال و کار عملی کتاب یاد بگیر.</div></div><div class='mini'><b>دسته ۳: ثبت‌های حسابداری</b><br>مثل خرید و فروش و تنخواه؛ با حساب T و ثبت روزنامه تمرین کن. همیشه بپرس: «چرا این ثبت؟ اثرش بر صورت مالی چیست؟»</div><div class='tip'>دو قانون طلایی: ۱) پودمان‌های مرتبط را باهم بخوان (مثلاً ۳ و ۴ حقوق و دستمزد پشت سر هم؛ پودمان ۲ انبار پیش‌نیاز ۳ است). ۲) پایه دهم را جدی بگیر؛ بیس توست.</div>",
+  example:"<b>مثال:</b> روش‌های استهلاک را در یک جدول مقایسه کن: روش / فرمول / مثال عددی. بعد برای هرکدام یک ثبت روزنامه بزن.",
+  simple:"ساده‌اش: هر ثبت را قصه کن. «پول آمد، پس صندوق بدهکار شد». قصه را که بفهمی، ثبت را حفظ نمی‌کنی، می‌سازی.",
+  quiz:{q:"پودمان‌های حقوق و دستمزد را چطور بخوانیم؟",opts:["جدا جدا و با فاصله زیاد","پشت سر هم و مرتبط باهم","فقط شب کنکور","فقط تعریف‌ها بدون ثبت"],ans:1,ok:"درست است! زنجیره‌ای‌ها را باید پیوسته خواند.",remedy:"این پودمان‌ها به هم وصل‌اند. اگر یکی را نفهمی، بعدی لنگ می‌زند. پس پشت سر هم بخوان."}
+},
+electro:{
+  title:"تخصصی الکتروتکنیک — مدار را تجسم کن، حفظ نکن",
+  intro:"۸ منبع: دانش فنی پایه، سیم‌کشی ساختمان مسکونی، تأسیسات جریان ضعیف (دهم) + تأسیسات حفاظتی و هوشمند، کابل‌کشی و سیم‌پیچی (یازدهم) + دانش فنی تخصصی، تابلو برق فشار ضعیف، رله‌های قابل برنامه‌ریزی (دوازدهم).",
+  types:"<div class='mini'><b>روش هر مبحث را از خودش بپرس:</b> «از من حفظ می‌خواهی؟ تمرین؟ یا تسلط کامل؟» مدارها فهمیدنی‌اند: اول شکل مدار، بعد کارکرد، بعد تجسم خرابی: «اگر این قطعه خراب شود چه اتفاقی می‌افتد؟»</div><div class='tip'>مثل مکانیک و کامپیوتر: ویدیوی عملی ببین (سیم‌کشی، تابلو، رله)، هر مبحث همان روز تست بزن، بانک نکته بساز.</div>",
+  example:"<b>مثال:</b> مدار روشنایی را بکش، مسیر جریان را با انگشت دنبال کن، بعد فرض کن یک کلید قطع شد؛ کدام چراغ خاموش می‌شود؟ همین تجسم، تست تحلیلی کنکور است.",
+  simple:"ساده‌اش: هر مدار سه سؤال دارد: شکلش چیست؟ چه کار می‌کند؟ اگر خراب شود چه می‌شود؟ همین سه را جواب بده.",
+  quiz:{q:"برای تست‌های تحلیلی مدار چه باید کرد؟",opts:["فقط تعریف حفظ کنیم","شکل + کارکرد + تجسم خرابی","حذف کنیم چون سخت است","فقط فرمول حفظ کنیم"],ans:1,ok:"آفرین! تحلیل یعنی همین سه قدم.",remedy:"طراح سؤال چند مبحث را قاطی می‌کند. فقط کسی جواب می‌دهد که مدار را در ذهنش روشن و خاموش کند."}
+},
+mechanic:{
+  title:"تخصصی مکانیک خودرو — خودت را جای قطعه بگذار",
+  intro:"۸ منبع: دانش فنی پایه، سرویس خودرو، تعمیر موتور (دهم) + گیربکس و دیفرانسیل، تعلیق و فرمان و ترمز (یازدهم) + دانش فنی تخصصی، سوخت و جرقه، برق خودرو (دوازدهم).",
+  types:"<div class='mini'><b>۱. درک با پوست و خون:</b> فقط حفظ نکن. مثلاً دود آبی یعنی رینگ پیستون خراب، روغن به احتراق نفوذ کرده و آبی می‌سوزد. خودت را جای پیستون بگذار!</div><div class='mini'><b>۲. از تست ساده رد نشو:</b> «ترموستات گیر کرد؟» یعنی دما بالا، بعد فن، واشر سرسیلندر، گرانروی روغن. یک تست ساده در چند تست بعدی را باز می‌کند.</div><div class='tip'>ویدیو ببین (اسمبل موتور، باز و بست، سیستم روغن)، مکانیک را زندگی کن (صدای پیچ، کاپوت بالا)، بانک نکته بساز، جنس مبحث را بشناس: محاسباتی با حل مسئله، فهمیدنی با داستان، ستون فقرات مثل ترمز و انتقال قدرت با تسلط کامل.</div>",
+  example:"<b>مثال:</b> مبحث ترمز بر پایه پاسکال را فقط با حل مسئله یاد بگیر؛ ولی انواع تعلیق را کافی است بفهمی هر قطعه چه کاری می‌کند.",
+  simple:"ساده‌اش: قبل هر مبحث بپرس «از من حفظ می‌خواهد؟ تمرین؟ یا تسلط کامل؟» وقتت را فقط برای مهم‌ها بگذار.",
+  quiz:{q:"با تست‌های ساده و تألیفی چه کنیم؟",opts:["بی‌ارزش‌اند رد شو","عمیق فکر کن و ارتباطش را با مباحث دیگر پیدا کن","فقط جواب درست را حفظ کن","فقط شب کنکور بزن"],ans:1,ok:"آفرین! تست ساده، در چند تست دیگر است.",remedy:"هر تست یک درس دارد. بپرس: «این تست چه می‌خواست یادم بدهد؟» همین سؤال ساده، درصدت را بالا می‌برد."}
+},
+sport:{
+  title:"تخصصی تربیت‌بدنی — بفهم، ببین، همان روز جمع کن",
+  intro:"۶۰ تست ضریب ۱۲ از ۸ کتاب: دانش فنی پایه، مهارت جسمانی حرکتی، چابکی ذهنی (دهم) + مهارت با توپ، رزمی هدفی (یازدهم) + دانش فنی تخصصی، سلامت و سبک زندگی، عملیات تکمیلی اصلاحی (دوازدهم).",
+  types:"<div class='grid2'><div class='mini'><b>۱. حفظ نکن، بفهم:</b> آناتومی را روی بدن خودت پیدا کن، موقع حرکت حسش کن، روی کاغذ بکش.</div><div class='mini'><b>۲. ویدیو ببین:</b> تکواندو، والیبال، شنا... روزی ۱۰ تا ۱۵ دقیقه فیلم مسابقه و آموزش؛ تصویر در ذهن ثبت می‌شود.</div></div><div class='mini'><b>۳. هر مبحث همان روز با تست جمع شود:</b> نه فردا! همه گزینه‌ها را تحلیل کن چرا درست و چرا غلط.<br><b>۴. معلم شو:</b> کتاب را ببند و به زبان خودت توضیح بده. اگر لکنت داشتی یعنی هنوز کامل نشده.<br><b>۵. اول سراغ غول برو:</b> وقتی سرحالی، از سخت‌ترین مبحث شروع کن.</div>",
+  example:"<b>مثال:</b> ضربات تکواندو را با دیدن فیلم یاد بگیر: نحوه اجرا، امتیاز، زمین و تجهیزات. بعد بدون نگاه، برای یک دوست توضیح بده.",
+  simple:"ساده‌اش: بخوان ← ببین ← همان روز تست بزن ← به زبان خودت بگو. همین چرخه چهارتایی.",
+  quiz:{q:"بهترین زمان تست زدن هر مبحث چه موقع است؟",opts:["همان روزی که خواندی","یک ماه بعد","فقط شب کنکور","بدون تست فقط حفظ"],ans:0,ok:"درست است! تأخیر یعنی فراموشی.",remedy:"اگر تست را عقب بیندازی، مغزت پاکش می‌کند. همان روز چند تست بزن، حتی کم."}
+}
+};
+
+function buildSteps(){
+  const sp = SPECIAL[state.field];
+  return [
+  {
+    station:0, kicker:"ایستگاه ۱ • شناخت زمین بازی",
+    title:"کنکور فنی دقیقاً چطور است؟",
+    body:`<p class="lead">قبل از خواندن، باید زمین بازی را بشناسی. کنکور فنی فقط <b>یک‌بار در سال</b> برگزار می‌شود؛ معمولاً پایان مرداد یا اوایل شهریور. ثبت‌نام و اعلام نتایج فقط در <b>sanjesh.org</b> است.</p>
+    <table class="tbl"><tr><th>گروه درس</th><th>تعداد تست</th><th>ضریب</th><th>معنی‌اش</th></tr>
+    <tr><td>عمومی</td><td>۴۰ تست</td><td>۳</td><td>هر درس ۱۰ تست • زودبازده</td></tr>
+    <tr><td>شایستگی پایه</td><td>۳۵ تست</td><td>۶</td><td>ریاضی، فیزیک، شیمی • تمرین می‌خواهد</td></tr>
+    <tr><td>شایستگی غیرفنی</td><td>۲۰ تست</td><td>۳</td><td>۴ کتاب • قلق دارد ولی درصدساز است</td></tr>
+    <tr><td>شایستگی فنی (تخصصی)</td><td>۶۰ تست</td><td>۱۲</td><td>سرنوشت‌سازترین بخش</td></tr></table>
+    <div class="grid2"><div class="mini"><span class="num">۱۵۵</span><br><b>تست در ۱۸۰ دقیقه</b><br>یعنی میانگین حدود ۷۰ ثانیه برای هر تست.</div><div class="mini"><b>یک دفترچه</b><br>از فارسی شروع می‌شود و با تخصصی تمام می‌شود. <b>ماشین‌حساب ممنوع!</b></div></div>
+    <div class="tip">نکته مهم معدل: اگر در ۵ رشته کنکوردار هستی (کامپیوتر، حسابداری، الکتروتکنیک، مکانیک، تربیت‌بدنی) معدل در نتیجه‌ات <b>تأثیر ندارد</b> و فقط کنکور مهم است. بقیه رشته‌ها با معدل می‌روند.</div>
+    <div class="warn">کدام رشته‌ها کنکور دارند؟ فقط همین ۵ رشته بالا. اگر رشته‌ات جزوشان نیست، پذیرش تو با معدل دیپلم است.</div>`,
+    quiz:{q:"کدام گروه بیشترین تأثیر را در رتبه دارد؟",opts:["عمومی با ۴۰ تست","پایه با ضریب ۶","تخصصی با ۶۰ تست و ضریب ۱۲","غیرفنی با ۲۰ تست"],ans:2,ok:"دقیقاً! یک تست تخصصی درست، ارزش چند تست دیگر را دارد.",remedy:"به ضریب نگاه کن: ۱۲ در برابر ۳ و ۶. پس تخصصی، شاهراه رتبه است — ولی بقیه را حذف نکن!"},
+    extra:`<b>مثال محاسبه:</b> فرض کن دو نفر هر دو ۵۰٪ تخصصی بزنند و یکی عمومی ۸۰٪ و دیگری ۳۰٪. همان اختلاف کوچک عمومی، تراز را چند هزار جابه‌جا می‌کند. پس همه را می‌خوانیم، ولی وقت بیشتر برای تخصصی.`,
+    simple:`خیلی ساده: ۱۵۵ سؤال، ۳ ساعت، بدون ماشین‌حساب. ۶۰ تایش تخصصی با ضریب ۱۲ است. همین را یادت بماند کافی است.`
+  },
+  {
+    station:1, kicker:"ایستگاه ۲ • دروس عمومی",
+    title:"دینی: فقط حفظ نکن، بفهم!",
+    body:`<p class="lead">عمومی ۴۰ تست با ضریب ۳ است؛ از هر درس ۱۰ تست: فارسی، عربی، دینی دوازدهم + زبان دهم و یازدهم. خبر خوب: <b>زودبازده‌اند</b>؛ با مرور منظم زود بالا می‌آیند.</p>
+    <h2>روش ۵ مرحله‌ای ترجمه آیه‌ها</h2>
+    <ol class="steps"><li>۱. سریع و کلی بخوان بدون گیر دادن به لغت</li><li>۲. لغات کلیدی (فعل، اسم خاص، ضمیر) را پیدا کن</li><li>۳. کلمه‌به‌کلمه ترجمه کن</li><li>۴. به زبان خودت روانش کن</li><li>۵. بگو «این آیه درباره چیست؟» و به عنوان درس گرهش بزن</li></ol>
+    <div class="example"><b>احادیث:</b> با ترجمه دقیق بخوان (یک کلمه همه‌چیز را عوض می‌کند) + راوی و منبع + پیام را به زبان ساده بنویس + ارتباطش با آیه همان درس را پیدا کن.</div>
+    <h2>مفاهیم اعتقادی با ۶ سؤال</h2>
+    <ol class="steps"><li>تعریف دقیق چیست؟ (توحید = یکتاپرستی)</li><li>اقسامش چیست؟ (خالقیت، مالکیت، ولایت، ربوبیت)</li><li>علت و پیش‌نیاز چیست؟ (لازمه ولایت، مالکیت است)</li><li>آیه و حدیث مرتبطش کدام است؟</li><li>کلیدواژه‌اش چیست؟ (حرف «لِ» نشانه مالکیت است)</li><li>فرقش با مشابه چیست؟ (توکل با سهل‌انگاری؟ قضا با قدر؟)</li></ol>`,
+    quiz:{q:"پیام آیات را چطور تثبیت کنیم؟",opts:["فقط یک‌بار خواندن","آیات + پیامشان را یکجا بنویسیم و مدام مرور کنیم","فقط حدیث‌های کوتاه","حذف مفاهیم مشابه"],ans:1,ok:"آفرین! پرتکرارترین سؤال کنکور همین پیام آیات است.",remedy:"آیه بدون پیام، نمره نمی‌شود. یک دفترچه بردار: یک ستون آیه، یک ستون پیام. هر شب ۱۰ دقیقه مرور."},
+    extra:`<b>مثال:</b> آیه‌ای که «لِله» دارد → سریع بگو توحید در مالکیت. همین کلیدواژه‌بازی در تست سرعتت را ۲ برابر می‌کند. برای هر درس حداقل ۱۵ تا ۲۰ تست بزن.`,
+    simple:`دینی دو بخش است: آیه و حدیث + مفهوم. آیه را ۵ قدم ترجمه کن، مفهوم را با تعریف + قسم + فرق با مشابه یاد بگیر. همین!`
+  },
+  {
+    station:1, kicker:"ایستگاه ۲ • دروس عمومی",
+    title:"فارسی: منطق + متن + آرایه",
+    body:`<p class="lead">فارسی فقط حفظی نیست؛ ترکیبی از درک متن، دستور، املا، لغت، نگارش و تاریخ ادبیات است.</p>
+    <div class="grid2"><div class="mini"><b>نگارش (کم‌چالش)</b><br>قطعه ادبی و مقاله را خلاصه‌نویسی کن و خلاصه را مرور کن.</div><div class="mini"><b>قلمرو زبانی = منطق فارسی (پرنکته!)</b><br>۱) قاعده را با مثال بفهم نه حفظ ۲) جدول بساز (متمم، قید، فعل) ۳) در متن درس جمله‌به‌جمله تحلیل کن ۴) با تست مرور کن.</div></div>
+    <h2>متن ادبی را چطور بخوانیم؟</h2>
+    <ol class="steps"><li>کلی بخوان: موضوع چیست؟ (بدون توقف روی لغت)</li><li>عمیق: لغت جدید را یادداشت کن، جمله طولانی را بشکن</li><li>آرایه‌ها را پیدا کن (تشبیه، استعاره، کنایه، تضاد)</li><li>پیام را به زبان خودت خلاصه کن</li></ol>
+    <div class="tip"><b>تکنیک طلایی هنرستان‌یار:</b> آن‌قدر بخوان تا بتوانی بدون نگاه به کتاب، برداشتت را برای کسی توضیح بدهی. اگر نتوانستی، هنوز کامل نشده.</div>
+    <div class="example"><b>لغت و املا:</b> لغت را در جمله یاد بگیر + جمله‌سازی کن + هم‌خانواده را بدان (نظر / منظره با ظ) + دفترچه لغت شخصی برای املاهای سخت.<br><b>تاریخ ادبیات:</b> جدول نویسنده + اثر + فلش‌کارت و مرور چندروزه.<br><b>آرایه:</b> هر آرایه با یک نمونه معروف (پارادوکس: دولت فقر!) + تفکیک مشابه‌ها + تست ترکیبی.</div>`,
+    quiz:{q:"دستور زبان را چطور بخوانیم؟",opts:["حفظ تعریف بدون مثال","فهم با مثال + جدول + تحلیل در متن + تست","فقط شب کنکور","حذف چون سخت است"],ans:1,ok:"عالی! دستور منطق است، نه حفظیات.",remedy:"تعریف حفظی در تست جواب نمی‌دهد. یک قاعده بردار، ۳ جمله از کتاب پیدا کن و تحلیلش کن. همین کار مغزت را قاعده‌ای می‌کند."},
+    extra:`<b>مثال:</b> مبحث «متمم» را در یک جدول خلاصه کن، بعد در یک درس فارسی هر متمم را با خودکار مشخص کن. بعد ۱۰ تست همان مبحث بزن.`,
+    simple:`فارسی = بفهم + پیدا کن + تست بزن. دستور را بفهم، در متن پیداش کن، با تست تثبیتش کن.`
+  },
+  {
+    station:1, kicker:"ایستگاه ۲ • دروس عمومی",
+    title:"عربی و زبان: قاعده‌مند و روزانه",
+    body:`<p class="lead">عربی خشک نیست؛ <b>قاعده‌مند</b> است. زبان را هم نمی‌شود یک‌شبه حفظ کرد؛ <b>روزانه</b> می‌خواهد.</p>
+    <div class="grid2"><div class="mini"><b>عربی</b><br>قاعده را با مثال بفهم → در متن پیدا کن → تست بزن. ترجمه را تکنیکی بخوان، صرف و نحو را جدولی کن، لغت را در جمله.</div><div class="mini"><b>زبان (دهم و یازدهم)</b><br>گرامر با مثال + تست، لغت در جمله + مرور فاصله‌دار، هر روز حتی کوتاه ریدینگ بخوان.</div></div>
+    <div class="tip">کلید هر دو: <b>تداوم + تنوع روش + مرور هوشمندانه.</b> روزی ۲۰ دقیقه زبان، بهتر از ۳ ساعت یک روز در هفته است.</div>
+    <div class="checkline">اشتباه رایج: حفظ قاعده بدون تست، و نخواندن احادیث/متن‌های طولانی چون «زیاد است». راه‌حل: بخش‌بخش بخوان و هر بخش را برای خودت معنی کن.</div>`,
+    quiz:{q:"بهترین برنامه زبان چیست؟",opts:["یک‌شبه حفظ کردن","روزانه کوتاه + مرور فاصله‌دار + تست","فقط گرامر بدون لغت","حذف زبان"],ans:1,ok:"درست است! زبان با تکرار روزانه می‌ماند.",remedy:"حافظه زبان با تکرار کار می‌کند: امروز بخوان، فردا ۱۰ دقیقه مرور، هفته بعد دوباره. همین سه تکرار معجزه می‌کند."},
+    extra:`<b>مثال برنامه ۲۰ دقیقه‌ای:</b> ۷ دقیقه لغت دیروز را مرور کن + ۸ دقیقه گرامر با ۵ تست + ۵ دقیقه یک متن کوتاه بخوان.`,
+    simple:`عربی = قاعده + مثال + تست. زبان = هر روز کم ولی مداوم.`
+  },
+  {
+    station:2, kicker:"ایستگاه ۳ • دروس پایه",
+    title:"با پایه آشتی کن: تمرین + استمرار",
+    body:`<p class="lead">۳۵ تست با ضریب ۶. کامپیوتر، الکترو و مکانیک: ریاضی ۱ و ۲ و ۳ + فیزیک + شیمی. حسابداری: بدون ریاضی ۳. تربیت‌بدنی: ریاضی ۱ و ۲ + زیست + فیزیک + شیمی.</p>
+    <div class="warn"><b>چرا سخت به نظر می‌رسد؟</b> ۱) ضعف مفاهیم هفتم تا نهم ۲) کم شدن اعتمادبه‌نفس ۳) فکر «فقط تخصصی کافی است». راه‌حل حذف نیست؛ مبحث ساده + روش درست است.</div>
+    <h2>۵ مرحله یادگیری اصولی</h2>
+    <ol class="steps"><li><b>مفاهیم اولیه</b> را با منبع خوب یاد بگیر (معلم خوب / کتاب ساده و روان)</li><li><b>مثال ساده:</b> با دست روی کاغذ حل کن، نه فقط نگاه! مرتب بنویس.</li><li><b>تمرین متوسط:</b> بلد نبودی؟ جواب را ببین بعد خودت از اول تا آخر حل کن.</li><li><b>تمرین دشوار:</b> پاسخنامه را بخوان؛ شاید راه ساده‌تری هست.</li><li><b>استمرار:</b> هر شب ۳ تا ۵ سؤال. همین!</li></ol>
+    <div class="tip">در کتاب صفر تا صد پایه همین سه سطح هست: دست‌گرمی (ساده) ← جمع‌بندی بدون موشک (متوسط) ← موشک‌دار (دشوار) + گلچین تست‌های ۲۰ سال اخیر.</div>`,
+    quiz:{q:"بعد از یادگیری مفهوم، اول چه باید کرد؟",opts:["سراغ سخت‌ترین تست رفتن","فقط نگاه کردن به مثال","حل مثال ساده با دست روی کاغذ","حذف مبحث"],ans:2,ok:"آفرین! دست‌ورزی، مغزت را تحلیل‌گر می‌کند.",remedy:"روخوانی فایده ندارد. مداد بردار و بنویس. جواب مرتب = ذهن مرتب."},
+    extra:`<b>مثال:</b> مبحثی که امروز خواندی، فردا ۱۰ دقیقه مرور کن، هفته بعد ۱۰ دقیقه، ماه بعد ۲۰ دقیقه. همین مرور فاصله‌دار، فراموشی را نابود می‌کند.`,
+    simple:`رمز پایه فقط دو کلمه است: تمرین و استمرار. هر شب چند سؤال، هر مبحث از ساده به سخت.`
+  },
+  {
+    station:3, kicker:"ایستگاه ۴ • دروس غیرفنی",
+    title:"قلق غیرفنی را بگیر: ۲۰ تست مفت نیست!",
+    body:`<p class="lead">۲۰ تست با ضریب ۳؛ دقیقاً به اندازه عمومی! از ۴ کتاب: الزامات محیط کار (دهم) + کارآفرینی (یازدهم) + کاربرد فناوری نوین یا مدیریت تولید (یازدهم، بستگی به رشته) + اخلاق حرفه‌ای (دوازدهم).</p>
+    <div class="warn">چرا گیج‌کننده‌اند؟ چون در هنرستان خوب تدریس نمی‌شوند و کتاب هم خیلی خلاصه است. پس <b>منبع با درسنامه ساده + تست</b> لازم داری.</div>
+    <h2>۴ نکته رتبه‌برترها</h2>
+    <ol class="steps"><li><b>آشتی کن و از ساده شروع کن (۱۰ پودمان):</b> الزامات ۱ و ۲ و ۵ • کارآفرینی ۱ و ۵ • کاربرد ۱ و ۵ • مدیریت تولید ۲ و ۳ • اخلاق ۱. ساده‌ترین کتاب‌ها: الزامات و مدیریت تولید.</li><li><b>با مثال واقعی درگیر شو:</b> کم‌فروشی در اخلاق = فروشنده‌ای که بسته‌بندی سنگین دارد. این‌ها مهارت شغلی آینده‌ات هم هستند.</li><li><b>منبع مناسب:</b> درسنامه ساده + تست؛ نه فقط کتاب درسی.</li><li><b>تست زیاد:</b> بعد از هر مبحث حسابی تست بزن تا عمیق شود.</li></ol>`,
+    quiz:{q:"از کدام پودمان‌ها شروع کنیم؟",opts:["سخت‌ترین پودمان‌ها","۱۰ پودمان ساده‌تر مثل الزامات ۱ و ۲ و ۵","فقط اخلاق","بدون برنامه"],ans:1,ok:"هوشمندانه است! شروع ساده، اعتمادبه‌نفس می‌سازد.",remedy:"اگر از سخت شروع کنی، خسته می‌شوی. از ساده‌ها شروع کن تا قلق دستت بیاید، بعد برو سراغ بقیه."},
+    extra:`<b>مثال:</b> مفهوم «تقلب» را در زندگی‌ات پیدا کن، بعد تعریف کتاب را بخوان. وقتی به زندگی وصل شود، دیگر حفظ نمی‌خواهد.`,
+    simple:`غیرفنی = ساده شروع کن + به زندگی وصل کن + زیاد تست بزن.`
+  }
+  ];
+}
+
+function specialSteps(){
+  const sp = SPECIAL[state.field];
+  return [
+  {
+    station:4, kicker:"ایستگاه ۵ • تخصصی رشته تو",
+    title: sp.title,
+    body:`<p class="lead">${sp.intro}</p>${sp.types}<div class="example">${sp.example}</div><div class="tip">${sp.simple}</div>
+    <div class="checkline">یادت باشد: ضریب ۱۲ یعنی یک تست درست اینجا، چند برابر تست‌های دیگر می‌ارزد. ارزشش را دارد که وقت بگذاری!</div>`,
+    quiz: sp.quiz,
+    extra:`<b>تکنیک دفترچه نکات:</b> هر نکته، اشتباه یا تست نکته‌دار را به زبان خودت در یک دفترچه بنویس. نزدیک کنکور فقط همین را مرور کن؛ نه کل کتاب را. در زمان مرده مثل مترو هم مرورش کن.`,
+    simple: sp.simple
+  },
+  {
+    station:4, kicker:"ایستگاه ۵ • تثبیت تخصصی",
+    title:"مرور فاصله‌دار + بانک نکته + آزمون",
+    body:`<p class="lead">بزرگ‌ترین اشتباه: خواندن و رها کردن! تا هفته بعد نصفش یادت می‌رود. مغز با <b>تکرار و مرور</b> یاد می‌گیرد.</p>
+    <div class="grid2"><div class="mini"><b>فرمول مرور</b><br>فردا ۱۰ دقیقه ← یک هفته بعد ۱۰ دقیقه ← یک ماه بعد ۲۰ دقیقه. همین! نه بیشتر، نه کمتر.</div><div class="mini"><b>آزمون = تمرین روز کنکور</b><br>نقطه ضعف را نشان می‌دهد، استرس را عادی می‌کند، جایگاهت را در جامعه آماری می‌گوید.</div></div>
+    <ol class="steps"><li>نوع هر پودمان را اول تشخیص بده (حفظی / مفهومی / ترکیبی) و با روش خودش بخوان؛ قاطی نکن.</li><li>کدنویسی و مهارتی را عملی بخوان: تایپ کن، اجرا کن، خطا بده، رفع کن.</li><li>هر روز کم ولی مداوم بخوان؛ کیفیت و تداوم مهم‌تر از ساعت است.</li><li>روش رتبه برترها الهام است نه نسخه! روش خودت را پیدا کن.</li></ol>
+    <div class="warn">فقط خواندن بدون نوشتن و تمرین، مخصوصاً در مباحث مفهومی، جواب نمی‌دهد. همیشه دفتر و خودکار کنارت باشد.</div>`,
+    quiz:{q:"مرور درست چیست؟",opts:["یک‌بار زیاد خواندن","فردا + هفته بعد + ماه بعد، کوتاه و منظم","فقط شب کنکور","بدون مرور"],ans:1,ok:"عالی! همین سه مرور، مطلب را به حافظه بلندمدت می‌برد.",remedy:"مرور طولانی لازم نیست: ۱۰ دقیقه فردا، ۱۰ دقیقه هفته بعد، ۲۰ دقیقه ماه بعد. همین کافی است."},
+    extra:`<b>مثال:</b> مبحثی که امروز خواندی، فردا صبح ۱۰ دقیقه با تست مرور کن. همین کار ساده، درصدت را در آزمون بعدی بالا می‌برد.`,
+    simple:`بخوان ← فردا مرور کن ← هفته بعد مرور کن ← ماه بعد یک نگاه. تمام.`
+  },
+  {
+    station:5, kicker:"ایستگاه ۶ • برنامه شخصی تو",
+    title:"حالا مسیر خودت را بساز",
+    body:`<p class="lead">تا اینجا همه روش‌ها را قدم‌به‌قدم یاد گرفتی. حالا بگو شرایطت چیست تا برنامه‌ات را بدهم. این بخش تعاملی است: جواب بده و برنامه‌ات را تحویل بگیر.</p>
+    <div class="grid2">
+      <div class="mini"><b>روزی چند ساعت می‌خوانی؟</b><br><select id="hoursSel" style="width:100%;font-family:inherit;padding:8px;border-radius:10px;border:1px solid #D9E2EC;margin-top:8px"><option value="1">کمتر از ۲ ساعت</option><option value="2" selected>۲ تا ۴ ساعت</option><option value="3">بیشتر از ۴ ساعت</option></select></div>
+      <div class="mini"><b>بزرگ‌ترین نقطه ضعفت؟</b><br><select id="weakSel" style="width:100%;font-family:inherit;padding:8px;border-radius:10px;border:1px solid #D9E2EC;margin-top:8px"><option value="paye">پایه (ریاضی/فیزیک/شیمی)</option><option value="omumi">عمومی</option><option value="gheir">غیرفنی</option><option value="takh">تخصصی</option></select></div>
+    </div>
+    <div id="planOut" class="plan-box">ساعت و ضعفت را انتخاب کن و دکمه «برنامه‌ام را بساز» را بزن.</div>
+    <button class="btn accent small" onclick="makePlan()">برنامه‌ام را بساز</button>
+    <h2>آزمون نهایی: ۵ سؤال سرنوشت‌ساز</h2>
+    <p>اگر به همه جواب درست بدهی، یعنی آماده‌ای! (جواب‌ها را بزن و دکمه ثبت را ببین)</p>`,
+    quiz:{q:"۱) استفاده از ماشین‌حساب در کنکور فنی؟",opts:["مجاز است","ممنوع است"],ans:1,ok:"درست است! بدون ماشین‌حساب تمرین کن.",remedy:"در جلسه کنکور ماشین‌حساب نمی‌دهند. از الان بدون آن تمرین کن."},
+    extra:`بعد از این ۵ سؤال، دکمه «دیدن نتیجه نهایی» را بزن تا کارنامه‌ات را ببینی.`,
+    simple:`فقط با تمرین بدون ماشین‌حساب، سرعتت بالا می‌رود.`,
+    isFinal:true
+  }
+  ];
+}
+
+function allSteps(){ return [...buildSteps(), ...specialSteps()]; }
+
+// ---------- rendering ----------
+const cardBox = document.getElementById("cardBox");
+const stationsList = document.getElementById("stationsList");
+const progressFill = document.getElementById("progressFill");
+const progressText = document.getElementById("progressText");
+const fieldChoices = document.getElementById("fieldChoices");
+
+function save(){ localStorage.setItem("honarState", JSON.stringify(state)); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; setTimeout(()=>t.style.display="none",2200); }
+
+function renderFields(){
+  fieldChoices.innerHTML="";
+  FIELDS.forEach(f=>{
+    const b=document.createElement("button");
+    b.className="chip"+(state.field===f.id?" active":"");
+    b.textContent=f.name;
+    b.onclick=()=>{ state.field=f.id; state.step=Math.min(state.step,5); save(); renderAll(); toast("رشته تو: "+f.name); };
+    fieldChoices.appendChild(b);
+  });
+}
+function renderRoadmap(steps){
+  stationsList.innerHTML="";
+  STATIONS.forEach((st,i)=>{
+    const firstIdx = steps.findIndex(s=>s.station===i);
+    const li=document.createElement("li");
+    const curStation = steps[state.step].station;
+    if(i<curStation) li.className="done";
+    if(i===curStation) li.className="active";
+    li.innerHTML=`<div class="dot">${i<curStation?"✓":(i+1)}</div><div><div class="st-t">${st.t}</div><div class="st-s">${st.s}</div></div>`;
+    li.onclick=()=>{ state.step=firstIdx>=0?firstIdx:0; save(); renderAll(); window.scrollTo({top:0,behavior:"smooth"}); };
+    stationsList.appendChild(li);
+  });
+  const pct = Math.round(((state.step+1)/steps.length)*100);
+  progressFill.style.width=pct+"%";
+  progressText.textContent=`قدم ${state.step+1} از ${steps.length} • ${pct}٪`;
+  document.getElementById("prevBtn").disabled = state.step===0;
+  document.getElementById("nextBtn").textContent = state.step===steps.length-1 ? "دیدن نتیجه نهایی 🎉" : "بعدی ←";
+  document.getElementById("navHint").textContent = "رشته: "+FIELDS.find(f=>f.id===state.field).name;
+}
+
+let quizAnswered=false, finalAnswers={};
+
+function renderAll(){
+  const steps=allSteps();
+  renderFields(); renderRoadmap(steps);
+  const s=steps[state.step];
+  quizAnswered=false;
+  let html=`<div class="teach-card"><span class="kicker">${s.kicker}</span><h1>${s.title}</h1><div>${s.body}</div>`;
+  // quiz block
+  html+=`<div class="quiz" id="quizBox"><h3>باهم چک کنیم: ${s.quiz.q}</h3><div id="optBox">`;
+  s.quiz.opts.forEach((o,i)=>{ html+=`<button class="opt" data-i="${i}">${o}</button>`; });
+  html+=`</div><div class="feedback" id="fb"></div><div class="remedy" id="rem"></div></div>`;
+  // extra simple hidden
+  html+=`<div id="extraBox"></div>`;
+  html+=`<div class="understand-row">
+    <button class="btn primary small" id="gotBtn">فهمیدم، برو بعدی ←</button>
+    <button class="btn secondary small" id="moreBtn">یه مثال دیگه بده</button>
+    <button class="btn ghost small" id="simpleBtn">هنوز نفهمیدم، ساده‌تر بگو</button>
+  </div>`;
+  if(s.isFinal){
+    html+=`<div class="quiz" style="margin-top:14px"><h3>۴ سؤال بعدی آزمون نهایی</h3>
+    <p style="font-size:14px">۲) تعداد کل تست‌ها و زمان؟ <br><button class="opt fq" data-k="q2" data-v="a">۱۵۵ تست در ۱۸۰ دقیقه</button><button class="opt fq" data-k="q2" data-v="b">۱۰۰ تست در ۱۲۰ دقیقه</button></p>
+    <p style="font-size:14px">۳) ضریب تخصصی؟ <br><button class="opt fq" data-k="q3" data-v="a">۳</button><button class="opt fq" data-k="q3" data-v="b">۱۲</button></p>
+    <p style="font-size:14px">۴) مرور درست؟ <br><button class="opt fq" data-k="q4" data-v="a">فردا + هفته بعد + ماه بعد</button><button class="opt fq" data-k="q4" data-v="b">فقط شب کنکور</button></p>
+    <p style="font-size:14px">۵) تست تخصصی را چطور بخوانیم؟ <br><button class="opt fq" data-k="q5" data-v="a">فقط حفظ</button><button class="opt fq" data-k="q5" data-v="b">بفهم + همان روز تست + مرور</button></p>
+    <div class="feedback" id="finalFb"></div></div>`;
+  }
+  html+=`</div>`;
+  cardBox.innerHTML=html;
+
+  // wire quiz
+  document.querySelectorAll("#optBox .opt").forEach(btn=>{
+    btn.onclick=()=>{
+      if(quizAnswered) return; quizAnswered=true;
+      const i=+btn.dataset.i;
+      const fb=document.getElementById("fb"), rem=document.getElementById("rem");
+      document.querySelectorAll("#optBox .opt").forEach(b=>b.classList.remove("correct","wrong"));
+      if(i===s.quiz.ans){ btn.classList.add("correct"); fb.className="feedback ok"; fb.textContent="✓ "+s.quiz.ok; rem.className="remedy"; state.done[state.step]=true; }
+      else{ btn.classList.add("wrong"); document.querySelectorAll("#optBox .opt")[s.quiz.ans].classList.add("correct"); fb.className="feedback no"; fb.textContent="اشکالی ندارد! جواب درست مشخص شد. ببین چرا."; rem.className="remedy show"; rem.innerHTML="<b>راه ساده:</b> "+s.quiz.remedy; }
+      save(); renderRoadmap(steps);
+    };
+  });
+  document.getElementById("moreBtn").onclick=()=>{
+    document.getElementById("extraBox").innerHTML=`<div class="example"><b>مثال بیشتر:</b> ${s.extra}</div>`;
+    toast("یک مثال بیشتر برایت باز شد");
+  };
+  document.getElementById("simpleBtn").onclick=()=>{
+    document.getElementById("extraBox").innerHTML=`<div class="tip"><b>خیلی ساده:</b> ${s.simple}</div>`;
+    toast("باشه، ساده‌تر توضیح دادم");
+  };
+  document.getElementById("gotBtn").onclick=()=>{ goNext(); };
+  // final quiz
+  const correctFinal={q2:"a",q3:"b",q4:"a",q5:"b"};
+  document.querySelectorAll(".fq").forEach(b=>{
+    b.onclick=()=>{
+      document.querySelectorAll(`.fq[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.remove("correct","wrong"));
+      b.classList.add(b.dataset.v===correctFinal[b.dataset.k]?"correct":"wrong");
+      finalAnswers[b.dataset.k]=b.dataset.v;
+    };
+  });
+}
+
+function goNext(){
+  const steps=allSteps();
+  if(!quizAnswered && !state.done[state.step]){ toast("اول خودت را با سؤال بالا بسنج، بعد برو بعدی"); document.getElementById("quizBox").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  if(state.step<steps.length-1){ state.step++; save(); renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }
+  else{ showResult(); }
+}
+function goPrev(){ if(state.step>0){ state.step--; save(); renderAll(); window.scrollTo({top:0,behavior:"smooth"});} }
+
+document.getElementById("nextBtn").onclick=goNext;
+document.getElementById("prevBtn").onclick=goPrev;
+document.getElementById("resetBtn").onclick=()=>{ state={field:state.field,step:0,done:{}}; finalAnswers={}; save(); renderAll(); toast("از اول شروع کردیم، این بار قوی‌تر!"); };
+
+function makePlan(){
+  const h=document.getElementById("hoursSel").value;
+  const w=document.getElementById("weakSel").value;
+  const fn=FIELDS.find(f=>f.id===state.field).name;
+  let t="";
+  if(h==="1") t="روزی <b>۹۰ دقیقه:</b> ۳۰ دقیقه تخصصی + ۲۰ دقیقه پایه (فقط ۳ تست!) + ۲۰ دقیقه عمومی + ۲۰ دقیقه غیرفنی. کم ولی هر روز!";
+  if(h==="2") t="روزی <b>۳ ساعت:</b> ۸۰ دقیقه تخصصی (بخوان + همان روز تست) + ۴۰ دقیقه پایه (۵ مرحله‌ای) + ۳۰ دقیقه عمومی + ۳۰ دقیقه غیرفنی از ۱۰ پودمان ساده.";
+  if(h==="3") t="روزی <b>۴/۵ ساعت:</b> دو بلوک تخصصی + یک بلوک پایه + یک بلوک عمومی/غیرفنی چرخشی + جمعه مرور فاصله‌دار و آزمون.";
+  const wm={paye:"پس پایه را حذف نکن؛ هر شب ۳ تا ۵ تست پایه بزن.",omumi:"پس عمومی را روزانه کن؛ ۱۰ تست پیام آیات + ۱۰ تست لغت.",gheir:"پس از ۱۰ پودمان ساده غیرفنی شروع کن.",takh:"پس ۶۰٪ وقتت تخصصی باشد + بانک نکته بساز."};
+  document.getElementById("planOut").innerHTML=`<b>برنامه ${fn} برای تو:</b><br>${t}<br>${wm[w]}<br>مرور: فردا ۱۰ دقیقه ← هفته بعد ۱۰ دقیقه ← ماه بعد ۲۰ دقیقه. آزمون را جدی بگیر!`;
+  toast("برنامه‌ات ساخته شد!");
+}
+
+function showResult(){
+  const steps=allSteps();
+  const doneCount=Object.keys(state.done).length;
+  const finalKeys=["q2","q3","q4","q5"]; let fScore=0;
+  const corr={q2:"a",q3:"b",q4:"a",q5:"b"};
+  finalKeys.forEach(k=>{ if(finalAnswers[k]===corr[k]) fScore++; });
+  const total=steps.length-1+fScore;
+  let msg="";
+  if(doneCount>=7) msg="تو مسیر را جدی رفتی! همین فرمان را ادامه بده؛ رتبه‌برترها همین‌طور می‌خوانند.";
+  else if(doneCount>=4) msg="خوب پیش رفتی! برگرد و قدم‌هایی که تستش را نزدی دوباره بخوان.";
+  else msg="اشکالی ندارد که تازه شروع کردی؛ از ایستگاه ۱ دوباره با تست‌ها جلو بیا.";
+  cardBox.innerHTML=`<div class="teach-card"><span class="kicker">کارنامه هوشمند تو</span><h1>نتیجه مسیر یادگیری‌ات</h1>
+  <div class="final-score"><div>امتیاز یادگیری</div><div class="big">${doneCount} / ${steps.length}</div><div>قدم‌هایی که تستش را درست جواب دادی + آزمون نهایی: ${fScore} از ۴</div></div>
+  <p class="lead">${msg}</p>
+  <div class="plan-box">یادآوری طلایی:<br>• تخصصی ضریب ۱۲ • پایه ضریب ۶ • عمومی و غیرفنی ضریب ۳<br>• مرور: فردا، هفته بعد، ماه بعد • هر مبحث همان روز تست • بانک نکته بساز • بدون ماشین‌حساب تمرین کن</div>
+  <div class="understand-row"><button class="btn primary" onclick="state.step=0;save();renderAll();window.scrollTo({top:0,behavior:'smooth'})">مرور دوباره از اول</button>
+  <button class="btn secondary" onclick="state.step=${steps.length-1};save();renderAll()">بازگشت به برنامه شخصی</button></div>
+  <p style="font-size:12.5px;color:#66788A">منبع: آموزش‌های هنرستان‌یار — honarestanyar.ir</p></div>`;
+  progressFill.style.width="100%"; progressText.textContent="تمام شد • ۱۰۰٪";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+renderAll();
+</script>
+</body>
+</html>
