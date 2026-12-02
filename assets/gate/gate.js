@@ -2,8 +2,8 @@
    Masterplanner Gate — نسخهٔ ۳ (همگام با پنل مدیریت admin.html)
    
    مقادیر پیش‌فرض برگرفته از DEFAULT_CFG پنل:
-     قیمت ماهانه: ۵۰۰,۰۰۰ تومان
-     قیمت سالانه: ۱,۰۰۰,۰۰۰ تومان
+     قیمت ماهانه: ۱۰۰۰,۰۰۰ تومان
+     قیمت سالانه: ۵,۰۰۰,۰۰۰ تومان
      قیمت راه‌اندازی: ندارد (بنر راه‌اندازی حذف)
      صرفه‌جویی سالانه: ۸۳٪
      رمز فعال: masterplanner2026 (مدیر — ۳۶۵۰ روز)
@@ -31,7 +31,7 @@
     plans: {
       monthly: {
         name: 'اشتراک ماهانه',
-        price: '۵۰۰,۰۰۰',
+        price: '۱۰۰۰,۰۰۰',
         period: 'ماه',
         validityDays: 30,
         link: 'https://rubika.ir/Alfanet2828',
@@ -46,7 +46,7 @@
       },
       yearly: {
         name: 'اشتراک سالانه',
-        price: '۱,۰۰۰,۰۰۰',
+        price: '۵,۰۰۰,۰۰۰',
         period: 'سال',
         validityDays: 365,
         link: 'https://rubika.ir/mesterplanner',
@@ -161,7 +161,7 @@
           '<div class="mp-gate-section">' +
             '<h2>🔑 چطور رمز دسترسی بگیری؟</h2>' +
             '<ol class="mp-gate-steps-list">' +
-              '<li><span class="mp-step-num">۱</span><div><strong>طرح دلخواهت را انتخاب کن</strong><p>ماهانه (۵۰۰,۰۰۰ تومان) یا سالانه (۱,۰۰۰,۰۰۰ تومان).</p></div></li>' +
+              '<li><span class="mp-step-num">۱</span><div><strong>طرح دلخواهت را انتخاب کن</strong><p>ماهانه (۱۰۰۰,۰۰۰ تومان) یا سالانه (۵,۰۰۰,۰۰۰ تومان).</p></div></li>' +
               '<li><span class="mp-step-num">۲</span><div><strong>روی دکمه خرید کلیک کن</strong><p>به روبیکای ادمین مربوطه منتقل می‌شوی.</p></div></li>' +
               '<li><span class="mp-step-num">۳</span><div><strong>رسید پرداخت را بفرست</strong><p>همراه با نام و نام خانوادگی.</p></div></li>' +
               '<li><span class="mp-step-num">۴</span><div><strong>رمز اختصاصی را دریافت کن</strong><p>حداکثر تا ۳۰ دقیقه (ساعت ۹ صبح تا ۱۱ شب).</p></div></li>' +
