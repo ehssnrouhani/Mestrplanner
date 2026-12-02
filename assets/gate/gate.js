@@ -1,54 +1,37 @@
 /* ============================================================
-   Masterplanner Gate — نسخهٔ ۲ (بازنویسی دستی، ساختار اصلاح‌شده)
-   قفل اشتراک ابزارهای مستر پلنر
+   Masterplanner Gate — نسخهٔ ۳ (همگام با پنل مدیریت admin.html)
    
-   مسیر در مخزن: assets/gate/gate.js
-   مسیر وب:      https://ehssnrouhani.github.io/Mestrplanner/assets/gate/gate.js
+   مقادیر پیش‌فرض برگرفته از DEFAULT_CFG پنل:
+     قیمت ماهانه: ۵۰۰,۰۰۰ تومان
+     قیمت سالانه: ۱,۰۰۰,۰۰۰ تومان
+     قیمت راه‌اندازی: ندارد (بنر راه‌اندازی حذف)
+     صرفه‌جویی سالانه: ۸۳٪
+     رمز فعال: masterplanner2026 (مدیر — ۳۶۵۰ روز)
    
-   ⚠️ این فایل را دستی ویرایش نکن مگر اینکه بدانی چه می‌کنی.
-      برای افزودن رمز مشتری: خطوط داخل آرایهٔ passwords را
-      از حالت کامنت خارج کن، یا نسخه جدید را از پنل admin.html بساز.
-   
-   رمزهای فعال در این نسخه:
-     - مدیر: masterplanner2026  (دسترسی کامل، ~۱۰ سال)
-   برای تست فوری می‌توانی همین رمز مدیر را وارد کنی.
+   مسیر: assets/gate/gate.js
    ============================================================ */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'mp_access_v1';
 
-  // ═══════════════════════════════════════════
-  // ریست برای تست — ?reset=1 در انتهای URL
-  // ═══════════════════════════════════════════
   if (window.location.search.indexOf('reset=1') > -1) {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-      console.log('[MPGate] دسترسی این مرورگر پاک شد. حالا صفحه ورود را می‌بینی.');
-    } catch (e) {}
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   }
 
   var CONFIG = {
-    // ═══════════════════════════════════════════
-    // رمزهای معتبر — هر خریدار یک رمز
-    // خطوط کامنت‌شده غیرفعال هستند
-    // ═══════════════════════════════════════════
     passwords: [
-      { code: 'masterplanner2026', name: 'احسان روحانی راوری — مدیر', type: 'custom', validityDays: 3650 },
+      { code: 'masterplanner2026', name: 'احسان روحانی راوری — مدیر', type: 'custom', validityDays: 3650 }
       // { code: 'MP-M-001', name: 'علی — ماهانه', type: 'monthly', validityDays: 30 },
       // { code: 'MP-Y-001', name: 'سارا — سالانه', type: 'yearly', validityDays: 365 }
     ],
-
     storageKey: STORAGE_KEY,
     defaultValidDays: 30,
 
-    // ═══════════════════════════════════════════
-    // طرح‌های اشتراک
-    // ═══════════════════════════════════════════
     plans: {
       monthly: {
         name: 'اشتراک ماهانه',
-        price: '۵۹,۰۰۰',
+        price: '۵۰۰,۰۰۰',
         period: 'ماه',
         validityDays: 30,
         link: 'https://rubika.ir/Alfanet2828',
@@ -63,8 +46,7 @@
       },
       yearly: {
         name: 'اشتراک سالانه',
-        price: '۴۹۰,۰۰۰',
-        launchPrice: '۳۹۰,۰۰۰',
+        price: '۱,۰۰۰,۰۰۰',
         period: 'سال',
         validityDays: 365,
         link: 'https://rubika.ir/mesterplanner',
@@ -76,7 +58,7 @@
           'دسترسی کامل به همه ابزارها',
           '۳۶۵ روز اعتبار',
           'به‌روزرسانی‌های رایگان',
-          'صرفه‌جویی ۳۱٪ نسبت به ماهانه'
+          'صرفه‌جویی ۸۳٪ نسبت به ۱۲ ماه اشتراک ماهانه'
         ],
         featured: true
       }
@@ -90,9 +72,6 @@
     }
   };
 
-  // ═══════════════════════════════════════════
-  // بررسی دسترسی
-  // ═══════════════════════════════════════════
   function hasAccess() {
     try {
       var raw = localStorage.getItem(CONFIG.storageKey);
@@ -109,13 +88,12 @@
 
   function grantAccess(passwordObj) {
     var days = (passwordObj && passwordObj.validityDays) || CONFIG.defaultValidDays;
-    var expires = Date.now() + (days * 24 * 60 * 60 * 1000);
     try {
       localStorage.setItem(CONFIG.storageKey, JSON.stringify({
         code: passwordObj ? passwordObj.code : 'unknown',
         type: passwordObj ? passwordObj.type : 'unknown',
         granted: Date.now(),
-        expires: expires
+        expires: Date.now() + days * 864e5
       }));
     } catch (e) {}
   }
@@ -129,50 +107,32 @@
     return null;
   }
 
-  // ═══════════════════════════════════════════
-  // ساخت صفحه ورود
-  // ═══════════════════════════════════════════
   function buildLoginPage() {
     var c = CONFIG.contact;
     var m = CONFIG.plans.monthly;
     var y = CONFIG.plans.yearly;
-
     var container = document.createElement('div');
     container.className = 'mp-gate-overlay';
 
     function priceCard(plan, key) {
       var featured = plan.featured ? ' mp-price-card-featured' : '';
-      var badge = plan.featured
-        ? '<div class="mp-price-badge">⭐ پیشنهاد ویژه</div>'
-        : '';
-
+      var badge = plan.featured ? '<div class="mp-price-badge">⭐ پیشنهاد ویژه</div>' : '';
       var priceHTML = plan.launchPrice
         ? '<div class="mp-price-amount">' + plan.launchPrice + '<span> تومان</span></div>' +
           '<div class="mp-price-original"><s>' + plan.price + '</s> <span class="mp-price-save">قیمت راه‌اندازی</span></div>'
         : '<div class="mp-price-amount">' + plan.price + '<span> تومان</span></div>';
-
       var phoneHTML = plan.phone
         ? '<p class="mp-price-note">یا تماس: <a href="tel:' + plan.phone + '" style="color:inherit;text-decoration:underline;">' + plan.phoneFa + '</a></p>'
         : '';
+      var featuresHTML = plan.features.map(function (f) { return '<li>✓ ' + f + '</li>'; }).join('');
 
-      var featuresHTML = plan.features
-        .map(function (f) { return '<li>✓ ' + f + '</li>'; })
-        .join('');
-
-      return '<div class="mp-price-card' + featured + '">' +
-        badge +
-        '<div class="mp-price-header">' +
-          '<h3>' + plan.name + '</h3>' +
-          priceHTML +
-          '<div class="mp-price-period">/ ' + plan.period + '</div>' +
-        '</div>' +
+      return '<div class="mp-price-card' + featured + '">' + badge +
+        '<div class="mp-price-header"><h3>' + plan.name + '</h3>' + priceHTML +
+        '<div class="mp-price-period">/ ' + plan.period + '</div></div>' +
         '<ul class="mp-price-features">' + featuresHTML + '</ul>' +
         '<a href="' + plan.link + '" target="_blank" rel="noopener" class="mp-price-btn mp-price-btn-' + key + '">' +
-          plan.buttonText + ' ←' +
-        '</a>' +
-        '<p class="mp-price-note">' + plan.linkLabel + '</p>' +
-        phoneHTML +
-      '</div>';
+        plan.buttonText + ' ←</a>' +
+        '<p class="mp-price-note">' + plan.linkLabel + '</p>' + phoneHTML + '</div>';
     }
 
     container.innerHTML =
@@ -182,9 +142,7 @@
           '<h1>دسترسی به ابزارهای مستر پلنر</h1>' +
           '<p class="mp-gate-sub">این بخش، مخصوص مشتریان دارای <strong>اشتراک فعال</strong> است.</p>' +
         '</div>' +
-
         '<div class="mp-gate-content">' +
-
           '<div class="mp-gate-section">' +
             '<h2>✅ با اشتراک، به این‌ها دسترسی داری:</h2>' +
             '<ul class="mp-gate-list">' +
@@ -195,82 +153,54 @@
               '<li><strong>📚 به‌روزرسانی‌های آینده</strong> — همه ابزارهای جدید</li>' +
             '</ul>' +
           '</div>' +
-
           '<div class="mp-gate-section mp-gate-pricing">' +
             '<h2>💰 قیمت اشتراک</h2>' +
             '<p class="mp-pricing-intro">یک بار پرداخت، دسترسی کامل به همه ابزارها. تفاوت فقط در مدت اعتبار.</p>' +
-            '<div class="mp-pricing-grid">' +
-              priceCard(m, 'monthly') +
-              priceCard(y, 'yearly') +
-            '</div>' +
-            '<div class="mp-pricing-launch">' +
-              '🎁 <strong>قیمت راه‌اندازی:</strong> ' +
-              '۳۹۰,۰۰۰ تومان برای <strong>۱۰۰ کاربر اول</strong> — بعد از آن ۴۹۰,۰۰۰ تومان' +
-            '</div>' +
+            '<div class="mp-pricing-grid">' + priceCard(m, 'monthly') + priceCard(y, 'yearly') + '</div>' +
           '</div>' +
-
           '<div class="mp-gate-section">' +
             '<h2>🔑 چطور رمز دسترسی بگیری؟</h2>' +
             '<ol class="mp-gate-steps-list">' +
-              '<li><span class="mp-step-num">۱</span><div><strong>طرح دلخواهت را انتخاب کن</strong><p>ماهانه (۵۹,۰۰۰ تومان) یا سالانه (۴۹۰,۰۰۰ تومان).</p></div></li>' +
+              '<li><span class="mp-step-num">۱</span><div><strong>طرح دلخواهت را انتخاب کن</strong><p>ماهانه (۵۰۰,۰۰۰ تومان) یا سالانه (۱,۰۰۰,۰۰۰ تومان).</p></div></li>' +
               '<li><span class="mp-step-num">۲</span><div><strong>روی دکمه خرید کلیک کن</strong><p>به روبیکای ادمین مربوطه منتقل می‌شوی.</p></div></li>' +
               '<li><span class="mp-step-num">۳</span><div><strong>رسید پرداخت را بفرست</strong><p>همراه با نام و نام خانوادگی.</p></div></li>' +
               '<li><span class="mp-step-num">۴</span><div><strong>رمز اختصاصی را دریافت کن</strong><p>حداکثر تا ۳۰ دقیقه (ساعت ۹ صبح تا ۱۱ شب).</p></div></li>' +
               '<li><span class="mp-step-num">۵</span><div><strong>رمز را در کادر پایین وارد کن</strong><p>تا پایان دوره، به همه ابزارها دسترسی داری.</p></div></li>' +
             '</ol>' +
           '</div>' +
-
-          '<div class="mp-gate-guarantee">' +
-            '<div class="mp-guarantee-icon">🔒</div>' +
+          '<div class="mp-gate-guarantee"><div class="mp-guarantee-icon">🔒</div>' +
             '<div><strong>ضمانت بازگشت وجه</strong><p>اگر تا ۷ روز بعد از دریافت رمز، راضی نبودی، بدون سؤال، مبلغ برمی‌گردد.</p></div>' +
           '</div>' +
-
           '<div class="mp-gate-section">' +
             '<h2>📞 راه‌های ارتباط</h2>' +
             '<div class="mp-contact-grid">' +
               '<a href="' + c.rubikaSupport + '" target="_blank" rel="noopener" class="mp-contact-card">' +
-                '<div class="mp-contact-icon">💬</div>' +
-                '<div class="mp-contact-info"><strong>پشتیبانی (ماهانه)</strong><span>Alfanet2828</span></div>' +
-              '</a>' +
+                '<div class="mp-contact-icon">💬</div><div class="mp-contact-info"><strong>پشتیبانی (ماهانه)</strong><span>Alfanet2828</span></div></a>' +
               '<a href="' + c.rubikaChannel + '" target="_blank" rel="noopener" class="mp-contact-card">' +
-                '<div class="mp-contact-icon">📢</div>' +
-                '<div class="mp-contact-info"><strong>کانال (سالانه)</strong><span>mesterplanner</span></div>' +
-              '</a>' +
+                '<div class="mp-contact-icon">📢</div><div class="mp-contact-info"><strong>کانال (سالانه)</strong><span>mesterplanner</span></div></a>' +
               '<a href="tel:' + c.phone + '" class="mp-contact-card">' +
-                '<div class="mp-contact-icon">📱</div>' +
-                '<div class="mp-contact-info"><strong>شماره تماس</strong><span>' + c.phoneFa + '</span></div>' +
-              '</a>' +
+                '<div class="mp-contact-icon">📱</div><div class="mp-contact-info"><strong>شماره تماس</strong><span>' + c.phoneFa + '</span></div></a>' +
             '</div>' +
           '</div>' +
-
           '<div class="mp-gate-section mp-gate-login-section">' +
             '<h2>🔓 اگر رمز داری، اینجا وارد کن:</h2>' +
             '<form class="mp-gate-form" autocomplete="off">' +
               '<label for="mp-gate-input">رمز دسترسی</label>' +
-              '<input id="mp-gate-input" type="text" placeholder="مثلاً: MP-Y-001" autocomplete="off" required style="letter-spacing: 0.08em;">' +
+              '<input id="mp-gate-input" type="text" placeholder="مثلاً: MP-Y-001" autocomplete="off" required style="letter-spacing:0.08em;">' +
               '<div class="mp-gate-error" id="mp-gate-error"></div>' +
               '<button type="submit" class="mp-gate-btn">ورود به ابزارها</button>' +
             '</form>' +
           '</div>' +
-
         '</div>' +
-
         '<div class="mp-gate-footer">' +
-          '<a href="../sales/sales.html">مشاهده محصولات</a>' +
-          '<span>|</span>' +
-          '<a href="../">بازگشت به خانه</a>' +
+          '<a href="../sales/sales.html">مشاهده محصولات</a><span>|</span><a href="../">بازگشت به خانه</a>' +
         '</div>' +
       '</div>';
-
     return container;
   }
 
-  // ═══════════════════════════════════════════
-  // استایل — تزریق یک باره در <head>
-  // ═══════════════════════════════════════════
   function injectStyles() {
     if (document.getElementById('mp-gate-styles')) return;
-
     var style = document.createElement('style');
     style.id = 'mp-gate-styles';
     style.textContent = [
@@ -317,8 +247,6 @@
       '.mp-price-btn-yearly:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(232,151,31,0.5)}',
       '.mp-price-note{font-size:0.72rem;color:#8a9bad;line-height:1.6;margin:6px 0 0}',
       '.mp-price-note a{color:#0c3846;font-weight:600}',
-      '.mp-pricing-launch{background:#fff8e6;border:1px solid #f5b041;border-radius:10px;padding:12px 16px;font-size:0.85rem;color:#7d5806;text-align:center;line-height:1.7}',
-      '.mp-pricing-launch strong{color:#e65100}',
       '.mp-gate-steps-list{list-style:none;padding:0;margin:0}',
       '.mp-gate-steps-list li{display:flex;gap:12px;padding:10px 0;align-items:flex-start}',
       '.mp-step-num{flex-shrink:0;width:28px;height:28px;background:linear-gradient(135deg,#0c3846,#1e5a6e);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.85rem;margin-top:2px}',
@@ -352,13 +280,9 @@
     document.head.appendChild(style);
   }
 
-  // ═══════════════════════════════════════════
-  // نمایش صفحه ورود
-  // ═══════════════════════════════════════════
   function showLogin() {
     injectStyles();
     document.documentElement.style.overflow = 'hidden';
-
     var page = buildLoginPage();
     document.body.appendChild(page);
 
@@ -371,11 +295,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var entered = input.value.trim();
-
-      if (!entered) {
-        error.textContent = 'رمز را وارد کن.';
-        return;
-      }
+      if (!entered) { error.textContent = 'رمز را وارد کن.'; return; }
 
       var match = checkPassword(entered);
       if (match) {
@@ -398,12 +318,8 @@
     });
   }
 
-  // ═══════════════════════════════════════════
-  // دکمهٔ خروج شناور برای کاربر واردشده
-  // ═══════════════════════════════════════════
   function addLogoutButton() {
     if (document.getElementById('mp-logout-btn')) return;
-
     var btn = document.createElement('button');
     btn.id = 'mp-logout-btn';
     btn.type = 'button';
@@ -416,7 +332,6 @@
       "font-family:Vazirmatn,Tahoma,sans-serif;font-size:0.85rem;font-weight:700;" +
       'cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.25);' +
       'transition:all 0.2s;backdrop-filter:blur(4px);';
-
     btn.addEventListener('mouseenter', function () {
       btn.style.background = 'rgba(192,57,43,0.95)';
       btn.style.transform = 'translateY(-2px)';
@@ -431,18 +346,11 @@
         window.location.reload();
       }
     });
-
     document.body.appendChild(btn);
   }
 
-  // ═══════════════════════════════════════════
-  // راه‌اندازی
-  // ═══════════════════════════════════════════
   function init() {
-    if (hasAccess()) {
-      addLogoutButton();
-      return;
-    }
+    if (hasAccess()) { addLogoutButton(); return; }
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', showLogin);
     } else {
