@@ -7130,5 +7130,134 @@ if(document.readyState==='loading'){
 window.MPChemThermo=ThermoApp;
 })();
 </script>
+  <!-- =========================================================
+     PATCH: اصلاح نمایش تب‌های افزونه‌های شیمی
+     مشکل: کد اصلی فقط data-t را می‌شناسد و تب‌های جدید data-tab داشتند.
+     محل نصب: بعد از بخش ۴ و دقیقاً قبل از </body>
+========================================================= -->
+<script id="mp-chem-tabs-fix">
+(function(){
+'use strict';
+
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.from((r||document).querySelectorAll(s))}
+
+function activateChemPanel(panelId,btn){
+  var panel=document.getElementById(panelId);
+  if(!panel)return;
+
+  $$('.tab-panel').forEach(function(p){
+    p.classList.remove('on','active');
+    p.style.display='';
+  });
+
+  $$('nav.tabs button').forEach(function(b){
+    b.classList.remove('on','active');
+  });
+
+  panel.classList.add('on','active');
+  if(btn)btn.classList.add('on','active');
+
+  setTimeout(function(){
+    if(window.MPChemVisual && panelId==='chem-visual-lab' && typeof window.MPChemVisual.resize==='function'){
+      window.MPChemVisual.resize();
+    }
+    if(window.MPChemPeriodic && panelId==='chem-periodic-lab' && typeof window.MPChemPeriodic.resizeChart==='function'){
+      window.MPChemPeriodic.resizeChart();
+    }
+    if(window.MPChemThermo && panelId==='chem-thermo-lab' && typeof window.MPChemThermo.resize==='function'){
+      window.MPChemThermo.resize();
+    }
+  },80);
+}
+
+function ensureChemButton(id,label,icon,panelId){
+  var nav=document.getElementById('tabs') || document.querySelector('nav.tabs');
+  if(!nav)return;
+
+  var btn=document.getElementById(id);
+
+  if(!btn){
+    btn=document.createElement('button');
+    btn.id=id;
+    btn.type='button';
+    btn.innerHTML='<i class="fa-solid '+icon+'"></i> '+label;
+    nav.appendChild(btn);
+  }
+
+  btn.setAttribute('data-chem-panel',panelId);
+
+  /* مهم: data-t را حذف نمی‌کنیم اگر موجود بود، ولی برای تب‌های افزونه نباید کد اصلی اجرا شود. */
+  btn.removeAttribute('data-tab');
+}
+
+function movePanelToMain(panelId){
+  var panel=document.getElementById(panelId);
+  var main=document.querySelector('main');
+  if(panel && main && panel.parentElement!==main){
+    main.appendChild(panel);
+  }
+}
+
+function install(){
+  movePanelToMain('chem-visual-lab');
+  movePanelToMain('chem-periodic-lab');
+  movePanelToMain('chem-balance-lab');
+  movePanelToMain('chem-thermo-lab');
+
+  ensureChemButton('tab-chem-visual-btn','شیمی تصویری','fa-flask-vial','chem-visual-lab');
+  ensureChemButton('tab-chem-periodic-btn','جدول تناوبی هوشمند','fa-table-cells-large','chem-periodic-lab');
+  ensureChemButton('tab-chem-balance-btn','موازنه واکنش','fa-scale-balanced','chem-balance-lab');
+  ensureChemButton('tab-chem-thermo-btn','ترمودینامیک واکنش','fa-fire','chem-thermo-lab');
+
+  var nav=document.getElementById('tabs') || document.querySelector('nav.tabs');
+  if(!nav || nav.dataset.chemTabsFixed==='1')return;
+  nav.dataset.chemTabsFixed='1';
+
+  /*
+    این listener در فاز capture اجرا می‌شود و جلوی listener اصلی فایل را می‌گیرد.
+    listener اصلی این خط را دارد:
+    $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t);});
+    چون تب‌های جدید data-t ندارند، showTab(undefined) همه‌چیز را مخفی می‌کرد.
+  */
+  nav.addEventListener('click',function(e){
+    var btn=e.target.closest('button[data-chem-panel]');
+    if(!btn)return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    activateChemPanel(btn.getAttribute('data-chem-panel'),btn);
+  },true);
+
+  /* اگر تب‌های اصلی کلیک شدند، تب‌های افزونه را هم خاموش کن. */
+  nav.addEventListener('click',function(e){
+    var btn=e.target.closest('button');
+    if(!btn || btn.hasAttribute('data-chem-panel'))return;
+
+    $$('button[data-chem-panel]',nav).forEach(function(b){
+      b.classList.remove('on','active');
+    });
+
+    [
+      'chem-visual-lab',
+      'chem-periodic-lab',
+      'chem-balance-lab',
+      'chem-thermo-lab'
+    ].forEach(function(id){
+      var p=document.getElementById(id);
+      if(p)p.classList.remove('on','active');
+    });
+  },false);
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',install,{once:true});
+}else{
+  install();
+}
+})();
+</script>
 </body>
 </html>
