@@ -3225,5 +3225,3910 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }catch(err){if(window.console)console.error('MPX add-on failed to start',err);}
 })();
 </script>
+  <!-- =========================================================
+     افزونه شیمی پیشرفته مستر پلنر
+     بخش ۱ از ۴: شیمی تصویری و مفهومی
+     بخش‌های بعدی:
+     ۲) جدول تناوبی هوشمند
+     ۳) موازنه‌گر واکنش
+     ۴) ترمودینامیک واکنش بر اساس ورودی کاربر
+========================================================= -->
+<style id="mp-chem-visual-style">
+#chem-visual-lab{
+  direction:rtl;
+}
+#chem-visual-lab *{
+  box-sizing:border-box;
+}
+#chem-visual-lab .chem-hero{
+  background:
+    radial-gradient(circle at 15% 10%,rgba(251,191,36,.20),transparent 32%),
+    radial-gradient(circle at 85% 18%,rgba(16,185,129,.18),transparent 30%),
+    linear-gradient(135deg,var(--p,#1e293b),var(--p2,#0b1120));
+  border:1px solid var(--bd,#334155);
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:14px;
+  overflow:hidden;
+  position:relative;
+}
+#chem-visual-lab .chem-hero h2{
+  margin:0 0 6px;
+  color:var(--ac2,#fbbf24);
+  font-size:20px;
+}
+#chem-visual-lab .chem-hero p{
+  margin:0;
+  color:var(--mu,#94a3b8);
+  font-size:13px;
+  max-width:760px;
+}
+#chem-visual-lab .chem-shell{
+  display:grid;
+  grid-template-columns:260px minmax(0,1fr) 310px;
+  gap:12px;
+  align-items:start;
+}
+@media(max-width:1150px){
+  #chem-visual-lab .chem-shell{
+    grid-template-columns:230px minmax(0,1fr);
+  }
+  #chem-visual-lab .chem-side{
+    grid-column:1/-1;
+  }
+}
+@media(max-width:760px){
+  #chem-visual-lab .chem-shell{
+    grid-template-columns:1fr;
+  }
+}
+#chem-visual-lab .chem-panel{
+  background:var(--p,#1e293b);
+  border:1px solid var(--bd,#334155);
+  border-radius:14px;
+  padding:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+#chem-visual-lab .chem-panel h3{
+  margin:0 0 9px;
+  font-size:13.5px;
+  color:var(--ac2,#fbbf24);
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+#chem-visual-lab .chem-panel h4{
+  margin:12px 0 6px;
+  font-size:12.5px;
+  color:#f8fafc;
+  border-bottom:1px solid var(--bd,#334155);
+  padding-bottom:4px;
+}
+#chem-visual-lab .chem-cats{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:6px;
+}
+#chem-visual-lab .chem-cat,
+#chem-visual-lab .chem-topic,
+#chem-visual-lab .chem-btn{
+  border:1px solid var(--bd2,#475569);
+  background:var(--p2,#0b1120);
+  color:var(--tx,#f1f5f9);
+  border-radius:10px;
+  padding:8px 10px;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.6;
+  cursor:pointer;
+  transition:.15s;
+}
+#chem-visual-lab .chem-cat{
+  text-align:right;
+}
+#chem-visual-lab .chem-cat:hover,
+#chem-visual-lab .chem-topic:hover,
+#chem-visual-lab .chem-btn:hover{
+  border-color:var(--ac,#e8971f);
+  color:var(--ac2,#fbbf24);
+}
+#chem-visual-lab .chem-cat.on,
+#chem-visual-lab .chem-topic.on{
+  background:var(--ac,#e8971f);
+  border-color:var(--ac,#e8971f);
+  color:#fff;
+}
+#chem-visual-lab .chem-topic-list{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:6px;
+  max-height:430px;
+  overflow:auto;
+  padding-left:2px;
+}
+#chem-visual-lab .chem-topic{
+  text-align:right;
+  font-weight:600;
+}
+#chem-visual-lab .chem-stage{
+  min-height:560px;
+  display:grid;
+  grid-template-rows:auto minmax(360px,1fr) auto;
+  gap:10px;
+}
+#chem-visual-lab .chem-titlebar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+#chem-visual-lab .chem-titlebar h3{
+  margin:0;
+  color:#f8fafc;
+  font-size:16px;
+}
+#chem-visual-lab .chem-titlebar p{
+  margin:2px 0 0;
+  color:var(--mu,#94a3b8);
+  font-size:12.5px;
+}
+#chem-visual-lab .chem-tag{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:24px;
+  border-radius:999px;
+  border:1px solid var(--bd2,#475569);
+  padding:2px 9px;
+  color:var(--mu,#94a3b8);
+  font-size:11px;
+  white-space:nowrap;
+}
+#chem-visual-lab .chem-viz{
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--bd,#334155);
+  background:
+    radial-gradient(circle at 50% 25%,rgba(59,130,246,.12),transparent 26%),
+    linear-gradient(180deg,rgba(15,23,42,.35),rgba(2,6,23,.55));
+  border-radius:14px;
+  min-height:390px;
+}
+#chem-visual-lab .chem-canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:390px;
+}
+#chem-visual-lab .chem-overlay{
+  position:absolute;
+  inset:auto 10px 10px 10px;
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  pointer-events:none;
+}
+#chem-visual-lab .chem-chip{
+  background:rgba(15,23,42,.82);
+  border:1px solid rgba(148,163,184,.38);
+  color:#e2e8f0;
+  border-radius:999px;
+  padding:4px 9px;
+  font-size:11px;
+}
+#chem-visual-lab .chem-controls{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+#chem-visual-lab .chem-field{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  color:var(--mu,#94a3b8);
+  font-size:11.5px;
+}
+#chem-visual-lab .chem-field input,
+#chem-visual-lab .chem-field select{
+  width:100%;
+  background:var(--p2,#0b1120);
+  border:1px solid var(--bd,#334155);
+  border-radius:9px;
+  padding:7px 9px;
+  color:var(--tx,#f1f5f9);
+  font-family:inherit;
+  direction:ltr;
+  text-align:left;
+}
+#chem-visual-lab .chem-field select{
+  direction:rtl;
+  text-align:right;
+}
+#chem-visual-lab .chem-row{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+#chem-visual-lab .chem-explain{
+  color:var(--tx,#f1f5f9);
+  font-size:12.5px;
+  line-height:1.9;
+}
+#chem-visual-lab .chem-explain p{
+  margin:0 0 8px;
+}
+#chem-visual-lab .chem-explain ul{
+  margin:6px 0 0;
+  padding:0 18px 0 0;
+}
+#chem-visual-lab .chem-explain li{
+  margin:4px 0;
+}
+#chem-visual-lab .chem-formula{
+  direction:ltr;
+  text-align:left;
+  background:rgba(251,191,36,.09);
+  border:1px solid rgba(251,191,36,.24);
+  color:var(--ac2,#fbbf24);
+  border-radius:10px;
+  padding:7px 9px;
+  font-family:Consolas,monospace;
+  font-size:12px;
+  margin:7px 0;
+}
+#chem-visual-lab .chem-data{
+  display:grid;
+  gap:7px;
+}
+#chem-visual-lab .chem-data-item{
+  background:var(--p2,#0b1120);
+  border:1px solid var(--bd,#334155);
+  border-radius:10px;
+  padding:8px 10px;
+}
+#chem-visual-lab .chem-data-item b{
+  display:block;
+  color:#f8fafc;
+  font-size:12px;
+}
+#chem-visual-lab .chem-data-item span{
+  color:var(--mu,#94a3b8);
+  font-size:11.5px;
+}
+#chem-visual-lab .chem-mini-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:11.5px;
+  margin-top:7px;
+}
+#chem-visual-lab .chem-mini-table th,
+#chem-visual-lab .chem-mini-table td{
+  border:1px solid var(--bd,#334155);
+  padding:5px 7px;
+  text-align:right;
+}
+#chem-visual-lab .chem-mini-table th{
+  background:var(--p2,#0b1120);
+  color:var(--ac2,#fbbf24);
+}
+#chem-visual-lab .chem-progress{
+  width:100%;
+  height:9px;
+  background:var(--p2,#0b1120);
+  border:1px solid var(--bd,#334155);
+  border-radius:999px;
+  overflow:hidden;
+}
+#chem-visual-lab .chem-progress i{
+  display:block;
+  height:100%;
+  width:50%;
+  background:linear-gradient(90deg,var(--ac,#e8971f),var(--ok,#10b981));
+}
+</style>
+
+<section id="chem-visual-lab" class="tab-panel" data-mp-addon="chem-visual">
+  <div class="chem-hero">
+    <h2><i class="fa-solid fa-flask-vial"></i> شیمی تصویری و مفهومی</h2>
+    <p>
+      آزمایشگاه دیداری شیمی برای فهم مفاهیم درسی و علمی: پیوندها، شکل مولکول‌ها،
+      حالت‌های ماده، محلول‌ها، اسید و باز، سینتیک، تعادل، الکتروشیمی، گازها،
+      ترمودینامیک و شیمی آلی. همه‌چیز در مرورگر اجرا می‌شود و به بخش‌های قبلی دست نمی‌زند.
+    </p>
+  </div>
+
+  <div class="chem-shell">
+    <aside class="chem-panel">
+      <h3><i class="fa-solid fa-layer-group"></i> دسته‌ها</h3>
+      <div id="chemCats" class="chem-cats"></div>
+
+      <h4>مفهوم‌های این دسته</h4>
+      <div id="chemTopics" class="chem-topic-list"></div>
+    </aside>
+
+    <section class="chem-panel chem-stage">
+      <div class="chem-titlebar">
+        <div>
+          <h3 id="chemTitle">شیمی تصویری</h3>
+          <p id="chemSubtitle">یک مفهوم را از سمت راست انتخاب کن.</p>
+        </div>
+        <span id="chemLevel" class="chem-tag">سطح: درسی</span>
+      </div>
+
+      <div class="chem-viz">
+        <canvas id="chemCanvas" class="chem-canvas" width="900" height="520"></canvas>
+        <div id="chemOverlay" class="chem-overlay"></div>
+      </div>
+
+      <div class="chem-row">
+        <button id="chemPlay" type="button" class="chem-btn">
+          <i class="fa-solid fa-play"></i> اجرا
+        </button>
+        <button id="chemPause" type="button" class="chem-btn">
+          <i class="fa-solid fa-pause"></i> توقف
+        </button>
+        <button id="chemReset" type="button" class="chem-btn">
+          <i class="fa-solid fa-rotate-left"></i> بازنشانی
+        </button>
+        <button id="chemRandom" type="button" class="chem-btn">
+          <i class="fa-solid fa-shuffle"></i> مثال تازه
+        </button>
+      </div>
+    </section>
+
+    <aside class="chem-panel chem-side">
+      <h3><i class="fa-solid fa-sliders"></i> کنترل و توضیح</h3>
+      <div id="chemControls" class="chem-controls"></div>
+
+      <h4>توضیح علمی</h4>
+      <div id="chemExplain" class="chem-explain"></div>
+
+      <h4>داده‌ها و نکته‌ها</h4>
+      <div id="chemData" class="chem-data"></div>
+    </aside>
+  </div>
+</section>
+
+<script id="mp-chem-visual-script">
+(function(){
+'use strict';
+
+if(window.MPChemVisualAddonLoaded)return;
+window.MPChemVisualAddonLoaded=true;
+
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const num=(v,d=0)=>{v=Number(v);return Number.isFinite(v)?v:d};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const TAU=Math.PI*2;
+
+function toastChem(msg){
+  const t=$('#toast');
+  if(t){
+    t.textContent=msg;
+    t.classList.add('show');
+    clearTimeout(toastChem.t);
+    toastChem.t=setTimeout(()=>t.classList.remove('show'),2300);
+  }else{
+    console.info(msg);
+  }
+}
+
+function initChemVisualAddon(){
+  const main=document.querySelector('main')||document.body;
+  const panel=$('#chem-visual-lab');
+  if(!panel)return;
+
+  if(!panel.parentElement || panel.parentElement!==main){
+    main.appendChild(panel);
+  }
+
+  installTabButton();
+  ChemApp.init();
+}
+
+function installTabButton(){
+  const nav=document.querySelector('nav.tabs');
+  const panel=$('#chem-visual-lab');
+  if(!nav || !panel)return;
+
+  if($('#tab-chem-visual-btn'))return;
+
+  const btn=document.createElement('button');
+  btn.id='tab-chem-visual-btn';
+  btn.type='button';
+  btn.dataset.tab='chem-visual-lab';
+  btn.innerHTML='<i class="fa-solid fa-flask-vial"></i> شیمی تصویری';
+
+  nav.appendChild(btn);
+
+  btn.addEventListener('click',()=>{
+    const allPanels=$$('.tab-panel');
+    const allButtons=$$('nav.tabs button');
+
+    allPanels.forEach(p=>p.classList.remove('on','active'));
+    allButtons.forEach(b=>b.classList.remove('on','active'));
+
+    panel.classList.add('on','active');
+    btn.classList.add('on','active');
+    setTimeout(()=>ChemApp.resize(),60);
+  });
+
+  const existingButtons=$$('nav.tabs button');
+  existingButtons.forEach(b=>{
+    if(b===btn)return;
+    b.addEventListener('click',()=>{
+      btn.classList.remove('on','active');
+      panel.classList.remove('on','active');
+    });
+  });
+}
+
+const CHEM_CATS=[
+  {id:'bonding',title:'پیوند شیمیایی',icon:'fa-link'},
+  {id:'vsepr',title:'شکل مولکول و VSEPR',icon:'fa-cubes'},
+  {id:'states',title:'حالت‌های ماده و تغییر فاز',icon:'fa-temperature-half'},
+  {id:'solutions',title:'محلول‌ها و انحلال',icon:'fa-droplet'},
+  {id:'acidbase',title:'اسید، باز و pH',icon:'fa-vial-circle-check'},
+  {id:'kinetics',title:'سینتیک شیمیایی',icon:'fa-gauge-high'},
+  {id:'equilibrium',title:'تعادل شیمیایی',icon:'fa-scale-balanced'},
+  {id:'electrochem',title:'الکتروشیمی',icon:'fa-bolt'},
+  {id:'gases',title:'گازها',icon:'fa-wind'},
+  {id:'thermo',title:'ترمودینامیک',icon:'fa-fire'},
+  {id:'nuclear',title:'شیمی هسته‌ای',icon:'fa-atom'},
+  {id:'organic',title:'شیمی آلی',icon:'fa-diagram-project'}
+];
+
+const TOPICS=[
+  {
+    id:'ionic-bond',
+    cat:'bonding',
+    title:'تشکیل پیوند یونی',
+    subtitle:'انتقال الکترون، تشکیل کاتیون/آنیون و شبکه یونی',
+    level:'درسی پایه تا کنکور',
+    type:'ionic',
+    controls:[
+      ['electronegativity','اختلاف الکترونگاتیوی',1.9,0,3.5,0.1],
+      ['distance','فاصله یون‌ها',1.2,0.7,2.4,0.05],
+      ['lattice','شدت شبکه',0.8,0,1,0.05]
+    ],
+    explain:[
+      'در پیوند یونی، اتم فلزی معمولاً الکترون از دست می‌دهد و به کاتیون تبدیل می‌شود؛ اتم نافلزی الکترون می‌گیرد و آنیون می‌شود.',
+      'جاذبهٔ الکتروستاتیکی بین بارهای ناهم‌نام باعث پایداری ترکیب یونی و تشکیل شبکهٔ بلوری می‌شود.',
+      'هرچه اختلاف الکترونگاتیوی و بار یون‌ها بیشتر و فاصله کمتر باشد، انرژی شبکه بیشتر است.'
+    ],
+    formula:'E_lattice ∝ (q⁺q⁻) / r',
+    data:[
+      ['نشانهٔ اصلی','انتقال غالب الکترون'],
+      ['نمونه','NaCl, MgO, CaF₂'],
+      ['ویژگی','نقطه ذوب بالا، شکننده، رسانا در مذاب/محلول']
+    ]
+  },
+  {
+    id:'covalent-bond',
+    cat:'bonding',
+    title:'پیوند کووالانسی',
+    subtitle:'اشتراک الکترون و تشکیل اوربیتال پیوندی',
+    level:'درسی پایه تا پیشرفته',
+    type:'covalent',
+    controls:[
+      ['sharing','میزان اشتراک',0.75,0,1,0.05],
+      ['polarity','قطبیت پیوند',0.25,0,1,0.05],
+      ['order','مرتبه پیوند',1,1,3,1]
+    ],
+    explain:[
+      'در پیوند کووالانسی، دو اتم برای رسیدن به پایداری، یک یا چند جفت الکترون را به‌اشتراک می‌گذارند.',
+      'با افزایش مرتبهٔ پیوند، معمولاً طول پیوند کمتر و انرژی پیوند بیشتر می‌شود.',
+      'اگر الکترونگاتیوی دو اتم متفاوت باشد، پیوند کووالانسی قطبی شکل می‌گیرد.'
+    ],
+    formula:'Bond order ↑ ⇒ bond length ↓ , bond energy ↑',
+    data:[
+      ['نمونه تک‌پیوند','H–H, C–H'],
+      ['نمونه دوپیوند','O=O, C=O'],
+      ['نمونه سه‌پیوند','N≡N, C≡N']
+    ]
+  },
+  {
+    id:'polarity',
+    cat:'bonding',
+    title:'قطبیت مولکول',
+    subtitle:'بردارهای دوقطبی و برآیند گشتاور دوقطبی',
+    level:'درسی و تحلیلی',
+    type:'polarity',
+    controls:[
+      ['angle','زاویه پیوند',104.5,60,180,1],
+      ['dipole','شدت دوقطبی',0.75,0,1,0.05],
+      ['symmetry','تقارن مولکول',0.2,0,1,0.05]
+    ],
+    explain:[
+      'قطبیت مولکول فقط به قطبیت پیوندها وابسته نیست؛ هندسه مولکول هم تعیین‌کننده است.',
+      'در مولکول‌های متقارن، بردارهای دوقطبی ممکن است همدیگر را خنثی کنند.',
+      'آب با وجود دو پیوند O–H، به دلیل خمیده بودن مولکول قطبی است.'
+    ],
+    formula:'μ_total = Σ μ_bond vectors',
+    data:[
+      ['مولکول قطبی','H₂O, NH₃, HCl'],
+      ['مولکول ناقطبی','CO₂, CH₄, BF₃'],
+      ['عامل کلیدی','تقارن هندسی']
+    ]
+  },
+  {
+    id:'vsepr-basic',
+    cat:'vsepr',
+    title:'نظریه VSEPR',
+    subtitle:'دافعه جفت‌الکترون‌ها و شکل سه‌بعدی مولکول',
+    level:'درسی پایه تا کنکور',
+    type:'vsepr',
+    controls:[
+      ['bondPairs','جفت پیوندی',4,2,6,1],
+      ['lonePairs','جفت ناپیوندی',0,0,3,1],
+      ['repulsion','شدت دافعه',0.75,0,1,0.05]
+    ],
+    explain:[
+      'طبق VSEPR، جفت‌های الکترونی اطراف اتم مرکزی طوری قرار می‌گیرند که دافعه بین آن‌ها کمینه شود.',
+      'جفت ناپیوندی دافعه بیشتری از جفت پیوندی دارد و زاویه‌های پیوند را فشرده‌تر می‌کند.',
+      'این مدل برای پیش‌بینی شکل‌هایی مانند خطی، مثلثی مسطح، چهاروجهی، هرمی و خمیده استفاده می‌شود.'
+    ],
+    formula:'LP–LP repulsion > LP–BP > BP–BP',
+    data:[
+      ['AX₂','خطی، ۱۸۰°'],
+      ['AX₃','مثلثی مسطح، ۱۲۰°'],
+      ['AX₄','چهاروجهی، ۱۰۹.۵°']
+    ]
+  },
+  {
+    id:'hybridization',
+    cat:'vsepr',
+    title:'هیبریداسیون',
+    subtitle:'sp، sp²، sp³ و ارتباط با هندسه',
+    level:'درسی پیشرفته',
+    type:'hybrid',
+    controls:[
+      ['hyb','نوع هیبرید',2,0,2,1],
+      ['pi','تعداد پیوند π',0,0,2,1],
+      ['energy','اختلاف انرژی اوربیتال‌ها',0.5,0,1,0.05]
+    ],
+    explain:[
+      'هیبریداسیون ترکیب ریاضی اوربیتال‌های اتمی برای توضیح جهت‌گیری پیوندهاست.',
+      'sp معمولاً خطی، sp² مثلثی مسطح و sp³ چهاروجهی است.',
+      'پیوندهای دوگانه و سه‌گانه علاوه بر پیوند σ، شامل پیوند π هستند.'
+    ],
+    formula:'sp: 180° | sp²: 120° | sp³: 109.5°',
+    data:[
+      ['sp','CO₂، آلکین‌ها'],
+      ['sp²','BF₃، آلکن‌ها'],
+      ['sp³','CH₄، آلکان‌ها']
+    ]
+  },
+  {
+    id:'phase-change',
+    cat:'states',
+    title:'تغییر فاز',
+    subtitle:'ذوب، تبخیر، میعان و انجماد در سطح ذره‌ای',
+    level:'درسی پایه',
+    type:'phase',
+    controls:[
+      ['temperature','دما',45,0,100,1],
+      ['pressure','فشار',1,0.2,3,0.1],
+      ['attraction','جاذبه بین‌مولکولی',0.55,0,1,0.05]
+    ],
+    explain:[
+      'در جامد، ذرات در جایگاه‌های تقریباً ثابت نوسان می‌کنند؛ در مایع آزادی حرکت بیشتر است؛ در گاز فاصله‌ها زیاد و حرکت سریع‌تر است.',
+      'افزایش دما انرژی جنبشی متوسط ذرات را افزایش می‌دهد.',
+      'افزایش فشار، حالت گازی را به سمت مایع یا جامد پایدارتر می‌کند.'
+    ],
+    formula:'q = m c ΔT  و  q = m L',
+    data:[
+      ['گرمای نهان','انرژی تغییر فاز بدون تغییر دما'],
+      ['نقطه جوش','وابسته به فشار خارجی'],
+      ['نیروی بین‌مولکولی','قوی‌تر ⇒ نقطه جوش بالاتر']
+    ]
+  },
+  {
+    id:'intermolecular',
+    cat:'states',
+    title:'نیروهای بین‌مولکولی',
+    subtitle:'لندن، دوقطبی-دوقطبی و پیوند هیدروژنی',
+    level:'درسی و تحلیلی',
+    type:'imf',
+    controls:[
+      ['mass','جرم مولی نسبی',0.45,0,1,0.05],
+      ['dipole','دوقطبی',0.4,0,1,0.05],
+      ['hbond','پیوند هیدروژنی',0.2,0,1,0.05]
+    ],
+    explain:[
+      'نیروهای بین‌مولکولی خواص فیزیکی مانند نقطه جوش، گرانروی و کشش سطحی را کنترل می‌کنند.',
+      'نیروی لندن با افزایش اندازه و قطبش‌پذیری ذرات بیشتر می‌شود.',
+      'پیوند هیدروژنی در حضور H متصل به F، O یا N اهمیت زیادی دارد.'
+    ],
+    formula:'London < Dipole-Dipole < Hydrogen bond',
+    data:[
+      ['لندن','همه مولکول‌ها'],
+      ['دوقطبی','مولکول‌های قطبی'],
+      ['هیدروژنی','H–F, H–O, H–N']
+    ]
+  },
+  {
+    id:'dissolution',
+    cat:'solutions',
+    title:'فرآیند انحلال',
+    subtitle:'شکستن شبکه، آبپوشی و تشکیل محلول',
+    level:'درسی پایه',
+    type:'solution',
+    controls:[
+      ['solute','مقدار حل‌شونده',0.55,0,1,0.05],
+      ['temperature','دما',0.55,0,1,0.05],
+      ['polarity','هم‌قطبی بودن',0.75,0,1,0.05]
+    ],
+    explain:[
+      'انحلال زمانی مطلوب‌تر است که جاذبهٔ حل‌شونده-حلال بتواند جاذبه‌های قبلی را جبران کند.',
+      'اصل «مشابه، مشابه را حل می‌کند» یعنی مواد قطبی در حلال‌های قطبی و مواد ناقطبی در حلال‌های ناقطبی بهتر حل می‌شوند.',
+      'برای بسیاری از جامدات، افزایش دما انحلال‌پذیری را افزایش می‌دهد؛ برای گازها معمولاً برعکس است.'
+    ],
+    formula:'ΔH_solution = ΔH_break + ΔH_solvation',
+    data:[
+      ['آبپوشی','احاطه یون‌ها با مولکول‌های آب'],
+      ['محلول سیرشده','تعادل انحلال و رسوب'],
+      ['الکترولیت','محلول رسانای جریان']
+    ]
+  },
+  {
+    id:'concentration',
+    cat:'solutions',
+    title:'غلظت محلول',
+    subtitle:'مولاریته، رقیق‌سازی و رابطه مقدار ماده',
+    level:'درسی و محاسباتی',
+    type:'concentration',
+    controls:[
+      ['moles','مول حل‌شونده',0.25,0.01,1,0.01],
+      ['volume','حجم لیتر',0.5,0.1,2,0.05],
+      ['dilution','ضریب رقیق‌سازی',1,1,10,0.5]
+    ],
+    explain:[
+      'مولاریته برابر مقدار مول حل‌شونده تقسیم بر حجم محلول بر حسب لیتر است.',
+      'در رقیق‌سازی، تعداد مول حل‌شونده ثابت می‌ماند و فقط حجم افزایش می‌یابد.',
+      'رابطه M₁V₁=M₂V₂ برای رقیق‌سازی محلول‌ها کاربرد دارد.'
+    ],
+    formula:'M = n / V    |    M₁V₁ = M₂V₂',
+    data:[
+      ['مولاریته','mol/L'],
+      ['افزایش حجم','کاهش غلظت'],
+      ['ثابت در رقیق‌سازی','تعداد مول حل‌شونده']
+    ]
+  },
+  {
+    id:'ph-scale',
+    cat:'acidbase',
+    title:'مقیاس pH',
+    subtitle:'غلظت یون هیدرونیوم و قدرت اسیدی/بازی',
+    level:'درسی پایه',
+    type:'ph',
+    controls:[
+      ['ph','pH',7,0,14,0.1],
+      ['strength','قدرت اسید/باز',0.5,0,1,0.05],
+      ['indicator','شناساگر',0,0,3,1]
+    ],
+    explain:[
+      'pH معیار لگاریتمی غلظت یون H₃O⁺ است؛ کاهش یک واحد pH یعنی ده برابر شدن غلظت H₃O⁺.',
+      'محلول با pH کمتر از ۷ اسیدی، برابر ۷ خنثی و بیشتر از ۷ بازی است.',
+      'شناساگرها در محدوده‌های خاص pH تغییر رنگ می‌دهند.'
+    ],
+    formula:'pH = -log[H₃O⁺]    |    pOH = 14 - pH',
+    data:[
+      ['اسیدی','pH < 7'],
+      ['خنثی','pH = 7'],
+      ['بازی','pH > 7']
+    ]
+  },
+  {
+    id:'titration',
+    cat:'acidbase',
+    title:'تیتراسیون اسید و باز',
+    subtitle:'نقطه هم‌ارزی، ناحیه بافری و تغییر pH',
+    level:'درسی و آزمایشگاهی',
+    type:'titration',
+    controls:[
+      ['added','حجم باز افزوده‌شده',25,0,50,0.5],
+      ['acidM','غلظت اسید',0.1,0.01,1,0.01],
+      ['baseM','غلظت باز',0.1,0.01,1,0.01]
+    ],
+    explain:[
+      'در تیتراسیون، محلول با غلظت معلوم برای تعیین غلظت محلول مجهول استفاده می‌شود.',
+      'در نقطهٔ هم‌ارزی، مقدار مول اسید و باز طبق ضرایب واکنش با هم برابر شده‌اند.',
+      'نمودار تیتراسیون نزدیک نقطهٔ هم‌ارزی شیب بسیار زیادی دارد.'
+    ],
+    formula:'n_acid = n_base در نقطه هم‌ارزی',
+    data:[
+      ['کاربرد','تعیین غلظت مجهول'],
+      ['نقطه پایان','تغییر رنگ شناساگر'],
+      ['نقطه هم‌ارزی','برابری استوکیومتری']
+    ]
+  },
+  {
+    id:'reaction-rate',
+    cat:'kinetics',
+    title:'سرعت واکنش',
+    subtitle:'برخورد مؤثر، غلظت، دما و کاتالیزگر',
+    level:'درسی و تحلیلی',
+    type:'kinetics',
+    controls:[
+      ['temperature','دما',0.5,0,1,0.05],
+      ['concentration','غلظت',0.55,0,1,0.05],
+      ['catalyst','کاتالیزگر',0,0,1,1]
+    ],
+    explain:[
+      'سرعت واکنش به تعداد برخوردهای مؤثر در واحد زمان بستگی دارد.',
+      'افزایش دما هم تعداد برخوردها و هم سهم ذرات با انرژی کافی را افزایش می‌دهد.',
+      'کاتالیزگر انرژی فعال‌سازی را کم می‌کند، اما در واکنش مصرف نمی‌شود.'
+    ],
+    formula:'rate = k[A]^m[B]^n',
+    data:[
+      ['افزایش دما','معمولاً افزایش سرعت'],
+      ['افزایش غلظت','برخورد بیشتر'],
+      ['کاتالیزگر','مسیر کم‌انرژی‌تر']
+    ]
+  },
+  {
+    id:'activation-energy',
+    cat:'kinetics',
+    title:'انرژی فعال‌سازی',
+    subtitle:'نمودار انرژی واکنش و اثر کاتالیزگر',
+    level:'درسی مهم',
+    type:'activation',
+    controls:[
+      ['ea','انرژی فعال‌سازی',0.65,0.1,1,0.05],
+      ['deltaH','ΔH واکنش',-0.25,-1,1,0.05],
+      ['catalyst','کاتالیزگر',0,0,1,1]
+    ],
+    explain:[
+      'انرژی فعال‌سازی حداقل انرژی لازم برای رسیدن واکنش‌دهنده‌ها به حالت گذار است.',
+      'کاتالیزگر انرژی فعال‌سازی را کاهش می‌دهد و سرعت واکنش را افزایش می‌دهد.',
+      'تغییر آنتالپی واکنش با کاتالیزگر عوض نمی‌شود؛ فقط مسیر واکنش تغییر می‌کند.'
+    ],
+    formula:'k = A e^(-Ea/RT)',
+    data:[
+      ['حالت گذار','بیشینه انرژی مسیر'],
+      ['کاتالیزگر','Ea کمتر'],
+      ['ΔH','اختلاف انرژی محصول و واکنش‌دهنده']
+    ]
+  },
+  {
+    id:'le-chatelier',
+    cat:'equilibrium',
+    title:'اصل لوشاتلیه',
+    subtitle:'پاسخ تعادل به تغییر غلظت، فشار و دما',
+    level:'درسی و کنکوری',
+    type:'equilibrium',
+    controls:[
+      ['stress','نوع تغییر',0,0,3,1],
+      ['magnitude','شدت تغییر',0.5,0,1,0.05],
+      ['temperature','دما',0.5,0,1,0.05]
+    ],
+    explain:[
+      'اگر به سامانهٔ در تعادل تنش وارد شود، تعادل در جهتی جابه‌جا می‌شود که اثر تنش را کاهش دهد.',
+      'افزایش غلظت واکنش‌دهنده معمولاً تعادل را به سمت مصرف آن جابه‌جا می‌کند.',
+      'برای واکنش گرماگیر، افزایش دما تعادل را به سمت محصولات می‌برد؛ برای گرماده برعکس.'
+    ],
+    formula:'K = [products]^coeff / [reactants]^coeff',
+    data:[
+      ['افزایش فشار','سمت مول گازی کمتر'],
+      ['افزایش دما در گرماگیر','محصولات'],
+      ['کاتالیزگر','تعادل را جابه‌جا نمی‌کند']
+    ]
+  },
+  {
+    id:'dynamic-equilibrium',
+    cat:'equilibrium',
+    title:'تعادل پویا',
+    subtitle:'برابری سرعت رفت و برگشت',
+    level:'درسی پایه',
+    type:'dynamic',
+    controls:[
+      ['forward','سرعت رفت',0.6,0,1,0.05],
+      ['reverse','سرعت برگشت',0.6,0,1,0.05],
+      ['closed','بسته بودن سامانه',1,0,1,1]
+    ],
+    explain:[
+      'در تعادل پویا، واکنش رفت و برگشت همچنان رخ می‌دهند، اما سرعت آن‌ها برابر است.',
+      'غلظت مواد در تعادل ثابت می‌ماند، نه اینکه واکنش متوقف شده باشد.',
+      'تعادل شیمیایی فقط در سامانه بسته به‌درستی برقرار می‌شود.'
+    ],
+    formula:'rate_forward = rate_reverse',
+    data:[
+      ['پویا','واکنش ادامه دارد'],
+      ['ثابت ظاهری','غلظت‌ها ثابت می‌مانند'],
+      ['شرط مهم','سامانه بسته']
+    ]
+  },
+  {
+    id:'galvanic-cell',
+    cat:'electrochem',
+    title:'پیل گالوانی',
+    subtitle:'آند، کاتد، پل نمکی و جریان الکترون',
+    level:'درسی مهم',
+    type:'galvanic',
+    controls:[
+      ['potential','اختلاف پتانسیل',1.1,0.1,2.5,0.1],
+      ['salt','کارایی پل نمکی',0.8,0,1,0.05],
+      ['load','مقاومت مدار',0.45,0,1,0.05]
+    ],
+    explain:[
+      'پیل گالوانی انرژی شیمیایی واکنش خودبه‌خودی اکسایش-کاهش را به انرژی الکتریکی تبدیل می‌کند.',
+      'اکسایش در آند و کاهش در کاتد رخ می‌دهد.',
+      'الکترون‌ها در مدار خارجی از آند به کاتد حرکت می‌کنند.'
+    ],
+    formula:'E°cell = E°cathode - E°anode',
+    data:[
+      ['آند','اکسایش'],
+      ['کاتد','کاهش'],
+      ['پل نمکی','حفظ خنثی بودن بار']
+    ]
+  },
+  {
+    id:'electrolysis',
+    cat:'electrochem',
+    title:'الکترولیز',
+    subtitle:'واکنش غیرخودبه‌خودی با انرژی الکتریکی',
+    level:'درسی و کاربردی',
+    type:'electrolysis',
+    controls:[
+      ['voltage','ولتاژ اعمالی',1.5,0,5,0.1],
+      ['ions','غلظت یون‌ها',0.6,0,1,0.05],
+      ['time','زمان',0.5,0,1,0.05]
+    ],
+    explain:[
+      'در الکترولیز، جریان برق واکنش غیرخودبه‌خودی را وادار به انجام می‌کند.',
+      'مقدار ماده تولیدشده با بار الکتریکی عبوری متناسب است.',
+      'قانون فاراده ارتباط بین بار، تعداد مول الکترون و جرم ماده را توضیح می‌دهد.'
+    ],
+    formula:'n = Q / (zF)',
+    data:[
+      ['کاربرد','آبکاری، استخراج فلزات'],
+      ['ثابت فاراده','F ≈ 96485 C/mol'],
+      ['نیازمند','منبع برق خارجی']
+    ]
+  },
+  {
+    id:'gas-laws',
+    cat:'gases',
+    title:'قوانین گازها',
+    subtitle:'بویل، شارل و گاز کامل',
+    level:'درسی و محاسباتی',
+    type:'gas',
+    controls:[
+      ['pressure','فشار P',1,0.2,3,0.1],
+      ['volume','حجم V',1,0.2,3,0.1],
+      ['temperature','دما T',1,0.4,3,0.1]
+    ],
+    explain:[
+      'قانون بویل در دمای ثابت می‌گوید فشار و حجم رابطه وارون دارند.',
+      'قانون شارل در فشار ثابت، حجم را با دمای مطلق متناسب می‌داند.',
+      'رابطه گاز کامل PV=nRT رفتار تقریبی بسیاری از گازها را در شرایط معمول توضیح می‌دهد.'
+    ],
+    formula:'PV = nRT',
+    data:[
+      ['بویل','P ∝ 1/V'],
+      ['شارل','V ∝ T'],
+      ['آووگادرو','V ∝ n']
+    ]
+  },
+  {
+    id:'kinetic-gas',
+    cat:'gases',
+    title:'نظریه جنبشی گازها',
+    subtitle:'سرعت ذرات و دمای مطلق',
+    level:'درسی مفهومی',
+    type:'gas-kinetic',
+    controls:[
+      ['temperature','دما',0.55,0,1,0.05],
+      ['mass','جرم مولی',0.45,0.1,1,0.05],
+      ['collisions','برخورد',0.55,0,1,0.05]
+    ],
+    explain:[
+      'دمای مطلق با انرژی جنبشی متوسط ذرات گاز متناسب است.',
+      'در دمای یکسان، مولکول‌های سبک‌تر معمولاً سرعت متوسط بیشتری دارند.',
+      'فشار گاز نتیجهٔ برخورد ذرات با دیواره ظرف است.'
+    ],
+    formula:'KE_avg = 3/2 kT',
+    data:[
+      ['دما بیشتر','سرعت بیشتر'],
+      ['جرم کمتر','سرعت بیشتر در T یکسان'],
+      ['فشار','برخورد با دیواره']
+    ]
+  },
+  {
+    id:'enthalpy-diagram',
+    cat:'thermo',
+    title:'آنتالپی واکنش',
+    subtitle:'گرماده و گرماگیر در نمودار انرژی',
+    level:'درسی پایه',
+    type:'enthalpy',
+    controls:[
+      ['deltaH','ΔH',-0.35,-1,1,0.05],
+      ['ea','Ea',0.55,0.1,1,0.05],
+      ['progress','پیشرفت واکنش',0.35,0,1,0.05]
+    ],
+    explain:[
+      'اگر ΔH منفی باشد واکنش گرماده است و محصولات انرژی کمتری از واکنش‌دهنده‌ها دارند.',
+      'اگر ΔH مثبت باشد واکنش گرماگیر است و محصولات انرژی بیشتری دارند.',
+      'آنتالپی تابع حالت است؛ مسیر واکنش مقدار ΔH کل را تغییر نمی‌دهد.'
+    ],
+    formula:'ΔH = H_products - H_reactants',
+    data:[
+      ['ΔH < 0','گرماده'],
+      ['ΔH > 0','گرماگیر'],
+      ['واحد رایج','kJ/mol']
+    ]
+  },
+  {
+    id:'gibbs',
+    cat:'thermo',
+    title:'انرژی آزاد گیبس',
+    subtitle:'خودبه‌خودی بودن واکنش',
+    level:'درسی پیشرفته',
+    type:'gibbs',
+    controls:[
+      ['deltaH','ΔH',-40,-100,100,5],
+      ['deltaS','ΔS',60,-150,150,5],
+      ['temperature','T Kelvin',298,200,900,10]
+    ],
+    explain:[
+      'انرژی آزاد گیبس معیار مهم پیش‌بینی خودبه‌خودی بودن واکنش در دما و فشار ثابت است.',
+      'اگر ΔG منفی باشد، واکنش از نظر ترمودینامیکی خودبه‌خودی است.',
+      'دما می‌تواند اثر آنتروپی را تقویت کند، چون جمله TΔS در رابطه وارد می‌شود.'
+    ],
+    formula:'ΔG = ΔH - TΔS',
+    data:[
+      ['ΔG < 0','خودبه‌خودی'],
+      ['ΔG = 0','تعادل'],
+      ['ΔG > 0','غیرخودبه‌خودی']
+    ]
+  },
+  {
+    id:'half-life',
+    cat:'nuclear',
+    title:'نیمه‌عمر',
+    subtitle:'کاهش نمایی هسته‌های پرتوزا',
+    level:'درسی پایه',
+    type:'half-life',
+    controls:[
+      ['halves','تعداد نیمه‌عمر',2,0,8,0.1],
+      ['initial','مقدار اولیه',100,10,200,5],
+      ['decay','نوع واپاشی',0,0,2,1]
+    ],
+    explain:[
+      'نیمه‌عمر زمانی است که در آن نیمی از هسته‌های پرتوزای نمونه واپاشی می‌کنند.',
+      'کاهش تعداد هسته‌ها نمایی است، نه خطی.',
+      'پس از n نیمه‌عمر، مقدار باقی‌مانده برابر مقدار اولیه تقسیم بر ۲ به توان n است.'
+    ],
+    formula:'N = N₀ (1/2)^(t/t₁/₂)',
+    data:[
+      ['پس از ۱ نیمه‌عمر','۵۰٪ باقی می‌ماند'],
+      ['پس از ۲ نیمه‌عمر','۲۵٪ باقی می‌ماند'],
+      ['ماهیت','فرآیند تصادفی در سطح هسته']
+    ]
+  },
+  {
+    id:'fission-fusion',
+    cat:'nuclear',
+    title:'شکافت و گداخت',
+    subtitle:'آزاد شدن انرژی هسته‌ای',
+    level:'درسی مفهومی',
+    type:'nuclear-energy',
+    controls:[
+      ['mode','فرآیند',0,0,1,1],
+      ['massDefect','نقص جرم',0.45,0,1,0.05],
+      ['chain','زنجیره‌ای بودن',0.6,0,1,0.05]
+    ],
+    explain:[
+      'در شکافت، هسته سنگین به هسته‌های سبک‌تر تقسیم می‌شود و انرژی آزاد می‌کند.',
+      'در گداخت، هسته‌های سبک با هم ترکیب می‌شوند و هسته سنگین‌تر می‌سازند.',
+      'انرژی هسته‌ای از تبدیل بخشی از جرم به انرژی طبق رابطه اینشتین به‌دست می‌آید.'
+    ],
+    formula:'E = mc²',
+    data:[
+      ['شکافت','راکتورهای هسته‌ای'],
+      ['گداخت','خورشید و ستارگان'],
+      ['نقص جرم','منبع انرژی آزادشده']
+    ]
+  },
+  {
+    id:'functional-groups',
+    cat:'organic',
+    title:'گروه‌های عاملی',
+    subtitle:'الکل، آلدهید، کتون، کربوکسیلیک اسید و آمین',
+    level:'درسی آلی',
+    type:'functional',
+    controls:[
+      ['group','گروه عاملی',0,0,5,1],
+      ['chain','طول زنجیر',4,1,8,1],
+      ['polarity','قطبیت',0.5,0,1,0.05]
+    ],
+    explain:[
+      'گروه عاملی بخش واکنش‌پذیر مولکول آلی است و خواص شیمیایی آن را تا حد زیادی تعیین می‌کند.',
+      'زنجیر کربنی چارچوب مولکول را می‌سازد و گروه عاملی نوع رفتار شیمیایی را مشخص می‌کند.',
+      'ترکیبات دارای گروه‌های قطبی معمولاً نقطه جوش و انحلال‌پذیری متفاوتی دارند.'
+    ],
+    formula:'R–OH, R–CHO, R–CO–R, R–COOH, R–NH₂',
+    data:[
+      ['الکل','–OH'],
+      ['آلدهید','–CHO'],
+      ['کربوکسیلیک اسید','–COOH']
+    ]
+  },
+  {
+    id:'isomerism',
+    cat:'organic',
+    title:'ایزومری',
+    subtitle:'فرمول یکسان، ساختار متفاوت',
+    level:'درسی آلی',
+    type:'isomer',
+    controls:[
+      ['carbons','تعداد کربن',5,3,8,1],
+      ['branch','شاخه‌دار شدن',0.45,0,1,0.05],
+      ['position','جابجایی گروه',0.5,0,1,0.05]
+    ],
+    explain:[
+      'ایزومرها ترکیباتی با فرمول مولکولی یکسان و آرایش متفاوت اتم‌ها هستند.',
+      'تفاوت ساختار می‌تواند خواص فیزیکی و شیمیایی را تغییر دهد.',
+      'ایزومری زنجیری، مکانی و عاملی از انواع مهم ایزومری در شیمی آلی هستند.'
+    ],
+    formula:'Same molecular formula, different structure',
+    data:[
+      ['ایزومری زنجیری','تفاوت در اسکلت کربنی'],
+      ['ایزومری مکانی','جایگاه متفاوت گروه عاملی'],
+      ['ایزومری عاملی','گروه عاملی متفاوت']
+    ]
+  }
+];
+
+const ChemApp={
+  cat:'bonding',
+  topic:null,
+  running:true,
+  t:0,
+  particles:[],
+  controls:{},
+  init(){
+    this.canvas=$('#chemCanvas');
+    this.ctx=this.canvas.getContext('2d');
+    this.renderCats();
+    this.setCat('bonding');
+    this.bind();
+    this.resize();
+    this.loop();
+  },
+  bind(){
+    window.addEventListener('resize',()=>this.resize());
+    $('#chemPlay').addEventListener('click',()=>{this.running=true;toastChem('انیمیشن اجرا شد')});
+    $('#chemPause').addEventListener('click',()=>{this.running=false;toastChem('انیمیشن متوقف شد')});
+    $('#chemReset').addEventListener('click',()=>this.reset());
+    $('#chemRandom').addEventListener('click',()=>this.randomize());
+  },
+  resize(){
+    const box=this.canvas.parentElement.getBoundingClientRect();
+    const dpr=window.devicePixelRatio||1;
+    this.w=Math.max(320,Math.floor(box.width));
+    this.h=Math.max(360,Math.floor(box.height));
+    this.canvas.width=Math.floor(this.w*dpr);
+    this.canvas.height=Math.floor(this.h*dpr);
+    this.canvas.style.width=this.w+'px';
+    this.canvas.style.height=this.h+'px';
+    this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.draw();
+  },
+  renderCats(){
+    const el=$('#chemCats');
+    el.innerHTML=CHEM_CATS.map(c=>`
+      <button type="button" class="chem-cat" data-cat="${esc(c.id)}">
+        <i class="fa-solid ${esc(c.icon)}"></i> ${esc(c.title)}
+      </button>
+    `).join('');
+    el.addEventListener('click',e=>{
+      const b=e.target.closest('[data-cat]');
+      if(!b)return;
+      this.setCat(b.dataset.cat);
+    });
+  },
+  setCat(cat){
+    this.cat=cat;
+    $$('.chem-cat').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
+    const list=TOPICS.filter(t=>t.cat===cat);
+    const el=$('#chemTopics');
+    el.innerHTML=list.map(t=>`
+      <button type="button" class="chem-topic" data-topic="${esc(t.id)}">${esc(t.title)}</button>
+    `).join('');
+    el.onclick=e=>{
+      const b=e.target.closest('[data-topic]');
+      if(!b)return;
+      this.setTopic(b.dataset.topic);
+    };
+    this.setTopic(list[0].id);
+  },
+  setTopic(id){
+    this.topic=TOPICS.find(t=>t.id===id)||TOPICS[0];
+    $$('.chem-topic').forEach(b=>b.classList.toggle('on',b.dataset.topic===id));
+    $('#chemTitle').textContent=this.topic.title;
+    $('#chemSubtitle').textContent=this.topic.subtitle;
+    $('#chemLevel').textContent='سطح: '+this.topic.level;
+    this.controls={};
+    (this.topic.controls||[]).forEach(c=>this.controls[c[0]]=c[2]);
+    this.renderControls();
+    this.renderExplain();
+    this.resetParticles();
+    this.draw();
+  },
+  renderControls(){
+    const el=$('#chemControls');
+    el.innerHTML=(this.topic.controls||[]).map(c=>{
+      const [key,label,val,min,max,step]=c;
+      return `
+        <label class="chem-field">
+          ${esc(label)}
+          <input type="range" data-ctrl="${esc(key)}" min="${min}" max="${max}" step="${step}" value="${val}">
+          <input type="number" data-num="${esc(key)}" min="${min}" max="${max}" step="${step}" value="${val}">
+        </label>
+      `;
+    }).join('');
+    el.oninput=e=>{
+      const key=e.target.dataset.ctrl||e.target.dataset.num;
+      if(!key)return;
+      const val=num(e.target.value,this.controls[key]);
+      this.controls[key]=val;
+      $$(`[data-ctrl="${CSS.escape(key)}"],[data-num="${CSS.escape(key)}"]`,el).forEach(i=>{
+        if(i!==e.target)i.value=val;
+      });
+      this.draw();
+    };
+  },
+  renderExplain(){
+    const t=this.topic;
+    $('#chemExplain').innerHTML=`
+      ${(t.explain||[]).map(p=>`<p>${esc(p)}</p>`).join('')}
+      <div class="chem-formula">${esc(t.formula||'')}</div>
+    `;
+    $('#chemData').innerHTML=(t.data||[]).map(d=>`
+      <div class="chem-data-item"><b>${esc(d[0])}</b><span>${esc(d[1])}</span></div>
+    `).join('');
+  },
+  reset(){
+    this.t=0;
+    this.resetParticles();
+    toastChem('نمایش بازنشانی شد');
+    this.draw();
+  },
+  randomize(){
+    (this.topic.controls||[]).forEach(c=>{
+      const [key,label,val,min,max,step]=c;
+      const r=min+Math.random()*(max-min);
+      const rounded=Math.round(r/step)*step;
+      this.controls[key]=Number(rounded.toFixed(4));
+    });
+    this.renderControls();
+    this.resetParticles();
+    this.draw();
+  },
+  resetParticles(){
+    const n=90;
+    this.particles=Array.from({length:n},(_,i)=>({
+      x:Math.random()*this.w,
+      y:Math.random()*this.h,
+      vx:(Math.random()-.5)*2,
+      vy:(Math.random()-.5)*2,
+      r:2+Math.random()*4,
+      c:i%3
+    }));
+  },
+  loop(){
+    requestAnimationFrame(()=>this.loop());
+    if(this.running){
+      this.t+=0.016;
+      this.stepParticles();
+      this.draw();
+    }
+  },
+  stepParticles(){
+    const speed=0.35+num(this.controls.temperature,0.5)*2.2+num(this.controls.concentration,0)*.7;
+    this.particles.forEach(p=>{
+      p.x+=p.vx*speed;
+      p.y+=p.vy*speed;
+      if(p.x<0||p.x>this.w)p.vx*=-1;
+      if(p.y<0||p.y>this.h)p.vy*=-1;
+      p.x=clamp(p.x,0,this.w);
+      p.y=clamp(p.y,0,this.h);
+    });
+  },
+  clear(){
+    const g=this.ctx;
+    g.clearRect(0,0,this.w,this.h);
+    g.fillStyle='#020617';
+    g.fillRect(0,0,this.w,this.h);
+    const grd=g.createRadialGradient(this.w*.5,this.h*.28,20,this.w*.5,this.h*.28,this.w*.65);
+    grd.addColorStop(0,'rgba(30,64,175,.22)');
+    grd.addColorStop(1,'rgba(2,6,23,0)');
+    g.fillStyle=grd;
+    g.fillRect(0,0,this.w,this.h);
+  },
+  draw(){
+    if(!this.ctx||!this.topic)return;
+    this.clear();
+    const type=this.topic.type;
+    const map={
+      ionic:drawIonic,
+      covalent:drawCovalent,
+      polarity:drawPolarity,
+      vsepr:drawVsepr,
+      hybrid:drawHybrid,
+      phase:drawPhase,
+      imf:drawIMF,
+      solution:drawSolution,
+      concentration:drawConcentration,
+      ph:drawPH,
+      titration:drawTitration,
+      kinetics:drawKinetics,
+      activation:drawActivation,
+      equilibrium:drawEquilibrium,
+      dynamic:drawDynamic,
+      galvanic:drawGalvanic,
+      electrolysis:drawElectrolysis,
+      gas:drawGas,
+      'gas-kinetic':drawGasKinetic,
+      enthalpy:drawEnthalpy,
+      gibbs:drawGibbs,
+      'half-life':drawHalfLife,
+      'nuclear-energy':drawNuclearEnergy,
+      functional:drawFunctional,
+      isomer:drawIsomer
+    };
+    (map[type]||drawGeneric)(this);
+    this.updateOverlay();
+  },
+  updateOverlay(){
+    const t=this.topic;
+    const chips=[];
+    (t.controls||[]).forEach(c=>{
+      const key=c[0],label=c[1],v=this.controls[key];
+      chips.push(`${label}: ${Number(v).toLocaleString('fa-IR')}`);
+    });
+    $('#chemOverlay').innerHTML=chips.slice(0,4).map(c=>`<span class="chem-chip">${esc(c)}</span>`).join('');
+  }
+};
+
+function atom(g,x,y,r,color,label){
+  const grd=g.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);
+  grd.addColorStop(0,'#fff');
+  grd.addColorStop(.22,color);
+  grd.addColorStop(1,'#0f172a');
+  g.fillStyle=grd;
+  g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+  g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=1.5;g.stroke();
+  g.fillStyle='#fff';g.font='700 15px Vazirmatn,Tahoma';g.textAlign='center';g.textBaseline='middle';g.fillText(label,x,y);
+}
+function line(g,x1,y1,x2,y2,c='rgba(251,191,36,.75)',w=3){
+  g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+}
+function arrow(g,x1,y1,x2,y2,c='#fbbf24'){
+  line(g,x1,y1,x2,y2,c,2);
+  const a=Math.atan2(y2-y1,x2-x1);
+  g.fillStyle=c;g.beginPath();
+  g.moveTo(x2,y2);
+  g.lineTo(x2-10*Math.cos(a-.45),y2-10*Math.sin(a-.45));
+  g.lineTo(x2-10*Math.cos(a+.45),y2-10*Math.sin(a+.45));
+  g.closePath();g.fill();
+}
+function text(g,s,x,y,size=13,c='#e2e8f0',align='center'){
+  g.fillStyle=c;g.font=`700 ${size}px Vazirmatn,Tahoma`;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);
+}
+function electron(g,x,y,r=4,c='#60a5fa'){
+  g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill();
+  g.strokeStyle='rgba(255,255,255,.6)';g.stroke();
+}
+
+function drawIonic(app){
+  const g=app.ctx,w=app.w,h=app.h,t=app.t,c=app.controls;
+  const cx=w/2,cy=h/2,sep=180*num(c.distance,1.2);
+  atom(g,cx-sep/2,cy,46,'#38bdf8','Na');
+  atom(g,cx+sep/2,cy,52,'#22c55e','Cl');
+  const p=(Math.sin(t*1.2)+1)/2;
+  electron(g,cx-sep/2+70+p*(sep-130),cy-65+Math.sin(t*4)*12,5,'#fbbf24');
+  arrow(g,cx-sep/2+62,cy-55,cx+sep/2-62,cy-55,'#fbbf24');
+  text(g,'Na → Na⁺ + e⁻',cx-sep/2,cy+78,13,'#93c5fd');
+  text(g,'Cl + e⁻ → Cl⁻',cx+sep/2,cy+78,13,'#86efac');
+  for(let i=0;i<7;i++){
+    const x=cx-210+i*70;
+    const y=h-78+(i%2)*18;
+    atom(g,x,y,18,i%2?'#38bdf8':'#22c55e',i%2?'Na⁺':'Cl⁻');
+  }
+  text(g,'شبکه یونی: جاذبه بارهای ناهم‌نام',cx,h-30,13,'#fbbf24');
+}
+function drawCovalent(app){
+  const g=app.ctx,w=app.w,h=app.h,t=app.t,c=app.controls;
+  const order=Math.round(num(c.order,1));
+  const cx=w/2,cy=h/2,dx=120;
+  atom(g,cx-dx,cy,52,'#3b82f6','A');
+  atom(g,cx+dx,cy,52,'#ef4444','B');
+  for(let i=0;i<order;i++){
+    line(g,cx-dx+48,cy+(i-(order-1)/2)*13,cx+dx-48,cy+(i-(order-1)/2)*13,'rgba(251,191,36,.82)',4);
+  }
+  for(let i=0;i<8;i++){
+    const phase=t*1.5+i*.8;
+    const x=cx+Math.cos(phase)*95;
+    const y=cy+Math.sin(phase)*38;
+    electron(g,x,y,4,i%2?'#fbbf24':'#60a5fa');
+  }
+  const pol=num(c.polarity,0);
+  arrow(g,cx-45,cy-92,cx-45+pol*150,cy-92,'#f472b6');
+  text(g,'اشتراک الکترون‌ها',cx,cy+95,14,'#fbbf24');
+  text(g,order===1?'تک‌پیوند':order===2?'دوپیوند':'سه‌پیوند',cx,cy-130,14,'#e2e8f0');
+}
+function drawPolarity(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2+20;
+  const ang=num(c.angle,104.5)*Math.PI/180;
+  const r=145;
+  const p1=[cx+Math.cos(Math.PI/2-ang/2)*r,cy-Math.sin(Math.PI/2-ang/2)*r];
+  const p2=[cx+Math.cos(Math.PI/2+ang/2)*r,cy-Math.sin(Math.PI/2+ang/2)*r];
+  atom(g,cx,cy,54,'#ef4444','O');
+  atom(g,p1[0],p1[1],34,'#60a5fa','H');
+  atom(g,p2[0],p2[1],34,'#60a5fa','H');
+  line(g,cx,cy,p1[0],p1[1],'rgba(255,255,255,.45)',5);
+  line(g,cx,cy,p2[0],p2[1],'rgba(255,255,255,.45)',5);
+  arrow(g,p1[0],p1[1],cx,cy,'#fbbf24');
+  arrow(g,p2[0],p2[1],cx,cy,'#fbbf24');
+  const mu=num(c.dipole,.75)*(1-num(c.symmetry,.2));
+  arrow(g,cx,cy+15,cx,cy+15-mu*120,'#22c55e');
+  text(g,'برآیند دوقطبی',cx+70,cy-55,13,'#22c55e','left');
+}
+function drawVsepr(app){
+  const g=app.ctx,w=app.w,h=app.h,t=app.t,c=app.controls;
+  const bp=Math.round(num(c.bondPairs,4)),lp=Math.round(num(c.lonePairs,0));
+  const total=bp+lp,cx=w/2,cy=h/2;
+  atom(g,cx,cy,45,'#a855f7','A');
+  for(let i=0;i<total;i++){
+    const a=-Math.PI/2+TAU*i/total+t*.05;
+    const x=cx+Math.cos(a)*145,y=cy+Math.sin(a)*145;
+    if(i<bp){
+      line(g,cx,cy,x,y,'rgba(251,191,36,.65)',4);
+      atom(g,x,y,28,'#38bdf8','X');
+    }else{
+      electron(g,x-8,y,5,'#f472b6');
+      electron(g,x+8,y,5,'#f472b6');
+      text(g,'LP',x,y+24,11,'#f9a8d4');
+    }
+  }
+  const name=lp===0&&bp===2?'خطی':lp===0&&bp===3?'مثلثی مسطح':lp===0&&bp===4?'چهاروجهی':lp===1&&bp===3?'هرمی':lp===2&&bp===2?'خمیده':'هندسه الکترونی';
+  text(g,name,cx,58,16,'#fbbf24');
+}
+function drawHybrid(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const hyb=Math.round(num(c.hyb,2));
+  const labels=['sp','sp²','sp³'];
+  const angles=[180,120,109.5];
+  const count=[2,3,4][hyb];
+  const cx=w/2,cy=h/2;
+  atom(g,cx,cy,42,'#f59e0b','C');
+  for(let i=0;i<count;i++){
+    const a=-Math.PI/2+TAU*i/count;
+    const x=cx+Math.cos(a)*145,y=cy+Math.sin(a)*145;
+    line(g,cx,cy,x,y,'#60a5fa',4);
+    atom(g,x,y,26,'#22c55e','X');
+  }
+  text(g,labels[hyb],cx,70,22,'#fbbf24');
+  text(g,'زاویه تقریبی: '+angles[hyb]+'°',cx,105,13,'#e2e8f0');
+  const pi=Math.round(num(c.pi,0));
+  for(let i=0;i<pi;i++){
+    line(g,cx-90,cy+75+i*16,cx+90,cy+75+i*16,'#f472b6',3);
+  }
+  if(pi)text(g,'پیوندهای π',cx,cy+120,12,'#f9a8d4');
+}
+function drawPhase(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const temp=num(c.temperature,45),attr=num(c.attraction,.55);
+  const state=temp<33+attr*20?'جامد':temp<70+attr*10?'مایع':'گاز';
+  const color=state==='جامد'?'#93c5fd':state==='مایع'?'#38bdf8':'#fbbf24';
+  text(g,state,w/2,50,22,color);
+  const n=state==='گاز'?45:state==='مایع'?70:64;
+  for(let i=0;i<n;i++){
+    let x,y;
+    if(state==='جامد'){
+      const cols=8;
+      x=w/2-170+(i%cols)*48+Math.sin(app.t*3+i)*2;
+      y=h/2-150+Math.floor(i/cols)*42+Math.cos(app.t*3+i)*2;
+    }else if(state==='مایع'){
+      x=w/2-190+Math.random()*380;
+      y=h/2-80+Math.random()*210;
+    }else{
+      const p=app.particles[i];
+      x=p.x;y=p.y;
+    }
+    g.fillStyle=color;g.beginPath();g.arc(x,y,8,0,TAU);g.fill();
+  }
+  drawThermometer(g,w-80,80,h-120,temp/100);
+}
+function drawIMF(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const mass=num(c.mass,.45),dip=num(c.dipole,.4),hb=num(c.hbond,.2);
+  const strengths=[
+    ['لندن',mass,'#60a5fa'],
+    ['دوقطبی-دوقطبی',dip,'#fbbf24'],
+    ['هیدروژنی',hb,'#22c55e']
+  ];
+  strengths.forEach((s,i)=>{
+    const y=130+i*105;
+    atom(g,w/2-150,y,30,s[2],'M');
+    atom(g,w/2+150,y,30,s[2],'M');
+    const d=300;
+    for(let k=0;k<6;k++){
+      const x=w/2-120+k*d/5;
+      g.strokeStyle=s[2];g.globalAlpha=.25+s[1]*.65;
+      g.beginPath();g.arc(x,y,10+Math.sin(app.t*3+k)*4,0,TAU);g.stroke();
+      g.globalAlpha=1;
+    }
+    text(g,s[0],w/2,y-42,14,s[2]);
+    drawBar(g,w/2-120,y+42,240,12,s[1],s[2]);
+  });
+}
+function drawSolution(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const sol=num(c.solute,.55),pol=num(c.polarity,.75);
+  g.fillStyle='rgba(56,189,248,.12)';g.fillRect(90,90,w-180,h-150);
+  g.strokeStyle='rgba(56,189,248,.4)';g.strokeRect(90,90,w-180,h-150);
+  const ions=Math.floor(20+sol*45);
+  for(let i=0;i<ions;i++){
+    const x=120+Math.random()*(w-240),y=120+Math.random()*(h-210);
+    atom(g,x,y,12,i%2?'#22c55e':'#f43f5e',i%2?'+':'−');
+    if(pol>.4){
+      for(let k=0;k<4;k++){
+        const a=TAU*k/4+app.t;
+        atom(g,x+Math.cos(a)*28,y+Math.sin(a)*28,7,'#60a5fa','');
+      }
+    }
+  }
+  text(g,'آبپوشی یون‌ها و پخش در حلال',w/2,h-36,14,'#fbbf24');
+}
+function drawConcentration(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const n=num(c.moles,.25),V=num(c.volume,.5),d=num(c.dilution,1);
+  const M=n/(V*d);
+  g.strokeStyle='#60a5fa';g.lineWidth=3;g.strokeRect(w/2-130,95,260,310);
+  g.fillStyle='rgba(56,189,248,.18)';g.fillRect(w/2-128,135,256,268);
+  const dots=Math.floor(25+M*120);
+  for(let i=0;i<dots;i++){
+    g.fillStyle='#fbbf24';g.beginPath();
+    g.arc(w/2-110+Math.random()*220,155+Math.random()*225,4,0,TAU);g.fill();
+  }
+  text(g,'M = '+M.toFixed(3)+' mol/L',w/2,55,18,'#fbbf24');
+  drawBar(g,w/2-130,430,260,14,clamp(M,0,1),'#fbbf24');
+}
+function drawPH(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const ph=num(c.ph,7);
+  const x0=90,y=h/2,W=w-180;
+  const grd=g.createLinearGradient(x0,0,x0+W,0);
+  grd.addColorStop(0,'#ef4444');grd.addColorStop(.5,'#22c55e');grd.addColorStop(1,'#3b82f6');
+  g.fillStyle=grd;g.fillRect(x0,y-18,W,36);
+  g.strokeStyle='rgba(255,255,255,.45)';g.strokeRect(x0,y-18,W,36);
+  for(let i=0;i<=14;i++){
+    const x=x0+W*i/14;
+    line(g,x,y+25,x,y+36,'rgba(255,255,255,.4)',1);
+    if(i%2===0)text(g,String(i),x,y+52,11,'#e2e8f0');
+  }
+  const px=x0+W*ph/14;
+  arrow(g,px,y-95,px,y-24,'#fbbf24');
+  const label=ph<7?'اسیدی':ph>7?'بازی':'خنثی';
+  text(g,'pH = '+ph.toFixed(1)+' | '+label,w/2,80,20,'#fbbf24');
+  const h3o=Math.pow(10,-ph);
+  text(g,'[H₃O⁺] = 10^(-pH)',w/2,h-70,14,'#e2e8f0');
+}
+function drawTitration(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const added=num(c.added,25),acid=num(c.acidM,.1),base=num(c.baseM,.1);
+  const eq=25*acid/base;
+  const x0=80,y0=h-80,W=w-150,H=h-150;
+  axis(g,x0,y0,W,H,'V باز','pH');
+  g.strokeStyle='#fbbf24';g.lineWidth=3;g.beginPath();
+  for(let i=0;i<=120;i++){
+    const V=50*i/120;
+    const ph=2+12/(1+Math.exp(-(V-eq)*.75));
+    const x=x0+W*V/50,y=y0-H*ph/14;
+    if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+  }
+  g.stroke();
+  const px=x0+W*added/50;
+  line(g,px,y0,px,y0-H,'rgba(34,197,94,.7)',2);
+  text(g,'نقطه هم‌ارزی ≈ '+eq.toFixed(1)+' mL',w/2,55,15,'#22c55e');
+}
+function drawKinetics(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const temp=num(c.temperature,.5),conc=num(c.concentration,.55),cat=num(c.catalyst,0);
+  const n=Math.floor(25+conc*75);
+  for(let i=0;i<n;i++){
+    const p=app.particles[i%app.particles.length];
+    const r=5+temp*4;
+    g.fillStyle=i%2?'#60a5fa':'#f97316';
+    g.beginPath();g.arc(p.x,p.y,r,0,TAU);g.fill();
+  }
+  const rate=clamp(.15+temp*.45+conc*.35+cat*.25,0,1);
+  text(g,'سرعت نسبی واکنش',w/2,55,16,'#fbbf24');
+  drawBar(g,w/2-180,85,360,18,rate,'#22c55e');
+  if(cat)text(g,'کاتالیزگر فعال: مسیر کم‌انرژی‌تر',w/2,h-45,14,'#22c55e');
+}
+function drawActivation(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const ea=num(c.ea,.65),dh=num(c.deltaH,-.25),cat=num(c.catalyst,0);
+  const x0=80,y0=h-90,W=w-150,H=h-150;
+  axis(g,x0,y0,W,H,'پیشرفت واکنش','انرژی');
+  const start=y0-H*.32,end=y0-H*(.32-dh*.35),peak=y0-H*(.32+ea*.55);
+  curveEnergy(g,x0,y0,W,start,peak,end,'#fbbf24');
+  if(cat)curveEnergy(g,x0,y0,W,start,y0-H*(.32+ea*.32),end,'#22c55e');
+  text(g,cat?'کاتالیزگر Ea را کم می‌کند':'مسیر بدون کاتالیزگر',w/2,55,15,cat?'#22c55e':'#fbbf24');
+}
+function drawEquilibrium(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const stress=Math.round(num(c.stress,0)),mag=num(c.magnitude,.5);
+  const shift=(stress===0?1:stress===1?-1:stress===2?mag-.5:.3)*mag;
+  const cx=w/2,cy=h/2;
+  text(g,'A + B ⇌ C + D',cx,70,24,'#fbbf24');
+  arrow(g,cx-160,cy,cx+160+shift*90,cy,'#22c55e');
+  arrow(g,cx+160,cy+45,cx-160-shift*90,cy+45,'#ef4444');
+  const labels=['افزایش واکنش‌دهنده','افزایش محصول','تغییر فشار','تغییر دما'];
+  text(g,labels[stress],cx,h-80,16,'#e2e8f0');
+  text(g,shift>0?'جابجایی به راست':'جابجایی به چپ',cx,h-45,15,'#fbbf24');
+}
+function drawDynamic(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const f=num(c.forward,.6),r=num(c.reverse,.6),closed=Math.round(num(c.closed,1));
+  text(g,'تعادل پویا',w/2,50,20,'#fbbf24');
+  const cx=w/2,cy=h/2;
+  arrow(g,cx-180,cy-20,cx+180,cy-20,'#22c55e');
+  arrow(g,cx+180,cy+35,cx-180,cy+35,'#ef4444');
+  drawBar(g,cx-200,cy-105,170,12,f,'#22c55e');
+  drawBar(g,cx+30,cy-105,170,12,r,'#ef4444');
+  text(g,'رفت',cx-115,cy-128,12,'#22c55e');
+  text(g,'برگشت',cx+115,cy-128,12,'#ef4444');
+  text(g,Math.abs(f-r)<.08&&closed?'سرعت‌ها برابر: تعادل برقرار است':'هنوز تعادل کامل نیست',cx,h-70,15,'#e2e8f0');
+}
+function drawGalvanic(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const V=num(c.potential,1.1),salt=num(c.salt,.8);
+  cellBeaker(g,w/2-190,h/2,'Zn','Zn²⁺','#60a5fa');
+  cellBeaker(g,w/2+190,h/2,'Cu','Cu²⁺','#f97316');
+  line(g,w/2-190,h/2-120,w/2-190,90,'#94a3b8',6);
+  line(g,w/2+190,h/2-120,w/2+190,90,'#94a3b8',6);
+  line(g,w/2-190,90,w/2+190,90,'#fbbf24',3);
+  arrow(g,w/2-80,90,w/2+80,90,'#fbbf24');
+  g.strokeStyle='rgba(34,197,94,.75)';g.lineWidth=10;g.beginPath();g.arc(w/2,h/2-35,90,Math.PI,0);g.stroke();
+  text(g,'پل نمکی',w/2,h/2-145,13,'#22c55e');
+  text(g,'E°cell ≈ '+V.toFixed(2)+' V',w/2,55,18,'#fbbf24');
+  drawBar(g,w/2-100,h-60,200,12,salt,'#22c55e');
+}
+function drawElectrolysis(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const V=num(c.voltage,1.5),ions=num(c.ions,.6),time=num(c.time,.5);
+  g.strokeStyle='#60a5fa';g.lineWidth=3;g.strokeRect(w/2-210,105,420,300);
+  text(g,'منبع برق خارجی',w/2,55,17,'#fbbf24');
+  line(g,w/2-120,105,w/2-120,390,'#ef4444',7);
+  line(g,w/2+120,105,w/2+120,390,'#22c55e',7);
+  text(g,'+',w/2-120,85,20,'#ef4444');
+  text(g,'−',w/2+120,85,24,'#22c55e');
+  for(let i=0;i<45*ions;i++){
+    const side=i%2?-1:1;
+    const x=w/2+side*(30+Math.random()*120);
+    const y=140+Math.random()*230;
+    atom(g,x,y,8,side>0?'#ef4444':'#22c55e',side>0?'+':'−');
+  }
+  drawBar(g,w/2-160,h-58,320,14,clamp(V/5*time,0,1),'#fbbf24');
+}
+function drawGas(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const P=num(c.pressure,1),V=num(c.volume,1),T=num(c.temperature,1);
+  const boxW=220*V,boxH=190*V;
+  const x=w/2-boxW/2,y=h/2-boxH/2;
+  g.strokeStyle='#60a5fa';g.lineWidth=3;g.strokeRect(x,y,boxW,boxH);
+  const n=Math.floor(38*T*P);
+  for(let i=0;i<n;i++){
+    const p=app.particles[i%app.particles.length];
+    const px=x+(p.x%boxW),py=y+(p.y%boxH);
+    g.fillStyle='#fbbf24';g.beginPath();g.arc(px,py,5,0,TAU);g.fill();
+  }
+  text(g,'PV = nRT',w/2,55,20,'#fbbf24');
+  text(g,'P='+P.toFixed(1)+'  V='+V.toFixed(1)+'  T='+T.toFixed(1),w/2,h-55,14,'#e2e8f0');
+}
+function drawGasKinetic(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const temp=num(c.temperature,.55),mass=num(c.mass,.45);
+  const speed=temp/(mass+.15);
+  text(g,'سرعت متوسط نسبی: '+speed.toFixed(2),w/2,52,18,'#fbbf24');
+  app.particles.slice(0,70).forEach(p=>{
+    const r=4+mass*5;
+    g.fillStyle='#38bdf8';g.beginPath();g.arc(p.x,p.y,r,0,TAU);g.fill();
+    arrow(g,p.x,p.y,p.x+p.vx*18*speed,p.y+p.vy*18*speed,'rgba(251,191,36,.7)');
+  });
+}
+function drawEnthalpy(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const dh=num(c.deltaH,-.35),ea=num(c.ea,.55),prog=num(c.progress,.35);
+  const x0=80,y0=h-85,W=w-150,H=h-150;
+  axis(g,x0,y0,W,H,'پیشرفت','H');
+  const start=y0-H*.35,end=y0-H*(.35+dh*.45),peak=y0-H*(.35+ea*.45);
+  curveEnergy(g,x0,y0,W,start,peak,end,'#fbbf24');
+  const px=x0+W*prog;
+  line(g,px,y0,px,y0-H,'rgba(34,197,94,.5)',2);
+  text(g,dh<0?'گرماده ΔH<0':'گرماگیر ΔH>0',w/2,55,18,dh<0?'#22c55e':'#ef4444');
+}
+function drawGibbs(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const dH=num(c.deltaH,-40),dS=num(c.deltaS,60),T=num(c.temperature,298);
+  const dG=dH-T*dS/1000;
+  text(g,'ΔG = ΔH - TΔS',w/2,55,20,'#fbbf24');
+  const cx=w/2,cy=h/2;
+  drawBar(g,cx-180,cy-70,360,16,clamp((dH+100)/200,0,1),'#60a5fa');
+  drawBar(g,cx-180,cy,360,16,clamp((dS+150)/300,0,1),'#22c55e');
+  drawBar(g,cx-180,cy+70,360,16,clamp((dG+120)/240,0,1),dG<0?'#22c55e':'#ef4444');
+  text(g,'ΔH = '+dH.toFixed(0)+' kJ/mol',cx,cy-100,13,'#60a5fa');
+  text(g,'ΔS = '+dS.toFixed(0)+' J/mol.K',cx,cy-30,13,'#22c55e');
+  text(g,'ΔG = '+dG.toFixed(2)+' kJ/mol | '+(dG<0?'خودبه‌خودی':'غیرخودبه‌خودی'),cx,cy+105,15,dG<0?'#22c55e':'#ef4444');
+}
+function drawHalfLife(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const halves=num(c.halves,2),initial=num(c.initial,100);
+  const remain=initial*Math.pow(.5,halves);
+  const total=100,alive=Math.round(total*Math.pow(.5,halves));
+  for(let i=0;i<total;i++){
+    const cols=10,x=w/2-180+(i%cols)*40,y=95+Math.floor(i/cols)*30;
+    g.fillStyle=i<alive?'#22c55e':'#475569';
+    g.beginPath();g.arc(x,y,9,0,TAU);g.fill();
+  }
+  text(g,'باقی‌مانده: '+remain.toFixed(1)+' از '+initial,w/2,h-65,18,'#fbbf24');
+}
+function drawNuclearEnergy(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const mode=Math.round(num(c.mode,0)),md=num(c.massDefect,.45),chain=num(c.chain,.6);
+  text(g,mode?'گداخت هسته‌ای':'شکافت هسته‌ای',w/2,55,20,'#fbbf24');
+  const cx=w/2,cy=h/2;
+  if(!mode){
+    atom(g,cx-170,cy,50,'#a855f7','U');
+    arrow(g,cx-105,cy,cx-35,cy,'#fbbf24');
+    atom(g,cx+45,cy-45,32,'#60a5fa','Kr');
+    atom(g,cx+95,cy+55,36,'#22c55e','Ba');
+    for(let i=0;i<3+chain*5;i++)electron(g,cx+150+Math.random()*80,cy-70+Math.random()*140,5,'#fbbf24');
+  }else{
+    atom(g,cx-120,cy,32,'#60a5fa','H');
+    atom(g,cx-55,cy,32,'#60a5fa','H');
+    arrow(g,cx-15,cy,cx+55,cy,'#fbbf24');
+    atom(g,cx+140,cy,50,'#22c55e','He');
+  }
+  drawBar(g,cx-160,h-70,320,14,md,'#ef4444');
+  text(g,'E = mc²',cx,h-100,18,'#e2e8f0');
+}
+function drawFunctional(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const group=Math.round(num(c.group,0)),chain=Math.round(num(c.chain,4));
+  const names=['الکل –OH','آلدهید –CHO','کتون C=O','کربوکسیلیک اسید –COOH','آمین –NH₂','هالوآلکان –X'];
+  const cx=w/2-chain*34,cy=h/2;
+  for(let i=0;i<chain;i++){
+    atom(g,cx+i*68,cy,25,'#64748b','C');
+    if(i>0)line(g,cx+(i-1)*68+25,cy,cx+i*68-25,cy,'#e2e8f0',3);
+  }
+  const gx=cx+(chain-1)*68+85;
+  line(g,cx+(chain-1)*68+25,cy,gx-25,cy,'#fbbf24',3);
+  atom(g,gx,cy,30,['#22c55e','#f97316','#ef4444','#38bdf8','#a855f7','#fbbf24'][group],names[group].split(' ')[1]||'X');
+  text(g,names[group],w/2,70,18,'#fbbf24');
+}
+function drawIsomer(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const carbons=Math.round(num(c.carbons,5)),branch=num(c.branch,.45);
+  text(g,'ایزومرها: فرمول یکسان، ساختار متفاوت',w/2,52,17,'#fbbf24');
+  drawCarbonChain(g,w*.28,h*.53,carbons,0);
+  drawCarbonChain(g,w*.70,h*.53,carbons,branch);
+  text(g,'زنجیری',w*.28,h-65,14,'#e2e8f0');
+  text(g,'شاخه‌دار / مکانی',w*.70,h-65,14,'#e2e8f0');
+}
+function drawGeneric(app){
+  const g=app.ctx,w=app.w,h=app.h;
+  text(g,app.topic.title,w/2,h/2,22,'#fbbf24');
+}
+
+function drawThermometer(g,x,y,h,p){
+  g.strokeStyle='#e2e8f0';g.lineWidth=3;g.strokeRect(x-10,y,20,h);
+  g.fillStyle='#ef4444';g.fillRect(x-8,y+h*(1-p),16,h*p);
+  g.beginPath();g.arc(x,y+h+18,22,0,TAU);g.fill();g.stroke();
+}
+function drawBar(g,x,y,w,h,p,c){
+  p=clamp(p,0,1);
+  g.fillStyle='rgba(15,23,42,.8)';g.fillRect(x,y,w,h);
+  g.strokeStyle='rgba(148,163,184,.5)';g.strokeRect(x,y,w,h);
+  g.fillStyle=c;g.fillRect(x,y,w*p,h);
+}
+function axis(g,x,y,w,h,xl,yl){
+  g.strokeStyle='rgba(226,232,240,.55)';g.lineWidth=2;
+  g.beginPath();g.moveTo(x,y-h);g.lineTo(x,y);g.lineTo(x+w,y);g.stroke();
+  text(g,xl,x+w-20,y+28,12,'#94a3b8');
+  text(g,yl,x-25,y-h+12,12,'#94a3b8');
+}
+function curveEnergy(g,x0,y0,W,start,peak,end,c){
+  g.strokeStyle=c;g.lineWidth=3;g.beginPath();
+  g.moveTo(x0,start);
+  g.bezierCurveTo(x0+W*.25,start,x0+W*.35,peak,x0+W*.5,peak);
+  g.bezierCurveTo(x0+W*.67,peak,x0+W*.74,end,x0+W,end);
+  g.stroke();
+  line(g,x0,start,x0+60,start,'rgba(255,255,255,.32)',2);
+  line(g,x0+W-60,end,x0+W,end,'rgba(255,255,255,.32)',2);
+}
+function cellBeaker(g,cx,cy,metal,ion,color){
+  g.strokeStyle='rgba(226,232,240,.5)';g.lineWidth=2;
+  g.strokeRect(cx-75,cy-80,150,160);
+  g.fillStyle='rgba(56,189,248,.13)';g.fillRect(cx-73,cy-15,146,93);
+  line(g,cx,cy-90,cx,cy+55,color,8);
+  text(g,metal,cx,cy-112,13,color);
+  text(g,ion,cx,cy+98,13,'#e2e8f0');
+}
+function drawCarbonChain(g,cx,cy,n,branch){
+  for(let i=0;i<n;i++){
+    const x=cx+(i-(n-1)/2)*42;
+    atom(g,x,cy,18,'#64748b','C');
+    if(i>0)line(g,x-42+18,cy,x-18,cy,'#e2e8f0',2);
+    if(branch>.3 && i===Math.floor(n/2)){
+      line(g,x,cy-18,x,cy-64,'#e2e8f0',2);
+      atom(g,x,cy-82,18,'#64748b','C');
+    }
+  }
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',initChemVisualAddon,{once:true});
+}else{
+  initChemVisualAddon();
+}
+
+window.MPChemVisual=ChemApp;
+})();
+</script>
+  <!-- =========================================================
+     افزونه شیمی پیشرفته مستر پلنر
+     بخش ۲ از ۴: جدول تناوبی هوشمند، تجسمی و تحلیلی
+     پیش‌نیاز: بخش ۱ لازم نیست، اما اگر باشد کنار همان تب‌ها نصب می‌شود.
+========================================================= -->
+<style id="mp-chem-periodic-style">
+#chem-periodic-lab{
+  direction:rtl;
+}
+#chem-periodic-lab *{
+  box-sizing:border-box;
+}
+#chem-periodic-lab .pt-hero{
+  background:
+    radial-gradient(circle at 20% 12%,rgba(59,130,246,.20),transparent 30%),
+    radial-gradient(circle at 80% 10%,rgba(251,191,36,.18),transparent 30%),
+    linear-gradient(135deg,var(--p,#1e293b),var(--p2,#0b1120));
+  border:1px solid var(--bd,#334155);
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+#chem-periodic-lab .pt-hero h2{
+  margin:0 0 6px;
+  color:var(--ac2,#fbbf24);
+  font-size:20px;
+}
+#chem-periodic-lab .pt-hero p{
+  margin:0;
+  color:var(--mu,#94a3b8);
+  font-size:13px;
+  max-width:850px;
+}
+#chem-periodic-lab .pt-shell{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 340px;
+  gap:12px;
+  align-items:start;
+}
+@media(max-width:1100px){
+  #chem-periodic-lab .pt-shell{
+    grid-template-columns:1fr;
+  }
+}
+#chem-periodic-lab .pt-panel{
+  background:var(--p,#1e293b);
+  border:1px solid var(--bd,#334155);
+  border-radius:14px;
+  padding:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+#chem-periodic-lab .pt-panel h3{
+  margin:0 0 9px;
+  font-size:13.5px;
+  color:var(--ac2,#fbbf24);
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+#chem-periodic-lab .pt-panel h4{
+  margin:12px 0 6px;
+  color:#f8fafc;
+  border-bottom:1px solid var(--bd,#334155);
+  padding-bottom:4px;
+  font-size:12.5px;
+}
+#chem-periodic-lab .pt-toolbar{
+  display:grid;
+  grid-template-columns:1.2fr .9fr .9fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+@media(max-width:800px){
+  #chem-periodic-lab .pt-toolbar{
+    grid-template-columns:1fr;
+  }
+}
+#chem-periodic-lab .pt-field{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  color:var(--mu,#94a3b8);
+  font-size:11.5px;
+}
+#chem-periodic-lab .pt-field input,
+#chem-periodic-lab .pt-field select{
+  width:100%;
+  min-height:34px;
+  background:var(--p2,#0b1120);
+  border:1px solid var(--bd,#334155);
+  border-radius:9px;
+  padding:7px 9px;
+  color:var(--tx,#f1f5f9);
+  font-family:inherit;
+}
+#chem-periodic-lab .pt-field input{
+  direction:rtl;
+  text-align:right;
+}
+#chem-periodic-lab .pt-row{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+#chem-periodic-lab .pt-btn{
+  border:1px solid var(--bd2,#475569);
+  background:var(--p2,#0b1120);
+  color:var(--tx,#f1f5f9);
+  border-radius:9px;
+  padding:7px 10px;
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+#chem-periodic-lab .pt-btn:hover,
+#chem-periodic-lab .pt-btn.on{
+  border-color:var(--ac,#e8971f);
+  color:#fff;
+  background:var(--ac,#e8971f);
+}
+#chem-periodic-lab .pt-table-wrap{
+  overflow:auto;
+  border:1px solid var(--bd,#334155);
+  border-radius:14px;
+  background:rgba(2,6,23,.35);
+  padding:10px;
+}
+#chem-periodic-lab .pt-grid{
+  direction:ltr;
+  display:grid;
+  grid-template-columns:repeat(18, minmax(48px,1fr));
+  grid-template-rows:repeat(9,58px);
+  gap:5px;
+  min-width:1010px;
+}
+#chem-periodic-lab .pt-el{
+  position:relative;
+  border:1px solid rgba(148,163,184,.35);
+  border-radius:10px;
+  overflow:hidden;
+  background:#0f172a;
+  color:#e2e8f0;
+  cursor:pointer;
+  padding:4px 5px;
+  text-align:left;
+  transition:.15s;
+}
+#chem-periodic-lab .pt-el:hover{
+  transform:translateY(-1px);
+  border-color:var(--ac2,#fbbf24);
+  box-shadow:0 0 0 2px rgba(251,191,36,.15);
+}
+#chem-periodic-lab .pt-el.sel{
+  border-color:#fff;
+  box-shadow:0 0 0 2px var(--ac,#e8971f),0 0 18px rgba(251,191,36,.25);
+}
+#chem-periodic-lab .pt-el.dim{
+  opacity:.22;
+  filter:saturate(.35);
+}
+#chem-periodic-lab .pt-z{
+  position:absolute;
+  top:3px;
+  left:5px;
+  color:rgba(226,232,240,.75);
+  font-size:9px;
+  font-family:Consolas,monospace;
+}
+#chem-periodic-lab .pt-sym{
+  display:block;
+  margin-top:10px;
+  direction:ltr;
+  text-align:center;
+  color:#fff;
+  font-size:18px;
+  line-height:1;
+  font-weight:900;
+  font-family:Outfit,Consolas,system-ui,sans-serif;
+}
+#chem-periodic-lab .pt-name{
+  display:block;
+  margin-top:2px;
+  direction:rtl;
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:9.5px;
+  color:rgba(255,255,255,.88);
+}
+#chem-periodic-lab .pt-val{
+  display:block;
+  margin-top:1px;
+  direction:ltr;
+  text-align:center;
+  color:rgba(255,255,255,.75);
+  font-size:9px;
+  font-family:Consolas,monospace;
+}
+#chem-periodic-lab .pt-legend{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin-top:9px;
+}
+#chem-periodic-lab .pt-leg{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border:1px solid var(--bd,#334155);
+  background:var(--p2,#0b1120);
+  color:var(--mu,#94a3b8);
+  border-radius:999px;
+  padding:3px 8px;
+  font-size:10.5px;
+  cursor:pointer;
+}
+#chem-periodic-lab .pt-leg i{
+  width:10px;
+  height:10px;
+  border-radius:3px;
+  display:inline-block;
+}
+#chem-periodic-lab .pt-leg.off{
+  opacity:.35;
+  text-decoration:line-through;
+}
+#chem-periodic-lab .pt-detail{
+  display:grid;
+  gap:8px;
+}
+#chem-periodic-lab .pt-card{
+  background:var(--p2,#0b1120);
+  border:1px solid var(--bd,#334155);
+  border-radius:12px;
+  padding:10px;
+}
+#chem-periodic-lab .pt-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+#chem-periodic-lab .pt-big-symbol{
+  direction:ltr;
+  font-family:Outfit,Consolas,system-ui,sans-serif;
+  font-size:40px;
+  font-weight:900;
+  line-height:1;
+  color:#fff;
+}
+#chem-periodic-lab .pt-big-name{
+  color:var(--ac2,#fbbf24);
+  font-size:15px;
+  font-weight:800;
+}
+#chem-periodic-lab .pt-muted{
+  color:var(--mu,#94a3b8);
+  font-size:11.5px;
+}
+#chem-periodic-lab .pt-kv{
+  width:100%;
+  border-collapse:collapse;
+  font-size:11.5px;
+}
+#chem-periodic-lab .pt-kv th,
+#chem-periodic-lab .pt-kv td{
+  border:1px solid var(--bd,#334155);
+  padding:5px 7px;
+  text-align:right;
+  vertical-align:top;
+}
+#chem-periodic-lab .pt-kv th{
+  color:var(--ac2,#fbbf24);
+  background:rgba(251,191,36,.06);
+  width:42%;
+}
+#chem-periodic-lab .pt-kv td{
+  color:#e2e8f0;
+}
+#chem-periodic-lab .pt-mini-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+}
+#chem-periodic-lab .pt-metric{
+  background:rgba(15,23,42,.65);
+  border:1px solid var(--bd,#334155);
+  border-radius:10px;
+  padding:7px;
+}
+#chem-periodic-lab .pt-metric b{
+  display:block;
+  color:#f8fafc;
+  font-size:11.5px;
+}
+#chem-periodic-lab .pt-metric span{
+  color:var(--mu,#94a3b8);
+  font-size:11px;
+  direction:ltr;
+  text-align:left;
+  display:block;
+}
+#chem-periodic-lab .pt-meter{
+  height:7px;
+  border-radius:999px;
+  overflow:hidden;
+  background:#020617;
+  border:1px solid var(--bd,#334155);
+  margin-top:5px;
+}
+#chem-periodic-lab .pt-meter i{
+  display:block;
+  height:100%;
+  width:50%;
+  background:linear-gradient(90deg,#22c55e,#fbbf24,#ef4444);
+}
+#chem-periodic-lab .pt-chart{
+  display:block;
+  width:100%;
+  height:210px;
+  border:1px solid var(--bd,#334155);
+  border-radius:12px;
+  background:linear-gradient(180deg,rgba(15,23,42,.75),rgba(2,6,23,.75));
+}
+#chem-periodic-lab .pt-compare{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+#chem-periodic-lab .pt-note{
+  font-size:11.5px;
+  color:var(--mu,#94a3b8);
+  line-height:1.85;
+  margin:6px 0 0;
+}
+#chem-periodic-lab .pt-class-alkali{--cat:#ef4444}
+#chem-periodic-lab .pt-class-alkaline{--cat:#f97316}
+#chem-periodic-lab .pt-class-transition{--cat:#f59e0b}
+#chem-periodic-lab .pt-class-post{--cat:#94a3b8}
+#chem-periodic-lab .pt-class-metalloid{--cat:#22c55e}
+#chem-periodic-lab .pt-class-nonmetal{--cat:#38bdf8}
+#chem-periodic-lab .pt-class-halogen{--cat:#a855f7}
+#chem-periodic-lab .pt-class-noble{--cat:#6366f1}
+#chem-periodic-lab .pt-class-lanthanide{--cat:#ec4899}
+#chem-periodic-lab .pt-class-actinide{--cat:#14b8a6}
+</style>
+
+<section id="chem-periodic-lab" class="tab-panel" data-mp-addon="chem-periodic">
+  <div class="pt-hero">
+    <h2><i class="fa-solid fa-table-cells-large"></i> جدول تناوبی هوشمند و تجسمی</h2>
+    <p>
+      جدول تناوبی ادراکی برای تحلیل روندها: انرژی یونش، الکترونگاتیوی، شعاع اتمی،
+      واکنش‌دهی، فلزی‌بودن، جرم، چگالی و دماهای ذوب/جوش. خانه‌ها به‌صورت هیت‌مپ
+      رنگ می‌گیرند و هر عنصر مثل یک کارت آموزشی قابل تحلیل و مقایسه است.
+    </p>
+  </div>
+
+  <div class="pt-shell">
+    <section class="pt-panel">
+      <h3><i class="fa-solid fa-filter"></i> کاوش جدول</h3>
+
+      <div class="pt-toolbar">
+        <label class="pt-field">
+          جست‌وجو
+          <input id="ptSearch" type="search" placeholder="نماد، نام فارسی، نام انگلیسی یا عدد اتمی">
+        </label>
+
+        <label class="pt-field">
+          کمیت رنگی جدول
+          <select id="ptMetric">
+            <option value="z">عدد اتمی</option>
+            <option value="mass">جرم اتمی</option>
+            <option value="eneg">الکترونگاتیوی</option>
+            <option value="ion">انرژی یونش اول</option>
+            <option value="radius">شعاع اتمی</option>
+            <option value="affinity">الکترون‌خواهی</option>
+            <option value="reactivity">واکنش‌دهی نسبی</option>
+            <option value="metallicity">فلزی‌بودن</option>
+            <option value="density">چگالی نسبی</option>
+            <option value="mp">نقطه ذوب نسبی</option>
+            <option value="bp">نقطه جوش نسبی</option>
+          </select>
+        </label>
+
+        <label class="pt-field">
+          نمایش روند
+          <select id="ptTrendMode">
+            <option value="period">در دورهٔ عنصر انتخابی</option>
+            <option value="group">در گروه عنصر انتخابی</option>
+            <option value="block">در بلوک عنصر انتخابی</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="pt-row" style="margin-bottom:10px">
+        <button id="ptReset" class="pt-btn" type="button"><i class="fa-solid fa-rotate-left"></i> پاک‌سازی فیلتر</button>
+        <button id="ptFocusTrend" class="pt-btn" type="button"><i class="fa-solid fa-chart-line"></i> تحلیل روند</button>
+        <button id="ptRandom" class="pt-btn" type="button"><i class="fa-solid fa-shuffle"></i> عنصر تصادفی</button>
+      </div>
+
+      <div class="pt-table-wrap">
+        <div id="ptGrid" class="pt-grid" aria-label="جدول تناوبی هوشمند"></div>
+      </div>
+
+      <div id="ptLegend" class="pt-legend"></div>
+
+      <h4>نمودار روند کمیت انتخابی</h4>
+      <canvas id="ptChart" class="pt-chart" width="900" height="260"></canvas>
+      <p class="pt-note">
+        بعضی کمیت‌ها برای عناصر پرتوزا یا فوق‌سنگین مقدار تجربی پایدار ندارند؛ در این جدول برای آموزش روندها از مقدار مرجع یا برآورد روندی استفاده می‌شود.
+      </p>
+    </section>
+
+    <aside class="pt-panel">
+      <h3><i class="fa-solid fa-atom"></i> کتابخانه عنصر</h3>
+      <div id="ptDetail" class="pt-detail"></div>
+
+      <h4>مقایسه سریع</h4>
+      <div class="pt-compare">
+        <label class="pt-field">
+          عنصر A
+          <select id="ptCompareA"></select>
+        </label>
+        <label class="pt-field">
+          عنصر B
+          <select id="ptCompareB"></select>
+        </label>
+      </div>
+      <div id="ptCompareBox" class="pt-card" style="margin-top:8px"></div>
+
+      <h4>راهنمای ادراکی</h4>
+      <div class="pt-card">
+        <table class="pt-kv">
+          <tr><th>روند شعاع اتمی</th><td>در یک دوره معمولاً از چپ به راست کم و در یک گروه از بالا به پایین زیاد می‌شود.</td></tr>
+          <tr><th>روند انرژی یونش</th><td>در یک دوره معمولاً افزایش و در یک گروه معمولاً کاهش می‌یابد.</td></tr>
+          <tr><th>واکنش‌دهی</th><td>برای فلزات قلیایی به پایین گروه بیشتر و برای هالوژن‌ها به بالای گروه بیشتر است.</td></tr>
+          <tr><th>فلزی‌بودن</th><td>در پایین و چپ جدول بیشتر و در بالا و راست کمتر است.</td></tr>
+        </table>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script id="mp-chem-periodic-script">
+(function(){
+'use strict';
+
+if(window.MPChemPeriodicAddonLoaded)return;
+window.MPChemPeriodicAddonLoaded=true;
+
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const num=(v,d=0)=>{v=Number(v);return Number.isFinite(v)?v:d};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+const CAT={
+  alkali:['فلز قلیایی','#ef4444','pt-class-alkali'],
+  alkaline:['فلز قلیایی خاکی','#f97316','pt-class-alkaline'],
+  transition:['فلز واسطه','#f59e0b','pt-class-transition'],
+  post:['فلز پس‌واسطه','#94a3b8','pt-class-post'],
+  metalloid:['شبه‌فلز','#22c55e','pt-class-metalloid'],
+  nonmetal:['نافلز','#38bdf8','pt-class-nonmetal'],
+  halogen:['هالوژن','#a855f7','pt-class-halogen'],
+  noble:['گاز نجیب','#6366f1','pt-class-noble'],
+  lanthanide:['لانتانید','#ec4899','pt-class-lanthanide'],
+  actinide:['اکتینید','#14b8a6','pt-class-actinide']
+};
+
+const CSV=`1|H|هیدروژن|Hydrogen|1|1|nonmetal|gas|1.008
+2|He|هلیم|Helium|18|1|noble|gas|4.003
+3|Li|لیتیم|Lithium|1|2|alkali|solid|6.94
+4|Be|بریلیم|Beryllium|2|2|alkaline|solid|9.012
+5|B|بور|Boron|13|2|metalloid|solid|10.81
+6|C|کربن|Carbon|14|2|nonmetal|solid|12.011
+7|N|نیتروژن|Nitrogen|15|2|nonmetal|gas|14.007
+8|O|اکسیژن|Oxygen|16|2|nonmetal|gas|15.999
+9|F|فلوئور|Fluorine|17|2|halogen|gas|18.998
+10|Ne|نئون|Neon|18|2|noble|gas|20.180
+11|Na|سدیم|Sodium|1|3|alkali|solid|22.990
+12|Mg|منیزیم|Magnesium|2|3|alkaline|solid|24.305
+13|Al|آلومینیوم|Aluminium|13|3|post|solid|26.982
+14|Si|سیلیسیم|Silicon|14|3|metalloid|solid|28.085
+15|P|فسفر|Phosphorus|15|3|nonmetal|solid|30.974
+16|S|گوگرد|Sulfur|16|3|nonmetal|solid|32.06
+17|Cl|کلر|Chlorine|17|3|halogen|gas|35.45
+18|Ar|آرگون|Argon|18|3|noble|gas|39.948
+19|K|پتاسیم|Potassium|1|4|alkali|solid|39.098
+20|Ca|کلسیم|Calcium|2|4|alkaline|solid|40.078
+21|Sc|اسکاندیم|Scandium|3|4|transition|solid|44.956
+22|Ti|تیتانیم|Titanium|4|4|transition|solid|47.867
+23|V|وانادیم|Vanadium|5|4|transition|solid|50.942
+24|Cr|کروم|Chromium|6|4|transition|solid|51.996
+25|Mn|منگنز|Manganese|7|4|transition|solid|54.938
+26|Fe|آهن|Iron|8|4|transition|solid|55.845
+27|Co|کبالت|Cobalt|9|4|transition|solid|58.933
+28|Ni|نیکل|Nickel|10|4|transition|solid|58.693
+29|Cu|مس|Copper|11|4|transition|solid|63.546
+30|Zn|روی|Zinc|12|4|transition|solid|65.38
+31|Ga|گالیم|Gallium|13|4|post|solid|69.723
+32|Ge|ژرمانیم|Germanium|14|4|metalloid|solid|72.630
+33|As|آرسنیک|Arsenic|15|4|metalloid|solid|74.922
+34|Se|سلنیم|Selenium|16|4|nonmetal|solid|78.971
+35|Br|برم|Bromine|17|4|halogen|liquid|79.904
+36|Kr|کریپتون|Krypton|18|4|noble|gas|83.798
+37|Rb|روبیدیم|Rubidium|1|5|alkali|solid|85.468
+38|Sr|استرانسیم|Strontium|2|5|alkaline|solid|87.62
+39|Y|ایتریم|Yttrium|3|5|transition|solid|88.906
+40|Zr|زیرکونیم|Zirconium|4|5|transition|solid|91.224
+41|Nb|نیوبیم|Niobium|5|5|transition|solid|92.906
+42|Mo|مولیبدن|Molybdenum|6|5|transition|solid|95.95
+43|Tc|تکنسیم|Technetium|7|5|transition|solid|98
+44|Ru|روتنیم|Ruthenium|8|5|transition|solid|101.07
+45|Rh|رودیم|Rhodium|9|5|transition|solid|102.91
+46|Pd|پالادیم|Palladium|10|5|transition|solid|106.42
+47|Ag|نقره|Silver|11|5|transition|solid|107.87
+48|Cd|کادمیم|Cadmium|12|5|transition|solid|112.41
+49|In|ایندیم|Indium|13|5|post|solid|114.82
+50|Sn|قلع|Tin|14|5|post|solid|118.71
+51|Sb|آنتیموان|Antimony|15|5|metalloid|solid|121.76
+52|Te|تلوریم|Tellurium|16|5|metalloid|solid|127.60
+53|I|ید|Iodine|17|5|halogen|solid|126.90
+54|Xe|زنون|Xenon|18|5|noble|gas|131.29
+55|Cs|سزیم|Caesium|1|6|alkali|solid|132.91
+56|Ba|باریم|Barium|2|6|alkaline|solid|137.33
+57|La|لانتان|Lanthanum|3|6|lanthanide|solid|138.91
+58|Ce|سریم|Cerium|3|6|lanthanide|solid|140.12
+59|Pr|پرازئودیمیم|Praseodymium|3|6|lanthanide|solid|140.91
+60|Nd|نئودیمیم|Neodymium|3|6|lanthanide|solid|144.24
+61|Pm|پرومتیم|Promethium|3|6|lanthanide|solid|145
+62|Sm|ساماریم|Samarium|3|6|lanthanide|solid|150.36
+63|Eu|یوروپیم|Europium|3|6|lanthanide|solid|151.96
+64|Gd|گادولینیم|Gadolinium|3|6|lanthanide|solid|157.25
+65|Tb|تربیم|Terbium|3|6|lanthanide|solid|158.93
+66|Dy|دیسپروزیم|Dysprosium|3|6|lanthanide|solid|162.50
+67|Ho|هولمیم|Holmium|3|6|lanthanide|solid|164.93
+68|Er|اربیم|Erbium|3|6|lanthanide|solid|167.26
+69|Tm|تولیم|Thulium|3|6|lanthanide|solid|168.93
+70|Yb|ایتربیم|Ytterbium|3|6|lanthanide|solid|173.05
+71|Lu|لوتسیم|Lutetium|3|6|lanthanide|solid|174.97
+72|Hf|هافنیم|Hafnium|4|6|transition|solid|178.49
+73|Ta|تانتال|Tantalum|5|6|transition|solid|180.95
+74|W|تنگستن|Tungsten|6|6|transition|solid|183.84
+75|Re|رنیم|Rhenium|7|6|transition|solid|186.21
+76|Os|اسمیم|Osmium|8|6|transition|solid|190.23
+77|Ir|ایریدیم|Iridium|9|6|transition|solid|192.22
+78|Pt|پلاتین|Platinum|10|6|transition|solid|195.08
+79|Au|طلا|Gold|11|6|transition|solid|196.97
+80|Hg|جیوه|Mercury|12|6|transition|liquid|200.59
+81|Tl|تالیم|Thallium|13|6|post|solid|204.38
+82|Pb|سرب|Lead|14|6|post|solid|207.2
+83|Bi|بیسموت|Bismuth|15|6|post|solid|208.98
+84|Po|پولونیم|Polonium|16|6|post|solid|209
+85|At|استاتین|Astatine|17|6|halogen|solid|210
+86|Rn|رادون|Radon|18|6|noble|gas|222
+87|Fr|فرانسیم|Francium|1|7|alkali|solid|223
+88|Ra|رادیم|Radium|2|7|alkaline|solid|226
+89|Ac|اکتینیم|Actinium|3|7|actinide|solid|227
+90|Th|توریم|Thorium|3|7|actinide|solid|232.04
+91|Pa|پروتاکتینیم|Protactinium|3|7|actinide|solid|231.04
+92|U|اورانیم|Uranium|3|7|actinide|solid|238.03
+93|Np|نپتونیم|Neptunium|3|7|actinide|solid|237
+94|Pu|پلوتونیم|Plutonium|3|7|actinide|solid|244
+95|Am|آمریسیم|Americium|3|7|actinide|solid|243
+96|Cm|کوریم|Curium|3|7|actinide|solid|247
+97|Bk|برکلیم|Berkelium|3|7|actinide|solid|247
+98|Cf|کالیفرنیم|Californium|3|7|actinide|solid|251
+99|Es|اینشتینیم|Einsteinium|3|7|actinide|solid|252
+100|Fm|فرمیم|Fermium|3|7|actinide|solid|257
+101|Md|مندلیفیم|Mendelevium|3|7|actinide|solid|258
+102|No|نوبلیم|Nobelium|3|7|actinide|solid|259
+103|Lr|لارنسیم|Lawrencium|3|7|actinide|solid|266
+104|Rf|رادرفوردیم|Rutherfordium|4|7|transition|solid|267
+105|Db|دوبنیم|Dubnium|5|7|transition|solid|268
+106|Sg|سیبورگیم|Seaborgium|6|7|transition|solid|269
+107|Bh|بوریم|Bohrium|7|7|transition|solid|270
+108|Hs|هاسیم|Hassium|8|7|transition|solid|277
+109|Mt|مایتنریم|Meitnerium|9|7|transition|solid|278
+110|Ds|دارمشتادتیم|Darmstadtium|10|7|transition|solid|281
+111|Rg|رونتگنیم|Roentgenium|11|7|transition|solid|282
+112|Cn|کوپرنیکیم|Copernicium|12|7|transition|solid|285
+113|Nh|نیهونیم|Nihonium|13|7|post|solid|286
+114|Fl|فلروویم|Flerovium|14|7|post|solid|289
+115|Mc|مسکوویم|Moscovium|15|7|post|solid|290
+116|Lv|لیورموریم|Livermorium|16|7|post|solid|293
+117|Ts|تنسین|Tennessine|17|7|halogen|solid|294
+118|Og|اوگانسون|Oganesson|18|7|noble|gas|294`;
+
+const ENEG={
+  H:2.20,Li:.98,Be:1.57,B:2.04,C:2.55,N:3.04,O:3.44,F:3.98,
+  Na:.93,Mg:1.31,Al:1.61,Si:1.90,P:2.19,S:2.58,Cl:3.16,
+  K:.82,Ca:1.00,Sc:1.36,Ti:1.54,V:1.63,Cr:1.66,Mn:1.55,Fe:1.83,Co:1.88,Ni:1.91,Cu:1.90,Zn:1.65,Ga:1.81,Ge:2.01,As:2.18,Se:2.55,Br:2.96,
+  Rb:.82,Sr:.95,Y:1.22,Zr:1.33,Nb:1.60,Mo:2.16,Tc:1.90,Ru:2.20,Rh:2.28,Pd:2.20,Ag:1.93,Cd:1.69,In:1.78,Sn:1.96,Sb:2.05,Te:2.10,I:2.66,
+  Cs:.79,Ba:.89,La:1.10,Ce:1.12,Pr:1.13,Nd:1.14,Sm:1.17,Eu:1.20,Gd:1.20,Tb:1.10,Dy:1.22,Ho:1.23,Er:1.24,Tm:1.25,Yb:1.10,Lu:1.27,
+  Hf:1.30,Ta:1.50,W:2.36,Re:1.90,Os:2.20,Ir:2.20,Pt:2.28,Au:2.54,Hg:2.00,Tl:1.62,Pb:2.33,Bi:2.02,Po:2.00,At:2.20,
+  Fr:.70,Ra:.90,Ac:1.10,Th:1.30,Pa:1.50,U:1.38,Np:1.36,Pu:1.28,Am:1.13,Cm:1.28
+};
+
+const COMMON_OX={
+  H:'+1, -1',He:'0',Li:'+1',Be:'+2',B:'+3',C:'-4, +2, +4',N:'-3 تا +5',O:'-2, -1',F:'-1',Ne:'0',
+  Na:'+1',Mg:'+2',Al:'+3',Si:'-4, +4',P:'-3, +3, +5',S:'-2, +4, +6',Cl:'-1, +1, +3, +5, +7',Ar:'0',
+  K:'+1',Ca:'+2',Sc:'+3',Ti:'+3, +4',V:'+2 تا +5',Cr:'+2, +3, +6',Mn:'+2, +4, +7',Fe:'+2, +3',Co:'+2, +3',Ni:'+2, +3',Cu:'+1, +2',Zn:'+2',
+  Ga:'+3',Ge:'+2, +4',As:'-3, +3, +5',Se:'-2, +4, +6',Br:'-1, +1, +5',Kr:'0, +2',
+  Ag:'+1',Cd:'+2',Sn:'+2, +4',Sb:'-3, +3, +5',I:'-1, +1, +5, +7',Xe:'0, +2, +4, +6, +8',
+  Au:'+1, +3',Hg:'+1, +2',Pb:'+2, +4',Bi:'+3, +5',U:'+3, +4, +5, +6'
+};
+
+const METRICS={
+  z:['عدد اتمی','Z',''],
+  mass:['جرم اتمی','u',''],
+  eneg:['الکترونگاتیوی','Pauling',''],
+  ion:['انرژی یونش اول','kJ/mol','روندی/مرجع'],
+  radius:['شعاع اتمی','pm','روندی/مرجع'],
+  affinity:['الکترون‌خواهی','kJ/mol','روندی'],
+  reactivity:['واکنش‌دهی نسبی','0-100','روندی'],
+  metallicity:['فلزی‌بودن','0-100','روندی'],
+  density:['چگالی نسبی','0-100','روندی'],
+  mp:['نقطه ذوب نسبی','0-100','روندی'],
+  bp:['نقطه جوش نسبی','0-100','روندی']
+};
+
+const ELEMENTS=CSV.trim().split('\n').map(line=>{
+  const [z,sym,fa,en,g,p,cat,state,mass]=line.split('|');
+  const el={z:+z,sym,fa,en,g:+g,p:+p,cat,state,mass:+mass};
+  el.block=el.g<=2?'s':el.cat==='lanthanide'||el.cat==='actinide'?'f':el.g>=13?'p':'d';
+  if(el.cat==='lanthanide'){el.row=8;el.col=el.z-56}
+  else if(el.cat==='actinide'){el.row=9;el.col=el.z-88}
+  else{el.row=el.p;el.col=el.g}
+  return el;
+});
+
+function stateFa(s){
+  return s==='gas'?'گاز':s==='liquid'?'مایع':'جامد';
+}
+function blockFa(s){
+  return s==='s'?'بلوک s':s==='p'?'بلوک p':s==='d'?'بلوک d':'بلوک f';
+}
+function estimateEneg(el){
+  if(ENEG[el.sym]!=null)return ENEG[el.sym];
+  if(el.cat==='noble')return 0;
+  let base=.75+(el.g/18)*2.4-(el.p-2)*.10;
+  if(el.cat==='halogen')base+=.55;
+  if(el.cat==='alkali')base-=.55;
+  if(el.cat==='alkaline')base-=.35;
+  if(el.cat==='lanthanide'||el.cat==='actinide')base=1.1+(el.z%10)*.025;
+  return clamp(base,.7,4);
+}
+function estimateIon(el){
+  if(el.z===1)return 1312;
+  if(el.cat==='noble')return 900+el.g*45+(8-el.p)*110;
+  let v=390+el.g*38+(8-el.p)*42;
+  if(el.cat==='alkali')v-=90;
+  if(el.cat==='halogen')v+=260;
+  if(el.cat==='nonmetal')v+=170;
+  if(el.cat==='transition')v+=70;
+  if(el.cat==='lanthanide'||el.cat==='actinide')v=520+(el.z%15)*8;
+  return clamp(v,350,2400);
+}
+function estimateRadius(el){
+  let r=45+el.p*32+(18-el.g)*5;
+  if(el.cat==='alkali')r+=45;
+  if(el.cat==='alkaline')r+=25;
+  if(el.cat==='noble')r-=18;
+  if(el.cat==='lanthanide')r=195-(el.z-57)*2.2;
+  if(el.cat==='actinide')r=190-(el.z-89)*1.5;
+  if(el.z===1)r=53;
+  return clamp(r,25,300);
+}
+function estimateAffinity(el){
+  let v=20+el.g*8;
+  if(el.cat==='halogen')v=260+(3-el.p)*18;
+  if(el.cat==='nonmetal')v+=70;
+  if(el.cat==='noble')v=0;
+  if(el.cat==='alkaline')v=5;
+  return clamp(v,0,360);
+}
+function estimateReactivity(el){
+  if(el.cat==='noble')return 2;
+  if(el.cat==='alkali')return clamp(45+el.p*8,0,100);
+  if(el.cat==='alkaline')return clamp(35+el.p*6,0,100);
+  if(el.cat==='halogen')return clamp(100-el.p*8,0,100);
+  if(el.cat==='nonmetal')return clamp(60-el.p*3+el.g,0,100);
+  if(el.cat==='transition')return 38+Math.sin(el.z)*12;
+  if(el.cat==='lanthanide'||el.cat==='actinide')return el.cat==='actinide'?58:42;
+  if(el.cat==='metalloid')return 32;
+  return 26;
+}
+function estimateMetallicity(el){
+  if(['alkali','alkaline','transition','lanthanide','actinide'].includes(el.cat))return 88;
+  if(el.cat==='post')return 72;
+  if(el.cat==='metalloid')return 45;
+  if(el.cat==='nonmetal'||el.cat==='halogen'||el.cat==='noble')return 8;
+  return 50;
+}
+function estimateDensity(el){
+  let v=el.mass/(estimateRadius(el)/55);
+  if(el.cat==='noble'||el.state==='gas')v*=.08;
+  if(el.cat==='transition')v*=2.2;
+  if(['Os','Ir','Pt','Au','W','Re'].includes(el.sym))v*=2.5;
+  return clamp(v,0,100);
+}
+function estimateMP(el){
+  if(el.state==='gas')return 3+el.p*2;
+  if(el.cat==='transition')return 65+Math.sin(el.z*.7)*20;
+  if(el.cat==='alkali')return clamp(35-el.p*4,4,40);
+  if(el.cat==='halogen')return 12+el.p*4;
+  if(el.cat==='nonmetal')return el.sym==='C'?100:28+el.g*2;
+  if(el.cat==='lanthanide'||el.cat==='actinide')return 55;
+  return 42;
+}
+function estimateBP(el){
+  return clamp(estimateMP(el)+18+(el.cat==='transition'?12:0),0,100);
+}
+function metricValue(el,metric){
+  if(metric==='z')return el.z;
+  if(metric==='mass')return el.mass;
+  if(metric==='eneg')return estimateEneg(el);
+  if(metric==='ion')return estimateIon(el);
+  if(metric==='radius')return estimateRadius(el);
+  if(metric==='affinity')return estimateAffinity(el);
+  if(metric==='reactivity')return estimateReactivity(el);
+  if(metric==='metallicity')return estimateMetallicity(el);
+  if(metric==='density')return estimateDensity(el);
+  if(metric==='mp')return estimateMP(el);
+  if(metric==='bp')return estimateBP(el);
+  return 0;
+}
+function metricDomain(metric){
+  const vals=ELEMENTS.map(e=>metricValue(e,metric)).filter(v=>Number.isFinite(v));
+  return [Math.min(...vals),Math.max(...vals)];
+}
+function formatMetric(v,metric){
+  if(metric==='mass')return v.toFixed(v<20?3:2);
+  if(metric==='eneg')return v? v.toFixed(2):'—';
+  if(metric==='ion'||metric==='radius'||metric==='affinity')return Math.round(v).toLocaleString('fa-IR');
+  return Math.round(v).toLocaleString('fa-IR');
+}
+function heatColor(v,min,max,catColor){
+  const t=(v-min)/(max-min||1);
+  const h=220-t*220;
+  return `linear-gradient(135deg, hsl(${h} 72% 38%), ${catColor})`;
+}
+function electronShells(z){
+  const caps=[2,8,18,32,32,18,8];
+  const out=[];
+  let left=z;
+  for(const cap of caps){
+    if(left<=0)break;
+    const take=Math.min(cap,left);
+    out.push(take);
+    left-=take;
+  }
+  return out.join('، ');
+}
+function configSummary(el){
+  return `پوسته‌ها: ${electronShells(el.z)} | بلوک: ${blockFa(el.block)}`;
+}
+function trendSentence(el,metric){
+  if(metric==='radius')return 'شعاع اتمی معمولاً با افزایش دوره بیشتر و از چپ به راست کمتر می‌شود.';
+  if(metric==='ion')return 'انرژی یونش معمولاً از چپ به راست افزایش و از بالا به پایین کاهش دارد.';
+  if(metric==='eneg')return 'الکترونگاتیوی در ناحیهٔ بالا-راست جدول بیشینه است؛ فلوئور شاخص‌ترین نمونه است.';
+  if(metric==='reactivity')return 'واکنش‌دهی فلزات قلیایی به پایین گروه بیشتر و واکنش‌دهی هالوژن‌ها به بالای گروه بیشتر است.';
+  if(metric==='metallicity')return 'فلزی‌بودن در پایین و چپ جدول بیشتر است.';
+  return 'برای این کمیت، رنگ روشن‌تر/گرم‌تر نشان‌دهنده مقدار بیشتر نسبت به سایر عناصر است.';
+}
+
+const PeriodicApp={
+  metric:'eneg',
+  selected:ELEMENTS.find(e=>e.sym==='C'),
+  visibleCats:new Set(Object.keys(CAT)),
+  init(){
+    this.grid=$('#ptGrid');
+    this.detail=$('#ptDetail');
+    this.chart=$('#ptChart');
+    this.ctx=this.chart.getContext('2d');
+    this.renderLegend();
+    this.renderCompareOptions();
+    this.bind();
+    this.render();
+    this.resizeChart();
+    window.addEventListener('resize',()=>this.resizeChart());
+  },
+  bind(){
+    $('#ptMetric').addEventListener('change',e=>{
+      this.metric=e.target.value;
+      this.render();
+    });
+    $('#ptTrendMode').addEventListener('change',()=>this.drawChart());
+    $('#ptSearch').addEventListener('input',()=>this.applyFilter());
+    $('#ptReset').addEventListener('click',()=>{
+      $('#ptSearch').value='';
+      this.visibleCats=new Set(Object.keys(CAT));
+      this.renderLegend();
+      this.render();
+    });
+    $('#ptRandom').addEventListener('click',()=>{
+      this.select(ELEMENTS[Math.floor(Math.random()*ELEMENTS.length)].sym);
+    });
+    $('#ptFocusTrend').addEventListener('click',()=>{
+      this.drawChart();
+      this.chart.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+    $('#ptCompareA').addEventListener('change',()=>this.renderCompare());
+    $('#ptCompareB').addEventListener('change',()=>this.renderCompare());
+  },
+  render(){
+    const [min,max]=metricDomain(this.metric);
+    this.grid.innerHTML=ELEMENTS.map(el=>{
+      const cat=CAT[el.cat];
+      const v=metricValue(el,this.metric);
+      const bg=heatColor(v,min,max,cat[1]);
+      const selected=this.selected&&this.selected.sym===el.sym?' sel':'';
+      return `<button type="button"
+        class="pt-el ${cat[2]}${selected}"
+        data-sym="${esc(el.sym)}"
+        data-cat="${esc(el.cat)}"
+        style="grid-column:${el.col};grid-row:${el.row};background:${bg}">
+        <span class="pt-z">${el.z}</span>
+        <span class="pt-sym">${esc(el.sym)}</span>
+        <span class="pt-name">${esc(el.fa)}</span>
+        <span class="pt-val">${esc(formatMetric(v,this.metric))}</span>
+      </button>`;
+    }).join('');
+    this.grid.onclick=e=>{
+      const b=e.target.closest('[data-sym]');
+      if(!b)return;
+      this.select(b.dataset.sym);
+    };
+    this.applyFilter();
+    this.renderDetail();
+    this.renderCompare();
+    this.drawChart();
+  },
+  applyFilter(){
+    const q=($('#ptSearch').value||'').trim().toLowerCase();
+    $$('.pt-el',this.grid).forEach(b=>{
+      const el=ELEMENTS.find(e=>e.sym===b.dataset.sym);
+      const inCat=this.visibleCats.has(el.cat);
+      const inSearch=!q ||
+        String(el.z)===q ||
+        el.sym.toLowerCase().includes(q) ||
+        el.en.toLowerCase().includes(q) ||
+        el.fa.includes(q);
+      b.classList.toggle('dim',!(inCat&&inSearch));
+    });
+  },
+  select(sym){
+    const el=ELEMENTS.find(e=>e.sym===sym);
+    if(!el)return;
+    this.selected=el;
+    $$('.pt-el',this.grid).forEach(b=>b.classList.toggle('sel',b.dataset.sym===sym));
+    $('#ptCompareA').value=sym;
+    this.renderDetail();
+    this.renderCompare();
+    this.drawChart();
+  },
+  renderLegend(){
+    $('#ptLegend').innerHTML=Object.keys(CAT).map(k=>{
+      const c=CAT[k];
+      const off=this.visibleCats.has(k)?'':' off';
+      return `<button type="button" class="pt-leg${off}" data-cat="${esc(k)}">
+        <i style="background:${c[1]}"></i>${esc(c[0])}
+      </button>`;
+    }).join('');
+    $('#ptLegend').onclick=e=>{
+      const b=e.target.closest('[data-cat]');
+      if(!b)return;
+      const k=b.dataset.cat;
+      if(this.visibleCats.has(k))this.visibleCats.delete(k);
+      else this.visibleCats.add(k);
+      this.renderLegend();
+      this.applyFilter();
+    };
+  },
+  renderCompareOptions(){
+    const opts=ELEMENTS.map(e=>`<option value="${esc(e.sym)}">${e.z}. ${esc(e.fa)} (${esc(e.sym)})</option>`).join('');
+    $('#ptCompareA').innerHTML=opts;
+    $('#ptCompareB').innerHTML=opts;
+    $('#ptCompareA').value=this.selected.sym;
+    $('#ptCompareB').value='O';
+  },
+  renderDetail(){
+    const el=this.selected;
+    const cat=CAT[el.cat];
+    const metrics=[
+      ['الکترونگاتیوی',metricValue(el,'eneg'),'Pauling','eneg'],
+      ['انرژی یونش اول',metricValue(el,'ion'),'kJ/mol','ion'],
+      ['شعاع اتمی',metricValue(el,'radius'),'pm','radius'],
+      ['الکترون‌خواهی',metricValue(el,'affinity'),'kJ/mol','affinity'],
+      ['واکنش‌دهی',metricValue(el,'reactivity'),'0-100','reactivity'],
+      ['فلزی‌بودن',metricValue(el,'metallicity'),'0-100','metallicity']
+    ];
+    this.detail.innerHTML=`
+      <div class="pt-card">
+        <div class="pt-head">
+          <div>
+            <div class="pt-big-name">${esc(el.fa)} | ${esc(el.en)}</div>
+            <div class="pt-muted">${esc(cat[0])}، ${stateFa(el.state)}، ${blockFa(el.block)}</div>
+          </div>
+          <div class="pt-big-symbol">${esc(el.sym)}</div>
+        </div>
+      </div>
+
+      <div class="pt-card">
+        <table class="pt-kv">
+          <tr><th>عدد اتمی</th><td>${el.z.toLocaleString('fa-IR')}</td></tr>
+          <tr><th>جرم اتمی</th><td>${el.mass} u</td></tr>
+          <tr><th>گروه / دوره</th><td>${el.cat==='lanthanide'||el.cat==='actinide'?'سری f':el.g.toLocaleString('fa-IR')} / ${el.p.toLocaleString('fa-IR')}</td></tr>
+          <tr><th>آرایش پوسته‌ای</th><td>${esc(configSummary(el))}</td></tr>
+          <tr><th>حالت‌های اکسایش رایج</th><td>${esc(COMMON_OX[el.sym]||'وابسته به ترکیب؛ برای عناصر سنگین اغلب چندگانه/کم‌کاربرد')}</td></tr>
+          <tr><th>رفتار شیمیایی</th><td>${esc(behaviorText(el))}</td></tr>
+        </table>
+      </div>
+
+      <div class="pt-card">
+        <div class="pt-mini-grid">
+          ${metrics.map(m=>metricBox(el,m)).join('')}
+        </div>
+      </div>
+
+      <div class="pt-card">
+        <b style="color:var(--ac2,#fbbf24);font-size:12.5px">تحلیل ادراکی</b>
+        <p class="pt-note">${esc(elementInsight(el))}</p>
+        <p class="pt-note">${esc(trendSentence(el,this.metric))}</p>
+      </div>
+    `;
+  },
+  renderCompare(){
+    const a=ELEMENTS.find(e=>e.sym===$('#ptCompareA').value)||this.selected;
+    const b=ELEMENTS.find(e=>e.sym===$('#ptCompareB').value)||ELEMENTS[7];
+    const rows=[
+      ['جرم اتمی',a.mass,b.mass,'u'],
+      ['الکترونگاتیوی',metricValue(a,'eneg'),metricValue(b,'eneg'),''],
+      ['انرژی یونش',metricValue(a,'ion'),metricValue(b,'ion'),'kJ/mol'],
+      ['شعاع اتمی',metricValue(a,'radius'),metricValue(b,'radius'),'pm'],
+      ['واکنش‌دهی',metricValue(a,'reactivity'),metricValue(b,'reactivity'),'0-100'],
+      ['فلزی‌بودن',metricValue(a,'metallicity'),metricValue(b,'metallicity'),'0-100']
+    ];
+    $('#ptCompareBox').innerHTML=`
+      <table class="pt-kv">
+        <tr><th>کمیت</th><th>${esc(a.sym)}</th><th>${esc(b.sym)}</th></tr>
+        ${rows.map(r=>`
+          <tr>
+            <td>${esc(r[0])}</td>
+            <td>${esc(formatCompare(r[1]))} ${esc(r[3])}</td>
+            <td>${esc(formatCompare(r[2]))} ${esc(r[3])}</td>
+          </tr>
+        `).join('')}
+      </table>
+      <p class="pt-note">${esc(compareInsight(a,b))}</p>
+    `;
+  },
+  resizeChart(){
+    const box=this.chart.getBoundingClientRect();
+    const dpr=window.devicePixelRatio||1;
+    this.chart.width=Math.max(320,Math.floor(box.width*dpr));
+    this.chart.height=Math.floor(210*dpr);
+    this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.drawChart();
+  },
+  trendElements(){
+    const mode=$('#ptTrendMode').value;
+    const el=this.selected;
+    if(mode==='period')return ELEMENTS.filter(e=>e.p===el.p && e.row<=7).sort((a,b)=>a.g-b.g);
+    if(mode==='group')return ELEMENTS.filter(e=>e.g===el.g && e.row<=7).sort((a,b)=>a.p-b.p);
+    return ELEMENTS.filter(e=>e.block===el.block).sort((a,b)=>a.z-b.z);
+  },
+  drawChart(){
+    const canvas=this.chart, g=this.ctx;
+    const w=canvas.clientWidth||600,h=210;
+    g.clearRect(0,0,w,h);
+    g.fillStyle='rgba(2,6,23,.65)';
+    g.fillRect(0,0,w,h);
+    const arr=this.trendElements();
+    const vals=arr.map(e=>metricValue(e,this.metric));
+    const min=Math.min(...vals),max=Math.max(...vals);
+    const pad=34;
+    g.strokeStyle='rgba(148,163,184,.35)';
+    g.lineWidth=1;
+    for(let i=0;i<5;i++){
+      const y=pad+(h-pad*2)*i/4;
+      g.beginPath();g.moveTo(pad,y);g.lineTo(w-pad,y);g.stroke();
+    }
+    g.strokeStyle='#fbbf24';
+    g.lineWidth=3;
+    g.beginPath();
+    arr.forEach((e,i)=>{
+      const x=pad+(w-pad*2)*(arr.length===1?0:i/(arr.length-1));
+      const y=h-pad-(metricValue(e,this.metric)-min)/(max-min||1)*(h-pad*2);
+      if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+    });
+    g.stroke();
+    arr.forEach((e,i)=>{
+      const x=pad+(w-pad*2)*(arr.length===1?0:i/(arr.length-1));
+      const y=h-pad-(metricValue(e,this.metric)-min)/(max-min||1)*(h-pad*2);
+      g.fillStyle=e.sym===this.selected.sym?'#ef4444':'#38bdf8';
+      g.beginPath();g.arc(x,y,e.sym===this.selected.sym?6:4,0,Math.PI*2);g.fill();
+      if(arr.length<=18 || i%Math.ceil(arr.length/18)===0){
+        g.fillStyle='#e2e8f0';
+        g.font='10px Consolas,monospace';
+        g.textAlign='center';
+        g.fillText(e.sym,x,h-10);
+      }
+    });
+    g.fillStyle='#fbbf24';
+    g.font='700 12px Vazirmatn,Tahoma';
+    g.textAlign='right';
+    const m=METRICS[this.metric];
+    g.fillText(`${m[0]} (${m[1]||'نسبی'})`,w-pad,20);
+    g.fillStyle='#94a3b8';
+    g.font='11px Vazirmatn,Tahoma';
+    g.fillText(`بازه: ${formatMetric(min,this.metric)} تا ${formatMetric(max,this.metric)}`,w-pad,38);
+  }
+};
+
+function metricBox(el,m){
+  const [label,value,unit,key]=m;
+  const [min,max]=metricDomain(key);
+  const p=(value-min)/(max-min||1);
+  return `<div class="pt-metric">
+    <b>${esc(label)}</b>
+    <span>${esc(formatMetric(value,key))} ${esc(unit)}</span>
+    <div class="pt-meter"><i style="width:${clamp(p*100,0,100)}%"></i></div>
+  </div>`;
+}
+function behaviorText(el){
+  if(el.cat==='noble')return 'بسیار کم‌واکنش؛ لایه ظرفیت پایدار.';
+  if(el.cat==='alkali')return 'فلز بسیار واکنش‌پذیر؛ تشکیل یون +1 و واکنش شدید با آب در اعضای سنگین‌تر.';
+  if(el.cat==='alkaline')return 'فلز واکنش‌پذیر با تمایل به تشکیل یون +2.';
+  if(el.cat==='halogen')return 'نافلز واکنش‌پذیر با تمایل به گرفتن یک الکترون و تشکیل یون -1.';
+  if(el.cat==='transition')return 'چند حالت اکسایش، کمپلکس‌سازی و خواص رنگی/کاتالیستی رایج.';
+  if(el.cat==='lanthanide')return 'فلز f با خواص مغناطیسی و کاربرد در آلیاژها و آهنرباها.';
+  if(el.cat==='actinide')return 'اغلب پرتوزا؛ چند حالت اکسایش و شیمی هسته‌ای مهم.';
+  if(el.cat==='metalloid')return 'رفتار میانی فلز/نافلز؛ نیمه‌رسانایی در بعضی اعضا.';
+  if(el.cat==='nonmetal')return 'تمایل به پیوند کووالانسی و تشکیل مولکول‌ها یا شبکه‌های نافلزی.';
+  return 'رفتار فلزی با تشکیل کاتیون و ترکیبات یونی/کووالانسی.';
+}
+function elementInsight(el){
+  const parts=[];
+  if(estimateEneg(el)>2.8)parts.push('الکترونگاتیوی بالا دارد و در پیوندها الکترون‌ها را قوی‌تر جذب می‌کند.');
+  if(estimateIon(el)>1000)parts.push('انرژی یونش بالا نشان می‌دهد جداکردن الکترون از آن دشوار است.');
+  if(estimateRadius(el)>180)parts.push('شعاع بزرگ باعث نگه‌داشتن ضعیف‌تر الکترون‌های ظرفیت می‌شود.');
+  if(estimateReactivity(el)>70)parts.push('از نظر روندی واکنش‌پذیری بالایی دارد و باید در واکنش‌ها با احتیاط تحلیل شود.');
+  if(estimateMetallicity(el)>70)parts.push('رفتار فلزی غالب است: رسانایی، درخشندگی و تشکیل کاتیون محتمل‌تر است.');
+  if(!parts.length)parts.push('این عنصر از نظر روندهای کلی در ناحیه میانی جدول قرار می‌گیرد و رفتار آن به ترکیب و شرایط بستگی دارد.');
+  return parts.join(' ');
+}
+function formatCompare(v){
+  return Number(v).toFixed(Math.abs(v)<10?2:0);
+}
+function compareInsight(a,b){
+  const ea=metricValue(a,'eneg'),eb=metricValue(b,'eneg');
+  const ia=metricValue(a,'ion'),ib=metricValue(b,'ion');
+  const ra=metricValue(a,'radius'),rb=metricValue(b,'radius');
+  const moreE=ea>eb?a:b;
+  const moreR=ra>rb?a:b;
+  const moreI=ia>ib?a:b;
+  return `${moreE.fa} الکترونگاتیوی بیشتری دارد؛ ${moreI.fa} جداکردن الکترون سخت‌تری دارد؛ ${moreR.fa} شعاع اتمی بزرگ‌تری نشان می‌دهد.`;
+}
+
+function initPeriodicAddon(){
+  const main=document.querySelector('main')||document.body;
+  const panel=$('#chem-periodic-lab');
+  if(!panel)return;
+  if(!panel.parentElement || panel.parentElement!==main)main.appendChild(panel);
+  installPeriodicTab();
+  PeriodicApp.init();
+}
+
+function installPeriodicTab(){
+  const nav=document.querySelector('nav.tabs');
+  const panel=$('#chem-periodic-lab');
+  if(!nav||!panel)return;
+  if($('#tab-chem-periodic-btn'))return;
+
+  const btn=document.createElement('button');
+  btn.id='tab-chem-periodic-btn';
+  btn.type='button';
+  btn.dataset.tab='chem-periodic-lab';
+  btn.innerHTML='<i class="fa-solid fa-table-cells-large"></i> جدول تناوبی هوشمند';
+  nav.appendChild(btn);
+
+  btn.addEventListener('click',()=>{
+    $$('.tab-panel').forEach(p=>p.classList.remove('on','active'));
+    $$('nav.tabs button').forEach(b=>b.classList.remove('on','active'));
+    panel.classList.add('on','active');
+    btn.classList.add('on','active');
+    setTimeout(()=>PeriodicApp.resizeChart(),80);
+  });
+
+  $$('nav.tabs button').forEach(b=>{
+    if(b===btn)return;
+    b.addEventListener('click',()=>{
+      btn.classList.remove('on','active');
+      panel.classList.remove('on','active');
+    });
+  });
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',initPeriodicAddon,{once:true});
+}else{
+  initPeriodicAddon();
+}
+
+window.MPChemPeriodic=PeriodicApp;
+})();
+</script>
+ <!-- =========================================================
+     افزونه شیمی پیشرفته مستر پلنر
+     بخش ۳ از ۴: موازنه‌گر واکنش شیمیایی (پایه، ماتریسی)
+     مستقل از بخش‌های دیگر؛ تب جدید اضافه می‌کند.
+========================================================= -->
+<style id="mp-chem-balance-style">
+#chem-balance-lab{direction:rtl}
+#chem-balance-lab *{box-sizing:border-box}
+#chem-balance-lab .cb-hero{
+  background:
+    radial-gradient(circle at 18% 12%,rgba(34,197,94,.20),transparent 30%),
+    radial-gradient(circle at 82% 10%,rgba(251,191,36,.18),transparent 30%),
+    linear-gradient(135deg,var(--p,#1e293b),var(--p2,#0b1120));
+  border:1px solid var(--bd,#334155);
+  border-radius:18px;padding:20px;margin-bottom:14px;
+}
+#chem-balance-lab .cb-hero h2{margin:0 0 6px;color:var(--ac2,#fbbf24);font-size:20px}
+#chem-balance-lab .cb-hero p{margin:0;color:var(--mu,#94a3b8);font-size:13px;max-width:820px}
+#chem-balance-lab .cb-shell{
+  display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start;
+}
+@media(max-width:1050px){#chem-balance-lab .cb-shell{grid-template-columns:1fr}}
+#chem-balance-lab .cb-panel{
+  background:var(--p,#1e293b);border:1px solid var(--bd,#334155);
+  border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+#chem-balance-lab .cb-panel h3{margin:0 0 10px;color:var(--ac2,#fbbf24);font-size:13.5px;display:flex;align-items:center;gap:7px}
+#chem-balance-lab .cb-panel h4{margin:12px 0 6px;color:#f8fafc;border-bottom:1px solid var(--bd,#334155);padding-bottom:4px;font-size:12.5px}
+#chem-balance-lab .cb-eqrow{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+#chem-balance-lab .cb-eqrow input{
+  flex:1 1 320px;min-width:0;background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);
+  border-radius:10px;padding:11px 13px;color:var(--tx,#f1f5f9);font-family:Consolas,monospace;
+  font-size:15px;direction:ltr;text-align:left;
+}
+#chem-balance-lab .cb-eqrow input:focus{outline:2px solid var(--ac,#e8971f);border-color:var(--ac,#e8971f)}
+#chem-balance-lab .cb-btn{
+  border:1px solid var(--bd2,#475569);background:var(--p2,#0b1120);color:var(--tx,#f1f5f9);
+  border-radius:10px;padding:10px 16px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+#chem-balance-lab .cb-btn:hover{border-color:var(--ac,#e8971f);color:#fff;background:var(--ac,#e8971f)}
+#chem-balance-lab .cb-btn.ghost:hover{background:var(--p2,#0b1120);color:var(--ac2,#fbbf24)}
+#chem-balance-lab .cb-examples{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+#chem-balance-lab .cb-ex{
+  border:1px dashed var(--bd2,#475569);background:transparent;color:var(--mu,#94a3b8);
+  border-radius:999px;padding:5px 11px;font-size:11.5px;font-family:Consolas,monospace;cursor:pointer;direction:ltr;
+}
+#chem-balance-lab .cb-ex:hover{border-color:var(--ac,#e8971f);color:var(--ac2,#fbbf24)}
+#chem-balance-lab .cb-result{
+  margin-top:12px;background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);
+  border-radius:12px;padding:14px;min-height:60px;
+}
+#chem-balance-lab .cb-balanced{
+  direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:20px;color:#fff;line-height:1.7;word-break:break-word;
+}
+#chem-balance-lab .cb-balanced .coef{color:var(--ac2,#fbbf24);font-weight:900}
+#chem-balance-lab .cb-balanced sub{color:#93c5fd}
+#chem-balance-lab .cb-status{margin-top:9px;font-size:12.5px;border-radius:10px;padding:8px 11px;border:1px solid}
+#chem-balance-lab .cb-status.ok{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.4);color:#86efac}
+#chem-balance-lab .cb-status.bad{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.4);color:#fca5a5}
+#chem-balance-lab .cb-status.info{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.4);color:#93c5fd}
+#chem-balance-lab .cb-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+#chem-balance-lab .cb-table th,#chem-balance-lab .cb-table td{border:1px solid var(--bd,#334155);padding:6px 8px;text-align:center}
+#chem-balance-lab .cb-table th{background:var(--p2,#0b1120);color:var(--ac2,#fbbf24)}
+#chem-balance-lab .cb-table td.ok{color:#86efac}
+#chem-balance-lab .cb-table td.bad{color:#fca5a5}
+#chem-balance-lab .cb-atoms{display:grid;gap:8px}
+#chem-balance-lab .cb-atom-row{
+  background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);border-radius:10px;padding:8px 10px;
+}
+#chem-balance-lab .cb-atom-row b{color:#f8fafc;font-size:12.5px}
+#chem-balance-lab .cb-dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+#chem-balance-lab .cb-dot{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.3)}
+#chem-balance-lab .cb-side-label{font-size:10.5px;color:var(--mu,#94a3b8);margin:4px 0 2px}
+#chem-balance-lab .cb-note{font-size:11.5px;color:var(--mu,#94a3b8);line-height:1.85;margin:8px 0 0}
+#chem-balance-lab .cb-field{display:flex;flex-direction:column;gap:3px;color:var(--mu,#94a3b8);font-size:11.5px;margin-top:8px}
+#chem-balance-lab .cb-field input{background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);border-radius:9px;padding:8px 10px;color:var(--tx,#f1f5f9);direction:ltr;text-align:left}
+#chem-balance-lab .cb-molrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:6px}
+#chem-balance-lab .cb-molrow .cb-molname{font-family:Consolas,monospace;direction:ltr;color:#e2e8f0;font-size:12.5px}
+#chem-balance-lab .cb-molrow .cb-molmass{color:var(--ac2,#fbbf24);font-family:Consolas,monospace;font-size:12.5px}
+</style>
+
+<section id="chem-balance-lab" class="tab-panel" data-mp-addon="chem-balance">
+  <div class="cb-hero">
+    <h2><i class="fa-solid fa-scale-balanced"></i> موازنه‌گر واکنش شیمیایی</h2>
+    <p>
+      معادلهٔ واکنش را وارد کن تا با روش ماتریسی موازنه شود، ضرایب کوچک‌ترین عددهای
+      صحیح به‌دست آید، شمار اتم هر عنصر در دو طرف با نمایش بصری مقایسه شود و جرم مولی
+      هر گونه محاسبه شود. فرمول را به شکل ساده بنویس: مثلاً H2 + O2 = H2O.
+    </p>
+  </div>
+
+  <div class="cb-shell">
+    <section class="cb-panel">
+      <h3><i class="fa-solid fa-flask"></i> ورودی واکنش</h3>
+
+      <div class="cb-eqrow">
+        <input id="cbInput" type="text" spellcheck="false"
+          placeholder="مثال: C3H8 + O2 = CO2 + H2O"
+          value="C3H8 + O2 = CO2 + H2O">
+        <button id="cbBalance" class="cb-btn" type="button"><i class="fa-solid fa-equals"></i> موازنه کن</button>
+        <button id="cbClear" class="cb-btn ghost" type="button"><i class="fa-solid fa-eraser"></i> پاک</button>
+      </div>
+
+      <div class="cb-examples" id="cbExamples"></div>
+
+      <div class="cb-result">
+        <div id="cbBalanced" class="cb-balanced">—</div>
+        <div id="cbStatus" class="cb-status info">معادله را وارد کن و «موازنه کن» را بزن.</div>
+        <div id="cbCheck"></div>
+      </div>
+
+      <h4>نکته روش</h4>
+      <p class="cb-note">
+        این موازنه‌گر پایه است: هر عنصر یک معادلهٔ بقای اتم می‌سازد و دستگاه معادلات
+        با حذف گاوسی روی اعداد گویا حل می‌شود، سپس ضرایب به کوچک‌ترین اعداد صحیح تبدیل
+        می‌شوند. برای واکنش‌های اکسایش-کاهش پیچیده با بار یونی مستقل، نسخهٔ پیشرفته لازم است.
+      </p>
+    </section>
+
+    <aside class="cb-panel">
+      <h3><i class="fa-solid fa-atom"></i> تحلیل اتمی و جرمی</h3>
+      <h4>شمار اتم‌ها در دو طرف</h4>
+      <div id="cbAtoms" class="cb-atoms"></div>
+
+      <h4>جرم مولی گونه‌ها</h4>
+      <div id="cbMasses"></div>
+
+      <h4>استوکیومتری سریع</h4>
+      <div class="cb-field">
+        مول گونهٔ مرجع (اولین واکنش‌دهنده)
+        <input id="cbMoles" type="number" value="1" min="0" step="0.1">
+      </div>
+      <div id="cbStoich" class="cb-note"></div>
+    </aside>
+  </div>
+</section>
+
+<script id="mp-chem-balance-script">
+(function(){
+'use strict';
+if(window.MPChemBalanceAddonLoaded)return;
+window.MPChemBalanceAddonLoaded=true;
+
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num=(v,d=0)=>{v=Number(v);return Number.isFinite(v)?v:d};
+
+const MASS={H:1.008,He:4.003,Li:6.94,Be:9.012,B:10.81,C:12.011,N:14.007,O:15.999,F:18.998,Ne:20.18,Na:22.99,Mg:24.305,Al:26.982,Si:28.085,P:30.974,S:32.06,Cl:35.45,Ar:39.948,K:39.098,Ca:40.078,Sc:44.956,Ti:47.867,V:50.942,Cr:51.996,Mn:54.938,Fe:55.845,Co:58.933,Ni:58.693,Cu:63.546,Zn:65.38,Ga:69.723,Ge:72.63,As:74.922,Se:78.971,Br:79.904,Kr:83.798,Rb:85.468,Sr:87.62,Y:88.906,Zr:91.224,Nb:92.906,Mo:95.95,Tc:98,Ru:101.07,Rh:102.91,Pd:106.42,Ag:107.87,Cd:112.41,In:114.82,Sn:118.71,Sb:121.76,Te:127.6,I:126.9,Xe:131.29,Cs:132.91,Ba:137.33,La:138.91,Ce:140.12,Pr:140.91,Nd:144.24,Pm:145,Sm:150.36,Eu:151.96,Gd:157.25,Tb:158.93,Dy:162.5,Ho:164.93,Er:167.26,Tm:168.93,Yb:173.05,Lu:174.97,Hf:178.49,Ta:180.95,W:183.84,Re:186.21,Os:190.23,Ir:192.22,Pt:195.08,Au:196.97,Hg:200.59,Tl:204.38,Pb:207.2,Bi:208.98,Po:209,At:210,Rn:222,Fr:223,Ra:226,Ac:227,Th:232.04,Pa:231.04,U:238.03,Np:237,Pu:244};
+
+const ATOM_COLOR={H:'#e2e8f0',C:'#475569',N:'#3b82f6',O:'#ef4444',S:'#eab308',P:'#f97316',Cl:'#22c55e',Na:'#a855f7',Fe:'#b45309',Ca:'#38bdf8',K:'#c084fc'};
+function atomColor(sym){return ATOM_COLOR[sym]||'#94a3b8'}
+
+const EXAMPLES=[
+  'H2 + O2 = H2O',
+  'C3H8 + O2 = CO2 + H2O',
+  'Fe + O2 = Fe2O3',
+  'KClO3 = KCl + O2',
+  'NH3 + O2 = NO + H2O',
+  'Al + HCl = AlCl3 + H2',
+  'CaCO3 = CaO + CO2',
+  'C6H12O6 + O2 = CO2 + H2O'
+];
+
+/* --- تجزیه فرمول به اتم‌ها (با پرانتز و ضریب) --- */
+function parseFormula(formula){
+  let i=0;
+  const str=formula.replace(/\s+/g,'');
+  function parseGroup(){
+    const counts={};
+    while(i<str.length){
+      const ch=str[i];
+      if(ch==='('){
+        i++;
+        const inner=parseGroup();
+        if(str[i]===')')i++;
+        let mult=readNumber();
+        if(mult===0)mult=1;
+        for(const k in inner)counts[k]=(counts[k]||0)+inner[k]*mult;
+      }else if(ch===')'){
+        break;
+      }else if(/[A-Z]/.test(ch)){
+        let sym=ch;i++;
+        while(i<str.length && /[a-z]/.test(str[i])){sym+=str[i];i++}
+        let n=readNumber();
+        if(n===0)n=1;
+        counts[sym]=(counts[sym]||0)+n;
+      }else{
+        i++;
+      }
+    }
+    return counts;
+  }
+  function readNumber(){
+    let n='';
+    while(i<str.length && /[0-9]/.test(str[i])){n+=str[i];i++}
+    return n?parseInt(n,10):0;
+  }
+  return parseGroup();
+}
+
+function parseSide(side){
+  return side.split('+').map(s=>s.trim()).filter(Boolean).map(tok=>{
+    const m=tok.match(/^(\d+)?\s*(.+)$/);
+    const formula=m?m[2].trim():tok;
+    return {formula, atoms:parseFormula(formula)};
+  });
+}
+
+function parseEquation(input){
+  const cleaned=input.replace(/→|⟶|->|—>|=>/g,'=').replace(/⇌|<=>|<->/g,'=');
+  const parts=cleaned.split('=');
+  if(parts.length<2)throw new Error('معادله باید یک علامت = یا → داشته باشد.');
+  const left=parseSide(parts[0]);
+  const right=parseSide(parts.slice(1).join('='));
+  if(!left.length||!right.length)throw new Error('هر دو طرف باید حداقل یک گونه داشته باشند.');
+  return {left,right};
+}
+
+/* --- حل دستگاه با گاوس روی کسرها --- */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function lcm(a,b){return Math.abs(a*b)/gcd(a,b)}
+
+function frac(n,d=1){
+  if(d<0){n=-n;d=-d}
+  const g=gcd(n,d)||1;
+  return [Math.round(n/g),Math.round(d/g)];
+}
+function fAdd(a,b){return frac(a[0]*b[1]+b[0]*a[1],a[1]*b[1])}
+function fSub(a,b){return frac(a[0]*b[1]-b[0]*a[1],a[1]*b[1])}
+function fMul(a,b){return frac(a[0]*b[0],a[1]*b[1])}
+function fDiv(a,b){return frac(a[0]*b[1],a[1]*b[0])}
+function fIsZero(a){return a[0]===0}
+
+function balance(eq){
+  const species=[...eq.left,...eq.right];
+  const nLeft=eq.left.length;
+  const elements=[...new Set(species.flatMap(s=>Object.keys(s.atoms)))];
+  if(!elements.length)throw new Error('هیچ عنصری در معادله پیدا نشد.');
+
+  // ماتریس: هر ردیف یک عنصر، هر ستون یک گونه. چپ مثبت، راست منفی.
+  const M=elements.map(el=>species.map((s,ci)=>{
+    const sign=ci<nLeft?1:-1;
+    return frac((s.atoms[el]||0)*sign,1);
+  }));
+
+  const cols=species.length;
+  const rows=M.length;
+
+  // حذف گاوسی
+  let r=0;
+  const pivotCol=[];
+  for(let c=0;c<cols && r<rows;c++){
+    let pr=-1;
+    for(let i=r;i<rows;i++){if(!fIsZero(M[i][c])){pr=i;break}}
+    if(pr<0)continue;
+    [M[r],M[pr]]=[M[pr],M[r]];
+    const pv=M[r][c];
+    for(let j=0;j<cols;j++)M[r][j]=fDiv(M[r][j],pv);
+    for(let i=0;i<rows;i++){
+      if(i===r)continue;
+      const factor=M[i][c];
+      if(fIsZero(factor))continue;
+      for(let j=0;j<cols;j++)M[i][j]=fSub(M[i][j],fMul(factor,M[r][j]));
+    }
+    pivotCol.push(c);
+    r++;
+  }
+
+  const pivotSet=new Set(pivotCol);
+  const freeCols=[];
+  for(let c=0;c<cols;c++)if(!pivotSet.has(c))freeCols.push(c);
+  if(freeCols.length!==1)throw new Error('این معادله با روش پایه موازنهٔ یکتا ندارد (ممکن است ناقص یا نیازمند روش اکسایش-کاهش پیشرفته باشد).');
+
+  const free=freeCols[0];
+  const sol=new Array(cols).fill(null).map(()=>frac(0,1));
+  sol[free]=frac(1,1);
+  for(let i=0;i<pivotCol.length;i++){
+    const c=pivotCol[i];
+    // ردیف i: sol[c] + M[i][free]*sol[free] = 0  => sol[c] = -M[i][free]
+    sol[c]=fSub(frac(0,1),fMul(M[i][free],sol[free]));
+  }
+
+  // تبدیل کسرها به اعداد صحیح
+  let L=1;
+  sol.forEach(f=>{L=lcm(L,f[1])});
+  let coeffs=sol.map(f=>f[0]*L/f[1]);
+  // علامت‌دهی: همه مثبت
+  if(coeffs.some(c=>c<0))coeffs=coeffs.map(c=>-c);
+  const g=coeffs.reduce((a,c)=>gcd(a,c),0)||1;
+  coeffs=coeffs.map(c=>Math.round(c/g));
+  if(coeffs.some(c=>c<=0))throw new Error('ضریب نامعتبر؛ معادله را بررسی کن.');
+
+  return {species,nLeft,elements,coeffs};
+}
+
+function molarMass(atoms){
+  let m=0,unknown=[];
+  for(const k in atoms){
+    if(MASS[k]==null)unknown.push(k);
+    else m+=MASS[k]*atoms[k];
+  }
+  return {mass:m,unknown};
+}
+
+function formatFormulaHTML(f){
+  return esc(f).replace(/(\d+)/g,'<sub>$1</sub>');
+}
+
+const BalanceApp={
+  init(){
+    this.renderExamples();
+    this.bind();
+    this.run();
+  },
+  renderExamples(){
+    $('#cbExamples').innerHTML=EXAMPLES.map(e=>`<button type="button" class="cb-ex" data-ex="${esc(e)}">${esc(e)}</button>`).join('');
+    $('#cbExamples').onclick=e=>{
+      const b=e.target.closest('[data-ex]');
+      if(!b)return;
+      $('#cbInput').value=b.dataset.ex;
+      this.run();
+    };
+  },
+  bind(){
+    $('#cbBalance').addEventListener('click',()=>this.run());
+    $('#cbClear').addEventListener('click',()=>{$('#cbInput').value='';this.reset()});
+    $('#cbInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();this.run()}});
+    $('#cbMoles').addEventListener('input',()=>this.renderStoich());
+  },
+  reset(){
+    $('#cbBalanced').innerHTML='—';
+    $('#cbStatus').className='cb-status info';
+    $('#cbStatus').textContent='معادله را وارد کن و «موازنه کن» را بزن.';
+    $('#cbCheck').innerHTML='';
+    $('#cbAtoms').innerHTML='';
+    $('#cbMasses').innerHTML='';
+    $('#cbStoich').innerHTML='';
+    this.last=null;
+  },
+  run(){
+    const input=$('#cbInput').value.trim();
+    if(!input){this.reset();return}
+    let eq,res;
+    try{
+      eq=parseEquation(input);
+      res=balance(eq);
+    }catch(err){
+      $('#cbBalanced').innerHTML='—';
+      $('#cbStatus').className='cb-status bad';
+      $('#cbStatus').textContent='خطا: '+err.message;
+      $('#cbCheck').innerHTML='';
+      $('#cbAtoms').innerHTML='';
+      $('#cbMasses').innerHTML='';
+      $('#cbStoich').innerHTML='';
+      this.last=null;
+      return;
+    }
+    this.last=res;
+    this.renderBalanced(res);
+    this.renderCheck(res);
+    this.renderAtoms(res);
+    this.renderMasses(res);
+    this.renderStoich();
+  },
+  renderBalanced(res){
+    const {species,nLeft,coeffs}=res;
+    const side=(from,to)=>{
+      const parts=[];
+      for(let i=from;i<to;i++){
+        const c=coeffs[i];
+        const cf=c===1?'':`<span class="coef">${c}</span>`;
+        parts.push(cf+formatFormulaHTML(species[i].formula));
+      }
+      return parts.join(' + ');
+    };
+    $('#cbBalanced').innerHTML=side(0,nLeft)+' &nbsp;→&nbsp; '+side(nLeft,species.length);
+    $('#cbStatus').className='cb-status ok';
+    $('#cbStatus').textContent='موازنه انجام شد؛ ضرایب کوچک‌ترین اعداد صحیح هستند.';
+  },
+  renderCheck(res){
+    const {species,nLeft,elements,coeffs}=res;
+    const rows=elements.map(el=>{
+      let l=0,r=0;
+      species.forEach((s,i)=>{
+        const n=(s.atoms[el]||0)*coeffs[i];
+        if(i<nLeft)l+=n;else r+=n;
+      });
+      const ok=l===r;
+      return `<tr><td>${esc(el)}</td><td class="${ok?'ok':'bad'}">${l}</td><td class="${ok?'ok':'bad'}">${r}</td><td class="${ok?'ok':'bad'}">${ok?'✓':'✗'}</td></tr>`;
+    }).join('');
+    $('#cbCheck').innerHTML=`
+      <table class="cb-table">
+        <tr><th>عنصر</th><th>سمت چپ</th><th>سمت راست</th><th>بقا</th></tr>
+        ${rows}
+      </table>`;
+  },
+  renderAtoms(res){
+    const {species,nLeft,elements,coeffs}=res;
+    $('#cbAtoms').innerHTML=elements.map(el=>{
+      let l=0,r=0;
+      species.forEach((s,i)=>{
+        const n=(s.atoms[el]||0)*coeffs[i];
+        if(i<nLeft)l+=n;else r+=n;
+      });
+      const col=atomColor(el);
+      const dots=(count)=>Array.from({length:Math.min(count,40)},()=>`<span class="cb-dot" style="background:${col}"></span>`).join('')+(count>40?' …':'');
+      return `<div class="cb-atom-row">
+        <b>${esc(el)} — ${l} اتم در هر طرف</b>
+        <div class="cb-side-label">واکنش‌دهنده‌ها</div>
+        <div class="cb-dots">${dots(l)}</div>
+        <div class="cb-side-label">فرآورده‌ها</div>
+        <div class="cb-dots">${dots(r)}</div>
+      </div>`;
+    }).join('');
+  },
+  renderMasses(res){
+    const {species,coeffs}=res;
+    $('#cbMasses').innerHTML=species.map((s,i)=>{
+      const mm=molarMass(s.atoms);
+      const massTxt=mm.unknown.length?('نامشخص ('+mm.unknown.join(',')+')'):(mm.mass.toFixed(3)+' g/mol');
+      return `<div class="cb-molrow">
+        <span class="cb-molname">${coeffs[i]>1?coeffs[i]+' ':''}${esc(s.formula)}</span>
+        <span class="cb-molmass">${esc(massTxt)}</span>
+      </div>`;
+    }).join('');
+  },
+  renderStoich(){
+    if(!this.last){$('#cbStoich').innerHTML='';return}
+    const {species,nLeft,coeffs}=this.last;
+    const refMoles=num($('#cbMoles').value,1);
+    const refCoef=coeffs[0]||1;
+    const factor=refMoles/refCoef;
+    const list=species.map((s,i)=>{
+      const mol=coeffs[i]*factor;
+      const mm=molarMass(s.atoms);
+      const grams=mm.unknown.length?null:mm.mass*mol;
+      const g=grams==null?'—':grams.toFixed(2)+' g';
+      return `${coeffs[i]>1?coeffs[i]+'×':''}${esc(s.formula)}: ${mol.toFixed(3)} mol${grams==null?'':' = '+g}`;
+    });
+    $('#cbStoich').innerHTML=
+      `اگر ${refMoles} مول از ${esc(species[0].formula)} واکنش دهد:<br>`+
+      list.join('<br>');
+  }
+};
+
+function initBalanceAddon(){
+  const main=document.querySelector('main')||document.body;
+  const panel=$('#chem-balance-lab');
+  if(!panel)return;
+  if(!panel.parentElement||panel.parentElement!==main)main.appendChild(panel);
+  installBalanceTab();
+  BalanceApp.init();
+}
+function installBalanceTab(){
+  const nav=document.querySelector('nav.tabs');
+  const panel=$('#chem-balance-lab');
+  if(!nav||!panel||$('#tab-chem-balance-btn'))return;
+  const btn=document.createElement('button');
+  btn.id='tab-chem-balance-btn';
+  btn.type='button';
+  btn.dataset.tab='chem-balance-lab';
+  btn.innerHTML='<i class="fa-solid fa-scale-balanced"></i> موازنه واکنش';
+  nav.appendChild(btn);
+  btn.addEventListener('click',()=>{
+    $$('.tab-panel').forEach(p=>p.classList.remove('on','active'));
+    $$('nav.tabs button').forEach(b=>b.classList.remove('on','active'));
+    panel.classList.add('on','active');
+    btn.classList.add('on','active');
+  });
+  $$('nav.tabs button').forEach(b=>{
+    if(b===btn)return;
+    b.addEventListener('click',()=>{
+      btn.classList.remove('on','active');
+      panel.classList.remove('on','active');
+    });
+  });
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',initBalanceAddon,{once:true});
+}else{
+  initBalanceAddon();
+}
+window.MPChemBalance=BalanceApp;
+})();
+</script>
+  <!-- =========================================================
+     افزونه شیمی پیشرفته مستر پلنر
+     بخش ۴ از ۴: ترمودینامیک واکنش (بر اساس ورودی کاربر)
+     ΔH°، ΔS°، ΔG°، K، دمای گذار، Q، وانت‌هوف، Kp/Kc، نمودار ΔG–T
+========================================================= -->
+<style id="mp-chem-thermo-style">
+#chem-thermo-lab{direction:rtl}
+#chem-thermo-lab *{box-sizing:border-box}
+#chem-thermo-lab .ct-hero{
+  background:
+    radial-gradient(circle at 16% 12%,rgba(239,68,68,.20),transparent 30%),
+    radial-gradient(circle at 84% 10%,rgba(59,130,246,.18),transparent 30%),
+    linear-gradient(135deg,var(--p,#1e293b),var(--p2,#0b1120));
+  border:1px solid var(--bd,#334155);border-radius:18px;padding:20px;margin-bottom:14px;
+}
+#chem-thermo-lab .ct-hero h2{margin:0 0 6px;color:var(--ac2,#fbbf24);font-size:20px}
+#chem-thermo-lab .ct-hero p{margin:0;color:var(--mu,#94a3b8);font-size:13px;max-width:860px}
+#chem-thermo-lab .ct-shell{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}
+@media(max-width:1080px){#chem-thermo-lab .ct-shell{grid-template-columns:1fr}}
+#chem-thermo-lab .ct-panel{background:var(--p,#1e293b);border:1px solid var(--bd,#334155);border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.16);margin-bottom:12px}
+#chem-thermo-lab .ct-panel h3{margin:0 0 10px;color:var(--ac2,#fbbf24);font-size:13.5px;display:flex;align-items:center;gap:7px}
+#chem-thermo-lab .ct-panel h4{margin:12px 0 6px;color:#f8fafc;border-bottom:1px solid var(--bd,#334155);padding-bottom:4px;font-size:12.5px}
+#chem-thermo-lab .ct-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#chem-thermo-lab .ct-btn{border:1px solid var(--bd2,#475569);background:var(--p2,#0b1120);color:var(--tx,#f1f5f9);border-radius:9px;padding:7px 12px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+#chem-thermo-lab .ct-btn:hover{border-color:var(--ac,#e8971f);background:var(--ac,#e8971f);color:#fff}
+#chem-thermo-lab .ct-btn.danger:hover{background:#7f1d1d;border-color:#ef4444}
+#chem-thermo-lab .ct-tablewrap{overflow:auto;border:1px solid var(--bd,#334155);border-radius:12px;margin-top:10px}
+#chem-thermo-lab table.ct-table{width:100%;border-collapse:collapse;font-size:12px;min-width:760px}
+#chem-thermo-lab .ct-table th{background:var(--p2,#0b1120);color:var(--ac2,#fbbf24);padding:7px 6px;border-bottom:1px solid var(--bd,#334155);font-weight:700;white-space:nowrap}
+#chem-thermo-lab .ct-table td{padding:5px;border-bottom:1px solid var(--bd,#334155);text-align:center}
+#chem-thermo-lab .ct-table input,#chem-thermo-lab .ct-table select{width:100%;min-width:0;background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);border-radius:7px;padding:6px 7px;color:var(--tx,#f1f5f9);font-family:inherit;font-size:12px}
+#chem-thermo-lab .ct-table input{direction:ltr;text-align:left;font-family:Consolas,monospace}
+#chem-thermo-lab .ct-table input.miss{border-color:#ef4444;background:rgba(239,68,68,.08)}
+#chem-thermo-lab .ct-table tr.prod td:first-child{border-right:3px solid #22c55e}
+#chem-thermo-lab .ct-table tr.reac td:first-child{border-right:3px solid #38bdf8}
+#chem-thermo-lab .ct-eq{direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:17px;color:#fff;background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);border-radius:10px;padding:10px 12px;margin-top:10px;word-break:break-word}
+#chem-thermo-lab .ct-eq .coef{color:var(--ac2,#fbbf24);font-weight:900}
+#chem-thermo-lab .ct-eq sub{color:#93c5fd}
+#chem-thermo-lab .ct-eq small{color:#94a3b8;font-size:11px}
+#chem-thermo-lab .ct-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:760px){#chem-thermo-lab .ct-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#chem-thermo-lab .ct-field{display:flex;flex-direction:column;gap:3px;color:var(--mu,#94a3b8);font-size:11.5px}
+#chem-thermo-lab .ct-field input{background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);border-radius:9px;padding:7px 9px;color:var(--tx,#f1f5f9);direction:ltr;text-align:left;font-family:Consolas,monospace}
+#chem-thermo-lab .ct-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#chem-thermo-lab .ct-card{background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);border-radius:11px;padding:9px 10px}
+#chem-thermo-lab .ct-card b{display:block;color:var(--mu,#94a3b8);font-size:11px;font-weight:600}
+#chem-thermo-lab .ct-card span{display:block;direction:ltr;text-align:left;color:#fff;font-family:Consolas,monospace;font-size:15px;font-weight:700;margin-top:2px;word-break:break-all}
+#chem-thermo-lab .ct-card.pos span{color:#fca5a5}
+#chem-thermo-lab .ct-card.neg span{color:#86efac}
+#chem-thermo-lab .ct-card.wide{grid-column:1/-1}
+#chem-thermo-lab .ct-verdict{margin-top:8px;border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.9;border:1px solid}
+#chem-thermo-lab .ct-verdict.ok{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.4);color:#bbf7d0}
+#chem-thermo-lab .ct-verdict.bad{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.4);color:#fecaca}
+#chem-thermo-lab .ct-verdict.info{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.4);color:#bfdbfe}
+#chem-thermo-lab .ct-verdict.warn{background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.4);color:#fde68a}
+#chem-thermo-lab .ct-chart{display:block;width:100%;height:280px;border:1px solid var(--bd,#334155);border-radius:12px;background:linear-gradient(180deg,rgba(15,23,42,.75),rgba(2,6,23,.75))}
+#chem-thermo-lab .ct-quad{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#chem-thermo-lab .ct-q{border:1px solid var(--bd,#334155);border-radius:10px;padding:8px;font-size:11.3px;color:var(--mu,#94a3b8);line-height:1.75;background:var(--p2,#0b1120)}
+#chem-thermo-lab .ct-q b{display:block;color:#e2e8f0;font-size:11.8px;direction:ltr;text-align:right}
+#chem-thermo-lab .ct-q.on{border-color:var(--ac,#e8971f);box-shadow:0 0 0 2px rgba(232,151,31,.25);color:#fde68a}
+#chem-thermo-lab .ct-steps{font-size:11.8px;color:#e2e8f0;line-height:2;direction:ltr;text-align:left;font-family:Consolas,monospace;background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);border-radius:10px;padding:9px 11px;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+#chem-thermo-lab .ct-note{font-size:11.5px;color:var(--mu,#94a3b8);line-height:1.85;margin:6px 0 0}
+</style>
+
+<section id="chem-thermo-lab" class="tab-panel" data-mp-addon="chem-thermo">
+  <div class="ct-hero">
+    <h2><i class="fa-solid fa-fire"></i> ترمودینامیک واکنش</h2>
+    <p>
+      گونه‌ها، ضرایب و داده‌های استاندارد (ΔH°f، S° و در صورت تمایل ΔG°f) را خودت وارد کن.
+      محاسبه‌گر ΔH°، ΔS°، ΔG° در هر دما، ثابت تعادل K، دمای گذار خودبه‌خودی، ΔG غیراستاندارد
+      با Q، ثابت تعادل در دمای دیگر (وان‌ت‌هوف) و تبدیل Kp↔Kc را با گام‌های حل نشان می‌دهد.
+    </p>
+  </div>
+
+  <div class="ct-shell">
+    <div>
+      <section class="ct-panel">
+        <h3><i class="fa-solid fa-table"></i> گونه‌ها و داده‌های استاندارد</h3>
+        <div class="ct-row">
+          <button id="ctAddR" class="ct-btn" type="button"><i class="fa-solid fa-plus"></i> واکنش‌دهنده</button>
+          <button id="ctAddP" class="ct-btn" type="button"><i class="fa-solid fa-plus"></i> فرآورده</button>
+          <button id="ctImport" class="ct-btn" type="button"><i class="fa-solid fa-file-import"></i> دریافت از موازنه‌گر</button>
+          <button id="ctZeroEl" class="ct-btn" type="button"><i class="fa-solid fa-0"></i> ΔH°f و ΔG°f عناصر = ۰</button>
+          <button id="ctClear" class="ct-btn danger" type="button"><i class="fa-solid fa-trash"></i> پاک‌کردن همه</button>
+        </div>
+
+        <div class="ct-tablewrap">
+          <table class="ct-table">
+            <thead>
+              <tr>
+                <th>نقش</th>
+                <th>ضریب</th>
+                <th>فرمول</th>
+                <th>حالت</th>
+                <th>ΔH°f (kJ/mol)</th>
+                <th>S° (J/mol·K)</th>
+                <th>ΔG°f (kJ/mol، اختیاری)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="ctBody"></tbody>
+          </table>
+        </div>
+
+        <div id="ctEq" class="ct-eq">—</div>
+        <p class="ct-note">
+          واحدها: ΔH°f و ΔG°f بر حسب kJ/mol و S° بر حسب J/mol·K. برای عنصرها در حالت استاندارد
+          (مثل O2(g)، Fe(s)، H2(g)) مقدار ΔH°f و ΔG°f صفر است، اما S° آن‌ها صفر نیست.
+        </p>
+      </section>
+
+      <section class="ct-panel">
+        <h3><i class="fa-solid fa-sliders"></i> شرایط محاسبه</h3>
+        <div class="ct-grid">
+          <label class="ct-field">دمای T (K)<input id="ctT" type="number" value="298.15" min="1" step="1"></label>
+          <label class="ct-field">کسر واکنش Q<input id="ctQ" type="number" value="1" min="0" step="any"></label>
+          <label class="ct-field">دمای دوم T₂ (K)<input id="ctT2" type="number" value="500" min="1" step="1"></label>
+          <label class="ct-field">بازهٔ نمودار (K)<input id="ctTmax" type="number" value="1500" min="50" step="50"></label>
+        </div>
+
+        <h4>نمودار ΔG° بر حسب دما</h4>
+        <canvas id="ctChart" class="ct-chart" width="900" height="280"></canvas>
+        <p class="ct-note">
+          با فرض ثابت‌بودن تقریبی ΔH° و ΔS° نسبت به دما. ناحیهٔ زیر خط صفر یعنی واکنش خودبه‌خودی است.
+          نقطهٔ قطع با محور صفر، دمای گذار است.
+        </p>
+      </section>
+    </div>
+
+    <aside>
+      <section class="ct-panel">
+        <h3><i class="fa-solid fa-calculator"></i> نتایج</h3>
+        <div id="ctResults" class="ct-cards"></div>
+        <div id="ctVerdict" class="ct-verdict info">داده‌ها را وارد کن تا محاسبه انجام شود.</div>
+      </section>
+
+      <section class="ct-panel">
+        <h3><i class="fa-solid fa-border-all"></i> جدول چهارحالتی خودبه‌خودی</h3>
+        <div id="ctQuad" class="ct-quad"></div>
+      </section>
+
+      <section class="ct-panel">
+        <h3><i class="fa-solid fa-list-ol"></i> گام‌های حل</h3>
+        <div id="ctSteps" class="ct-steps">—</div>
+        <div class="ct-row" style="margin-top:8px">
+          <button id="ctCopy" class="ct-btn" type="button"><i class="fa-solid fa-copy"></i> کپی گزارش</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</section>
+
+<script id="mp-chem-thermo-script">
+(function(){
+'use strict';
+if(window.MPChemThermoAddonLoaded)return;
+window.MPChemThermoAddonLoaded=true;
+
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const R=8.314462618;
+const LN10=Math.LN10;
+
+function toastThermo(msg){
+  const t=$('#toast');
+  if(t){t.textContent=msg;t.classList.add('show');clearTimeout(toastThermo.t);toastThermo.t=setTimeout(()=>t.classList.remove('show'),2300)}
+  else console.info(msg);
+}
+function isBlank(v){return v==null||String(v).trim()===''}
+function val(v){const n=Number(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(',','.'));return Number.isFinite(n)?n:NaN}
+function f(n,d=2){if(!Number.isFinite(n))return '—';const r=Number(n.toFixed(d));return (Object.is(r,-0)?0:r).toString()}
+function signed(n,d=2){if(!Number.isFinite(n))return '—';return (n>0?'+':'')+f(n,d)}
+function sciFromLog10(lg){
+  if(!Number.isFinite(lg))return '—';
+  if(Math.abs(lg)<4){return Number(Math.pow(10,lg).toPrecision(4)).toString()}
+  const e=Math.floor(lg);
+  const m=Math.pow(10,lg-e);
+  return m.toFixed(3)+' × 10^'+e;
+}
+function formulaHTML(s){return esc(s).replace(/(\d+)/g,'<sub>$1</sub>')}
+function isElementFormula(s){return /^([A-Z][a-z]?)(\d*)$/.test(String(s||'').trim())}
+
+let uid=0;
+function newRow(role,extra){
+  return Object.assign({id:++uid,role,coef:1,formula:'',phase:role==='r'?'g':'g',dH:'',S:'',dG:''},extra||{});
+}
+
+const ThermoApp={
+  rows:[],
+  init(){
+    this.body=$('#ctBody');
+    this.canvas=$('#ctChart');
+    this.ctx=this.canvas.getContext('2d');
+    this.rows=[newRow('r'),newRow('r'),newRow('p')];
+    this.bind();
+    this.renderRows();
+    this.resize();
+    window.addEventListener('resize',()=>this.resize());
+  },
+  bind(){
+    $('#ctAddR').addEventListener('click',()=>{this.rows.push(newRow('r'));this.renderRows()});
+    $('#ctAddP').addEventListener('click',()=>{this.rows.push(newRow('p'));this.renderRows()});
+    $('#ctClear').addEventListener('click',()=>{this.rows=[newRow('r'),newRow('p')];this.renderRows();toastThermo('جدول پاک شد')});
+    $('#ctImport').addEventListener('click',()=>this.importFromBalancer());
+    $('#ctZeroEl').addEventListener('click',()=>this.zeroElements());
+    $('#ctCopy').addEventListener('click',()=>this.copyReport());
+    ['#ctT','#ctQ','#ctT2','#ctTmax'].forEach(id=>$(id).addEventListener('input',()=>this.compute()));
+
+    this.body.addEventListener('input',e=>{
+      const tr=e.target.closest('tr[data-id]');if(!tr)return;
+      const row=this.rows.find(r=>r.id===Number(tr.dataset.id));if(!row)return;
+      const k=e.target.dataset.k;if(!k)return;
+      row[k]=e.target.value;
+      if(k==='role'){tr.className=row.role==='p'?'prod':'reac'}
+      e.target.classList.remove('miss');
+      this.compute();
+    });
+    this.body.addEventListener('change',e=>{
+      if(e.target.dataset.k==='role'||e.target.dataset.k==='phase')this.compute();
+    });
+    this.body.addEventListener('click',e=>{
+      const b=e.target.closest('[data-del]');if(!b)return;
+      this.rows=this.rows.filter(r=>r.id!==Number(b.dataset.del));
+      if(!this.rows.length)this.rows=[newRow('r')];
+      this.renderRows();
+    });
+  },
+  renderRows(){
+    this.body.innerHTML=this.rows.map(r=>`
+      <tr data-id="${r.id}" class="${r.role==='p'?'prod':'reac'}">
+        <td><select data-k="role">
+          <option value="r"${r.role==='r'?' selected':''}>واکنش‌دهنده</option>
+          <option value="p"${r.role==='p'?' selected':''}>فرآورده</option>
+        </select></td>
+        <td style="width:70px"><input data-k="coef" type="number" min="0" step="any" value="${esc(r.coef)}"></td>
+        <td><input data-k="formula" type="text" spellcheck="false" placeholder="CO2" value="${esc(r.formula)}"></td>
+        <td style="width:80px"><select data-k="phase">
+          ${['g','l','s','aq'].map(p=>`<option value="${p}"${r.phase===p?' selected':''}>${p==='g'?'گاز (g)':p==='l'?'مایع (l)':p==='s'?'جامد (s)':'محلول (aq)'}</option>`).join('')}
+        </select></td>
+        <td><input data-k="dH" type="text" inputmode="decimal" placeholder="-393.5" value="${esc(r.dH)}"></td>
+        <td><input data-k="S" type="text" inputmode="decimal" placeholder="213.8" value="${esc(r.S)}"></td>
+        <td><input data-k="dG" type="text" inputmode="decimal" placeholder="اختیاری" value="${esc(r.dG)}"></td>
+        <td style="width:40px"><button type="button" class="ct-btn danger" data-del="${r.id}" title="حذف"><i class="fa-solid fa-xmark"></i></button></td>
+      </tr>`).join('');
+    this.compute();
+  },
+  importFromBalancer(){
+    const B=window.MPChemBalance;
+    const last=B&&B.last;
+    if(!last||!last.species){
+      toastThermo('ابتدا در تب «موازنه واکنش» یک معادله را موازنه کن.');
+      return;
+    }
+    const old=this.rows.slice();
+    this.rows=last.species.map((s,i)=>{
+      const prev=old.find(o=>o.formula.trim()===s.formula.trim()&&o.role===(i<last.nLeft?'r':'p'));
+      return newRow(i<last.nLeft?'r':'p',{
+        coef:last.coeffs[i],
+        formula:s.formula,
+        phase:prev?prev.phase:'g',
+        dH:prev?prev.dH:'',
+        S:prev?prev.S:'',
+        dG:prev?prev.dG:''
+      });
+    });
+    this.renderRows();
+    toastThermo('گونه‌ها و ضرایب از موازنه‌گر وارد شد؛ داده‌های ترمودینامیکی را کامل کن.');
+  },
+  zeroElements(){
+    let n=0;
+    this.rows.forEach(r=>{
+      if(isElementFormula(r.formula)){r.dH='0';r.dG='0';n++}
+    });
+    this.renderRows();
+    toastThermo(n?`برای ${n} عنصر، ΔH°f و ΔG°f صفر شد (S° را خودت وارد کن).`:'گونهٔ عنصری در جدول پیدا نشد.');
+  },
+  compute(){
+    const T=val($('#ctT').value);
+    const Q=val($('#ctQ').value);
+    const T2=val($('#ctT2').value);
+    const rows=this.rows.filter(r=>String(r.formula).trim()!==''&&val(r.coef)>0);
+    this.renderEquation(rows);
+
+    $$('input[data-k="dH"],input[data-k="S"]',this.body).forEach(inp=>{
+      const tr=inp.closest('tr');const row=this.rows.find(r=>r.id===Number(tr.dataset.id));
+      inp.classList.toggle('miss',!!(row&&String(row.formula).trim()&&isBlank(row[inp.dataset.k])));
+    });
+
+    const reac=rows.filter(r=>r.role==='r'),prod=rows.filter(r=>r.role==='p');
+    if(!reac.length||!prod.length){
+      this.result=null;
+      this.showEmpty('دست‌کم یک واکنش‌دهنده و یک فرآورده با فرمول و ضریب لازم است.');
+      return;
+    }
+    const missing=rows.filter(r=>!Number.isFinite(val(r.dH))||!Number.isFinite(val(r.S)));
+    if(missing.length){
+      this.result=null;
+      this.showEmpty('برای این گونه‌ها ΔH°f یا S° وارد نشده: '+missing.map(r=>r.formula).join('، '));
+      return;
+    }
+    if(!(T>0)){this.result=null;this.showEmpty('دما باید بزرگ‌تر از صفر کلوین باشد.');return}
+
+    const sum=(list,key)=>list.reduce((a,r)=>a+val(r.coef)*val(r[key]),0);
+    const dH=sum(prod,'dH')-sum(reac,'dH');           // kJ
+    const dS=sum(prod,'S')-sum(reac,'S');             // J/K
+    const dG_T=dH-T*dS/1000;                          // kJ
+    const allDG=rows.every(r=>Number.isFinite(val(r.dG)));
+    const dG_f=allDG?sum(prod,'dG')-sum(reac,'dG'):NaN;
+    const log10K=-(dG_T*1000)/(R*T*LN10);
+    const Tc=(Math.abs(dS)>1e-12)?dH*1000/dS:NaN;
+    const dG_Q=(Q>0)?dG_T+R*T*Math.log(Q)/1000:NaN;
+    const log10K2=(T2>0)?log10K+(-(dH*1000)/R*(1/T2-1/T))/LN10:NaN;
+    const dGas=prod.filter(r=>r.phase==='g').reduce((a,r)=>a+val(r.coef),0)-reac.filter(r=>r.phase==='g').reduce((a,r)=>a+val(r.coef),0);
+    const log10Kc=log10K-dGas*Math.log10(0.08314462618*T);
+    const qVsK=(Q>0)?Math.log10(Q)-log10K:NaN;
+
+    this.result={T,Q,T2,dH,dS,dG_T,dG_f,allDG,log10K,Tc,dG_Q,log10K2,dGas,log10Kc,qVsK,reac,prod};
+    this.renderResults();
+    this.renderQuad();
+    this.renderSteps();
+    this.drawChart();
+  },
+  renderEquation(rows){
+    const side=list=>list.map(r=>{
+      const c=val(r.coef);
+      return (c===1?'':`<span class="coef">${f(c,3)}</span>`)+formulaHTML(r.formula)+`<small>(${esc(r.phase)})</small>`;
+    }).join(' + ');
+    const reac=rows.filter(r=>r.role==='r'),prod=rows.filter(r=>r.role==='p');
+    $('#ctEq').innerHTML=(reac.length||prod.length)?(side(reac)||'?')+' &nbsp;→&nbsp; '+(side(prod)||'?'):'—';
+  },
+  showEmpty(msg){
+    $('#ctResults').innerHTML='';
+    const v=$('#ctVerdict');v.className='ct-verdict warn';v.textContent=msg;
+    $('#ctSteps').textContent='—';
+    this.renderQuad();
+    this.drawChart();
+  },
+  renderResults(){
+    const r=this.result;
+    const card=(label,value,cls='',wide=false)=>`<div class="ct-card ${cls}${wide?' wide':''}"><b>${esc(label)}</b><span>${esc(value)}</span></div>`;
+    const sgn=x=>x<0?'neg':x>0?'pos':'';
+    let html='';
+    html+=card('ΔH° واکنش',signed(r.dH,2)+' kJ',sgn(r.dH));
+    html+=card('ΔS° واکنش',signed(r.dS,2)+' J/K',r.dS>0?'neg':r.dS<0?'pos':'');
+    html+=card(`ΔG° در ${f(r.T,2)} K`,signed(r.dG_T,2)+' kJ',sgn(r.dG_T),true);
+    if(r.allDG)html+=card('ΔG° از ΔG°f (۲۹۸ K)',signed(r.dG_f,2)+' kJ',sgn(r.dG_f),true);
+    html+=card('ثابت تعادل K',sciFromLog10(r.log10K),'',true);
+    html+=card('log₁₀ K',f(r.log10K,3));
+    html+=card('Δn گازی',signed(r.dGas,3));
+    if(r.dGas!==0)html+=card('Kc (با فرض K=Kp)',sciFromLog10(r.log10Kc),'',true);
+    html+=card('دمای گذار ΔH/ΔS',Number.isFinite(r.Tc)&&r.Tc>0?f(r.Tc,1)+' K':'ندارد','',true);
+    if(Number.isFinite(r.dG_Q))html+=card(`ΔG با Q = ${f(r.Q,4)}`,signed(r.dG_Q,2)+' kJ',sgn(r.dG_Q),true);
+    if(Number.isFinite(r.log10K2))html+=card(`K در ${f(r.T2,1)} K (وان‌ت‌هوف)`,sciFromLog10(r.log10K2),'',true);
+    $('#ctResults').innerHTML=html;
+
+    const v=$('#ctVerdict');
+    const lines=[];
+    lines.push(r.dH<0?'واکنش گرماده است (ΔH°<0).':r.dH>0?'واکنش گرماگیر است (ΔH°>0).':'ΔH° تقریباً صفر است.');
+    lines.push(r.dS>0?'بی‌نظمی افزایش می‌یابد (ΔS°>0).':r.dS<0?'بی‌نظمی کاهش می‌یابد (ΔS°<0).':'ΔS° تقریباً صفر است.');
+    if(Math.abs(r.dG_T)<1e-9)lines.push(`در ${f(r.T,1)} K سامانه در تعادل استاندارد است (ΔG°=0، K=1).`);
+    else lines.push(r.dG_T<0?`در ${f(r.T,1)} K واکنش در شرایط استاندارد خودبه‌خودی است و تعادل به سمت فرآورده‌ها است (K>1).`:`در ${f(r.T,1)} K واکنش در شرایط استاندارد غیرخودبه‌خودی است و تعادل به سمت واکنش‌دهنده‌ها است (K<1).`);
+    if(Number.isFinite(r.Tc)&&r.Tc>0){
+      if(r.dH>0&&r.dS>0)lines.push(`بالاتر از حدود ${f(r.Tc,0)} K خودبه‌خودی می‌شود.`);
+      if(r.dH<0&&r.dS<0)lines.push(`پایین‌تر از حدود ${f(r.Tc,0)} K خودبه‌خودی است.`);
+    }
+    if(Number.isFinite(r.qVsK)&&r.Q!==1){
+      lines.push(Math.abs(r.qVsK)<1e-6?'Q = K: سامانه در تعادل است.':r.qVsK<0?'Q < K: واکنش به سمت راست (تولید فرآورده) پیش می‌رود.':'Q > K: واکنش به سمت چپ (تولید واکنش‌دهنده) پیش می‌رود.');
+    }
+    if(r.allDG&&Math.abs(r.T-298.15)<0.5&&Math.abs(r.dG_f-r.dG_T)>2){
+      lines.push(`هشدار: ΔG° از ΔG°f (${f(r.dG_f,1)}) با ΔH°−TΔS° (${f(r.dG_T,1)}) بیش از ۲ kJ اختلاف دارد؛ داده‌های ورودی را بازبینی کن.`);
+    }
+    v.className='ct-verdict '+(r.dG_T<0?'ok':r.dG_T>0?'bad':'info');
+    v.innerHTML=lines.map(l=>esc(l)).join('<br>');
+  },
+  renderQuad(){
+    const r=this.result;
+    const cur=r?((r.dH<0?'-':'+')+(r.dS>0?'+':'-')):'';
+    const Q=[
+      ['-+','ΔH<0 , ΔS>0','در همهٔ دماها خودبه‌خودی'],
+      ['++','ΔH>0 , ΔS>0','در دماهای بالا خودبه‌خودی'],
+      ['--','ΔH<0 , ΔS<0','در دماهای پایین خودبه‌خودی'],
+      ['+-','ΔH>0 , ΔS<0','در هیچ دمایی خودبه‌خودی نیست']
+    ];
+    $('#ctQuad').innerHTML=Q.map(q=>`<div class="ct-q${q[0]===cur?' on':''}"><b>${esc(q[1])}</b>${esc(q[2])}</div>`).join('');
+  },
+  renderSteps(){
+    const r=this.result;
+    const term=(list,key)=>list.map(x=>`${f(val(x.coef),3)}×(${f(val(x[key]),3)})`).join(' + ')||'0';
+    const lines=[
+      'ΔH° = Σν·ΔH°f(products) − Σν·ΔH°f(reactants)',
+      `    = [${term(r.prod,'dH')}] − [${term(r.reac,'dH')}]`,
+      `    = ${f(r.dH,3)} kJ`,
+      '',
+      'ΔS° = Σν·S°(products) − Σν·S°(reactants)',
+      `    = [${term(r.prod,'S')}] − [${term(r.reac,'S')}]`,
+      `    = ${f(r.dS,3)} J/K`,
+      '',
+      'ΔG° = ΔH° − T·ΔS°/1000',
+      `    = ${f(r.dH,3)} − ${f(r.T,2)}×${f(r.dS,3)}/1000`,
+      `    = ${f(r.dG_T,3)} kJ`,
+      '',
+      'ln K = −ΔG°·1000 / (R·T)',
+      `     = ${f(r.log10K*LN10,4)}   →   K = ${sciFromLog10(r.log10K)}`
+    ];
+    if(Number.isFinite(r.Tc)&&r.Tc>0)lines.push('',`T(ΔG°=0) = ΔH°·1000/ΔS° = ${f(r.Tc,2)} K`);
+    if(Number.isFinite(r.dG_Q))lines.push('',`ΔG = ΔG° + RT·lnQ = ${f(r.dG_T,3)} + ${f(R*r.T*Math.log(r.Q)/1000,3)} = ${f(r.dG_Q,3)} kJ`);
+    if(Number.isFinite(r.log10K2))lines.push('','ln(K₂/K₁) = −ΔH°·1000/R × (1/T₂ − 1/T₁)',`K₂ (${f(r.T2,1)} K) = ${sciFromLog10(r.log10K2)}`);
+    if(r.dGas!==0)lines.push('',`Kc = Kp / (R·T)^Δn ,  R=0.08314 L·bar/(mol·K), Δn=${f(r.dGas,3)}`,`Kc = ${sciFromLog10(r.log10Kc)}`);
+    if(r.allDG)lines.push('',`ΔG°(از ΔG°f) = [${term(r.prod,'dG')}] − [${term(r.reac,'dG')}] = ${f(r.dG_f,3)} kJ`);
+    $('#ctSteps').textContent=lines.join('\n');
+  },
+  copyReport(){
+    if(!this.result){toastThermo('هنوز نتیجه‌ای برای کپی وجود ندارد.');return}
+    const eq=$('#ctEq').textContent.replace(/\s+/g,' ').trim();
+    const text=['گزارش ترمودینامیک واکنش | مستر پلنر',eq,'',$('#ctSteps').textContent,'',$('#ctVerdict').innerText].join('\n');
+    const done=ok=>toastThermo(ok?'گزارش کپی شد.':'کپی خودکار انجام نشد؛ متن گام‌ها را دستی کپی کن.');
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>done(true),()=>done(false));
+    else done(false);
+  },
+  resize(){
+    const box=this.canvas.getBoundingClientRect();
+    const dpr=window.devicePixelRatio||1;
+    this.cw=Math.max(300,Math.floor(box.width||600));
+    this.ch=280;
+    this.canvas.width=Math.floor(this.cw*dpr);
+    this.canvas.height=Math.floor(this.ch*dpr);
+    this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.drawChart();
+  },
+  drawChart(){
+    const g=this.ctx;if(!g)return;
+    const w=this.cw||600,h=this.ch||280;
+    g.clearRect(0,0,w,h);
+    g.fillStyle='rgba(2,6,23,.6)';g.fillRect(0,0,w,h);
+    const r=this.result;
+    g.font='12px Vazirmatn,Tahoma';g.textAlign='center';g.textBaseline='middle';
+    if(!r){g.fillStyle='#94a3b8';g.fillText('پس از ورود داده‌ها نمودار رسم می‌شود',w/2,h/2);return}
+
+    const Tmax=Math.max(50,val($('#ctTmax').value)||1500);
+    const T0=0;
+    const padL=58,padR=18,padT=24,padB=36;
+    const W=w-padL-padR,H=h-padT-padB;
+    const G=T=>r.dH-T*r.dS/1000;
+    let gmin=Math.min(G(T0),G(Tmax),0),gmax=Math.max(G(T0),G(Tmax),0);
+    if(gmax-gmin<1){gmax+=1;gmin-=1}
+    const span=gmax-gmin;gmax+=span*.08;gmin-=span*.08;
+    const X=T=>padL+(T-T0)/(Tmax-T0)*W;
+    const Y=v=>padT+(gmax-v)/(gmax-gmin)*H;
+
+    // ناحیه خودبه‌خودی
+    g.fillStyle='rgba(34,197,94,.08)';
+    g.fillRect(padL,Y(0),W,Y(gmin)-Y(0));
+    g.fillStyle='rgba(239,68,68,.07)';
+    g.fillRect(padL,Y(gmax),W,Y(0)-Y(gmax));
+
+    // شبکه
+    g.strokeStyle='rgba(148,163,184,.22)';g.lineWidth=1;
+    g.fillStyle='#94a3b8';g.font='10px Consolas,monospace';
+    for(let i=0;i<=5;i++){
+      const v=gmin+(gmax-gmin)*i/5,y=Y(v);
+      g.beginPath();g.moveTo(padL,y);g.lineTo(w-padR,y);g.stroke();
+      g.textAlign='right';g.fillText(f(v,0),padL-6,y);
+    }
+    for(let i=0;i<=6;i++){
+      const T=T0+(Tmax-T0)*i/6,x=X(T);
+      g.beginPath();g.moveTo(x,padT);g.lineTo(x,h-padB);g.stroke();
+      g.textAlign='center';g.fillText(f(T,0),x,h-padB+14);
+    }
+    // محور صفر
+    g.strokeStyle='rgba(226,232,240,.7)';g.lineWidth=1.5;
+    g.beginPath();g.moveTo(padL,Y(0));g.lineTo(w-padR,Y(0));g.stroke();
+
+    // خط ΔG
+    g.strokeStyle='#fbbf24';g.lineWidth=3;
+    g.beginPath();g.moveTo(X(T0),Y(G(T0)));g.lineTo(X(Tmax),Y(G(Tmax)));g.stroke();
+
+    // دمای گذار
+    if(Number.isFinite(r.Tc)&&r.Tc>0&&r.Tc<=Tmax){
+      const x=X(r.Tc);
+      g.setLineDash([5,4]);g.strokeStyle='#a855f7';g.lineWidth=1.5;
+      g.beginPath();g.moveTo(x,padT);g.lineTo(x,h-padB);g.stroke();g.setLineDash([]);
+      g.fillStyle='#c4b5fd';g.font='11px Consolas,monospace';g.textAlign='left';
+      g.fillText('T = '+f(r.Tc,0)+' K',Math.min(x+5,w-padR-80),padT+10);
+    }
+    // دمای جاری
+    if(r.T<=Tmax){
+      const x=X(r.T),y=Y(G(r.T));
+      g.fillStyle=G(r.T)<0?'#22c55e':'#ef4444';
+      g.beginPath();g.arc(x,y,6,0,Math.PI*2);g.fill();
+      g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();
+    }
+    g.fillStyle='#e2e8f0';g.font='700 11px Vazirmatn,Tahoma';
+    g.textAlign='left';g.fillText('ΔG° (kJ)',6,12);
+    g.textAlign='right';g.fillText('T (K)',w-padR,h-8);
+    g.fillStyle='#86efac';g.font='11px Vazirmatn,Tahoma';g.textAlign='right';
+    g.fillText('خودبه‌خودی',w-padR-4,Math.min(h-padB-10,Y(0)+14));
+  }
+};
+
+function initThermoAddon(){
+  const main=document.querySelector('main')||document.body;
+  const panel=$('#chem-thermo-lab');
+  if(!panel)return;
+  if(!panel.parentElement||panel.parentElement!==main)main.appendChild(panel);
+  installThermoTab();
+  ThermoApp.init();
+}
+function installThermoTab(){
+  const nav=document.querySelector('nav.tabs');
+  const panel=$('#chem-thermo-lab');
+  if(!nav||!panel||$('#tab-chem-thermo-btn'))return;
+  const btn=document.createElement('button');
+  btn.id='tab-chem-thermo-btn';
+  btn.type='button';
+  btn.dataset.tab='chem-thermo-lab';
+  btn.innerHTML='<i class="fa-solid fa-fire"></i> ترمودینامیک واکنش';
+  nav.appendChild(btn);
+  btn.addEventListener('click',()=>{
+    $$('.tab-panel').forEach(p=>p.classList.remove('on','active'));
+    $$('nav.tabs button').forEach(b=>b.classList.remove('on','active'));
+    panel.classList.add('on','active');
+    btn.classList.add('on','active');
+    setTimeout(()=>ThermoApp.resize(),60);
+  });
+  $$('nav.tabs button').forEach(b=>{
+    if(b===btn)return;
+    b.addEventListener('click',()=>{
+      btn.classList.remove('on','active');
+      panel.classList.remove('on','active');
+    });
+  });
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',initThermoAddon,{once:true});
+}else{
+  initThermoAddon();
+}
+window.MPChemThermo=ThermoApp;
+})();
+</script>
 </body>
 </html>
