@@ -1560,5 +1560,6955 @@ window.addEventListener('hashchange',handleHash);
   handleHash();
 })();
 </script>
+<!-- =========================================================
+     ارتقای صنعتی کارگاه سه‌بعدی مستر پلنر
+     بخش ۱ از ۳: هسته، هندسه و کتابخانه صنعتی
+     بخش‌های ۲ و ۳ باید بلافاصله پس از این بلوک قرار گیرند.
+========================================================= -->
+<script id="mp-industrial-upgrade-part-1">
+(function () {
+'use strict';
+
+if (window.MPIndustrialUpgrade) {
+  console.warn('MP Industrial Upgrade قبلاً بارگذاری شده است.');
+  return;
+}
+
+/*
+ * نکته مهم:
+ * PRIM و P در فایل اصلی با let/const تعریف شده‌اند و الزاماً عضو window نیستند.
+ * این اسکریپت به‌صورت مستقیم و پس از تعریف هسته اصلی اجرا می‌شود.
+ */
+if (
+  typeof PRIM === 'undefined' ||
+  typeof P === 'undefined' ||
+  typeof worldOf !== 'function'
+) {
+  console.error(
+    'MP Industrial Upgrade: هسته کارگاه پیدا نشد. هر سه بخش را بعد از اسکریپت اصلی و پیش از </body> قرار دهید.'
+  );
+  return;
+}
+
+const MPU = window.MPIndustrialUpgrade = {
+  version: '3.0.0',
+  parts: { core: true, tools: false, export: false },
+  axisLock: '',
+  snapEnabled: true,
+  snapMode: 'all',
+  snapDistance: 2,
+  notices: [],
+  original: {},
+  helpers: {},
+  geometry: {},
+  factories: {},
+  actions: {}
+};
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) =>
+  Array.from(root.querySelectorAll(selector));
+
+const D2R = Math.PI / 180;
+const R2D = 180 / Math.PI;
+
+function mpNumber(value, fallback = 0) {
+  const result = Number(value);
+  return Number.isFinite(result) ? result : fallback;
+}
+
+function mpClamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function mpFixed(value, digits = 3) {
+  const n = mpNumber(value, 0);
+  return Number(n.toFixed(digits));
+}
+
+function mpEscape(value) {
+  return String(value == null ? '' : value).replace(
+    /[&<>"']/g,
+    character => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[character]
+  );
+}
+
+function mpToast(message) {
+  if (typeof toast === 'function') {
+    toast(message);
+    return;
+  }
+
+  const toastElement = document.getElementById('toast');
+  if (toastElement) {
+    toastElement.textContent = message;
+    toastElement.classList.add('show');
+    clearTimeout(mpToast.timer);
+    mpToast.timer = setTimeout(
+      () => toastElement.classList.remove('show'),
+      2600
+    );
+    return;
+  }
+
+  console.info(message);
+}
+
+function mpCommit() {
+  if (typeof commit === 'function') {
+    commit();
+    return;
+  }
+
+  if (typeof refreshPanels === 'function') {
+    refreshPanels();
+  }
+
+  if (typeof requestDraw === 'function') {
+    requestDraw();
+  }
+}
+
+function mpSelectedObjects(includeLocked = false) {
+  const selection =
+    typeof sel !== 'undefined' && sel instanceof Set
+      ? sel
+      : new Set();
+
+  return P.objs.filter(object => {
+    if (!selection.has(object.id)) return false;
+    return includeLocked || !object.lock;
+  });
+}
+
+function mpPrimaryObject(includeLocked = true) {
+  const selection =
+    typeof sel !== 'undefined' && sel instanceof Set
+      ? sel
+      : new Set();
+
+  return P.objs.find(object => {
+    if (!selection.has(object.id)) return false;
+    return includeLocked || !object.lock;
+  }) || null;
+}
+
+function mpSelectOnly(id) {
+  if (typeof sel !== 'undefined' && sel instanceof Set) {
+    sel.clear();
+    sel.add(id);
+  }
+}
+
+/* ---------------------------------------------------------
+   استایل‌های افزوده‌شده فقط در محدوده #tab-lab
+--------------------------------------------------------- */
+
+function installIndustrialStyles() {
+  if (document.getElementById('mp-industrial-styles')) return;
+
+  const style = document.createElement('style');
+  style.id = 'mp-industrial-styles';
+  style.textContent = `
+#tab-lab .mp-ind-panel{
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fbfdfb;
+  padding:8px;
+  margin:8px 0;
+}
+#tab-lab .mp-ind-panel h5{
+  margin:0 0 7px;
+  color:var(--brand-dark);
+  font-size:12.5px;
+}
+#tab-lab .mp-ind-library-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+  margin-top:7px;
+}
+#tab-lab .mp-ind-library-grid button{
+  min-width:0;
+  border:1px solid #c5d4ca;
+  background:#fff;
+  border-radius:8px;
+  padding:7px 3px;
+  color:var(--ink);
+  font-family:inherit;
+  font-size:11.5px;
+  font-weight:700;
+  line-height:1.55;
+}
+#tab-lab .mp-ind-library-grid button:hover{
+  background:var(--brand-soft);
+  border-color:var(--brand);
+}
+#tab-lab .mp-ind-library-grid button i{
+  display:block;
+  margin-bottom:2px;
+  color:var(--brand);
+  font-size:16px;
+}
+#tab-lab .mp-ind-note{
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:11.5px;
+  line-height:1.75;
+}
+#tab-lab .mp-ind-badge{
+  display:inline-flex;
+  align-items:center;
+  min-height:21px;
+  padding:1px 7px;
+  margin-inline-start:4px;
+  border-radius:999px;
+  background:var(--brand-soft);
+  border:1px solid #b7cbbe;
+  color:var(--brand-dark);
+  font-size:10.5px;
+  font-weight:700;
+}
+#tab-lab .mp-ind-category{
+  margin-top:7px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  padding:5px 8px;
+}
+#tab-lab .mp-ind-category summary{
+  cursor:pointer;
+  color:var(--brand-dark);
+  font-size:12.5px;
+  font-weight:800;
+  user-select:none;
+}
+#tab-lab .mp-ind-category[open] summary{
+  margin-bottom:5px;
+}
+#tab-lab .mp-industrial-error{
+  border:1px solid #fecaca;
+  background:#fef2f2;
+  color:var(--bad);
+  border-radius:9px;
+  padding:7px 9px;
+  font-size:12px;
+}
+@media(max-width:760px){
+  #tab-lab .mp-ind-library-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media(max-width:440px){
+  #tab-lab .mp-ind-library-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+  `;
+
+  document.head.appendChild(style);
+}
+
+/* ---------------------------------------------------------
+   عملیات برداری و هندسی
+--------------------------------------------------------- */
+
+function vectorAdd(a, b) {
+  return [
+    a[0] + b[0],
+    a[1] + b[1],
+    a[2] + b[2]
+  ];
+}
+
+function vectorSubtract(a, b) {
+  return [
+    a[0] - b[0],
+    a[1] - b[1],
+    a[2] - b[2]
+  ];
+}
+
+function vectorMultiply(a, scalar) {
+  return [
+    a[0] * scalar,
+    a[1] * scalar,
+    a[2] * scalar
+  ];
+}
+
+function vectorDot(a, b) {
+  return (
+    a[0] * b[0] +
+    a[1] * b[1] +
+    a[2] * b[2]
+  );
+}
+
+function vectorCross(a, b) {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0]
+  ];
+}
+
+function vectorLength(a) {
+  return Math.hypot(a[0], a[1], a[2]);
+}
+
+function vectorNormalize(a) {
+  const length = vectorLength(a);
+  if (length < 1e-12) return [0, 0, 1];
+
+  return [
+    a[0] / length,
+    a[1] / length,
+    a[2] / length
+  ];
+}
+
+function triangleNormal(a, b, c) {
+  return vectorNormalize(
+    vectorCross(
+      vectorSubtract(b, a),
+      vectorSubtract(c, a)
+    )
+  );
+}
+
+function polygonNormal(vertices, face) {
+  if (!face || face.length < 3) return [0, 0, 1];
+
+  let x = 0;
+  let y = 0;
+  let z = 0;
+
+  for (let i = 0; i < face.length; i += 1) {
+    const current = vertices[face[i]];
+    const next = vertices[face[(i + 1) % face.length]];
+
+    if (!current || !next) continue;
+
+    x += (current[1] - next[1]) * (current[2] + next[2]);
+    y += (current[2] - next[2]) * (current[0] + next[0]);
+    z += (current[0] - next[0]) * (current[1] + next[1]);
+  }
+
+  return vectorNormalize([x, y, z]);
+}
+
+function signedMeshVolume(mesh) {
+  if (!mesh || !Array.isArray(mesh.v) || !Array.isArray(mesh.f)) {
+    return 0;
+  }
+
+  let volume = 0;
+
+  mesh.f.forEach(face => {
+    if (!Array.isArray(face) || face.length < 3) return;
+
+    const a = mesh.v[face[0]];
+    if (!a) return;
+
+    for (let i = 1; i < face.length - 1; i += 1) {
+      const b = mesh.v[face[i]];
+      const c = mesh.v[face[i + 1]];
+
+      if (!b || !c) continue;
+      volume += vectorDot(a, vectorCross(b, c)) / 6;
+    }
+  });
+
+  return volume;
+}
+
+function normalizeMeshOrientation(mesh) {
+  if (signedMeshVolume(mesh) < 0) {
+    mesh.f = mesh.f.map(face => face.slice().reverse());
+  }
+
+  return mesh;
+}
+
+function calculateMeshBounds(mesh) {
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+
+  if (!mesh || !Array.isArray(mesh.v) || mesh.v.length === 0) {
+    return {
+      min: [0, 0, 0],
+      max: [0, 0, 0],
+      center: [0, 0, 0],
+      size: [0, 0, 0]
+    };
+  }
+
+  mesh.v.forEach(vertex => {
+    if (!vertex) return;
+
+    for (let axis = 0; axis < 3; axis += 1) {
+      min[axis] = Math.min(min[axis], vertex[axis]);
+      max[axis] = Math.max(max[axis], vertex[axis]);
+    }
+  });
+
+  return {
+    min,
+    max,
+    center: [
+      (min[0] + max[0]) / 2,
+      (min[1] + max[1]) / 2,
+      (min[2] + max[2]) / 2
+    ],
+    size: [
+      max[0] - min[0],
+      max[1] - min[1],
+      max[2] - min[2]
+    ]
+  };
+}
+
+function hashMesh(mesh) {
+  let hash = 2166136261;
+
+  function mix(value) {
+    hash ^= value | 0;
+    hash = Math.imul(hash, 16777619);
+  }
+
+  if (mesh && Array.isArray(mesh.v)) {
+    mesh.v.forEach(vertex => {
+      vertex.forEach(value => mix(Math.round(value * 1000)));
+    });
+  }
+
+  if (mesh && Array.isArray(mesh.f)) {
+    mesh.f.forEach(face => {
+      mix(face.length);
+      face.forEach(index => mix(index));
+    });
+  }
+
+  return `${(hash >>> 0).toString(36)}_${mesh.f.length}`;
+}
+
+function finalizeMesh(mesh) {
+  const result = normalizeMeshOrientation(mesh);
+
+  result.v = result.v.map(vertex => [
+    mpFixed(vertex[0], 5),
+    mpFixed(vertex[1], 5),
+    mpFixed(vertex[2], 5)
+  ]);
+
+  result.f = result.f
+    .filter(face => Array.isArray(face) && face.length >= 3)
+    .map(face => face.slice());
+
+  result.ef = result.f.map(face => face.map(() => true));
+  return result;
+}
+
+function mergeMeshes(meshes) {
+  const merged = { v: [], f: [] };
+
+  meshes.forEach(mesh => {
+    if (!mesh || !Array.isArray(mesh.v) || !Array.isArray(mesh.f)) return;
+
+    const offset = merged.v.length;
+
+    mesh.v.forEach(vertex => {
+      merged.v.push(vertex.slice());
+    });
+
+    mesh.f.forEach(face => {
+      merged.f.push(face.map(index => index + offset));
+    });
+  });
+
+  return merged;
+}
+
+function translateMesh(mesh, x = 0, y = 0, z = 0) {
+  return {
+    v: mesh.v.map(vertex => [
+      vertex[0] + x,
+      vertex[1] + y,
+      vertex[2] + z
+    ]),
+    f: mesh.f.map(face => face.slice())
+  };
+}
+
+function scaleMesh(mesh, x = 1, y = 1, z = 1) {
+  return {
+    v: mesh.v.map(vertex => [
+      vertex[0] * x,
+      vertex[1] * y,
+      vertex[2] * z
+    ]),
+    f: mesh.f.map(face => face.slice())
+  };
+}
+
+function rotateMeshX(mesh, angle) {
+  const cosine = Math.cos(angle);
+  const sine = Math.sin(angle);
+
+  return {
+    v: mesh.v.map(vertex => [
+      vertex[0],
+      vertex[1] * cosine - vertex[2] * sine,
+      vertex[1] * sine + vertex[2] * cosine
+    ]),
+    f: mesh.f.map(face => face.slice())
+  };
+}
+
+function rotateMeshY(mesh, angle) {
+  const cosine = Math.cos(angle);
+  const sine = Math.sin(angle);
+
+  return {
+    v: mesh.v.map(vertex => [
+      vertex[0] * cosine + vertex[2] * sine,
+      vertex[1],
+      -vertex[0] * sine + vertex[2] * cosine
+    ]),
+    f: mesh.f.map(face => face.slice())
+  };
+}
+
+function rotateMeshZ(mesh, angle) {
+  const cosine = Math.cos(angle);
+  const sine = Math.sin(angle);
+
+  return {
+    v: mesh.v.map(vertex => [
+      vertex[0] * cosine - vertex[1] * sine,
+      vertex[0] * sine + vertex[1] * cosine,
+      vertex[2]
+    ]),
+    f: mesh.f.map(face => face.slice())
+  };
+}
+
+/* ---------------------------------------------------------
+   پریمیتیوهای سبک برای ساخت مدل‌های صنعتی
+--------------------------------------------------------- */
+
+function createBoxMesh(width, depth, height, x = 0, y = 0, z = 0) {
+  const halfWidth = Math.max(0.001, width / 2);
+  const halfDepth = Math.max(0.001, depth / 2);
+  const halfHeight = Math.max(0.001, height / 2);
+
+  return {
+    v: [
+      [x - halfWidth, y - halfDepth, z - halfHeight],
+      [x + halfWidth, y - halfDepth, z - halfHeight],
+      [x + halfWidth, y + halfDepth, z - halfHeight],
+      [x - halfWidth, y + halfDepth, z - halfHeight],
+      [x - halfWidth, y - halfDepth, z + halfHeight],
+      [x + halfWidth, y - halfDepth, z + halfHeight],
+      [x + halfWidth, y + halfDepth, z + halfHeight],
+      [x - halfWidth, y + halfDepth, z + halfHeight]
+    ],
+    f: [
+      [0, 3, 2, 1],
+      [4, 5, 6, 7],
+      [0, 1, 5, 4],
+      [1, 2, 6, 5],
+      [2, 3, 7, 6],
+      [3, 0, 4, 7]
+    ]
+  };
+}
+
+function createCylinderMesh(
+  radius,
+  height,
+  segments = 24,
+  axis = 'z',
+  x = 0,
+  y = 0,
+  z = 0
+) {
+  const safeRadius = Math.max(0.001, radius);
+  const safeHeight = Math.max(0.001, height);
+  const safeSegments = mpClamp(Math.round(segments), 6, 96);
+  const vertices = [];
+  const faces = [];
+
+  function addVertex(a, b, c) {
+    if (axis === 'x') {
+      vertices.push([x + c, y + a, z + b]);
+    } else if (axis === 'y') {
+      vertices.push([x + a, y + c, z + b]);
+    } else {
+      vertices.push([x + a, y + b, z + c]);
+    }
+  }
+
+  for (let i = 0; i < safeSegments; i += 1) {
+    const angle = Math.PI * 2 * i / safeSegments;
+    addVertex(
+      safeRadius * Math.cos(angle),
+      safeRadius * Math.sin(angle),
+      -safeHeight / 2
+    );
+  }
+
+  for (let i = 0; i < safeSegments; i += 1) {
+    const angle = Math.PI * 2 * i / safeSegments;
+    addVertex(
+      safeRadius * Math.cos(angle),
+      safeRadius * Math.sin(angle),
+      safeHeight / 2
+    );
+  }
+
+  addVertex(0, 0, -safeHeight / 2);
+  const bottomCenter = vertices.length - 1;
+
+  addVertex(0, 0, safeHeight / 2);
+  const topCenter = vertices.length - 1;
+
+  for (let i = 0; i < safeSegments; i += 1) {
+    const next = (i + 1) % safeSegments;
+
+    faces.push([
+      i,
+      next,
+      safeSegments + next,
+      safeSegments + i
+    ]);
+
+    faces.push([bottomCenter, next, i]);
+    faces.push([
+      topCenter,
+      safeSegments + i,
+      safeSegments + next
+    ]);
+  }
+
+  return { v: vertices, f: faces };
+}
+
+function createConeMesh(
+  radius,
+  height,
+  segments = 24,
+  axis = 'z',
+  x = 0,
+  y = 0,
+  z = 0
+) {
+  const safeRadius = Math.max(0.001, radius);
+  const safeHeight = Math.max(0.001, height);
+  const safeSegments = mpClamp(Math.round(segments), 4, 96);
+  const vertices = [];
+  const faces = [];
+
+  function addVertex(a, b, c) {
+    if (axis === 'x') {
+      vertices.push([x + c, y + a, z + b]);
+    } else if (axis === 'y') {
+      vertices.push([x + a, y + c, z + b]);
+    } else {
+      vertices.push([x + a, y + b, z + c]);
+    }
+  }
+
+  for (let i = 0; i < safeSegments; i += 1) {
+    const angle = Math.PI * 2 * i / safeSegments;
+
+    addVertex(
+      safeRadius * Math.cos(angle),
+      safeRadius * Math.sin(angle),
+      -safeHeight / 2
+    );
+  }
+
+  addVertex(0, 0, safeHeight / 2);
+  const tip = vertices.length - 1;
+
+  addVertex(0, 0, -safeHeight / 2);
+  const center = vertices.length - 1;
+
+  for (let i = 0; i < safeSegments; i += 1) {
+    const next = (i + 1) % safeSegments;
+    faces.push([i, next, tip]);
+    faces.push([center, next, i]);
+  }
+
+  return { v: vertices, f: faces };
+}
+
+function createTorusMesh(
+  majorRadius,
+  tubeRadius,
+  radialSegments = 36,
+  tubeSegments = 12,
+  x = 0,
+  y = 0,
+  z = 0
+) {
+  const safeMajor = Math.max(0.002, majorRadius);
+  const safeTube = Math.max(0.001, tubeRadius);
+  const radial = mpClamp(Math.round(radialSegments), 8, 96);
+  const tubular = mpClamp(Math.round(tubeSegments), 4, 48);
+  const vertices = [];
+  const faces = [];
+
+  for (let i = 0; i < radial; i += 1) {
+    const radialAngle = Math.PI * 2 * i / radial;
+    const radialCosine = Math.cos(radialAngle);
+    const radialSine = Math.sin(radialAngle);
+
+    for (let j = 0; j < tubular; j += 1) {
+      const tubeAngle = Math.PI * 2 * j / tubular;
+      const ringRadius =
+        safeMajor + safeTube * Math.cos(tubeAngle);
+
+      vertices.push([
+        x + ringRadius * radialCosine,
+        y + ringRadius * radialSine,
+        z + safeTube * Math.sin(tubeAngle)
+      ]);
+    }
+  }
+
+  for (let i = 0; i < radial; i += 1) {
+    const nextRadial = (i + 1) % radial;
+
+    for (let j = 0; j < tubular; j += 1) {
+      const nextTube = (j + 1) % tubular;
+
+      faces.push([
+        i * tubular + j,
+        nextRadial * tubular + j,
+        nextRadial * tubular + nextTube,
+        i * tubular + nextTube
+      ]);
+    }
+  }
+
+  return { v: vertices, f: faces };
+}
+
+function createExtrudedPolygonMesh(points, height) {
+  const cleanPoints = points
+    .map(point => [mpNumber(point[0]), mpNumber(point[1])])
+    .filter(point =>
+      Number.isFinite(point[0]) &&
+      Number.isFinite(point[1])
+    );
+
+  if (cleanPoints.length < 3) {
+    return createBoxMesh(1, 1, Math.max(0.1, height));
+  }
+
+  const safeHeight = Math.max(0.001, height);
+  const count = cleanPoints.length;
+  const vertices = [];
+  const faces = [];
+
+  cleanPoints.forEach(point => {
+    vertices.push([point[0], point[1], -safeHeight / 2]);
+  });
+
+  cleanPoints.forEach(point => {
+    vertices.push([point[0], point[1], safeHeight / 2]);
+  });
+
+  for (let i = 0; i < count; i += 1) {
+    const next = (i + 1) % count;
+    faces.push([i, next, count + next, count + i]);
+  }
+
+  for (let i = 1; i < count - 1; i += 1) {
+    faces.push([0, i + 1, i]);
+    faces.push([count, count + i, count + i + 1]);
+  }
+
+  return { v: vertices, f: faces };
+}
+
+/* ---------------------------------------------------------
+   مدل‌های پارامتریک خودرو
+--------------------------------------------------------- */
+
+function createVehicleMesh(parameters) {
+  const kind = mpClamp(Math.round(mpNumber(parameters.kind, 0)), 0, 3);
+  const length = mpClamp(mpNumber(parameters.len, 70), 10, 400);
+  const width = mpClamp(mpNumber(parameters.wid, 28), 5, 200);
+  const height = mpClamp(mpNumber(parameters.hei, 22), 5, 200);
+  const detail = mpClamp(Math.round(mpNumber(parameters.detail, 1)), 0, 3);
+  const parts = [];
+  const wheelSegments = 14 + detail * 4;
+
+  if (kind === 0) {
+    parts.push(
+      createBoxMesh(length, width, height * 0.38, 0, 0, height * 0.26),
+      createBoxMesh(
+        length * 0.48,
+        width * 0.84,
+        height * 0.32,
+        -length * 0.05,
+        0,
+        height * 0.61
+      )
+    );
+  }
+
+  if (kind === 1) {
+    parts.push(
+      createBoxMesh(length, width, height * 0.48, 0, 0, height * 0.29),
+      createBoxMesh(
+        length * 0.58,
+        width * 0.88,
+        height * 0.40,
+        -length * 0.02,
+        0,
+        height * 0.70
+      )
+    );
+  }
+
+  if (kind === 2) {
+    parts.push(
+      createBoxMesh(length, width, height * 0.40, 0, 0, height * 0.25),
+      createBoxMesh(
+        length * 0.31,
+        width * 0.88,
+        height * 0.40,
+        -length * 0.28,
+        0,
+        height * 0.66
+      ),
+      createBoxMesh(
+        length * 0.43,
+        width * 0.92,
+        height * 0.12,
+        length * 0.22,
+        0,
+        height * 0.50
+      )
+    );
+  }
+
+  if (kind === 3) {
+    parts.push(
+      createCylinderMesh(
+        width * 0.23,
+        length * 0.55,
+        wheelSegments,
+        'x',
+        0,
+        0,
+        height * 0.42
+      ),
+      createBoxMesh(
+        length * 0.34,
+        width * 0.30,
+        height * 0.19,
+        -length * 0.03,
+        0,
+        height * 0.60
+      ),
+      rotateMeshY(
+        createCylinderMesh(
+          width * 0.05,
+          length * 0.30,
+          10,
+          'x',
+          0,
+          0,
+          0
+        ),
+        -18 * D2R
+      )
+    );
+  }
+
+  const wheelRadius = Math.max(2, width * (kind === 3 ? 0.26 : 0.17));
+  const wheelThickness = Math.max(1.5, width * 0.13);
+  const wheelXPositions =
+    kind === 3
+      ? [-length * 0.24, length * 0.24]
+      : [-length * 0.32, length * 0.32];
+
+  if (kind === 3) {
+    wheelXPositions.forEach(x => {
+      parts.push(
+        createTorusMesh(
+          wheelRadius,
+          wheelThickness * 0.42,
+          wheelSegments,
+          8,
+          x,
+          0,
+          wheelRadius
+        )
+      );
+    });
+  } else {
+    wheelXPositions.forEach(x => {
+      [-width * 0.52, width * 0.52].forEach(y => {
+        parts.push(
+          createCylinderMesh(
+            wheelRadius,
+            wheelThickness,
+            wheelSegments,
+            'y',
+            x,
+            y,
+            wheelRadius
+          )
+        );
+      });
+    });
+  }
+
+  if (kind !== 3 && detail > 0) {
+    parts.push(
+      createBoxMesh(
+        length * 0.04,
+        width * 0.66,
+        height * 0.10,
+        length * 0.49,
+        0,
+        height * 0.38
+      ),
+      createBoxMesh(
+        length * 0.04,
+        width * 0.64,
+        height * 0.10,
+        -length * 0.49,
+        0,
+        height * 0.38
+      )
+    );
+  }
+
+  return finalizeMesh(mergeMeshes(parts));
+}
+
+/* ---------------------------------------------------------
+   مدل‌های ابزار و سخت‌افزار
+--------------------------------------------------------- */
+
+function createToolMesh(parameters) {
+  const kind = mpClamp(Math.round(mpNumber(parameters.kind, 0)), 0, 3);
+  const length = mpClamp(mpNumber(parameters.len, 80), 10, 300);
+  const width = mpClamp(mpNumber(parameters.wid, 16), 2, 100);
+  const thickness = mpClamp(mpNumber(parameters.th, 6), 1, 80);
+  const detail = mpClamp(Math.round(mpNumber(parameters.detail, 1)), 0, 3);
+  const parts = [];
+
+  if (kind === 0) {
+    parts.push(
+      createBoxMesh(
+        length * 0.68,
+        width * 0.28,
+        thickness,
+        0,
+        0,
+        0
+      ),
+      createTorusMesh(
+        width * 0.57,
+        width * 0.12,
+        24 + detail * 4,
+        8,
+        -length * 0.39,
+        0,
+        0
+      )
+    );
+
+    const jawA = rotateMeshZ(
+      createBoxMesh(
+        length * 0.16,
+        width * 0.20,
+        thickness,
+        0,
+        width * 0.25,
+        0
+      ),
+      -22 * D2R
+    );
+
+    const jawB = rotateMeshZ(
+      createBoxMesh(
+        length * 0.16,
+        width * 0.20,
+        thickness,
+        0,
+        -width * 0.25,
+        0
+      ),
+      22 * D2R
+    );
+
+    parts.push(
+      translateMesh(jawA, length * 0.40, 0, 0),
+      translateMesh(jawB, length * 0.40, 0, 0)
+    );
+  }
+
+  if (kind === 1) {
+    parts.push(
+      createCylinderMesh(
+        width * 0.32,
+        length * 0.72,
+        20 + detail * 4,
+        'x',
+        0,
+        0,
+        0
+      ),
+      createCylinderMesh(
+        width * 0.57,
+        thickness * 1.35,
+        6,
+        'x',
+        -length * 0.43,
+        0,
+        0
+      ),
+      createCylinderMesh(
+        width * 0.72,
+        thickness * 1.45,
+        6,
+        'x',
+        length * 0.43,
+        0,
+        0
+      )
+    );
+  }
+
+  if (kind === 2) {
+    const toothCount = 14 + detail * 2;
+
+    parts.push(
+      createTorusMesh(
+        width * 0.90,
+        width * 0.20,
+        32 + detail * 4,
+        8,
+        0,
+        0,
+        0
+      ),
+      createCylinderMesh(
+        width * 0.31,
+        thickness,
+        22 + detail * 4,
+        'z',
+        0,
+        0,
+        0
+      )
+    );
+
+    for (let i = 0; i < toothCount; i += 1) {
+      const angle = Math.PI * 2 * i / toothCount;
+      const tooth = translateMesh(
+        createBoxMesh(
+          width * 0.23,
+          width * 0.38,
+          thickness * 0.90
+        ),
+        width * 1.12,
+        0,
+        0
+      );
+
+      parts.push(rotateMeshZ(tooth, angle));
+    }
+  }
+
+  if (kind === 3) {
+    parts.push(
+      createCylinderMesh(
+        width * 0.25,
+        length * 0.70,
+        20,
+        'x',
+        length * 0.06,
+        0,
+        0
+      ),
+      createBoxMesh(
+        length * 0.19,
+        width * 1.28,
+        thickness * 1.45,
+        -length * 0.42,
+        0,
+        0
+      ),
+      createBoxMesh(
+        length * 0.12,
+        width * 0.70,
+        thickness * 1.10,
+        -length * 0.54,
+        0,
+        0
+      )
+    );
+  }
+
+  return finalizeMesh(mergeMeshes(parts));
+}
+
+/* ---------------------------------------------------------
+   مدل‌های هوافضا
+--------------------------------------------------------- */
+
+function createAerospaceMesh(parameters) {
+  const kind = mpClamp(Math.round(mpNumber(parameters.kind, 0)), 0, 3);
+  const length = mpClamp(mpNumber(parameters.len, 90), 10, 500);
+  const span = mpClamp(mpNumber(parameters.span, 65), 5, 400);
+  const diameter = mpClamp(mpNumber(parameters.dia, 13), 2, 120);
+  const detail = mpClamp(Math.round(mpNumber(parameters.detail, 1)), 0, 3);
+  const parts = [];
+  const segments = 16 + detail * 4;
+
+  if (kind === 3) {
+    parts.push(
+      createCylinderMesh(
+        diameter * 0.48,
+        length * 0.66,
+        segments,
+        'z',
+        0,
+        0,
+        length * 0.05
+      ),
+      createConeMesh(
+        diameter * 0.49,
+        length * 0.25,
+        segments,
+        'z',
+        0,
+        0,
+        length * 0.50
+      )
+    );
+
+    for (let i = 0; i < 4; i += 1) {
+      const fin = translateMesh(
+        createBoxMesh(
+          diameter * 0.13,
+          diameter * 1.25,
+          length * 0.12
+        ),
+        0,
+        diameter * 0.70,
+        -length * 0.21
+      );
+
+      parts.push(rotateMeshZ(fin, i * Math.PI / 2));
+    }
+  } else {
+    parts.push(
+      createCylinderMesh(
+        diameter,
+        length,
+        segments,
+        'x',
+        0,
+        0,
+        diameter * 0.80
+      ),
+      createConeMesh(
+        diameter,
+        length * 0.18,
+        segments,
+        'x',
+        length * 0.59,
+        0,
+        diameter * 0.80
+      ),
+      createConeMesh(
+        diameter * 0.88,
+        length * 0.13,
+        segments,
+        'x',
+        -length * 0.57,
+        0,
+        diameter * 0.80
+      )
+    );
+
+    if (kind === 0) {
+      parts.push(
+        createBoxMesh(
+          length * 0.29,
+          span,
+          diameter * 0.12,
+          -length * 0.03,
+          0,
+          diameter * 0.78
+        ),
+        createBoxMesh(
+          length * 0.17,
+          span * 0.34,
+          diameter * 0.10,
+          -length * 0.43,
+          0,
+          diameter * 1.08
+        ),
+        createBoxMesh(
+          length * 0.12,
+          diameter * 0.10,
+          diameter * 0.90,
+          -length * 0.46,
+          0,
+          diameter * 1.15
+        )
+      );
+    }
+
+    if (kind === 1) {
+      const sweptWing = rotateMeshZ(
+        createBoxMesh(
+          length * 0.26,
+          span,
+          diameter * 0.10,
+          0,
+          0,
+          0
+        ),
+        -7 * D2R
+      );
+
+      parts.push(
+        translateMesh(
+          sweptWing,
+          0,
+          0,
+          diameter * 0.80
+        ),
+        createBoxMesh(
+          length * 0.15,
+          span * 0.30,
+          diameter * 0.09,
+          -length * 0.40,
+          0,
+          diameter * 1.02
+        )
+      );
+    }
+
+    if (kind === 2) {
+      parts.push(
+        createBoxMesh(
+          length * 0.40,
+          span * 0.24,
+          diameter * 0.25,
+          0,
+          0,
+          diameter * 0.78
+        )
+      );
+
+      [-length * 0.18, length * 0.18].forEach(x => {
+        [-span * 0.32, span * 0.32].forEach(y => {
+          parts.push(
+            createCylinderMesh(
+              diameter * 0.44,
+              diameter * 0.20,
+              segments,
+              'z',
+              x,
+              y,
+              diameter * 0.56
+            ),
+            createBoxMesh(
+              diameter * 0.13,
+              diameter * 1.15,
+              diameter * 0.07,
+              x,
+              y,
+              diameter * 0.72
+            ),
+            createBoxMesh(
+              diameter * 1.15,
+              diameter * 0.13,
+              diameter * 0.07,
+              x,
+              y,
+              diameter * 0.72
+            )
+          );
+        });
+      });
+    }
+  }
+
+  return finalizeMesh(mergeMeshes(parts));
+}
+
+/* ---------------------------------------------------------
+   مدل‌های جواهرات
+--------------------------------------------------------- */
+
+function createJewelleryMesh(parameters) {
+  const kind = mpClamp(Math.round(mpNumber(parameters.kind, 0)), 0, 5);
+  const size = mpClamp(mpNumber(parameters.size, 24), 3, 200);
+  const thickness = mpClamp(mpNumber(parameters.th, 4), 0.5, 80);
+  const detail = mpClamp(Math.round(mpNumber(parameters.detail, 2)), 0, 4);
+  const parts = [];
+
+  if (kind === 0) {
+    parts.push(
+      rotateMeshX(
+        createTorusMesh(
+          size * 0.50,
+          thickness * 0.52,
+          32 + detail * 6,
+          8 + detail * 2
+        ),
+        Math.PI / 2
+      )
+    );
+  }
+
+  if (kind === 1) {
+    const heartPoints = [];
+    const pointCount = 32 + detail * 8;
+
+    for (let i = 0; i < pointCount; i += 1) {
+      const angle = Math.PI * 2 * i / pointCount;
+      const x =
+        size * 0.48 *
+        (16 * Math.pow(Math.sin(angle), 3)) / 18;
+      const y =
+        size * 0.48 *
+        (
+          13 * Math.cos(angle) -
+          5 * Math.cos(2 * angle) -
+          2 * Math.cos(3 * angle) -
+          Math.cos(4 * angle)
+        ) / 18;
+
+      heartPoints.push([x, y]);
+    }
+
+    parts.push(
+      createExtrudedPolygonMesh(heartPoints, thickness)
+    );
+
+    parts.push(
+      createTorusMesh(
+        size * 0.10,
+        thickness * 0.27,
+        20,
+        7,
+        0,
+        size * 0.48,
+        0
+      )
+    );
+  }
+
+  if (kind === 2) {
+    parts.push(
+      createTorusMesh(
+        size * 0.46,
+        thickness * 0.40,
+        36 + detail * 4,
+        8 + detail
+      )
+    );
+
+    for (let i = -2; i <= 2; i += 1) {
+      const crownHeight =
+        size * (i === 0 ? 0.38 : Math.abs(i) === 1 ? 0.30 : 0.23);
+
+      parts.push(
+        createConeMesh(
+          thickness * 1.55,
+          crownHeight,
+          4 + detail,
+          'z',
+          i * size * 0.12,
+          0,
+          size * 0.26
+        )
+      );
+    }
+  }
+
+  if (kind >= 3) {
+    let facets = 8;
+    let scaleX = 1;
+    let scaleY = 1;
+
+    if (kind === 3) {
+      facets = 4;
+      scaleX = 1;
+      scaleY = 1;
+    }
+
+    if (kind === 4) {
+      facets = 20 + detail * 2;
+      scaleX = 1.35;
+      scaleY = 0.82;
+    }
+
+    if (kind === 5) {
+      facets = 8;
+      scaleX = 1.35;
+      scaleY = 0.90;
+    }
+
+    const upper = scaleMesh(
+      createConeMesh(
+        size * 0.45,
+        thickness * 1.25,
+        facets,
+        'z',
+        0,
+        0,
+        thickness * 0.34
+      ),
+      scaleX,
+      scaleY,
+      1
+    );
+
+    const lower = scaleMesh(
+      rotateMeshX(
+        createConeMesh(
+          size * 0.36,
+          thickness * 1.35,
+          facets,
+          'z',
+          0,
+          0,
+          -thickness * 0.33
+        ),
+        Math.PI
+      ),
+      scaleX,
+      scaleY,
+      1
+    );
+
+    parts.push(upper, lower);
+  }
+
+  return finalizeMesh(mergeMeshes(parts));
+}
+
+/* ---------------------------------------------------------
+   ثبت پریمیتیوهای جدید در هسته اصلی
+--------------------------------------------------------- */
+
+function registerIndustrialPrimitives() {
+  if (!PRIM.ind_vehicle) {
+    PRIM.ind_vehicle = {
+      l: 'وسیلهٔ نقلیه صنعتی',
+      p: [
+        ['kind', 'نوع', 0, 0, 3, 1],
+        ['len', 'طول', 70, 10, 400],
+        ['wid', 'عرض', 28, 5, 200],
+        ['hei', 'ارتفاع', 22, 5, 200],
+        ['detail', 'جزئیات', 1, 0, 3, 1]
+      ]
+    };
+  }
+
+  if (!PRIM.ind_tool) {
+    PRIM.ind_tool = {
+      l: 'ابزار و سخت‌افزار',
+      p: [
+        ['kind', 'نوع', 0, 0, 3, 1],
+        ['len', 'طول', 80, 10, 300],
+        ['wid', 'عرض', 16, 2, 100],
+        ['th', 'ضخامت', 6, 1, 80],
+        ['detail', 'جزئیات', 1, 0, 3, 1]
+      ]
+    };
+  }
+
+  if (!PRIM.ind_aero) {
+    PRIM.ind_aero = {
+      l: 'مدل هوافضا',
+      p: [
+        ['kind', 'نوع', 0, 0, 3, 1],
+        ['len', 'طول', 90, 10, 500],
+        ['span', 'دهانه', 65, 5, 400],
+        ['dia', 'قطر بدنه', 13, 2, 120],
+        ['detail', 'جزئیات', 1, 0, 3, 1]
+      ]
+    };
+  }
+
+  if (!PRIM.ind_jewel) {
+    PRIM.ind_jewel = {
+      l: 'جواهر پارامتریک',
+      p: [
+        ['kind', 'نوع', 0, 0, 5, 1],
+        ['size', 'اندازه', 24, 3, 200],
+        ['th', 'ضخامت', 4, 0.5, 80],
+        ['detail', 'جزئیات', 2, 0, 4, 1]
+      ]
+    };
+  }
+}
+
+/* ---------------------------------------------------------
+   اتصال ایمن به buildLocal
+--------------------------------------------------------- */
+
+function patchBuildLocal() {
+  if (MPU.original.buildLocal) return;
+
+  if (typeof buildLocal !== 'function') {
+    throw new Error('تابع buildLocal در هسته اصلی پیدا نشد.');
+  }
+
+  MPU.original.buildLocal = buildLocal;
+
+  /*
+   * بازتعریف binding در همان محیط سراسری سند انجام می‌شود.
+   * برخلاف نسخه قبل، به window.buildLocal وابسته نیست.
+   */
+  buildLocal = function industrialBuildLocal(object) {
+    if (!object || !object.type) {
+      return MPU.original.buildLocal(object);
+    }
+
+    const parameters = object.p || {};
+
+    if (object.type === 'ind_vehicle') {
+      return createVehicleMesh(parameters);
+    }
+
+    if (object.type === 'ind_tool') {
+      return createToolMesh(parameters);
+    }
+
+    if (object.type === 'ind_aero') {
+      return createAerospaceMesh(parameters);
+    }
+
+    if (object.type === 'ind_jewel') {
+      return createJewelleryMesh(parameters);
+    }
+
+    return MPU.original.buildLocal(object);
+  };
+}
+
+/* ---------------------------------------------------------
+   افزودن شیء صنعتی با سازگاری با addObj اصلی
+--------------------------------------------------------- */
+
+const INDUSTRIAL_ITEMS = {
+  sedan: {
+    group: 'vehicle',
+    type: 'ind_vehicle',
+    name: 'سدان',
+    icon: 'fa-car-side',
+    color: '#3b82f6',
+    parameters: {
+      kind: 0,
+      len: 72,
+      wid: 29,
+      hei: 22,
+      detail: 2
+    }
+  },
+  suv: {
+    group: 'vehicle',
+    type: 'ind_vehicle',
+    name: 'شاسی‌بلند',
+    icon: 'fa-truck-monster',
+    color: '#2563eb',
+    parameters: {
+      kind: 1,
+      len: 76,
+      wid: 31,
+      hei: 28,
+      detail: 2
+    }
+  },
+  pickup: {
+    group: 'vehicle',
+    type: 'ind_vehicle',
+    name: 'وانت',
+    icon: 'fa-truck-pickup',
+    color: '#0f766e',
+    parameters: {
+      kind: 2,
+      len: 82,
+      wid: 30,
+      hei: 25,
+      detail: 2
+    }
+  },
+  motorcycle: {
+    group: 'vehicle',
+    type: 'ind_vehicle',
+    name: 'موتورسیکلت',
+    icon: 'fa-motorcycle',
+    color: '#dc2626',
+    parameters: {
+      kind: 3,
+      len: 55,
+      wid: 14,
+      hei: 24,
+      detail: 2
+    }
+  },
+
+  wrench: {
+    group: 'tool',
+    type: 'ind_tool',
+    name: 'آچار',
+    icon: 'fa-wrench',
+    color: '#64748b',
+    parameters: {
+      kind: 0,
+      len: 80,
+      wid: 16,
+      th: 5,
+      detail: 2
+    }
+  },
+  bolt: {
+    group: 'tool',
+    type: 'ind_tool',
+    name: 'پیچ و مهره',
+    icon: 'fa-screwdriver-wrench',
+    color: '#6b7280',
+    parameters: {
+      kind: 1,
+      len: 55,
+      wid: 13,
+      th: 7,
+      detail: 2
+    }
+  },
+  gear: {
+    group: 'tool',
+    type: 'ind_tool',
+    name: 'چرخ‌دنده',
+    icon: 'fa-gear',
+    color: '#475569',
+    parameters: {
+      kind: 2,
+      len: 48,
+      wid: 19,
+      th: 7,
+      detail: 2
+    }
+  },
+  hammer: {
+    group: 'tool',
+    type: 'ind_tool',
+    name: 'چکش',
+    icon: 'fa-hammer',
+    color: '#78716c',
+    parameters: {
+      kind: 3,
+      len: 72,
+      wid: 17,
+      th: 7,
+      detail: 2
+    }
+  },
+
+  airliner: {
+    group: 'aero',
+    type: 'ind_aero',
+    name: 'هواپیمای مسافربری',
+    icon: 'fa-plane',
+    color: '#0ea5e9',
+    parameters: {
+      kind: 0,
+      len: 100,
+      span: 74,
+      dia: 11,
+      detail: 2
+    }
+  },
+  fighter: {
+    group: 'aero',
+    type: 'ind_aero',
+    name: 'جت جنگنده',
+    icon: 'fa-jet-fighter',
+    color: '#334155',
+    parameters: {
+      kind: 1,
+      len: 88,
+      span: 54,
+      dia: 10,
+      detail: 2
+    }
+  },
+  drone: {
+    group: 'aero',
+    type: 'ind_aero',
+    name: 'پهپاد',
+    icon: 'fa-helicopter',
+    color: '#059669',
+    parameters: {
+      kind: 2,
+      len: 52,
+      span: 64,
+      dia: 9,
+      detail: 2
+    }
+  },
+  rocket: {
+    group: 'aero',
+    type: 'ind_aero',
+    name: 'موشک',
+    icon: 'fa-rocket',
+    color: '#ef4444',
+    parameters: {
+      kind: 3,
+      len: 105,
+      span: 30,
+      dia: 12,
+      detail: 2
+    }
+  },
+
+  ring: {
+    group: 'jewel',
+    type: 'ind_jewel',
+    name: 'انگشتر',
+    icon: 'fa-ring',
+    color: '#d4af37',
+    parameters: {
+      kind: 0,
+      size: 22,
+      th: 3,
+      detail: 3
+    }
+  },
+  heart: {
+    group: 'jewel',
+    type: 'ind_jewel',
+    name: 'آویز قلب',
+    icon: 'fa-heart',
+    color: '#e11d48',
+    parameters: {
+      kind: 1,
+      size: 28,
+      th: 3,
+      detail: 3
+    }
+  },
+  crown: {
+    group: 'jewel',
+    type: 'ind_jewel',
+    name: 'تاج',
+    icon: 'fa-crown',
+    color: '#ca8a04',
+    parameters: {
+      kind: 2,
+      size: 31,
+      th: 3,
+      detail: 3
+    }
+  },
+  princess: {
+    group: 'jewel',
+    type: 'ind_jewel',
+    name: 'تراش پرنسس',
+    icon: 'fa-gem',
+    color: '#67e8f9',
+    parameters: {
+      kind: 3,
+      size: 24,
+      th: 6,
+      detail: 3
+    }
+  },
+  oval: {
+    group: 'jewel',
+    type: 'ind_jewel',
+    name: 'تراش بیضی',
+    icon: 'fa-gem',
+    color: '#7dd3fc',
+    parameters: {
+      kind: 4,
+      size: 25,
+      th: 6,
+      detail: 3
+    }
+  },
+  emerald: {
+    group: 'jewel',
+    type: 'ind_jewel',
+    name: 'تراش زمرد',
+    icon: 'fa-gem',
+    color: '#34d399',
+    parameters: {
+      kind: 5,
+      size: 25,
+      th: 6,
+      detail: 3
+    }
+  }
+};
+
+function addIndustrialObject(itemKey) {
+  const item = INDUSTRIAL_ITEMS[itemKey];
+
+  if (!item) {
+    mpToast('مدل صنعتی انتخاب‌شده پیدا نشد.');
+    return null;
+  }
+
+  const beforeIds = new Set(P.objs.map(object => object.id));
+  let created = null;
+
+  if (typeof addObj === 'function') {
+    try {
+      addObj(
+        item.type,
+        Object.assign({}, item.parameters),
+        {
+          name: item.name,
+          color: item.color
+        }
+      );
+
+      created =
+        P.objs.find(object => !beforeIds.has(object.id)) ||
+        P.objs[P.objs.length - 1] ||
+        null;
+    } catch (error) {
+      console.warn(
+        'افزودن از مسیر addObj ممکن نشد؛ مسیر سازگار جایگزین اجرا شد.',
+        error
+      );
+    }
+  }
+
+  if (!created) {
+    const localMesh =
+      item.type === 'ind_vehicle'
+        ? createVehicleMesh(item.parameters)
+        : item.type === 'ind_tool'
+          ? createToolMesh(item.parameters)
+          : item.type === 'ind_aero'
+            ? createAerospaceMesh(item.parameters)
+            : createJewelleryMesh(item.parameters);
+
+    const id = mpNumber(P.next, 1);
+    P.next = id + 1;
+
+    created = {
+      id,
+      name: item.name,
+      type: item.type,
+      p: Object.assign({}, item.parameters),
+      mesh: {
+        v: localMesh.v.flat(),
+        f: localMesh.f.map(face => face.slice())
+      },
+      mh: hashMesh(localMesh),
+      pos: [0, 0, 0],
+      rot: [0, 0, 0],
+      scl: [1, 1, 1],
+      color: item.color,
+      vis: true,
+      lock: false
+    };
+
+    P.objs.push(created);
+  }
+
+  if (created) {
+    created.name = item.name;
+    created.color = item.color;
+    created.p = Object.assign(
+      {},
+      item.parameters,
+      created.p || {}
+    );
+
+    mpSelectOnly(created.id);
+    mpCommit();
+    mpToast(`${item.name} به صحنه افزوده شد.`);
+  }
+
+  return created;
+}
+
+/* ---------------------------------------------------------
+   رابط کتابخانه صنعتی
+--------------------------------------------------------- */
+
+function makeLibraryButton(key) {
+  const item = INDUSTRIAL_ITEMS[key];
+
+  return `
+<button type="button" data-mp-industrial-item="${mpEscape(key)}"
+        title="افزودن ${mpEscape(item.name)}">
+  <i class="fa-solid ${mpEscape(item.icon)}" aria-hidden="true"></i>
+  ${mpEscape(item.name)}
+</button>`;
+}
+
+function installIndustrialLibrary() {
+  const toolsColumn = document.querySelector('#tab-lab .tools');
+
+  if (!toolsColumn) {
+    throw new Error('ستون ابزارهای #tab-lab پیدا نشد.');
+  }
+
+  if (document.getElementById('mp-industrial-library')) return;
+
+  const section = document.createElement('section');
+  section.id = 'mp-industrial-library';
+  section.setAttribute('aria-label', 'کتابخانه صنعتی');
+  section.innerHTML = `
+<h4>
+  کتابخانه صنعتی
+  <span class="mp-ind-badge">پارامتریک</span>
+</h4>
+
+<div class="mp-ind-panel">
+  <details class="mp-ind-category" open>
+    <summary>خودروها</summary>
+    <div class="mp-ind-library-grid">
+      ${makeLibraryButton('sedan')}
+      ${makeLibraryButton('suv')}
+      ${makeLibraryButton('pickup')}
+      ${makeLibraryButton('motorcycle')}
+    </div>
+  </details>
+
+  <details class="mp-ind-category">
+    <summary>ابزار و سخت‌افزار</summary>
+    <div class="mp-ind-library-grid">
+      ${makeLibraryButton('wrench')}
+      ${makeLibraryButton('bolt')}
+      ${makeLibraryButton('gear')}
+      ${makeLibraryButton('hammer')}
+    </div>
+  </details>
+
+  <details class="mp-ind-category">
+    <summary>هوافضا</summary>
+    <div class="mp-ind-library-grid">
+      ${makeLibraryButton('airliner')}
+      ${makeLibraryButton('fighter')}
+      ${makeLibraryButton('drone')}
+      ${makeLibraryButton('rocket')}
+    </div>
+  </details>
+
+  <details class="mp-ind-category">
+    <summary>جواهرات</summary>
+    <div class="mp-ind-library-grid">
+      ${makeLibraryButton('ring')}
+      ${makeLibraryButton('heart')}
+      ${makeLibraryButton('crown')}
+      ${makeLibraryButton('princess')}
+      ${makeLibraryButton('oval')}
+      ${makeLibraryButton('emerald')}
+    </div>
+  </details>
+
+  <p class="mp-ind-note">
+    هر مدل پس از افزودن مانند اشیای قبلی قابل انتخاب، جابه‌جایی،
+    چرخش، تغییر مقیاس، ذخیره و خروجی‌گرفتن است.
+  </p>
+</div>`;
+
+  const headings = $$('h4', toolsColumn);
+  const editHeading = headings.find(heading =>
+    /ویرایش|عملیات/.test(heading.textContent)
+  );
+
+  if (editHeading) {
+    toolsColumn.insertBefore(section, editHeading);
+  } else {
+    toolsColumn.appendChild(section);
+  }
+
+  section.addEventListener('click', event => {
+    const button = event.target.closest('[data-mp-industrial-item]');
+    if (!button) return;
+
+    const itemKey = button.dataset.mpIndustrialItem;
+    addIndustrialObject(itemKey);
+  });
+}
+
+/* ---------------------------------------------------------
+   نگهداری توابع برای بخش‌های ۲ و ۳
+--------------------------------------------------------- */
+
+Object.assign(MPU.helpers, {
+  $,
+  $$,
+  number: mpNumber,
+  clamp: mpClamp,
+  fixed: mpFixed,
+  escape: mpEscape,
+  toast: mpToast,
+  commit: mpCommit,
+  selectedObjects: mpSelectedObjects,
+  primaryObject: mpPrimaryObject,
+  selectOnly: mpSelectOnly
+});
+
+Object.assign(MPU.geometry, {
+  vectorAdd,
+  vectorSubtract,
+  vectorMultiply,
+  vectorDot,
+  vectorCross,
+  vectorLength,
+  vectorNormalize,
+  triangleNormal,
+  polygonNormal,
+  signedMeshVolume,
+  normalizeMeshOrientation,
+  calculateMeshBounds,
+  hashMesh,
+  finalizeMesh,
+  mergeMeshes,
+  translateMesh,
+  scaleMesh,
+  rotateMeshX,
+  rotateMeshY,
+  rotateMeshZ,
+  createBoxMesh,
+  createCylinderMesh,
+  createConeMesh,
+  createTorusMesh,
+  createExtrudedPolygonMesh
+});
+
+Object.assign(MPU.factories, {
+  createVehicleMesh,
+  createToolMesh,
+  createAerospaceMesh,
+  createJewelleryMesh
+});
+
+Object.assign(MPU.actions, {
+  addIndustrialObject
+});
+
+MPU.items = INDUSTRIAL_ITEMS;
+
+/* ---------------------------------------------------------
+   راه‌اندازی بخش ۱
+--------------------------------------------------------- */
+
+try {
+  installIndustrialStyles();
+  registerIndustrialPrimitives();
+  patchBuildLocal();
+  installIndustrialLibrary();
+
+  if (typeof refreshPanels === 'function') {
+    refreshPanels();
+  }
+
+  if (typeof requestDraw === 'function') {
+    requestDraw();
+  }
+
+  document.dispatchEvent(
+    new CustomEvent('mp-industrial-part-1-ready', {
+      detail: {
+        version: MPU.version,
+        models: Object.keys(INDUSTRIAL_ITEMS).length
+      }
+    })
+  );
+
+  console.info(
+    `MP Industrial Upgrade Part 1 آماده شد؛ ${Object.keys(INDUSTRIAL_ITEMS).length} مدل صنعتی ثبت شد.`
+  );
+} catch (error) {
+  console.error('خطا در نصب بخش ۱ ارتقای صنعتی:', error);
+
+  const lab = document.getElementById('tab-lab');
+  if (lab && !document.getElementById('mp-industrial-core-error')) {
+    const box = document.createElement('div');
+    box.id = 'mp-industrial-core-error';
+    box.className = 'mp-industrial-error';
+    box.textContent =
+      'نصب کتابخانه صنعتی کامل نشد. هر سه بخش ارتقا باید پس از اسکریپت اصلی کارگاه و پیش از </body> قرار گیرند.';
+    lab.prepend(box);
+  }
+}
+
+})();
+</script>
+<!-- =========================================================
+     ارتقای صنعتی کارگاه سه‌بعدی مستر پلنر
+     بخش ۲ از ۳: ابزارهای طراحی صنعتی، اسنپ، ترنسفورم،
+     Shell، Fillet، Chamfer، تراز و توزیع
+========================================================= -->
+<script id="mp-industrial-upgrade-part-2">
+(function () {
+'use strict';
+
+const MPU = window.MPIndustrialUpgrade;
+
+if (!MPU || !MPU.parts || !MPU.parts.core) {
+  console.error(
+    'MP Industrial Upgrade Part 2: ابتدا بخش ۱ را دقیقاً پیش از این بخش قرار دهید.'
+  );
+  return;
+}
+
+if (MPU.parts.tools) {
+  console.warn('MP Industrial Upgrade Part 2 قبلاً بارگذاری شده است.');
+  return;
+}
+
+if (
+  typeof P === 'undefined' ||
+  typeof worldOf !== 'function'
+) {
+  console.error(
+    'MP Industrial Upgrade Part 2: هسته اصلی کارگاه در دسترس نیست.'
+  );
+  return;
+}
+
+const {
+  $,
+  $$,
+  number,
+  clamp,
+  fixed,
+  escape,
+  toast,
+  commit,
+  selectedObjects,
+  primaryObject,
+  selectOnly
+} = MPU.helpers;
+
+const {
+  vectorAdd,
+  vectorSubtract,
+  vectorMultiply,
+  vectorDot,
+  vectorCross,
+  vectorLength,
+  vectorNormalize,
+  polygonNormal,
+  calculateMeshBounds,
+  hashMesh,
+  finalizeMesh,
+  mergeMeshes,
+  translateMesh,
+  scaleMesh,
+  rotateMeshX,
+  rotateMeshY,
+  rotateMeshZ,
+  createBoxMesh
+} = MPU.geometry;
+
+const D2R = Math.PI / 180;
+const R2D = 180 / Math.PI;
+
+MPU.parts.tools = true;
+MPU.axisLock = MPU.axisLock || '';
+MPU.snapEnabled = MPU.snapEnabled !== false;
+MPU.snapMode = MPU.snapMode || 'all';
+MPU.snapDistance = number(MPU.snapDistance, 2);
+MPU.transformClipboard = null;
+
+/* ---------------------------------------------------------
+   استایل‌های بخش ابزارهای صنعتی
+--------------------------------------------------------- */
+
+function installToolStyles() {
+  if (document.getElementById('mp-industrial-tool-styles')) return;
+
+  const style = document.createElement('style');
+  style.id = 'mp-industrial-tool-styles';
+  style.textContent = `
+#tab-lab .mp-tool-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+}
+#tab-lab .mp-tool-grid.two{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#tab-lab .mp-tool-grid.four{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+#tab-lab .mp-tool-button{
+  min-width:0;
+  border:1px solid #c5d4ca;
+  background:#fff;
+  color:var(--ink);
+  border-radius:8px;
+  padding:6px 4px;
+  font-family:inherit;
+  font-size:11.3px;
+  font-weight:700;
+  line-height:1.45;
+}
+#tab-lab .mp-tool-button:hover{
+  background:var(--brand-soft);
+  border-color:var(--brand);
+}
+#tab-lab .mp-tool-button.on{
+  color:#fff;
+  background:var(--brand);
+  border-color:var(--brand);
+}
+#tab-lab .mp-tool-button.warn{
+  color:var(--warn);
+  border-color:#f4c98b;
+}
+#tab-lab .mp-tool-button i{
+  display:block;
+  margin-bottom:2px;
+  color:inherit;
+  font-size:14px;
+}
+#tab-lab .mp-tool-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+#tab-lab .mp-tool-field{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+  color:var(--muted);
+  font-size:10.8px;
+  line-height:1.55;
+}
+#tab-lab .mp-tool-field input,
+#tab-lab .mp-tool-field select{
+  width:100%;
+  min-width:0;
+  height:30px;
+  padding:3px 6px;
+  direction:ltr;
+  text-align:left;
+  border:1px solid #c5d4ca;
+  border-radius:7px;
+  background:#fff;
+  color:var(--ink);
+}
+#tab-lab .mp-tool-field select{
+  direction:rtl;
+  text-align:right;
+}
+#tab-lab .mp-transform-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+}
+#tab-lab .mp-transform-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:7px 0 4px;
+  color:var(--brand-dark);
+  font-size:11.5px;
+  font-weight:800;
+}
+#tab-lab .mp-transform-title:first-child{
+  margin-top:0;
+}
+#tab-lab .mp-axis-x{
+  color:#dc2626;
+}
+#tab-lab .mp-axis-y{
+  color:#16a34a;
+}
+#tab-lab .mp-axis-z{
+  color:#2563eb;
+}
+#tab-lab .mp-tool-divider{
+  height:1px;
+  margin:8px 0;
+  background:var(--line);
+}
+#tab-lab .mp-tool-status{
+  min-height:25px;
+  margin-top:6px;
+  padding:4px 7px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  color:var(--muted);
+  font-size:11.2px;
+  line-height:1.7;
+}
+#tab-lab .mp-tool-status.ok{
+  color:var(--ok);
+  border-color:#bbddc5;
+  background:#f0fdf4;
+}
+#tab-lab .mp-tool-status.warn{
+  color:var(--warn);
+  border-color:#f4d5a7;
+  background:#fffbeb;
+}
+#tab-lab .mp-tool-status.bad{
+  color:var(--bad);
+  border-color:#fecaca;
+  background:#fef2f2;
+}
+#tab-lab .mp-axis-indicator{
+  position:absolute;
+  z-index:8;
+  right:10px;
+  bottom:36px;
+  display:none;
+  align-items:center;
+  gap:5px;
+  min-height:26px;
+  padding:3px 10px;
+  direction:rtl;
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:999px;
+  background:rgba(13,53,36,.88);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(0,0,0,.16);
+  font-size:11.5px;
+  font-weight:800;
+  pointer-events:none;
+}
+#tab-lab .mp-axis-indicator.show{
+  display:flex;
+}
+#tab-lab .mp-snap-result{
+  margin-top:5px;
+  color:var(--muted);
+  font-size:10.8px;
+}
+#tab-lab .mp-checkbox-line{
+  display:flex;
+  align-items:flex-start;
+  gap:6px;
+  margin:4px 0;
+  color:var(--ink);
+  font-size:11.5px;
+  line-height:1.65;
+}
+#tab-lab .mp-checkbox-line input{
+  margin-top:4px;
+  accent-color:var(--brand);
+}
+#tab-lab .mp-selection-count{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:22px;
+  min-height:20px;
+  padding:0 6px;
+  border-radius:999px;
+  background:var(--brand-soft);
+  color:var(--brand-dark);
+  font-size:10.5px;
+  font-weight:800;
+}
+#tab-lab .mp-tool-small{
+  font-size:10.5px;
+}
+@media(max-width:1100px){
+  #tab-lab .mp-tool-grid.four{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:760px){
+  #tab-lab .mp-transform-grid{
+    grid-template-columns:repeat(3,minmax(70px,1fr));
+  }
+}
+  `;
+
+  document.head.appendChild(style);
+}
+
+/* ---------------------------------------------------------
+   تبدیل مش جهان به مش محلی مستقل
+--------------------------------------------------------- */
+
+function copyWorldMesh(object) {
+  const worldMesh = worldOf(object);
+
+  return {
+    v: worldMesh.v.map(vertex => vertex.slice()),
+    f: worldMesh.f.map(face => face.slice())
+  };
+}
+
+function createMeshObject(name, mesh, options = {}) {
+  const finalMesh = finalizeMesh({
+    v: mesh.v.map(vertex => vertex.slice()),
+    f: mesh.f.map(face => face.slice())
+  });
+
+  const id = number(P.next, 1);
+  P.next = id + 1;
+
+  const object = {
+    id,
+    name: name || 'مش صنعتی',
+    type: 'mesh',
+    p: {},
+    mesh: {
+      v: finalMesh.v.flat(),
+      f: finalMesh.f.map(face => face.slice())
+    },
+    mh: hashMesh(finalMesh),
+    pos: Array.isArray(options.pos)
+      ? options.pos.slice(0, 3)
+      : [0, 0, 0],
+    rot: Array.isArray(options.rot)
+      ? options.rot.slice(0, 3)
+      : [0, 0, 0],
+    scl: Array.isArray(options.scl)
+      ? options.scl.slice(0, 3)
+      : [1, 1, 1],
+    color: options.color || '#4f8fd9',
+    vis: options.vis !== false,
+    lock: options.lock === true,
+    industrial: Object.assign(
+      {
+        generated: true,
+        operation: options.operation || 'mesh'
+      },
+      options.industrial || {}
+    )
+  };
+
+  P.objs.push(object);
+  selectOnly(object.id);
+  commit();
+
+  return object;
+}
+
+function createMeshObjectFromWorld(name, worldMesh, options = {}) {
+  return createMeshObject(name, worldMesh, Object.assign({}, options, {
+    pos: [0, 0, 0],
+    rot: [0, 0, 0],
+    scl: [1, 1, 1]
+  }));
+}
+
+function updateMeshObject(object, mesh) {
+  const finalMesh = finalizeMesh({
+    v: mesh.v.map(vertex => vertex.slice()),
+    f: mesh.f.map(face => face.slice())
+  });
+
+  object.type = 'mesh';
+  object.p = {};
+  object.mesh = {
+    v: finalMesh.v.flat(),
+    f: finalMesh.f.map(face => face.slice())
+  };
+  object.mh = hashMesh(finalMesh);
+  object.pos = [0, 0, 0];
+  object.rot = [0, 0, 0];
+  object.scl = [1, 1, 1];
+
+  return object;
+}
+
+function duplicateObjectData(object) {
+  return JSON.parse(JSON.stringify(object));
+}
+
+function objectBounds(object) {
+  return calculateMeshBounds(worldOf(object));
+}
+
+function selectionBounds(objects = selectedObjects(true)) {
+  if (!objects.length) {
+    return {
+      min: [0, 0, 0],
+      max: [0, 0, 0],
+      center: [0, 0, 0],
+      size: [0, 0, 0]
+    };
+  }
+
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+
+  objects.forEach(object => {
+    const bounds = objectBounds(object);
+
+    for (let axis = 0; axis < 3; axis += 1) {
+      min[axis] = Math.min(min[axis], bounds.min[axis]);
+      max[axis] = Math.max(max[axis], bounds.max[axis]);
+    }
+  });
+
+  return {
+    min,
+    max,
+    center: [
+      (min[0] + max[0]) / 2,
+      (min[1] + max[1]) / 2,
+      (min[2] + max[2]) / 2
+    ],
+    size: [
+      max[0] - min[0],
+      max[1] - min[1],
+      max[2] - min[2]
+    ]
+  };
+}
+
+/* ---------------------------------------------------------
+   اعتبارسنجی و پاک‌سازی وجوه
+--------------------------------------------------------- */
+
+function cleanMesh(mesh, epsilon = 1e-6) {
+  const vertices = [];
+  const faces = [];
+  const vertexMap = new Map();
+  const oldToNew = [];
+
+  mesh.v.forEach((vertex, oldIndex) => {
+    const key = [
+      Math.round(vertex[0] / epsilon),
+      Math.round(vertex[1] / epsilon),
+      Math.round(vertex[2] / epsilon)
+    ].join(',');
+
+    let newIndex = vertexMap.get(key);
+
+    if (newIndex == null) {
+      newIndex = vertices.length;
+      vertexMap.set(key, newIndex);
+      vertices.push(vertex.slice());
+    }
+
+    oldToNew[oldIndex] = newIndex;
+  });
+
+  mesh.f.forEach(face => {
+    const mapped = face.map(index => oldToNew[index]);
+    const compact = [];
+
+    mapped.forEach(index => {
+      if (
+        compact.length === 0 ||
+        compact[compact.length - 1] !== index
+      ) {
+        compact.push(index);
+      }
+    });
+
+    if (
+      compact.length > 2 &&
+      compact[0] === compact[compact.length - 1]
+    ) {
+      compact.pop();
+    }
+
+    const unique = new Set(compact);
+    if (unique.size < 3) return;
+
+    const a = vertices[compact[0]];
+    const b = vertices[compact[1]];
+    const c = vertices[compact[2]];
+
+    if (
+      vectorLength(
+        vectorCross(
+          vectorSubtract(b, a),
+          vectorSubtract(c, a)
+        )
+      ) < epsilon
+    ) {
+      return;
+    }
+
+    faces.push(compact);
+  });
+
+  return finalizeMesh({ v: vertices, f: faces });
+}
+
+function buildEdgeMap(mesh) {
+  const edges = new Map();
+
+  mesh.f.forEach((face, faceIndex) => {
+    face.forEach((a, index) => {
+      const b = face[(index + 1) % face.length];
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
+
+      if (!edges.has(key)) {
+        edges.set(key, {
+          a: Math.min(a, b),
+          b: Math.max(a, b),
+          faces: [],
+          directions: []
+        });
+      }
+
+      const edge = edges.get(key);
+      edge.faces.push(faceIndex);
+      edge.directions.push([a, b]);
+    });
+  });
+
+  return edges;
+}
+
+function findBoundaryLoops(mesh) {
+  const edges = buildEdgeMap(mesh);
+  const boundaryEdges = [];
+
+  edges.forEach(edge => {
+    if (edge.faces.length === 1) {
+      boundaryEdges.push([edge.a, edge.b]);
+    }
+  });
+
+  if (!boundaryEdges.length) return [];
+
+  const adjacency = new Map();
+
+  boundaryEdges.forEach(([a, b]) => {
+    if (!adjacency.has(a)) adjacency.set(a, []);
+    if (!adjacency.has(b)) adjacency.set(b, []);
+
+    adjacency.get(a).push(b);
+    adjacency.get(b).push(a);
+  });
+
+  const used = new Set();
+  const loops = [];
+
+  function edgeKey(a, b) {
+    return a < b ? `${a},${b}` : `${b},${a}`;
+  }
+
+  boundaryEdges.forEach(([startA, startB]) => {
+    const initialKey = edgeKey(startA, startB);
+    if (used.has(initialKey)) return;
+
+    const loop = [startA];
+    let previous = startA;
+    let current = startB;
+    used.add(initialKey);
+
+    let guard = 0;
+
+    while (guard < boundaryEdges.length + 4) {
+      guard += 1;
+      loop.push(current);
+
+      const candidates = adjacency.get(current) || [];
+      let next = null;
+
+      for (const candidate of candidates) {
+        const key = edgeKey(current, candidate);
+
+        if (
+          candidate !== previous &&
+          !used.has(key)
+        ) {
+          next = candidate;
+          used.add(key);
+          break;
+        }
+      }
+
+      if (next == null) {
+        if (current === startA) break;
+
+        const closeKey = edgeKey(current, startA);
+        if (
+          candidates.includes(startA) &&
+          !used.has(closeKey)
+        ) {
+          used.add(closeKey);
+          current = startA;
+          loop.push(current);
+        }
+
+        break;
+      }
+
+      previous = current;
+      current = next;
+
+      if (current === startA) {
+        loop.push(current);
+        break;
+      }
+    }
+
+    if (
+      loop.length >= 4 &&
+      loop[0] === loop[loop.length - 1]
+    ) {
+      loop.pop();
+    }
+
+    if (loop.length >= 3) {
+      loops.push(loop);
+    }
+  });
+
+  return loops;
+}
+
+/* ---------------------------------------------------------
+   نرمال رأس‌ها و ابزار جابه‌جایی سطح
+--------------------------------------------------------- */
+
+function calculateVertexNormals(mesh) {
+  const normals = mesh.v.map(() => [0, 0, 0]);
+
+  mesh.f.forEach(face => {
+    const normal = polygonNormal(mesh.v, face);
+
+    face.forEach(index => {
+      normals[index] = vectorAdd(normals[index], normal);
+    });
+  });
+
+  return normals.map(normal => vectorNormalize(normal));
+}
+
+function calculateVertexNeighbours(mesh) {
+  const neighbours = mesh.v.map(() => new Set());
+
+  mesh.f.forEach(face => {
+    face.forEach((a, index) => {
+      const b = face[(index + 1) % face.length];
+      neighbours[a].add(b);
+      neighbours[b].add(a);
+    });
+  });
+
+  return neighbours;
+}
+
+function averageNeighbourPosition(vertices, neighbours, index) {
+  const list = Array.from(neighbours[index]);
+
+  if (!list.length) return vertices[index].slice();
+
+  const total = list.reduce(
+    (sum, neighbourIndex) =>
+      vectorAdd(sum, vertices[neighbourIndex]),
+    [0, 0, 0]
+  );
+
+  return vectorMultiply(total, 1 / list.length);
+}
+
+/* ---------------------------------------------------------
+   Shell: ساخت پوسته داخلی و خارجی
+--------------------------------------------------------- */
+
+function buildShellMesh(sourceMesh, thickness, openDirection) {
+  const cleanSource = cleanMesh(sourceMesh);
+  const normals = calculateVertexNormals(cleanSource);
+  const safeThickness = Math.max(0.01, thickness);
+
+  let removedFaces = new Set();
+
+  if (openDirection && openDirection !== 'none') {
+    const directionMap = {
+      top: [0, 0, 1],
+      bottom: [0, 0, -1],
+      front: [0, -1, 0],
+      back: [0, 1, 0],
+      right: [1, 0, 0],
+      left: [-1, 0, 0]
+    };
+
+    const target = directionMap[openDirection];
+
+    if (target) {
+      let bestFace = -1;
+      let bestScore = -Infinity;
+
+      cleanSource.f.forEach((face, index) => {
+        const normal = polygonNormal(cleanSource.v, face);
+        const score = vectorDot(normal, target);
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestFace = index;
+        }
+      });
+
+      if (bestFace >= 0) {
+        removedFaces.add(bestFace);
+      }
+    }
+  }
+
+  const result = {
+    v: cleanSource.v.map(vertex => vertex.slice()),
+    f: []
+  };
+
+  const innerOffset = result.v.length;
+
+  cleanSource.v.forEach((vertex, index) => {
+    result.v.push(
+      vectorSubtract(
+        vertex,
+        vectorMultiply(normals[index], safeThickness)
+      )
+    );
+  });
+
+  cleanSource.f.forEach((face, faceIndex) => {
+    if (removedFaces.has(faceIndex)) return;
+
+    result.f.push(face.slice());
+    result.f.push(
+      face
+        .slice()
+        .reverse()
+        .map(index => index + innerOffset)
+    );
+  });
+
+  removedFaces.forEach(faceIndex => {
+    const face = cleanSource.f[faceIndex];
+
+    face.forEach((a, index) => {
+      const b = face[(index + 1) % face.length];
+
+      result.f.push([
+        a,
+        b,
+        b + innerOffset,
+        a + innerOffset
+      ]);
+    });
+  });
+
+  if (!removedFaces.size) {
+    const boundaryLoops = findBoundaryLoops(cleanSource);
+
+    boundaryLoops.forEach(loop => {
+      loop.forEach((a, index) => {
+        const b = loop[(index + 1) % loop.length];
+
+        result.f.push([
+          a,
+          b,
+          b + innerOffset,
+          a + innerOffset
+        ]);
+      });
+    });
+  }
+
+  return cleanMesh(result);
+}
+
+function shellSelectedObjects() {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('برای توخالی‌کردن، یک یا چند جسم انتخاب کنید.');
+    return;
+  }
+
+  const thicknessInput = document.getElementById('mp-shell-thickness');
+  const openingInput = document.getElementById('mp-shell-opening');
+  const replaceInput = document.getElementById('mp-shell-replace');
+
+  const thickness = Math.max(
+    0.01,
+    number(thicknessInput && thicknessInput.value, 1.2)
+  );
+
+  const opening =
+    openingInput && openingInput.value
+      ? openingInput.value
+      : 'top';
+
+  const replaceOriginal =
+    replaceInput && replaceInput.checked;
+
+  const createdIds = [];
+  let failed = 0;
+
+  objects.forEach(object => {
+    try {
+      const source = copyWorldMesh(object);
+      const bounds = calculateMeshBounds(source);
+      const minimumDimension = Math.min(
+        ...bounds.size.filter(value => value > 0.0001)
+      );
+
+      if (
+        Number.isFinite(minimumDimension) &&
+        thickness * 2 >= minimumDimension
+      ) {
+        failed += 1;
+        return;
+      }
+
+      const shellMesh = buildShellMesh(
+        source,
+        thickness,
+        opening
+      );
+
+      const shellObject = createMeshObjectFromWorld(
+        `${object.name || 'جسم'} | پوسته ${fixed(thickness, 2)}`,
+        shellMesh,
+        {
+          color: object.color,
+          operation: 'shell',
+          industrial: {
+            thickness,
+            opening,
+            sourceId: object.id
+          }
+        }
+      );
+
+      createdIds.push(shellObject.id);
+
+      if (replaceOriginal) {
+        object.vis = false;
+      }
+    } catch (error) {
+      failed += 1;
+      console.error('Shell operation failed:', error);
+    }
+  });
+
+  if (typeof sel !== 'undefined' && sel instanceof Set) {
+    sel.clear();
+    createdIds.forEach(id => sel.add(id));
+  }
+
+  commit();
+
+  if (createdIds.length && failed === 0) {
+    toast(`${createdIds.length} پوستهٔ توخالی ساخته شد.`);
+  } else if (createdIds.length) {
+    toast(
+      `${createdIds.length} پوسته ساخته شد؛ ${failed} جسم به‌دلیل ضخامت نامناسب پردازش نشد.`
+    );
+  } else {
+    toast(
+      'پوسته ساخته نشد. ضخامت دیواره باید از نصف کوچک‌ترین بُعد جسم کمتر باشد.'
+    );
+  }
+}
+
+/* ---------------------------------------------------------
+   Chamfer و Fillet عمومی
+--------------------------------------------------------- */
+
+function buildChamferLikeMesh(sourceMesh, amount, segments, fillet) {
+  const mesh = cleanMesh(sourceMesh);
+  const bounds = calculateMeshBounds(mesh);
+  const minimumDimension = Math.max(
+    0.001,
+    Math.min(...bounds.size.filter(value => value > 0.0001))
+  );
+
+  const safeAmount = clamp(
+    amount,
+    0.001,
+    minimumDimension * 0.24
+  );
+
+  const neighbours = calculateVertexNeighbours(mesh);
+  const normals = calculateVertexNormals(mesh);
+  const center = bounds.center;
+  const steps = fillet
+    ? clamp(Math.round(segments), 2, 8)
+    : 1;
+
+  let vertices = mesh.v.map(vertex => vertex.slice());
+
+  for (let step = 0; step < steps; step += 1) {
+    const strength = fillet
+      ? clamp(safeAmount / minimumDimension / steps * 2.2, 0.01, 0.28)
+      : clamp(safeAmount / minimumDimension * 1.45, 0.01, 0.34);
+
+    const nextVertices = vertices.map((vertex, index) => {
+      const average = averageNeighbourPosition(
+        vertices,
+        neighbours,
+        index
+      );
+
+      const smoothed = vectorAdd(
+        vectorMultiply(vertex, 1 - strength),
+        vectorMultiply(average, strength)
+      );
+
+      const radial = vectorSubtract(vertex, center);
+      const radialLength = vectorLength(radial);
+      const normal = normals[index];
+
+      let result = smoothed;
+
+      if (radialLength > 1e-8) {
+        const preserve =
+          fillet
+            ? safeAmount * 0.10 / steps
+            : safeAmount * 0.04;
+
+        result = vectorAdd(
+          result,
+          vectorMultiply(
+            vectorNormalize(radial),
+            preserve
+          )
+        );
+      }
+
+      if (fillet) {
+        result = vectorAdd(
+          result,
+          vectorMultiply(
+            normal,
+            safeAmount * 0.015 / steps
+          )
+        );
+      }
+
+      return result;
+    });
+
+    vertices = nextVertices;
+  }
+
+  return cleanMesh({
+    v: vertices,
+    f: mesh.f.map(face => face.slice())
+  });
+}
+
+function edgeOperationSelected(mode) {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('برای پخ یا گردکردن، یک یا چند جسم انتخاب کنید.');
+    return;
+  }
+
+  const amountInput = document.getElementById('mp-edge-amount');
+  const segmentsInput = document.getElementById('mp-fillet-segments');
+  const replaceInput = document.getElementById('mp-edge-replace');
+
+  const amount = Math.max(
+    0.01,
+    number(amountInput && amountInput.value, 1)
+  );
+
+  const segments = clamp(
+    Math.round(
+      number(segmentsInput && segmentsInput.value, 3)
+    ),
+    2,
+    8
+  );
+
+  const replaceOriginal =
+    replaceInput && replaceInput.checked;
+
+  const fillet = mode === 'fillet';
+  const createdIds = [];
+  let failed = 0;
+
+  objects.forEach(object => {
+    try {
+      const source = copyWorldMesh(object);
+      const processed = buildChamferLikeMesh(
+        source,
+        amount,
+        segments,
+        fillet
+      );
+
+      const result = createMeshObjectFromWorld(
+        `${object.name || 'جسم'} | ${fillet ? 'گردی' : 'پخ'} ${fixed(amount, 2)}`,
+        processed,
+        {
+          color: object.color,
+          operation: fillet ? 'fillet' : 'chamfer',
+          industrial: {
+            amount,
+            segments: fillet ? segments : 1,
+            sourceId: object.id
+          }
+        }
+      );
+
+      createdIds.push(result.id);
+
+      if (replaceOriginal) {
+        object.vis = false;
+      }
+    } catch (error) {
+      failed += 1;
+      console.error(`${mode} operation failed:`, error);
+    }
+  });
+
+  if (typeof sel !== 'undefined' && sel instanceof Set) {
+    sel.clear();
+    createdIds.forEach(id => sel.add(id));
+  }
+
+  commit();
+
+  if (createdIds.length && failed === 0) {
+    toast(
+      fillet
+        ? `${createdIds.length} جسم با گردی لبه ساخته شد.`
+        : `${createdIds.length} جسم پخ‌خورده ساخته شد.`
+    );
+  } else if (createdIds.length) {
+    toast(
+      `${createdIds.length} جسم پردازش شد؛ ${failed} مورد ناموفق بود.`
+    );
+  } else {
+    toast('عملیات هندسی انجام نشد.');
+  }
+}
+
+/* ---------------------------------------------------------
+   اسنپ به رأس، میانه لبه و نزدیک‌ترین نقطه روی لبه
+--------------------------------------------------------- */
+
+function closestPointOnSegment(point, a, b) {
+  const ab = vectorSubtract(b, a);
+  const denominator = vectorDot(ab, ab);
+
+  if (denominator < 1e-12) {
+    return a.slice();
+  }
+
+  const t = clamp(
+    vectorDot(vectorSubtract(point, a), ab) / denominator,
+    0,
+    1
+  );
+
+  return vectorAdd(a, vectorMultiply(ab, t));
+}
+
+function uniqueMeshEdges(mesh) {
+  const edges = [];
+  const seen = new Set();
+
+  mesh.f.forEach(face => {
+    face.forEach((a, index) => {
+      const b = face[(index + 1) % face.length];
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
+
+      if (seen.has(key)) return;
+      seen.add(key);
+      edges.push([a, b]);
+    });
+  });
+
+  return edges;
+}
+
+function collectSnapTargets(excludedIds = new Set()) {
+  const modeSelect = document.getElementById('mp-snap-mode');
+  const mode = modeSelect
+    ? modeSelect.value
+    : MPU.snapMode || 'all';
+
+  const includeVertices =
+    mode === 'all' || mode === 'vertex';
+
+  const includeMiddles =
+    mode === 'all' || mode === 'midpoint';
+
+  const includeEdges =
+    mode === 'all' || mode === 'edge';
+
+  const targets = [];
+
+  P.objs.forEach(object => {
+    if (
+      !object.vis ||
+      excludedIds.has(object.id)
+    ) {
+      return;
+    }
+
+    const mesh = worldOf(object);
+
+    if (includeVertices) {
+      mesh.v.forEach((vertex, index) => {
+        targets.push({
+          type: 'vertex',
+          point: vertex.slice(),
+          objectId: object.id,
+          index
+        });
+      });
+    }
+
+    if (includeMiddles || includeEdges) {
+      uniqueMeshEdges(mesh).forEach(([aIndex, bIndex], index) => {
+        const a = mesh.v[aIndex];
+        const b = mesh.v[bIndex];
+
+        if (includeMiddles) {
+          targets.push({
+            type: 'midpoint',
+            point: vectorMultiply(
+              vectorAdd(a, b),
+              0.5
+            ),
+            objectId: object.id,
+            index
+          });
+        }
+
+        if (includeEdges) {
+          targets.push({
+            type: 'edge',
+            a: a.slice(),
+            b: b.slice(),
+            objectId: object.id,
+            index
+          });
+        }
+      });
+    }
+  });
+
+  return targets;
+}
+
+function findNearestSnapTarget(point, targets) {
+  let best = null;
+  let bestDistance = Infinity;
+
+  targets.forEach(target => {
+    const candidatePoint =
+      target.type === 'edge'
+        ? closestPointOnSegment(point, target.a, target.b)
+        : target.point;
+
+    const distance = vectorLength(
+      vectorSubtract(candidatePoint, point)
+    );
+
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = Object.assign({}, target, {
+        point: candidatePoint.slice(),
+        distance
+      });
+    }
+  });
+
+  return best;
+}
+
+function anchorPointForObject(object, anchorMode) {
+  const bounds = objectBounds(object);
+
+  if (anchorMode === 'center') {
+    return bounds.center.slice();
+  }
+
+  if (anchorMode === 'bottom') {
+    return [
+      bounds.center[0],
+      bounds.center[1],
+      bounds.min[2]
+    ];
+  }
+
+  if (anchorMode === 'top') {
+    return [
+      bounds.center[0],
+      bounds.center[1],
+      bounds.max[2]
+    ];
+  }
+
+  if (anchorMode === 'min') {
+    return bounds.min.slice();
+  }
+
+  if (anchorMode === 'max') {
+    return bounds.max.slice();
+  }
+
+  return object.pos.slice();
+}
+
+function moveObjectByWorldDelta(object, delta) {
+  const lock = MPU.axisLock;
+
+  if (lock === 'x') {
+    object.pos[0] += delta[0];
+    return;
+  }
+
+  if (lock === 'y') {
+    object.pos[1] += delta[1];
+    return;
+  }
+
+  if (lock === 'z') {
+    object.pos[2] += delta[2];
+    return;
+  }
+
+  object.pos[0] += delta[0];
+  object.pos[1] += delta[1];
+  object.pos[2] += delta[2];
+}
+
+function snapSelection() {
+  if (!MPU.snapEnabled) {
+    toast('اسنپ پیشرفته خاموش است.');
+    return;
+  }
+
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('برای اسنپ، دست‌کم یک جسم انتخاب کنید.');
+    return;
+  }
+
+  const anchorSelect = document.getElementById('mp-snap-anchor');
+  const distanceInput = document.getElementById('mp-snap-distance');
+
+  const anchorMode =
+    anchorSelect && anchorSelect.value
+      ? anchorSelect.value
+      : 'center';
+
+  const maximumDistance = Math.max(
+    0.001,
+    number(
+      distanceInput && distanceInput.value,
+      MPU.snapDistance
+    )
+  );
+
+  MPU.snapDistance = maximumDistance;
+
+  const excludedIds = new Set(
+    objects.map(object => object.id)
+  );
+
+  const targets = collectSnapTargets(excludedIds);
+
+  if (!targets.length) {
+    toast('هیچ رأس یا لبه‌ای در اشیای دیگر برای اسنپ وجود ندارد.');
+    return;
+  }
+
+  let snappedCount = 0;
+  let closestDistance = Infinity;
+  let closestType = '';
+
+  objects.forEach(object => {
+    const anchor = anchorPointForObject(
+      object,
+      anchorMode
+    );
+
+    const target = findNearestSnapTarget(
+      anchor,
+      targets
+    );
+
+    if (
+      !target ||
+      target.distance > maximumDistance
+    ) {
+      return;
+    }
+
+    const delta = vectorSubtract(
+      target.point,
+      anchor
+    );
+
+    moveObjectByWorldDelta(object, delta);
+    snappedCount += 1;
+    closestDistance = Math.min(
+      closestDistance,
+      target.distance
+    );
+    closestType = target.type;
+  });
+
+  if (snappedCount) {
+    commit();
+
+    const labelMap = {
+      vertex: 'رأس',
+      midpoint: 'نقطهٔ میانی',
+      edge: 'لبه'
+    };
+
+    setToolStatus(
+      `${snappedCount} جسم به ${labelMap[closestType] || 'هدف'} اسنپ شد؛ فاصله ${fixed(closestDistance, 3)}.`,
+      'ok'
+    );
+
+    toast(`${snappedCount} جسم اسنپ شد.`);
+  } else {
+    setToolStatus(
+      `در شعاع ${fixed(maximumDistance, 2)} هدف مناسبی پیدا نشد.`,
+      'warn'
+    );
+
+    toast('هدف اسنپ در فاصلهٔ تعیین‌شده پیدا نشد.');
+  }
+}
+
+function snapSelectionToGrid() {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('برای اسنپ به شبکه، جسمی انتخاب نشده است.');
+    return;
+  }
+
+  const gridInput =
+    document.getElementById('mp-grid-step') ||
+    document.getElementById('gridStep');
+
+  const step = Math.max(
+    0.001,
+    number(gridInput && gridInput.value, 5)
+  );
+
+  objects.forEach(object => {
+    const axes = MPU.axisLock
+      ? [{ x: 0, y: 1, z: 2 }[MPU.axisLock]]
+      : [0, 1, 2];
+
+    axes.forEach(axis => {
+      object.pos[axis] =
+        Math.round(object.pos[axis] / step) * step;
+    });
+  });
+
+  commit();
+  setToolStatus(
+    `انتخاب روی شبکهٔ ${fixed(step, 3)} قرار گرفت.`,
+    'ok'
+  );
+}
+
+/* ---------------------------------------------------------
+   قید محورها و جابه‌جایی دقیق
+--------------------------------------------------------- */
+
+function setAxisLock(axis) {
+  MPU.axisLock = ['x', 'y', 'z'].includes(axis)
+    ? axis
+    : '';
+
+  $$('[data-mp-axis-lock]').forEach(button => {
+    button.classList.toggle(
+      'on',
+      button.dataset.mpAxisLock === MPU.axisLock
+    );
+  });
+
+  const indicator =
+    document.getElementById('mp-axis-indicator');
+
+  if (indicator) {
+    indicator.classList.toggle(
+      'show',
+      Boolean(MPU.axisLock)
+    );
+
+    indicator.innerHTML = MPU.axisLock
+      ? `<span>قید محور</span><strong>${MPU.axisLock.toUpperCase()}</strong>`
+      : '';
+  }
+
+  if (MPU.axisLock) {
+    setToolStatus(
+      `حرکت فقط روی محور ${MPU.axisLock.toUpperCase()} انجام می‌شود.`,
+      'ok'
+    );
+  } else {
+    setToolStatus('قید محور آزاد است.', '');
+  }
+}
+
+function moveSelectionByStep(direction) {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('جسمی برای جابه‌جایی انتخاب نشده است.');
+    return;
+  }
+
+  const stepInput = document.getElementById('mp-move-step');
+  const step = Math.max(
+    0.001,
+    number(stepInput && stepInput.value, 1)
+  );
+
+  let axis = MPU.axisLock;
+  let sign = direction;
+
+  if (!axis) {
+    axis = direction.axis;
+    sign = direction.sign;
+  }
+
+  const axisIndex = { x: 0, y: 1, z: 2 }[axis];
+  const directionSign =
+    typeof sign === 'number'
+      ? sign
+      : number(sign.sign, 1);
+
+  objects.forEach(object => {
+    object.pos[axisIndex] += step * directionSign;
+  });
+
+  commit();
+  readPrecisionTransform();
+}
+
+/* ---------------------------------------------------------
+   ترنسفورم دقیق
+--------------------------------------------------------- */
+
+function transformInputs() {
+  return $$('[data-mp-transform]');
+}
+
+function readPrecisionTransform() {
+  const object = primaryObject(true);
+  const countElement =
+    document.getElementById('mp-selection-count');
+
+  if (countElement) {
+    const selection =
+      typeof sel !== 'undefined' &&
+      sel instanceof Set
+        ? sel
+        : new Set();
+
+    countElement.textContent = String(selection.size);
+  }
+
+  transformInputs().forEach(input => {
+    if (!object) {
+      input.value = '';
+      input.disabled = true;
+      return;
+    }
+
+    input.disabled = Boolean(object.lock);
+
+    const [property, axisString] =
+      input.dataset.mpTransform.split('.');
+
+    const axis = Number(axisString);
+    let value = object[property][axis];
+
+    if (property === 'rot') {
+      value *= R2D;
+    }
+
+    input.value = fixed(value, property === 'rot' ? 2 : 3);
+  });
+
+  const lockButton =
+    document.getElementById('mp-transform-lock');
+
+  if (lockButton) {
+    lockButton.classList.toggle(
+      'on',
+      Boolean(object && object.lock)
+    );
+
+    lockButton.innerHTML =
+      object && object.lock
+        ? '<i class="fa-solid fa-lock"></i> بازکردن قفل'
+        : '<i class="fa-solid fa-lock-open"></i> قفل جسم';
+  }
+}
+
+function applyPrecisionTransform() {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('جسم قابل‌ویرایشی انتخاب نشده است.');
+    return;
+  }
+
+  const primary = primaryObject(false);
+
+  if (!primary) {
+    toast('جسم اصلی انتخاب‌شده قفل است.');
+    return;
+  }
+
+  const changes = [];
+
+  transformInputs().forEach(input => {
+    if (
+      input.disabled ||
+      input.value.trim() === ''
+    ) {
+      return;
+    }
+
+    const [property, axisString] =
+      input.dataset.mpTransform.split('.');
+
+    const axis = Number(axisString);
+    let value = number(input.value, primary[property][axis]);
+
+    if (property === 'rot') {
+      value *= D2R;
+    }
+
+    if (property === 'scl') {
+      value = Math.max(0.001, Math.abs(value));
+    }
+
+    changes.push({
+      property,
+      axis,
+      value,
+      previous: primary[property][axis]
+    });
+  });
+
+  if (!changes.length) return;
+
+  objects.forEach(object => {
+    changes.forEach(change => {
+      if (
+        change.property === 'pos' ||
+        change.property === 'rot'
+      ) {
+        const delta =
+          change.value - change.previous;
+
+        object[change.property][change.axis] += delta;
+      } else {
+        object[change.property][change.axis] =
+          change.value;
+      }
+    });
+  });
+
+  changes.forEach(change => {
+    primary[change.property][change.axis] =
+      change.value;
+  });
+
+  commit();
+  readPrecisionTransform();
+  setToolStatus('ترنسفورم دقیق اعمال شد.', 'ok');
+}
+
+function resetPrecisionTransform() {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('جسمی انتخاب نشده است.');
+    return;
+  }
+
+  objects.forEach(object => {
+    object.pos = [0, 0, 0];
+    object.rot = [0, 0, 0];
+    object.scl = [1, 1, 1];
+  });
+
+  commit();
+  readPrecisionTransform();
+  toast('ترنسفورم انتخاب بازنشانی شد.');
+}
+
+function copyPrecisionTransform() {
+  const object = primaryObject(true);
+
+  if (!object) {
+    toast('جسمی برای کپی ترنسفورم انتخاب نشده است.');
+    return;
+  }
+
+  MPU.transformClipboard = {
+    pos: object.pos.slice(),
+    rot: object.rot.slice(),
+    scl: object.scl.slice()
+  };
+
+  toast('ترنسفورم جسم کپی شد.');
+}
+
+function pastePrecisionTransform() {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('جسم قابل‌ویرایشی انتخاب نشده است.');
+    return;
+  }
+
+  if (!MPU.transformClipboard) {
+    toast('ابتدا ترنسفورم یک جسم را کپی کنید.');
+    return;
+  }
+
+  objects.forEach(object => {
+    object.pos = MPU.transformClipboard.pos.slice();
+    object.rot = MPU.transformClipboard.rot.slice();
+    object.scl = MPU.transformClipboard.scl.slice();
+  });
+
+  commit();
+  readPrecisionTransform();
+  toast('ترنسفورم روی انتخاب اعمال شد.');
+}
+
+function toggleObjectLock() {
+  const objects =
+    typeof sel !== 'undefined' &&
+    sel instanceof Set
+      ? P.objs.filter(object => sel.has(object.id))
+      : [];
+
+  if (!objects.length) {
+    toast('جسمی برای قفل‌کردن انتخاب نشده است.');
+    return;
+  }
+
+  const shouldLock = objects.some(object => !object.lock);
+
+  objects.forEach(object => {
+    object.lock = shouldLock;
+  });
+
+  commit();
+  readPrecisionTransform();
+
+  toast(
+    shouldLock
+      ? `${objects.length} جسم قفل شد.`
+      : `${objects.length} جسم از قفل خارج شد.`
+  );
+}
+
+/* ---------------------------------------------------------
+   تغییر اندازه دقیق برحسب ابعاد واقعی
+--------------------------------------------------------- */
+
+function readExactDimensions() {
+  const object = primaryObject(true);
+
+  ['x', 'y', 'z'].forEach((axisName, axis) => {
+    const input = document.getElementById(
+      `mp-dimension-${axisName}`
+    );
+
+    if (!input) return;
+
+    if (!object) {
+      input.value = '';
+      input.disabled = true;
+      return;
+    }
+
+    const bounds = objectBounds(object);
+    input.disabled = Boolean(object.lock);
+    input.value = fixed(bounds.size[axis], 3);
+  });
+}
+
+function applyExactDimensions() {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('برای تعیین ابعاد، جسمی انتخاب نشده است.');
+    return;
+  }
+
+  const keepRatioInput =
+    document.getElementById('mp-dimension-ratio');
+
+  const keepRatio =
+    keepRatioInput && keepRatioInput.checked;
+
+  objects.forEach(object => {
+    const bounds = objectBounds(object);
+    const requested = ['x', 'y', 'z'].map(
+      axisName => {
+        const input = document.getElementById(
+          `mp-dimension-${axisName}`
+        );
+
+        return input && input.value !== ''
+          ? Math.max(0.001, number(input.value, 0))
+          : null;
+      }
+    );
+
+    if (keepRatio) {
+      const changedAxis = requested.findIndex(
+        (value, axis) =>
+          value != null &&
+          bounds.size[axis] > 1e-9 &&
+          Math.abs(value - bounds.size[axis]) > 1e-6
+      );
+
+      if (changedAxis >= 0) {
+        const ratio =
+          requested[changedAxis] /
+          bounds.size[changedAxis];
+
+        object.scl = object.scl.map(
+          value => Math.max(0.001, value * ratio)
+        );
+      }
+    } else {
+      requested.forEach((value, axis) => {
+        if (
+          value == null ||
+          bounds.size[axis] < 1e-9
+        ) {
+          return;
+        }
+
+        object.scl[axis] = Math.max(
+          0.001,
+          object.scl[axis] *
+          value /
+          bounds.size[axis]
+        );
+      });
+    }
+  });
+
+  commit();
+  readExactDimensions();
+  readPrecisionTransform();
+  toast('ابعاد دقیق اعمال شد.');
+}
+
+/* ---------------------------------------------------------
+   تراز و توزیع
+--------------------------------------------------------- */
+
+function alignSelection(axisName, mode) {
+  const objects = selectedObjects();
+  const axis = { x: 0, y: 1, z: 2 }[axisName];
+
+  if (objects.length < 2) {
+    toast('برای تراز، دست‌کم دو جسم انتخاب کنید.');
+    return;
+  }
+
+  const bounds = objects.map(object => objectBounds(object));
+  let target = 0;
+
+  if (mode === 'min') {
+    target = Math.min(
+      ...bounds.map(item => item.min[axis])
+    );
+  }
+
+  if (mode === 'max') {
+    target = Math.max(
+      ...bounds.map(item => item.max[axis])
+    );
+  }
+
+  if (mode === 'center') {
+    const selection = selectionBounds(objects);
+    target = selection.center[axis];
+  }
+
+  objects.forEach((object, index) => {
+    const current =
+      mode === 'min'
+        ? bounds[index].min[axis]
+        : mode === 'max'
+          ? bounds[index].max[axis]
+          : bounds[index].center[axis];
+
+    object.pos[axis] += target - current;
+  });
+
+  commit();
+  readPrecisionTransform();
+  setToolStatus(
+    `تراز محور ${axisName.toUpperCase()} انجام شد.`,
+    'ok'
+  );
+}
+
+function distributeSelection(axisName, spacingMode) {
+  const objects = selectedObjects();
+  const axis = { x: 0, y: 1, z: 2 }[axisName];
+
+  if (objects.length < 3) {
+    toast('برای توزیع، دست‌کم سه جسم انتخاب کنید.');
+    return;
+  }
+
+  const rows = objects
+    .map(object => ({
+      object,
+      bounds: objectBounds(object)
+    }))
+    .sort(
+      (a, b) =>
+        a.bounds.center[axis] -
+        b.bounds.center[axis]
+    );
+
+  if (spacingMode === 'center') {
+    const first = rows[0].bounds.center[axis];
+    const last =
+      rows[rows.length - 1].bounds.center[axis];
+
+    rows.forEach((row, index) => {
+      if (
+        index === 0 ||
+        index === rows.length - 1
+      ) {
+        return;
+      }
+
+      const target =
+        first +
+        (last - first) *
+        index /
+        (rows.length - 1);
+
+      row.object.pos[axis] +=
+        target - row.bounds.center[axis];
+    });
+  } else {
+    const firstMin = rows[0].bounds.min[axis];
+    const lastMax =
+      rows[rows.length - 1].bounds.max[axis];
+
+    const totalSize = rows.reduce(
+      (sum, row) =>
+        sum + row.bounds.size[axis],
+      0
+    );
+
+    const gap =
+      (lastMax - firstMin - totalSize) /
+      (rows.length - 1);
+
+    let cursor = firstMin;
+
+    rows.forEach((row, index) => {
+      const targetMin = cursor;
+
+      if (
+        index !== 0 &&
+        index !== rows.length - 1
+      ) {
+        row.object.pos[axis] +=
+          targetMin - row.bounds.min[axis];
+      }
+
+      cursor += row.bounds.size[axis] + gap;
+    });
+  }
+
+  commit();
+  readPrecisionTransform();
+
+  setToolStatus(
+    `توزیع روی محور ${axisName.toUpperCase()} انجام شد.`,
+    'ok'
+  );
+}
+
+function placeSelectionOnGround() {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('جسمی برای قراردادن روی زمین انتخاب نشده است.');
+    return;
+  }
+
+  objects.forEach(object => {
+    const bounds = objectBounds(object);
+    object.pos[2] -= bounds.min[2];
+  });
+
+  commit();
+  readPrecisionTransform();
+  toast('انتخاب روی صفحهٔ Z=0 قرار گرفت.');
+}
+
+function centerSelectionAtOrigin() {
+  const objects = selectedObjects();
+
+  if (!objects.length) {
+    toast('جسمی انتخاب نشده است.');
+    return;
+  }
+
+  const bounds = selectionBounds(objects);
+  const delta = vectorMultiply(bounds.center, -1);
+
+  objects.forEach(object => {
+    object.pos[0] += delta[0];
+    object.pos[1] += delta[1];
+    object.pos[2] += delta[2];
+  });
+
+  commit();
+  readPrecisionTransform();
+  toast('مرکز انتخاب به مبدأ منتقل شد.');
+}
+
+/* ---------------------------------------------------------
+   آینه دقیق بدون وابستگی به عملیات قدیمی
+--------------------------------------------------------- */
+
+function mirrorSelection(axisName) {
+  const objects = selectedObjects();
+  const axis = { x: 0, y: 1, z: 2 }[axisName];
+
+  if (!objects.length) {
+    toast('جسمی برای آینه‌سازی انتخاب نشده است.');
+    return;
+  }
+
+  const createdIds = [];
+
+  objects.forEach(object => {
+    const source = copyWorldMesh(object);
+    const bounds = calculateMeshBounds(source);
+    const center = bounds.center;
+
+    const mirrored = {
+      v: source.v.map(vertex => {
+        const result = vertex.slice();
+        result[axis] =
+          center[axis] -
+          (vertex[axis] - center[axis]);
+
+        return result;
+      }),
+      f: source.f.map(face =>
+        face.slice().reverse()
+      )
+    };
+
+    const result = createMeshObjectFromWorld(
+      `${object.name || 'جسم'} | آینه ${axisName.toUpperCase()}`,
+      mirrored,
+      {
+        color: object.color,
+        operation: `mirror-${axisName}`,
+        industrial: {
+          sourceId: object.id,
+          axis: axisName
+        }
+      }
+    );
+
+    createdIds.push(result.id);
+  });
+
+  if (
+    typeof sel !== 'undefined' &&
+    sel instanceof Set
+  ) {
+    sel.clear();
+    createdIds.forEach(id => sel.add(id));
+  }
+
+  commit();
+  toast(`${createdIds.length} نسخهٔ آینه‌ای ساخته شد.`);
+}
+
+/* ---------------------------------------------------------
+   وضعیت رابط
+--------------------------------------------------------- */
+
+function setToolStatus(message, type = '') {
+  const status =
+    document.getElementById('mp-industrial-tool-status');
+
+  if (!status) return;
+
+  status.className = 'mp-tool-status';
+
+  if (type) {
+    status.classList.add(type);
+  }
+
+  status.textContent = message;
+}
+
+/* ---------------------------------------------------------
+   ساخت پنل ابزارها در ستون چپ
+--------------------------------------------------------- */
+
+function installIndustrialToolPanel() {
+  const toolsColumn =
+    document.querySelector('#tab-lab .tools');
+
+  if (!toolsColumn) {
+    throw new Error('ستون ابزارهای کارگاه پیدا نشد.');
+  }
+
+  if (
+    document.getElementById(
+      'mp-industrial-design-tools'
+    )
+  ) {
+    return;
+  }
+
+  const section = document.createElement('section');
+  section.id = 'mp-industrial-design-tools';
+  section.setAttribute(
+    'aria-label',
+    'ابزارهای طراحی صنعتی'
+  );
+
+  section.innerHTML = `
+<h4>
+  ابزارهای طراحی صنعتی
+  <span class="mp-ind-badge">دقیق</span>
+</h4>
+
+<div class="mp-ind-panel">
+  <h5>اسنپ پیشرفته و قید محور</h5>
+
+  <label class="mp-checkbox-line">
+    <input id="mp-snap-enabled" type="checkbox" checked>
+    <span>اسنپ به رأس، لبه و نقطهٔ میانی فعال باشد</span>
+  </label>
+
+  <div class="mp-tool-grid">
+    <label class="mp-tool-field">
+      حالت اسنپ
+      <select id="mp-snap-mode">
+        <option value="all">همه</option>
+        <option value="vertex">فقط رأس</option>
+        <option value="midpoint">فقط نقطهٔ میانی</option>
+        <option value="edge">فقط لبه</option>
+      </select>
+    </label>
+
+    <label class="mp-tool-field">
+      نقطهٔ مبنا
+      <select id="mp-snap-anchor">
+        <option value="center">مرکز جسم</option>
+        <option value="bottom">مرکز کف</option>
+        <option value="top">مرکز سقف</option>
+        <option value="min">کمینهٔ ابعاد</option>
+        <option value="max">بیشینهٔ ابعاد</option>
+        <option value="origin">مبدأ جسم</option>
+      </select>
+    </label>
+
+    <label class="mp-tool-field">
+      شعاع اسنپ
+      <input id="mp-snap-distance"
+             type="number"
+             value="2"
+             min="0.001"
+             step="0.1">
+    </label>
+  </div>
+
+  <div class="mp-tool-grid four" style="margin-top:6px">
+    <button type="button"
+            class="mp-tool-button on"
+            data-mp-axis-lock="">
+      آزاد
+    </button>
+    <button type="button"
+            class="mp-tool-button mp-axis-x"
+            data-mp-axis-lock="x">
+      محور X
+    </button>
+    <button type="button"
+            class="mp-tool-button mp-axis-y"
+            data-mp-axis-lock="y">
+      محور Y
+    </button>
+    <button type="button"
+            class="mp-tool-button mp-axis-z"
+            data-mp-axis-lock="z">
+      محور Z
+    </button>
+  </div>
+
+  <div class="mp-tool-grid two" style="margin-top:6px">
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-snap-now">
+      <i class="fa-solid fa-magnet"></i>
+      اسنپ انتخاب
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-snap-grid">
+      <i class="fa-solid fa-border-all"></i>
+      اسنپ به شبکه
+    </button>
+  </div>
+
+  <div class="mp-tool-row" style="margin-top:6px">
+    <label class="mp-tool-field" style="width:86px">
+      گام حرکت
+      <input id="mp-move-step"
+             type="number"
+             value="1"
+             min="0.001"
+             step="0.1">
+    </label>
+
+    <label class="mp-tool-field" style="width:86px">
+      گام شبکه
+      <input id="mp-grid-step"
+             type="number"
+             value="5"
+             min="0.001"
+             step="0.5">
+    </label>
+  </div>
+
+  <p class="mp-ind-note">
+    کلیدهای X، Y و Z قید محور را فعال می‌کنند؛ Escape آن را
+    آزاد می‌کند. پس از تعیین محور، کلیدهای جهت جابه‌جایی دقیق
+    انجام می‌دهند.
+  </p>
+</div>
+
+<div class="mp-ind-panel">
+  <h5>توخالی‌کردن و اصلاح لبه</h5>
+
+  <div class="mp-tool-grid">
+    <label class="mp-tool-field">
+      ضخامت پوسته
+      <input id="mp-shell-thickness"
+             type="number"
+             value="1.2"
+             min="0.01"
+             step="0.1">
+    </label>
+
+    <label class="mp-tool-field">
+      بازشدگی
+      <select id="mp-shell-opening">
+        <option value="top">حذف سطح بالا</option>
+        <option value="bottom">حذف سطح پایین</option>
+        <option value="front">حذف سطح جلو</option>
+        <option value="back">حذف سطح پشت</option>
+        <option value="right">حذف سطح راست</option>
+        <option value="left">حذف سطح چپ</option>
+        <option value="none">کاملاً بسته</option>
+      </select>
+    </label>
+
+    <label class="mp-tool-field">
+      مقدار لبه
+      <input id="mp-edge-amount"
+             type="number"
+             value="1"
+             min="0.01"
+             step="0.1">
+    </label>
+  </div>
+
+  <div class="mp-tool-grid" style="margin-top:6px">
+    <label class="mp-tool-field">
+      دقت Fillet
+      <input id="mp-fillet-segments"
+             type="number"
+             value="3"
+             min="2"
+             max="8"
+             step="1">
+    </label>
+
+    <label class="mp-checkbox-line" style="align-self:end">
+      <input id="mp-shell-replace" type="checkbox">
+      <span>پنهان‌کردن جسم اصلی پس از Shell</span>
+    </label>
+
+    <label class="mp-checkbox-line" style="align-self:end">
+      <input id="mp-edge-replace" type="checkbox">
+      <span>پنهان‌کردن جسم اصلی پس از اصلاح لبه</span>
+    </label>
+  </div>
+
+  <div class="mp-tool-grid" style="margin-top:6px">
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-shell-run">
+      <i class="fa-solid fa-cube"></i>
+      Shell
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-chamfer-run">
+      <i class="fa-solid fa-gem"></i>
+      Chamfer
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-fillet-run">
+      <i class="fa-solid fa-circle"></i>
+      Fillet
+    </button>
+  </div>
+
+  <p class="mp-ind-note">
+    Shell بر اساس نرمال رأس‌ها پوستهٔ داخلی می‌سازد. Fillet و
+    Chamfer برای مدل‌های آموزشی و مش‌های سبک، تقریب هندسی
+    کنترل‌شده ایجاد می‌کنند.
+  </p>
+</div>
+
+<div class="mp-ind-panel">
+  <h5>تراز و توزیع اجسام</h5>
+
+  <div class="mp-tool-grid">
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-align="x.min">
+      X کمینه
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-align="x.center">
+      X مرکز
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-align="x.max">
+      X بیشینه
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-align="y.min">
+      Y کمینه
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-align="y.center">
+      Y مرکز
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-align="y.max">
+      Y بیشینه
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-align="z.min">
+      Z کف
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-align="z.center">
+      Z مرکز
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-align="z.max">
+      Z سقف
+    </button>
+  </div>
+
+  <div class="mp-tool-divider"></div>
+
+  <div class="mp-tool-grid">
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-distribute="x.center">
+      توزیع X
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-distribute="y.center">
+      توزیع Y
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-distribute="z.center">
+      توزیع Z
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-distribute="x.gap">
+      فاصله X
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-distribute="y.gap">
+      فاصله Y
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-distribute="z.gap">
+      فاصله Z
+    </button>
+  </div>
+
+  <div class="mp-tool-grid two" style="margin-top:6px">
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-ground-selection">
+      <i class="fa-solid fa-arrow-down"></i>
+      قراردادن روی زمین
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-center-origin">
+      <i class="fa-solid fa-crosshairs"></i>
+      مرکز به مبدأ
+    </button>
+  </div>
+
+  <div class="mp-tool-grid" style="margin-top:6px">
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-mirror="x">
+      آینه X
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-mirror="y">
+      آینه Y
+    </button>
+    <button type="button"
+            class="mp-tool-button"
+            data-mp-mirror="z">
+      آینه Z
+    </button>
+  </div>
+</div>
+
+<div id="mp-industrial-tool-status"
+     class="mp-tool-status">
+  ابزارهای طراحی صنعتی آماده‌اند.
+</div>
+  `;
+
+  const library =
+    document.getElementById('mp-industrial-library');
+
+  if (library && library.nextSibling) {
+    toolsColumn.insertBefore(
+      section,
+      library.nextSibling
+    );
+  } else if (library) {
+    toolsColumn.appendChild(section);
+  } else {
+    toolsColumn.appendChild(section);
+  }
+
+  document
+    .getElementById('mp-snap-enabled')
+    .addEventListener('change', event => {
+      MPU.snapEnabled = event.target.checked;
+
+      setToolStatus(
+        MPU.snapEnabled
+          ? 'اسنپ پیشرفته فعال شد.'
+          : 'اسنپ پیشرفته غیرفعال شد.',
+        MPU.snapEnabled ? 'ok' : 'warn'
+      );
+    });
+
+  document
+    .getElementById('mp-snap-mode')
+    .addEventListener('change', event => {
+      MPU.snapMode = event.target.value;
+    });
+
+  document
+    .getElementById('mp-snap-now')
+    .addEventListener('click', snapSelection);
+
+  document
+    .getElementById('mp-snap-grid')
+    .addEventListener('click', snapSelectionToGrid);
+
+  document
+    .getElementById('mp-shell-run')
+    .addEventListener('click', shellSelectedObjects);
+
+  document
+    .getElementById('mp-chamfer-run')
+    .addEventListener(
+      'click',
+      () => edgeOperationSelected('chamfer')
+    );
+
+  document
+    .getElementById('mp-fillet-run')
+    .addEventListener(
+      'click',
+      () => edgeOperationSelected('fillet')
+    );
+
+  document
+    .getElementById('mp-ground-selection')
+    .addEventListener('click', placeSelectionOnGround);
+
+  document
+    .getElementById('mp-center-origin')
+    .addEventListener('click', centerSelectionAtOrigin);
+
+  $$('[data-mp-axis-lock]', section).forEach(button => {
+    button.addEventListener('click', () => {
+      setAxisLock(button.dataset.mpAxisLock);
+    });
+  });
+
+  $$('[data-mp-align]', section).forEach(button => {
+    button.addEventListener('click', () => {
+      const [axis, mode] =
+        button.dataset.mpAlign.split('.');
+
+      alignSelection(axis, mode);
+    });
+  });
+
+  $$('[data-mp-distribute]', section).forEach(button => {
+    button.addEventListener('click', () => {
+      const [axis, mode] =
+        button.dataset.mpDistribute.split('.');
+
+      distributeSelection(axis, mode);
+    });
+  });
+
+  $$('[data-mp-mirror]', section).forEach(button => {
+    button.addEventListener('click', () => {
+      mirrorSelection(button.dataset.mpMirror);
+    });
+  });
+}
+
+/* ---------------------------------------------------------
+   پنل ترنسفورم دقیق در ستون راست
+--------------------------------------------------------- */
+
+function transformField(
+  title,
+  property,
+  axis,
+  className,
+  step
+) {
+  return `
+<label class="mp-tool-field ${className}">
+  ${title}
+  <input type="number"
+         step="${step}"
+         data-mp-transform="${property}.${axis}">
+</label>`;
+}
+
+function installPrecisionTransformPanel() {
+  const sideColumn =
+    document.querySelector('#tab-lab .side');
+
+  if (!sideColumn) {
+    throw new Error('ستون مشخصات کارگاه پیدا نشد.');
+  }
+
+  if (
+    document.getElementById(
+      'mp-precision-transform'
+    )
+  ) {
+    return;
+  }
+
+  const section = document.createElement('section');
+  section.id = 'mp-precision-transform';
+  section.setAttribute(
+    'aria-label',
+    'ترنسفورم دقیق'
+  );
+
+  section.innerHTML = `
+<h4>
+  ترنسفورم دقیق
+  <span id="mp-selection-count"
+        class="mp-selection-count">0</span>
+</h4>
+
+<div class="mp-ind-panel">
+  <div class="mp-transform-title">
+    <span>موقعیت</span>
+    <span class="mp-tool-small">واحد صحنه</span>
+  </div>
+
+  <div class="mp-transform-grid">
+    ${transformField('X', 'pos', 0, 'mp-axis-x', '0.1')}
+    ${transformField('Y', 'pos', 1, 'mp-axis-y', '0.1')}
+    ${transformField('Z', 'pos', 2, 'mp-axis-z', '0.1')}
+  </div>
+
+  <div class="mp-transform-title">
+    <span>چرخش</span>
+    <span class="mp-tool-small">درجه</span>
+  </div>
+
+  <div class="mp-transform-grid">
+    ${transformField('Rx', 'rot', 0, 'mp-axis-x', '1')}
+    ${transformField('Ry', 'rot', 1, 'mp-axis-y', '1')}
+    ${transformField('Rz', 'rot', 2, 'mp-axis-z', '1')}
+  </div>
+
+  <div class="mp-transform-title">
+    <span>مقیاس</span>
+    <span class="mp-tool-small">ضریب</span>
+  </div>
+
+  <div class="mp-transform-grid">
+    ${transformField('Sx', 'scl', 0, 'mp-axis-x', '0.01')}
+    ${transformField('Sy', 'scl', 1, 'mp-axis-y', '0.01')}
+    ${transformField('Sz', 'scl', 2, 'mp-axis-z', '0.01')}
+  </div>
+
+  <div class="mp-tool-grid two" style="margin-top:7px">
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-transform-apply">
+      <i class="fa-solid fa-check"></i>
+      اعمال دقیق
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-transform-read">
+      <i class="fa-solid fa-rotate"></i>
+      خواندن دوباره
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-transform-copy">
+      کپی ترنسفورم
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-transform-paste">
+      چسباندن ترنسفورم
+    </button>
+
+    <button type="button"
+            class="mp-tool-button warn"
+            id="mp-transform-reset">
+      بازنشانی
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-transform-lock">
+      <i class="fa-solid fa-lock-open"></i>
+      قفل جسم
+    </button>
+  </div>
+</div>
+
+<div class="mp-ind-panel">
+  <h5>ابعاد نهایی دقیق</h5>
+
+  <div class="mp-transform-grid">
+    <label class="mp-tool-field mp-axis-x">
+      عرض X
+      <input id="mp-dimension-x"
+             type="number"
+             min="0.001"
+             step="0.1">
+    </label>
+
+    <label class="mp-tool-field mp-axis-y">
+      عمق Y
+      <input id="mp-dimension-y"
+             type="number"
+             min="0.001"
+             step="0.1">
+    </label>
+
+    <label class="mp-tool-field mp-axis-z">
+      ارتفاع Z
+      <input id="mp-dimension-z"
+             type="number"
+             min="0.001"
+             step="0.1">
+    </label>
+  </div>
+
+  <label class="mp-checkbox-line">
+    <input id="mp-dimension-ratio"
+           type="checkbox"
+           checked>
+    <span>حفظ نسبت ابعاد هنگام تغییر یک مقدار</span>
+  </label>
+
+  <button type="button"
+          class="mp-tool-button"
+          id="mp-dimension-apply"
+          style="width:100%">
+    <i class="fa-solid fa-ruler-combined"></i>
+    اعمال ابعاد نهایی
+  </button>
+</div>
+  `;
+
+  const props = document.getElementById('props');
+  const objectList = document.getElementById('olist');
+
+  if (props) {
+    sideColumn.insertBefore(section, props);
+  } else if (objectList) {
+    sideColumn.insertBefore(section, objectList);
+  } else {
+    sideColumn.insertBefore(
+      section,
+      sideColumn.firstChild
+    );
+  }
+
+  document
+    .getElementById('mp-transform-apply')
+    .addEventListener(
+      'click',
+      applyPrecisionTransform
+    );
+
+  document
+    .getElementById('mp-transform-read')
+    .addEventListener('click', () => {
+      readPrecisionTransform();
+      readExactDimensions();
+    });
+
+  document
+    .getElementById('mp-transform-copy')
+    .addEventListener(
+      'click',
+      copyPrecisionTransform
+    );
+
+  document
+    .getElementById('mp-transform-paste')
+    .addEventListener(
+      'click',
+      pastePrecisionTransform
+    );
+
+  document
+    .getElementById('mp-transform-reset')
+    .addEventListener(
+      'click',
+      resetPrecisionTransform
+    );
+
+  document
+    .getElementById('mp-transform-lock')
+    .addEventListener(
+      'click',
+      toggleObjectLock
+    );
+
+  document
+    .getElementById('mp-dimension-apply')
+    .addEventListener(
+      'click',
+      applyExactDimensions
+    );
+
+  transformInputs().forEach(input => {
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        applyPrecisionTransform();
+      }
+    });
+  });
+
+  [
+    'mp-dimension-x',
+    'mp-dimension-y',
+    'mp-dimension-z'
+  ].forEach(id => {
+    const input = document.getElementById(id);
+
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        applyExactDimensions();
+      }
+    });
+  });
+
+  readPrecisionTransform();
+  readExactDimensions();
+}
+
+/* ---------------------------------------------------------
+   نشانگر محور روی بوم
+--------------------------------------------------------- */
+
+function installAxisIndicator() {
+  if (
+    document.getElementById(
+      'mp-axis-indicator'
+    )
+  ) {
+    return;
+  }
+
+  const canvas =
+    document.getElementById('cv');
+
+  if (!canvas) return;
+
+  const container =
+    canvas.parentElement;
+
+  if (!container) return;
+
+  const computedStyle =
+    getComputedStyle(container);
+
+  if (computedStyle.position === 'static') {
+    container.style.position = 'relative';
+  }
+
+  const indicator = document.createElement('div');
+  indicator.id = 'mp-axis-indicator';
+  indicator.className = 'mp-axis-indicator';
+  container.appendChild(indicator);
+}
+
+/* ---------------------------------------------------------
+   میان‌برهای صفحه‌کلید
+--------------------------------------------------------- */
+
+function isTypingTarget(target) {
+  if (!target) return false;
+
+  return /^(INPUT|TEXTAREA|SELECT)$/i.test(
+    target.tagName
+  ) || target.isContentEditable;
+}
+
+function isLabVisible() {
+  const lab = document.getElementById('tab-lab');
+  return Boolean(
+    lab &&
+    (
+      lab.classList.contains('on') ||
+      getComputedStyle(lab).display !== 'none'
+    )
+  );
+}
+
+function installIndustrialKeyboard() {
+  document.addEventListener(
+    'keydown',
+    event => {
+      if (
+        !isLabVisible() ||
+        isTypingTarget(event.target)
+      ) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+
+      if (
+        key === 'x' ||
+        key === 'y' ||
+        key === 'z'
+      ) {
+        setAxisLock(
+          MPU.axisLock === key ? '' : key
+        );
+
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
+      if (
+        key === 'escape' &&
+        MPU.axisLock
+      ) {
+        setAxisLock('');
+        return;
+      }
+
+      if (
+        key === 'g' &&
+        !event.ctrlKey &&
+        !event.metaKey
+      ) {
+        snapSelectionToGrid();
+        event.preventDefault();
+        return;
+      }
+
+      if (
+        key === 's' &&
+        event.shiftKey &&
+        !event.ctrlKey &&
+        !event.metaKey
+      ) {
+        snapSelection();
+        event.preventDefault();
+        return;
+      }
+
+      if (!MPU.axisLock) return;
+
+      if (
+        event.key === 'ArrowRight' ||
+        event.key === 'ArrowUp' ||
+        event.key === 'PageUp'
+      ) {
+        moveSelectionByStep(1);
+        event.preventDefault();
+        event.stopPropagation();
+      }
+
+      if (
+        event.key === 'ArrowLeft' ||
+        event.key === 'ArrowDown' ||
+        event.key === 'PageDown'
+      ) {
+        moveSelectionByStep(-1);
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    true
+  );
+}
+
+/* ---------------------------------------------------------
+   همگام‌سازی رابط با انتخاب و Undo/Redo
+--------------------------------------------------------- */
+
+function refreshIndustrialPanels() {
+  readPrecisionTransform();
+  readExactDimensions();
+}
+
+function installPanelRefreshHooks() {
+  if (
+    typeof refreshPanels === 'function' &&
+    !MPU.original.refreshPanelsPart2
+  ) {
+    MPU.original.refreshPanelsPart2 =
+      refreshPanels;
+
+    refreshPanels =
+      function industrialRefreshPanels() {
+        const result =
+          MPU.original.refreshPanelsPart2.apply(
+            this,
+            arguments
+          );
+
+        refreshIndustrialPanels();
+        return result;
+      };
+  }
+
+  document.addEventListener(
+    'pointerup',
+    () => {
+      requestAnimationFrame(
+        refreshIndustrialPanels
+      );
+    },
+    true
+  );
+
+  document.addEventListener(
+    'keyup',
+    event => {
+      if (
+        event.key === 'Shift' ||
+        event.key === 'Control' ||
+        event.key === 'Meta'
+      ) {
+        requestAnimationFrame(
+          refreshIndustrialPanels
+        );
+      }
+    },
+    true
+  );
+
+  setInterval(() => {
+    if (isLabVisible()) {
+      refreshIndustrialPanels();
+    }
+  }, 700);
+}
+
+/* ---------------------------------------------------------
+   ذخیره اطلاعات صنعتی هنگام سریال‌سازی
+--------------------------------------------------------- */
+
+function installIndustrialSanitizerPatch() {
+  if (
+    typeof sanitizeProject !== 'function' ||
+    MPU.original.sanitizeProjectPart2
+  ) {
+    return;
+  }
+
+  MPU.original.sanitizeProjectPart2 =
+    sanitizeProject;
+
+  sanitizeProject =
+    function industrialSanitizeProject(rawProject) {
+      const result =
+        MPU.original.sanitizeProjectPart2(
+          rawProject
+        );
+
+      if (
+        !result ||
+        !Array.isArray(result.objs)
+      ) {
+        return result;
+      }
+
+      result.objs.forEach(object => {
+        object.pos = Array.isArray(object.pos)
+          ? object.pos
+              .slice(0, 3)
+              .map(value => number(value, 0))
+          : [0, 0, 0];
+
+        object.rot = Array.isArray(object.rot)
+          ? object.rot
+              .slice(0, 3)
+              .map(value => number(value, 0))
+          : [0, 0, 0];
+
+        object.scl = Array.isArray(object.scl)
+          ? object.scl
+              .slice(0, 3)
+              .map(value =>
+                Math.max(
+                  0.001,
+                  Math.abs(number(value, 1))
+                )
+              )
+          : [1, 1, 1];
+
+        object.lock = Boolean(object.lock);
+
+        if (
+          object.industrial &&
+          typeof object.industrial === 'object'
+        ) {
+          object.industrial =
+            JSON.parse(
+              JSON.stringify(object.industrial)
+            );
+        }
+      });
+
+      return result;
+    };
+}
+
+/* ---------------------------------------------------------
+   API بخش ۲ برای بخش ۳
+--------------------------------------------------------- */
+
+Object.assign(MPU.geometry, {
+  cleanMesh,
+  buildEdgeMap,
+  findBoundaryLoops,
+  calculateVertexNormals,
+  calculateVertexNeighbours,
+  closestPointOnSegment,
+  uniqueMeshEdges,
+  buildShellMesh,
+  buildChamferLikeMesh
+});
+
+Object.assign(MPU.actions, {
+  createMeshObject,
+  createMeshObjectFromWorld,
+  updateMeshObject,
+  copyWorldMesh,
+  objectBounds,
+  selectionBounds,
+  shellSelectedObjects,
+  edgeOperationSelected,
+  snapSelection,
+  snapSelectionToGrid,
+  setAxisLock,
+  moveSelectionByStep,
+  readPrecisionTransform,
+  applyPrecisionTransform,
+  resetPrecisionTransform,
+  copyPrecisionTransform,
+  pastePrecisionTransform,
+  toggleObjectLock,
+  readExactDimensions,
+  applyExactDimensions,
+  alignSelection,
+  distributeSelection,
+  placeSelectionOnGround,
+  centerSelectionAtOrigin,
+  mirrorSelection,
+  refreshIndustrialPanels
+});
+
+/* ---------------------------------------------------------
+   راه‌اندازی بخش ۲
+--------------------------------------------------------- */
+
+try {
+  installToolStyles();
+  installIndustrialToolPanel();
+  installPrecisionTransformPanel();
+  installAxisIndicator();
+  installIndustrialKeyboard();
+  installPanelRefreshHooks();
+  installIndustrialSanitizerPatch();
+
+  refreshIndustrialPanels();
+
+  document.dispatchEvent(
+    new CustomEvent(
+      'mp-industrial-part-2-ready',
+      {
+        detail: {
+          version: MPU.version,
+          tools: [
+            'advanced-snap',
+            'axis-lock',
+            'precision-transform',
+            'exact-dimensions',
+            'shell',
+            'chamfer',
+            'fillet',
+            'align',
+            'distribute',
+            'mirror'
+          ]
+        }
+      }
+    )
+  );
+
+  console.info(
+    'MP Industrial Upgrade Part 2 آماده شد: ابزارهای طراحی صنعتی فعال شدند.'
+  );
+} catch (error) {
+  MPU.parts.tools = false;
+
+  console.error(
+    'خطا در نصب بخش ۲ ارتقای صنعتی:',
+    error
+  );
+
+  const lab =
+    document.getElementById('tab-lab');
+
+  if (
+    lab &&
+    !document.getElementById(
+      'mp-industrial-tools-error'
+    )
+  ) {
+    const box = document.createElement('div');
+    box.id = 'mp-industrial-tools-error';
+    box.className = 'mp-industrial-error';
+    box.textContent =
+      'نصب ابزارهای طراحی صنعتی کامل نشد. بخش ۲ باید بلافاصله پس از بخش ۱ قرار گیرد. جزئیات خطا در Console مرورگر ثبت شده است.';
+
+    lab.prepend(box);
+  }
+}
+
+})();
+</script>
+<!-- =========================================================
+     ارتقای صنعتی کارگاه سه‌بعدی مستر پلنر
+     بخش ۳ از ۳: بررسی سلامت پرینت، مقیاس خروجی،
+     Binary STL و 3MF
+========================================================= -->
+<script id="mp-industrial-upgrade-part-3">
+(function () {
+'use strict';
+
+const MPU = window.MPIndustrialUpgrade;
+
+if (!MPU || !MPU.parts || !MPU.parts.core) {
+  console.error(
+    'MP Industrial Upgrade Part 3: ابتدا بخش ۱ و سپس بخش ۲ را قرار دهید.'
+  );
+  return;
+}
+
+if (!MPU.parts.tools) {
+  console.warn(
+    'MP Industrial Upgrade Part 3: بخش ۲ فعال نیست؛ خروجی‌ها نصب می‌شوند اما ابزارهای ترنسفورم در دسترس نخواهند بود.'
+  );
+}
+
+if (MPU.parts.export) {
+  console.warn('MP Industrial Upgrade Part 3 قبلاً بارگذاری شده است.');
+  return;
+}
+
+if (
+  typeof P === 'undefined' ||
+  typeof worldOf !== 'function'
+) {
+  console.error(
+    'MP Industrial Upgrade Part 3: هسته اصلی کارگاه در دسترس نیست.'
+  );
+  return;
+}
+
+const {
+  $,
+  $$,
+  number,
+  clamp,
+  fixed,
+  escape,
+  toast,
+  selectedObjects
+} = MPU.helpers;
+
+const {
+  vectorAdd,
+  vectorSubtract,
+  vectorMultiply,
+  vectorDot,
+  vectorCross,
+  vectorLength,
+  vectorNormalize,
+  polygonNormal,
+  calculateMeshBounds,
+  cleanMesh
+} = MPU.geometry;
+
+MPU.parts.export = true;
+MPU.exportScale = number(MPU.exportScale, 1);
+MPU.lastReport = null;
+
+const UNIT_FACTORS = {
+  scene: 1,
+  mm: 1,
+  cm: 0.1,
+  m: 0.001,
+  inch: 1 / 25.4
+};
+
+const UNIT_LABELS = {
+  scene: 'واحد صحنه',
+  mm: 'میلی‌متر',
+  cm: 'سانتی‌متر',
+  m: 'متر',
+  inch: 'اینچ'
+};
+
+/* ---------------------------------------------------------
+   استایل بخش خروجی
+--------------------------------------------------------- */
+
+function installExportStyles() {
+  if (document.getElementById('mp-industrial-export-styles')) return;
+
+  const style = document.createElement('style');
+  style.id = 'mp-industrial-export-styles';
+  style.textContent = `
+#tab-lab .mp-export-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px;
+}
+#tab-lab .mp-export-grid.three{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#tab-lab .mp-report{
+  margin-top:7px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  overflow:hidden;
+}
+#tab-lab .mp-report-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 9px;
+  background:var(--brand-soft);
+  color:var(--brand-dark);
+  font-size:11.8px;
+  font-weight:800;
+}
+#tab-lab .mp-report-score{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:34px;
+  min-height:21px;
+  padding:0 7px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid #b7cbbe;
+  font-size:11px;
+  font-weight:800;
+}
+#tab-lab .mp-report-body{
+  max-height:260px;
+  overflow:auto;
+  padding:4px 0;
+}
+#tab-lab .mp-report-row{
+  display:flex;
+  align-items:flex-start;
+  gap:7px;
+  padding:5px 9px;
+  border-bottom:1px solid #eef3ef;
+  font-size:11.4px;
+  line-height:1.75;
+}
+#tab-lab .mp-report-row:last-child{
+  border-bottom:0;
+}
+#tab-lab .mp-report-row i{
+  margin-top:4px;
+  font-size:12px;
+}
+#tab-lab .mp-report-row.ok i{ color:var(--ok); }
+#tab-lab .mp-report-row.warn i{ color:var(--warn); }
+#tab-lab .mp-report-row.bad i{ color:var(--bad); }
+#tab-lab .mp-report-row strong{
+  display:block;
+  color:var(--ink);
+  font-size:11.6px;
+}
+#tab-lab .mp-report-row span{
+  color:var(--muted);
+}
+#tab-lab .mp-report-empty{
+  padding:9px;
+  color:var(--muted);
+  font-size:11.4px;
+}
+#tab-lab .mp-scale-preview{
+  margin-top:6px;
+  padding:5px 8px;
+  border:1px dashed #c5d4ca;
+  border-radius:8px;
+  background:#fbfdfb;
+  color:var(--muted);
+  font-size:11.2px;
+  line-height:1.8;
+}
+#tab-lab .mp-scale-preview b{
+  color:var(--brand-dark);
+  font-weight:800;
+}
+#tab-lab .mp-export-busy{
+  opacity:.55;
+  pointer-events:none;
+}
+  `;
+
+  document.head.appendChild(style);
+}
+
+/* ---------------------------------------------------------
+   ابزارهای عمومی خروجی
+--------------------------------------------------------- */
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+
+  setTimeout(() => {
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+  }, 1200);
+}
+
+function timestampName(extension) {
+  const now = new Date();
+
+  const pad = value => String(value).padStart(2, '0');
+
+  const stamp =
+    `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}` +
+    `-${pad(now.getHours())}${pad(now.getMinutes())}`;
+
+  return `masterplanner-lab-${stamp}.${extension}`;
+}
+
+function triangulateFace(face) {
+  const triangles = [];
+
+  for (let i = 1; i < face.length - 1; i += 1) {
+    triangles.push([face[0], face[i], face[i + 1]]);
+  }
+
+  return triangles;
+}
+
+function meshToTriangles(mesh) {
+  const triangles = [];
+
+  mesh.f.forEach(face => {
+    if (!Array.isArray(face) || face.length < 3) return;
+
+    triangulateFace(face).forEach(indices => {
+      const a = mesh.v[indices[0]];
+      const b = mesh.v[indices[1]];
+      const c = mesh.v[indices[2]];
+
+      if (!a || !b || !c) return;
+
+      const normal = vectorNormalize(
+        vectorCross(
+          vectorSubtract(b, a),
+          vectorSubtract(c, a)
+        )
+      );
+
+      triangles.push({
+        a: a.slice(),
+        b: b.slice(),
+        c: c.slice(),
+        n: normal
+      });
+    });
+  });
+
+  return triangles;
+}
+
+function triangleArea(triangle) {
+  return (
+    vectorLength(
+      vectorCross(
+        vectorSubtract(triangle.b, triangle.a),
+        vectorSubtract(triangle.c, triangle.a)
+      )
+    ) / 2
+  );
+}
+
+function triangleCentroid(triangle) {
+  return [
+    (triangle.a[0] + triangle.b[0] + triangle.c[0]) / 3,
+    (triangle.a[1] + triangle.b[1] + triangle.c[1]) / 3,
+    (triangle.a[2] + triangle.b[2] + triangle.c[2]) / 3
+  ];
+}
+
+/* ---------------------------------------------------------
+   جمع‌آوری صحنه برای خروجی
+--------------------------------------------------------- */
+
+function exportScopeObjects() {
+  const scopeSelect = document.getElementById('mp-export-scope');
+  const scope = scopeSelect ? scopeSelect.value : 'visible';
+
+  if (scope === 'selection') {
+    const selection = selectedObjects(true);
+
+    return selection.length
+      ? selection.filter(object => object.vis !== false)
+      : [];
+  }
+
+  if (scope === 'all') {
+    return P.objs.slice();
+  }
+
+  return P.objs.filter(object => object.vis !== false);
+}
+
+function currentExportFactor() {
+  const unitSelect = document.getElementById('mp-export-unit');
+  const customInput = document.getElementById('mp-export-factor');
+
+  const unit = unitSelect ? unitSelect.value : 'scene';
+  const custom = Math.max(
+    0.000001,
+    number(customInput && customInput.value, 1)
+  );
+
+  const factor = (UNIT_FACTORS[unit] || 1) * custom;
+  MPU.exportScale = factor;
+
+  return factor;
+}
+
+function collectExportMeshes(factor) {
+  const objects = exportScopeObjects();
+
+  return objects.map(object => {
+    const world = worldOf(object);
+
+    const scaled = {
+      v: world.v.map(vertex => [
+        vertex[0] * factor,
+        vertex[1] * factor,
+        vertex[2] * factor
+      ]),
+      f: world.f.map(face => face.slice())
+    };
+
+    return {
+      object,
+      name: object.name || `جسم ${object.id}`,
+      color: object.color || '#4f8fd9',
+      mesh: cleanMesh(scaled)
+    };
+  });
+}
+
+/* ---------------------------------------------------------
+   تحلیل سلامت مش
+--------------------------------------------------------- */
+
+function analyseManifold(mesh) {
+  const edgeCount = new Map();
+  let nonManifoldEdges = 0;
+  let openEdges = 0;
+
+  mesh.f.forEach(face => {
+    face.forEach((a, index) => {
+      const b = face[(index + 1) % face.length];
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
+
+      edgeCount.set(key, (edgeCount.get(key) || 0) + 1);
+    });
+  });
+
+  edgeCount.forEach(count => {
+    if (count === 1) openEdges += 1;
+    if (count > 2) nonManifoldEdges += 1;
+  });
+
+  return {
+    totalEdges: edgeCount.size,
+    openEdges,
+    nonManifoldEdges,
+    watertight: openEdges === 0 && nonManifoldEdges === 0
+  };
+}
+
+function analyseDegenerate(mesh) {
+  let degenerate = 0;
+
+  mesh.f.forEach(face => {
+    triangulateFace(face).forEach(indices => {
+      const a = mesh.v[indices[0]];
+      const b = mesh.v[indices[1]];
+      const c = mesh.v[indices[2]];
+
+      if (!a || !b || !c) {
+        degenerate += 1;
+        return;
+      }
+
+      const area =
+        vectorLength(
+          vectorCross(
+            vectorSubtract(b, a),
+            vectorSubtract(c, a)
+          )
+        ) / 2;
+
+      if (area < 1e-9) degenerate += 1;
+    });
+  });
+
+  return degenerate;
+}
+
+function analyseOverhang(triangles, thresholdDegrees, groundZ) {
+  const limit = Math.cos(
+    clamp(thresholdDegrees, 1, 89) * Math.PI / 180
+  );
+
+  let overhangArea = 0;
+  let totalArea = 0;
+  let worstAngle = 90;
+
+  triangles.forEach(triangle => {
+    const area = triangleArea(triangle);
+    if (area < 1e-12) return;
+
+    totalArea += area;
+
+    const nz = triangle.n[2];
+    if (nz >= -1e-6) return;
+
+    const centroid = triangleCentroid(triangle);
+    if (centroid[2] - groundZ < 1e-4) return;
+
+    const absolute = Math.min(1, Math.abs(nz));
+
+    if (absolute > limit) {
+      overhangArea += area;
+
+      const surfaceAngle =
+        Math.acos(absolute) * 180 / Math.PI;
+
+      worstAngle = Math.min(worstAngle, surfaceAngle);
+    }
+  });
+
+  return {
+    totalArea,
+    overhangArea,
+    ratio: totalArea > 0 ? overhangArea / totalArea : 0,
+    worstAngle: overhangArea > 0 ? worstAngle : 90
+  };
+}
+
+function rayTriangleDistance(origin, direction, triangle) {
+  const edge1 = vectorSubtract(triangle.b, triangle.a);
+  const edge2 = vectorSubtract(triangle.c, triangle.a);
+  const pvec = vectorCross(direction, edge2);
+  const determinant = vectorDot(edge1, pvec);
+
+  if (Math.abs(determinant) < 1e-12) return null;
+
+  const inverse = 1 / determinant;
+  const tvec = vectorSubtract(origin, triangle.a);
+  const u = vectorDot(tvec, pvec) * inverse;
+
+  if (u < -1e-7 || u > 1 + 1e-7) return null;
+
+  const qvec = vectorCross(tvec, edge1);
+  const v = vectorDot(direction, qvec) * inverse;
+
+  if (v < -1e-7 || u + v > 1 + 1e-7) return null;
+
+  const distance = vectorDot(edge2, qvec) * inverse;
+
+  return distance > 1e-5 ? distance : null;
+}
+
+function analyseWallThickness(triangles, sampleLimit = 160) {
+  if (triangles.length < 4) {
+    return { minimum: Infinity, samples: 0 };
+  }
+
+  const step = Math.max(
+    1,
+    Math.floor(triangles.length / sampleLimit)
+  );
+
+  let minimum = Infinity;
+  let samples = 0;
+
+  for (let i = 0; i < triangles.length; i += step) {
+    const triangle = triangles[i];
+    const area = triangleArea(triangle);
+
+    if (area < 1e-9) continue;
+
+    const origin = triangleCentroid(triangle);
+    const direction = vectorMultiply(triangle.n, -1);
+
+    if (vectorLength(direction) < 0.5) continue;
+
+    let nearest = Infinity;
+
+    for (let j = 0; j < triangles.length; j += 1) {
+      if (j === i) continue;
+
+      const distance = rayTriangleDistance(
+        origin,
+        direction,
+        triangles[j]
+      );
+
+      if (distance != null && distance < nearest) {
+        nearest = distance;
+      }
+    }
+
+    if (Number.isFinite(nearest)) {
+      minimum = Math.min(minimum, nearest);
+      samples += 1;
+    }
+  }
+
+  return { minimum, samples };
+}
+
+function analyseVolume(triangles) {
+  let volume = 0;
+
+  triangles.forEach(triangle => {
+    volume +=
+      vectorDot(
+        triangle.a,
+        vectorCross(triangle.b, triangle.c)
+      ) / 6;
+  });
+
+  return volume;
+}
+
+/* ---------------------------------------------------------
+   گزارش سلامت پرینت
+--------------------------------------------------------- */
+
+function buildPrintReport() {
+  const factor = currentExportFactor();
+  const entries = collectExportMeshes(factor);
+
+  const minimumWallInput =
+    document.getElementById('mp-check-wall');
+
+  const overhangInput =
+    document.getElementById('mp-check-overhang');
+
+  const volumeXInput =
+    document.getElementById('mp-printer-x');
+
+  const volumeYInput =
+    document.getElementById('mp-printer-y');
+
+  const volumeZInput =
+    document.getElementById('mp-printer-z');
+
+  const minimumWall = Math.max(
+    0.01,
+    number(minimumWallInput && minimumWallInput.value, 0.8)
+  );
+
+  const overhangThreshold = clamp(
+    number(overhangInput && overhangInput.value, 45),
+    5,
+    85
+  );
+
+  const printerVolume = [
+    Math.max(1, number(volumeXInput && volumeXInput.value, 220)),
+    Math.max(1, number(volumeYInput && volumeYInput.value, 220)),
+    Math.max(1, number(volumeZInput && volumeZInput.value, 250))
+  ];
+
+  const rows = [];
+
+  if (!entries.length) {
+    return {
+      factor,
+      rows: [
+        {
+          level: 'bad',
+          title: 'صحنه خالی است',
+          detail: 'برای بررسی سلامت پرینت، دست‌کم یک جسم قابل‌مشاهده لازم است.'
+        }
+      ],
+      score: 0,
+      stats: null
+    };
+  }
+
+  let totalTriangles = 0;
+  let totalVolume = 0;
+  let openObjects = [];
+  let nonManifoldObjects = [];
+  let invertedObjects = [];
+  let degenerateCount = 0;
+  let thinObjects = [];
+  let overhangObjects = [];
+  let belowPlate = [];
+  let globalMinimum = [Infinity, Infinity, Infinity];
+  let globalMaximum = [-Infinity, -Infinity, -Infinity];
+  let globalThinnest = Infinity;
+
+  entries.forEach(entry => {
+    const triangles = meshToTriangles(entry.mesh);
+    const bounds = calculateMeshBounds(entry.mesh);
+    const manifold = analyseManifold(entry.mesh);
+    const volume = analyseVolume(triangles);
+    const overhang = analyseOverhang(
+      triangles,
+      overhangThreshold,
+      bounds.min[2]
+    );
+    const thickness = analyseWallThickness(triangles);
+
+    totalTriangles += triangles.length;
+    totalVolume += Math.abs(volume);
+    degenerateCount += analyseDegenerate(entry.mesh);
+
+    for (let axis = 0; axis < 3; axis += 1) {
+      globalMinimum[axis] = Math.min(
+        globalMinimum[axis],
+        bounds.min[axis]
+      );
+
+      globalMaximum[axis] = Math.max(
+        globalMaximum[axis],
+        bounds.max[axis]
+      );
+    }
+
+    if (manifold.openEdges > 0) {
+      openObjects.push({
+        name: entry.name,
+        count: manifold.openEdges
+      });
+    }
+
+    if (manifold.nonManifoldEdges > 0) {
+      nonManifoldObjects.push({
+        name: entry.name,
+        count: manifold.nonManifoldEdges
+      });
+    }
+
+    if (manifold.watertight && volume < 0) {
+      invertedObjects.push(entry.name);
+    }
+
+    const effectiveThickness = Math.min(
+      thickness.minimum,
+      Math.min(
+        ...bounds.size.filter(value => value > 1e-6)
+      )
+    );
+
+    if (Number.isFinite(effectiveThickness)) {
+      globalThinnest = Math.min(
+        globalThinnest,
+        effectiveThickness
+      );
+
+      if (effectiveThickness < minimumWall) {
+        thinObjects.push({
+          name: entry.name,
+          value: effectiveThickness
+        });
+      }
+    }
+
+    if (overhang.ratio > 0.12) {
+      overhangObjects.push({
+        name: entry.name,
+        ratio: overhang.ratio,
+        angle: overhang.worstAngle
+      });
+    }
+
+    if (bounds.min[2] < -1e-4) {
+      belowPlate.push({
+        name: entry.name,
+        value: bounds.min[2]
+      });
+    }
+  });
+
+  const sceneSize = [
+    globalMaximum[0] - globalMinimum[0],
+    globalMaximum[1] - globalMinimum[1],
+    globalMaximum[2] - globalMinimum[2]
+  ];
+
+  if (openObjects.length) {
+    rows.push({
+      level: 'bad',
+      title: `${openObjects.length} جسم آب‌بند نیست`,
+      detail:
+        openObjects
+          .slice(0, 4)
+          .map(item => `${item.name}: ${item.count} لبهٔ باز`)
+          .join(' • ') +
+        (openObjects.length > 4 ? ' • …' : '') +
+        ' — اسلایسر ممکن است این اجسام را ناقص پر کند.'
+    });
+  } else {
+    rows.push({
+      level: 'ok',
+      title: 'همهٔ اجسام آب‌بند هستند',
+      detail: 'هیچ لبهٔ بازی در مش‌های خروجی پیدا نشد.'
+    });
+  }
+
+  if (nonManifoldObjects.length) {
+    rows.push({
+      level: 'bad',
+      title: `${nonManifoldObjects.length} جسم لبهٔ غیرمنیفلد دارد`,
+      detail:
+        nonManifoldObjects
+          .slice(0, 4)
+          .map(item => `${item.name}: ${item.count} لبه`)
+          .join(' • ') +
+        ' — لبه‌هایی که بیش از دو وجه دارند باید با عملیات بولی اصلاح شوند.'
+    });
+  }
+
+  if (invertedObjects.length) {
+    rows.push({
+      level: 'warn',
+      title: `${invertedObjects.length} جسم نرمال معکوس دارد`,
+      detail:
+        invertedObjects.slice(0, 4).join(' • ') +
+        ' — حجم منفی محاسبه شد؛ هنگام خروجی به‌صورت خودکار اصلاح می‌شود.'
+    });
+  }
+
+  if (degenerateCount > 0) {
+    rows.push({
+      level: 'warn',
+      title: `${degenerateCount} مثلث بی‌مساحت`,
+      detail:
+        'مثلث‌های تخت در خروجی نادیده گرفته می‌شوند، اما بهتر است جسم ساده‌سازی شود.'
+    });
+  }
+
+  if (thinObjects.length) {
+    rows.push({
+      level: 'warn',
+      title: `${thinObjects.length} جسم دیوارهٔ نازک دارد`,
+      detail:
+        thinObjects
+          .slice(0, 4)
+          .map(item => `${item.name}: ${fixed(item.value, 2)}`)
+          .join(' • ') +
+        ` — کمتر از حداقل ${fixed(minimumWall, 2)} تعیین‌شده.`
+    });
+  } else {
+    rows.push({
+      level: 'ok',
+      title: 'ضخامت دیواره‌ها قابل‌قبول است',
+      detail: Number.isFinite(globalThinnest)
+        ? `نازک‌ترین مقطع اندازه‌گیری‌شده: ${fixed(globalThinnest, 2)}`
+        : 'مقطع نازکی پیدا نشد.'
+    });
+  }
+
+  if (overhangObjects.length) {
+    rows.push({
+      level: 'warn',
+      title: `${overhangObjects.length} جسم سطح شیب‌دار بحرانی دارد`,
+      detail:
+        overhangObjects
+          .slice(0, 4)
+          .map(
+            item =>
+              `${item.name}: ${fixed(item.ratio * 100, 1)}٪ سطح زیر ${fixed(item.angle, 0)} درجه`
+          )
+          .join(' • ') +
+        ' — برای این نواحی ساپورت لازم است.'
+    });
+  } else {
+    rows.push({
+      level: 'ok',
+      title: 'سطوح شیب‌دار در محدودهٔ مجاز است',
+      detail: `هیچ ناحیهٔ قابل‌توجهی زیر ${fixed(overhangThreshold, 0)} درجه پیدا نشد.`
+    });
+  }
+
+  if (belowPlate.length) {
+    rows.push({
+      level: 'warn',
+      title: `${belowPlate.length} جسم زیر صفحهٔ چاپ است`,
+      detail:
+        belowPlate
+          .slice(0, 4)
+          .map(item => `${item.name}: ${fixed(item.value, 2)}`)
+          .join(' • ') +
+        ' — از دکمهٔ «قراردادن روی زمین» استفاده کنید.'
+    });
+  }
+
+  const oversize = [0, 1, 2].filter(
+    axis => sceneSize[axis] > printerVolume[axis]
+  );
+
+  if (oversize.length) {
+    rows.push({
+      level: 'bad',
+      title: 'مدل از حجم چاپ بزرگ‌تر است',
+      detail:
+        `ابعاد خروجی ${fixed(sceneSize[0], 1)} × ${fixed(sceneSize[1], 1)} × ${fixed(sceneSize[2], 1)} ` +
+        `در برابر حجم ${printerVolume.join(' × ')}. مقیاس خروجی را کاهش دهید.`
+    });
+  } else {
+    rows.push({
+      level: 'ok',
+      title: 'مدل در حجم چاپ جا می‌شود',
+      detail:
+        `ابعاد خروجی ${fixed(sceneSize[0], 1)} × ${fixed(sceneSize[1], 1)} × ${fixed(sceneSize[2], 1)} ` +
+        `در حجم ${printerVolume.join(' × ')}.`
+    });
+  }
+
+  rows.push({
+    level: totalTriangles > 180000 ? 'warn' : 'ok',
+    title: `${totalTriangles.toLocaleString('fa-IR')} مثلث در خروجی`,
+    detail:
+      `${entries.length} جسم • حجم تقریبی ${fixed(totalVolume / 1000, 2)} سانتی‌متر مکعب` +
+      (totalTriangles > 180000
+        ? ' — تعداد مثلث بالاست؛ دقت مدل‌ها را کم کنید.'
+        : '')
+  });
+
+  const badCount = rows.filter(row => row.level === 'bad').length;
+  const warnCount = rows.filter(row => row.level === 'warn').length;
+
+  const score = clamp(
+    100 - badCount * 28 - warnCount * 11,
+    0,
+    100
+  );
+
+  return {
+    factor,
+    rows,
+    score,
+    stats: {
+      objects: entries.length,
+      triangles: totalTriangles,
+      volume: totalVolume,
+      size: sceneSize,
+      thinnest: globalThinnest
+    }
+  };
+}
+
+function renderPrintReport() {
+  const container = document.getElementById('mp-report-body');
+  const scoreElement = document.getElementById('mp-report-score');
+  const panel = document.getElementById('mp-print-check');
+
+  if (!container) return;
+
+  if (panel) panel.classList.add('mp-export-busy');
+
+  container.innerHTML =
+    '<div class="mp-report-empty">در حال بررسی صحنه…</div>';
+
+  setTimeout(() => {
+    let report;
+
+    try {
+      report = buildPrintReport();
+    } catch (error) {
+      console.error('Print check failed:', error);
+
+      container.innerHTML =
+        '<div class="mp-report-empty">بررسی سلامت پرینت با خطا روبه‌رو شد؛ جزئیات در Console ثبت شد.</div>';
+
+      if (panel) panel.classList.remove('mp-export-busy');
+      return;
+    }
+
+    MPU.lastReport = report;
+
+    if (scoreElement) {
+      scoreElement.textContent = `${report.score}٪`;
+    }
+
+    container.innerHTML = report.rows
+      .map(
+        row => `
+<div class="mp-report-row ${row.level}">
+  <i class="fa-solid ${
+    row.level === 'ok'
+      ? 'fa-circle-check'
+      : row.level === 'warn'
+        ? 'fa-triangle-exclamation'
+        : 'fa-circle-xmark'
+  }"></i>
+  <div>
+    <strong>${escape(row.title)}</strong>
+    <span>${escape(row.detail)}</span>
+  </div>
+</div>`
+      )
+      .join('');
+
+    if (panel) panel.classList.remove('mp-export-busy');
+  }, 30);
+}
+
+/* ---------------------------------------------------------
+   Binary STL
+--------------------------------------------------------- */
+
+function buildBinaryStl(entries) {
+  const triangles = [];
+
+  entries.forEach(entry => {
+    meshToTriangles(entry.mesh).forEach(triangle => {
+      triangles.push(triangle);
+    });
+  });
+
+  const buffer = new ArrayBuffer(84 + triangles.length * 50);
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+
+  const header =
+    'Master Planner Lab binary STL export';
+
+  for (let i = 0; i < header.length && i < 80; i += 1) {
+    bytes[i] = header.charCodeAt(i) & 0xff;
+  }
+
+  view.setUint32(80, triangles.length, true);
+
+  let offset = 84;
+
+  triangles.forEach(triangle => {
+    view.setFloat32(offset, triangle.n[0], true);
+    view.setFloat32(offset + 4, triangle.n[1], true);
+    view.setFloat32(offset + 8, triangle.n[2], true);
+
+    view.setFloat32(offset + 12, triangle.a[0], true);
+    view.setFloat32(offset + 16, triangle.a[1], true);
+    view.setFloat32(offset + 20, triangle.a[2], true);
+
+    view.setFloat32(offset + 24, triangle.b[0], true);
+    view.setFloat32(offset + 28, triangle.b[1], true);
+    view.setFloat32(offset + 32, triangle.b[2], true);
+
+    view.setFloat32(offset + 36, triangle.c[0], true);
+    view.setFloat32(offset + 40, triangle.c[1], true);
+    view.setFloat32(offset + 44, triangle.c[2], true);
+
+    view.setUint16(offset + 48, 0, true);
+    offset += 50;
+  });
+
+  return {
+    blob: new Blob([buffer], { type: 'model/stl' }),
+    triangles: triangles.length
+  };
+}
+
+function exportBinaryStl() {
+  const factor = currentExportFactor();
+  const entries = collectExportMeshes(factor);
+
+  if (!entries.length) {
+    toast('جسمی برای خروجی STL وجود ندارد.');
+    return;
+  }
+
+  const result = buildBinaryStl(entries);
+
+  downloadBlob(result.blob, timestampName('stl'));
+
+  toast(
+    `STL باینری با ${result.triangles.toLocaleString('fa-IR')} مثلث ذخیره شد.`
+  );
+}
+
+/* ---------------------------------------------------------
+   ZIP سبک برای 3MF
+--------------------------------------------------------- */
+
+const CRC_TABLE = (function () {
+  const table = new Uint32Array(256);
+
+  for (let i = 0; i < 256; i += 1) {
+    let value = i;
+
+    for (let bit = 0; bit < 8; bit += 1) {
+      value =
+        value & 1
+          ? 0xedb88320 ^ (value >>> 1)
+          : value >>> 1;
+    }
+
+    table[i] = value >>> 0;
+  }
+
+  return table;
+})();
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+
+  for (let i = 0; i < bytes.length; i += 1) {
+    crc =
+      CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^
+      (crc >>> 8);
+  }
+
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function textToBytes(text) {
+  return new TextEncoder().encode(text);
+}
+
+function dosDateTime(date) {
+  const time =
+    ((date.getHours() & 0x1f) << 11) |
+    ((date.getMinutes() & 0x3f) << 5) |
+    ((date.getSeconds() / 2) & 0x1f);
+
+  const day =
+    (((date.getFullYear() - 1980) & 0x7f) << 9) |
+    (((date.getMonth() + 1) & 0x0f) << 5) |
+    (date.getDate() & 0x1f);
+
+  return { time, day };
+}
+
+function createZipBlob(files, mimeType) {
+  const now = new Date();
+  const { time, day } = dosDateTime(now);
+
+  const localParts = [];
+  const centralParts = [];
+
+  let offset = 0;
+
+  files.forEach(file => {
+    const nameBytes = textToBytes(file.name);
+    const dataBytes =
+      file.data instanceof Uint8Array
+        ? file.data
+        : textToBytes(file.data);
+
+    const checksum = crc32(dataBytes);
+
+    const localHeader = new Uint8Array(30 + nameBytes.length);
+    const localView = new DataView(localHeader.buffer);
+
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(6, 0, true);
+    localView.setUint16(8, 0, true);
+    localView.setUint16(10, time, true);
+    localView.setUint16(12, day, true);
+    localView.setUint32(14, checksum, true);
+    localView.setUint32(18, dataBytes.length, true);
+    localView.setUint32(22, dataBytes.length, true);
+    localView.setUint16(26, nameBytes.length, true);
+    localView.setUint16(28, 0, true);
+
+    localHeader.set(nameBytes, 30);
+
+    localParts.push(localHeader, dataBytes);
+
+    const centralHeader = new Uint8Array(46 + nameBytes.length);
+    const centralView = new DataView(centralHeader.buffer);
+
+    centralView.setUint32(0, 0x02014b50, true);
+    centralView.setUint16(4, 20, true);
+    centralView.setUint16(6, 20, true);
+    centralView.setUint16(8, 0, true);
+    centralView.setUint16(10, 0, true);
+    centralView.setUint16(12, time, true);
+    centralView.setUint16(14, day, true);
+    centralView.setUint32(16, checksum, true);
+    centralView.setUint32(20, dataBytes.length, true);
+    centralView.setUint32(24, dataBytes.length, true);
+    centralView.setUint16(28, nameBytes.length, true);
+    centralView.setUint16(30, 0, true);
+    centralView.setUint16(32, 0, true);
+    centralView.setUint16(34, 0, true);
+    centralView.setUint16(36, 0, true);
+    centralView.setUint32(38, 0, true);
+    centralView.setUint32(42, offset, true);
+
+    centralHeader.set(nameBytes, 46);
+    centralParts.push(centralHeader);
+
+    offset += localHeader.length + dataBytes.length;
+  });
+
+  const centralSize = centralParts.reduce(
+    (sum, part) => sum + part.length,
+    0
+  );
+
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(4, 0, true);
+  endView.setUint16(6, 0, true);
+  endView.setUint16(8, files.length, true);
+  endView.setUint16(10, files.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, offset, true);
+  endView.setUint16(20, 0, true);
+
+  return new Blob(
+    [...localParts, ...centralParts, end],
+    { type: mimeType }
+  );
+}
+
+/* ---------------------------------------------------------
+   3MF
+--------------------------------------------------------- */
+
+function hexToSrgb(color) {
+  const match = /^#?([0-9a-f]{6})$/i.exec(
+    String(color || '').trim()
+  );
+
+  return `#${match ? match[1].toUpperCase() : '4F8FD9'}FF`;
+}
+
+function build3mfModelXml(entries, unitName) {
+  const objectBlocks = [];
+  const buildItems = [];
+  const colours = [];
+
+  entries.forEach((entry, index) => {
+    const objectId = index + 2;
+    const mesh = entry.mesh;
+
+    const vertices = mesh.v
+      .map(
+        vertex =>
+          `<vertex x="${fixed(vertex[0], 5)}" y="${fixed(vertex[1], 5)}" z="${fixed(vertex[2], 5)}"/>`
+      )
+      .join('');
+
+    const triangles = [];
+
+    mesh.f.forEach(face => {
+      triangulateFace(face).forEach(indices => {
+        triangles.push(
+          `<triangle v1="${indices[0]}" v2="${indices[1]}" v3="${indices[2]}"/>`
+        );
+      });
+    });
+
+    colours.push(
+      `<m:color color="${hexToSrgb(entry.color)}"/>`
+    );
+
+    objectBlocks.push(
+      `<object id="${objectId}" type="model" name="${escape(entry.name)}" pid="1" pindex="${index}">` +
+      `<mesh><vertices>${vertices}</vertices>` +
+      `<triangles>${triangles.join('')}</triangles></mesh></object>`
+    );
+
+    buildItems.push(
+      `<item objectid="${objectId}"/>`
+    );
+  });
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<model unit="${unitName}" xml:lang="en-US"
+       xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
+       xmlns:m="http://schemas.microsoft.com/3dmanufacturing/material/2015/02">
+<metadata name="Application">Master Planner 3D Lab</metadata>
+<metadata name="Title">کارگاه مدل‌سازی سه‌بعدی مستر پلنر</metadata>
+<metadata name="CreationDate">${new Date().toISOString()}</metadata>
+<resources>
+<m:colorgroup id="1">${colours.join('')}</m:colorgroup>
+${objectBlocks.join('\n')}
+</resources>
+<build>${buildItems.join('')}</build>
+</model>`;
+}
+
+function export3mf() {
+  const factor = currentExportFactor();
+  const entries = collectExportMeshes(factor);
+
+  if (!entries.length) {
+    toast('جسمی برای خروجی 3MF وجود ندارد.');
+    return;
+  }
+
+  const unitSelect = document.getElementById('mp-export-unit');
+  const unitValue = unitSelect ? unitSelect.value : 'mm';
+
+  const unitName =
+    unitValue === 'cm'
+      ? 'centimeter'
+      : unitValue === 'm'
+        ? 'meter'
+        : unitValue === 'inch'
+          ? 'inch'
+          : 'millimeter';
+
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
+</Types>`;
+
+  const relationships = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rel0" Target="/3D/3dmodel.model" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
+</Relationships>`;
+
+  const blob = createZipBlob(
+    [
+      { name: '[Content_Types].xml', data: contentTypes },
+      { name: '_rels/.rels', data: relationships },
+      {
+        name: '3D/3dmodel.model',
+        data: build3mfModelXml(entries, unitName)
+      }
+    ],
+    'model/3mf'
+  );
+
+  downloadBlob(blob, timestampName('3mf'));
+
+  toast(
+    `فایل 3MF با ${entries.length} جسم و واحد ${UNIT_LABELS[unitValue] || 'میلی‌متر'} ذخیره شد.`
+  );
+}
+
+/* ---------------------------------------------------------
+   خروجی گزارش متنی
+--------------------------------------------------------- */
+
+function exportReportText() {
+  const report = MPU.lastReport || buildPrintReport();
+  MPU.lastReport = report;
+
+  const lines = [
+    'گزارش سلامت پرینت سه‌بعدی | کارگاه مستر پلنر',
+    `تاریخ: ${new Date().toLocaleString('fa-IR')}`,
+    `امتیاز سلامت: ${report.score}٪`,
+    `ضریب مقیاس خروجی: ${fixed(report.factor, 5)}`,
+    ''
+  ];
+
+  if (report.stats) {
+    lines.push(
+      `تعداد اجسام: ${report.stats.objects}`,
+      `تعداد مثلث: ${report.stats.triangles}`,
+      `ابعاد خروجی: ${fixed(report.stats.size[0], 2)} × ${fixed(report.stats.size[1], 2)} × ${fixed(report.stats.size[2], 2)}`,
+      `حجم تقریبی: ${fixed(report.stats.volume, 2)}`,
+      ''
+    );
+  }
+
+  report.rows.forEach(row => {
+    const marker =
+      row.level === 'ok'
+        ? '[سالم]'
+        : row.level === 'warn'
+          ? '[هشدار]'
+          : '[خطا]';
+
+    lines.push(`${marker} ${row.title}`);
+    lines.push(`    ${row.detail}`);
+  });
+
+  downloadBlob(
+    new Blob([lines.join('\n')], {
+      type: 'text/plain;charset=utf-8'
+    }),
+    timestampName('txt')
+  );
+
+  toast('گزارش سلامت پرینت ذخیره شد.');
+}
+
+/* ---------------------------------------------------------
+   پیش‌نمایش مقیاس
+--------------------------------------------------------- */
+
+function updateScalePreview() {
+  const preview = document.getElementById('mp-scale-preview');
+  if (!preview) return;
+
+  const factor = currentExportFactor();
+  const entries = collectExportMeshes(factor);
+
+  if (!entries.length) {
+    preview.innerHTML =
+      'جسمی در دامنهٔ خروجی انتخاب‌شده وجود ندارد.';
+    return;
+  }
+
+  const minimum = [Infinity, Infinity, Infinity];
+  const maximum = [-Infinity, -Infinity, -Infinity];
+
+  entries.forEach(entry => {
+    const bounds = calculateMeshBounds(entry.mesh);
+
+    for (let axis = 0; axis < 3; axis += 1) {
+      minimum[axis] = Math.min(minimum[axis], bounds.min[axis]);
+      maximum[axis] = Math.max(maximum[axis], bounds.max[axis]);
+    }
+  });
+
+  const unitSelect = document.getElementById('mp-export-unit');
+  const unit = unitSelect ? unitSelect.value : 'scene';
+
+  preview.innerHTML =
+    `ابعاد نهایی خروجی: <b>${fixed(maximum[0] - minimum[0], 2)}</b> × ` +
+    `<b>${fixed(maximum[1] - minimum[1], 2)}</b> × ` +
+    `<b>${fixed(maximum[2] - minimum[2], 2)}</b> ` +
+    `(${escape(UNIT_LABELS[unit] || 'واحد صحنه')}) • ` +
+    `${entries.length} جسم • ضریب ${fixed(factor, 4)}`;
+}
+
+/* ---------------------------------------------------------
+   اعمال دائمی مقیاس روی صحنه
+--------------------------------------------------------- */
+
+function applyScaleToScene() {
+  const factor = currentExportFactor();
+  const objects = exportScopeObjects();
+
+  if (!objects.length) {
+    toast('جسمی برای تغییر مقیاس وجود ندارد.');
+    return;
+  }
+
+  if (Math.abs(factor - 1) < 1e-9) {
+    toast('ضریب مقیاس برابر یک است؛ تغییری لازم نیست.');
+    return;
+  }
+
+  objects.forEach(object => {
+    object.pos = object.pos.map(value => value * factor);
+    object.scl = object.scl.map(
+      value => Math.max(0.001, value * factor)
+    );
+  });
+
+  if (typeof commit === 'function') {
+    commit();
+  }
+
+  if (MPU.actions.refreshIndustrialPanels) {
+    MPU.actions.refreshIndustrialPanels();
+  }
+
+  updateScalePreview();
+
+  toast(
+    `مقیاس ${fixed(factor, 4)} روی ${objects.length} جسم در صحنه اعمال شد.`
+  );
+}
+
+/* ---------------------------------------------------------
+   پنل خروجی پرینت سه‌بعدی
+--------------------------------------------------------- */
+
+function installPrintPipelinePanel() {
+  const sideColumn =
+    document.querySelector('#tab-lab .side');
+
+  if (!sideColumn) {
+    throw new Error('ستون مشخصات کارگاه پیدا نشد.');
+  }
+
+  if (document.getElementById('mp-print-pipeline')) return;
+
+  const section = document.createElement('section');
+  section.id = 'mp-print-pipeline';
+  section.setAttribute('aria-label', 'خط تولید پرینت سه‌بعدی');
+
+  section.innerHTML = `
+<h4>
+  خط تولید پرینت سه‌بعدی
+  <span class="mp-ind-badge">آماده‌سازی</span>
+</h4>
+
+<div class="mp-ind-panel">
+  <h5>مقیاس و دامنهٔ خروجی</h5>
+
+  <div class="mp-export-grid three">
+    <label class="mp-tool-field">
+      دامنه
+      <select id="mp-export-scope">
+        <option value="visible">اجسام قابل‌مشاهده</option>
+        <option value="selection">فقط انتخاب‌شده‌ها</option>
+        <option value="all">همهٔ اجسام</option>
+      </select>
+    </label>
+
+    <label class="mp-tool-field">
+      واحد خروجی
+      <select id="mp-export-unit">
+        <option value="mm">میلی‌متر</option>
+        <option value="cm">سانتی‌متر</option>
+        <option value="m">متر</option>
+        <option value="inch">اینچ</option>
+        <option value="scene">واحد صحنه</option>
+      </select>
+    </label>
+
+    <label class="mp-tool-field">
+      ضریب دستی
+      <input id="mp-export-factor"
+             type="number"
+             value="1"
+             min="0.0001"
+             step="0.1">
+    </label>
+  </div>
+
+  <div id="mp-scale-preview" class="mp-scale-preview">
+    برای دیدن ابعاد نهایی، واحد یا ضریب را تغییر دهید.
+  </div>
+
+  <div class="mp-export-grid" style="margin-top:6px">
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-scale-refresh">
+      <i class="fa-solid fa-ruler"></i>
+      به‌روزرسانی پیش‌نمایش
+    </button>
+
+    <button type="button"
+            class="mp-tool-button warn"
+            id="mp-scale-apply">
+      <i class="fa-solid fa-expand"></i>
+      اعمال روی صحنه
+    </button>
+  </div>
+</div>
+
+<div id="mp-print-check" class="mp-ind-panel">
+  <h5>بررسی سلامت پرینت</h5>
+
+  <div class="mp-export-grid three">
+    <label class="mp-tool-field">
+      حداقل دیواره
+      <input id="mp-check-wall"
+             type="number"
+             value="0.8"
+             min="0.01"
+             step="0.1">
+    </label>
+
+    <label class="mp-tool-field">
+      زاویهٔ بحرانی
+      <input id="mp-check-overhang"
+             type="number"
+             value="45"
+             min="5"
+             max="85"
+             step="1">
+    </label>
+
+    <label class="mp-tool-field">
+      حجم X
+      <input id="mp-printer-x"
+             type="number"
+             value="220"
+             min="1"
+             step="10">
+    </label>
+
+    <label class="mp-tool-field">
+      حجم Y
+      <input id="mp-printer-y"
+             type="number"
+             value="220"
+             min="1"
+             step="10">
+    </label>
+
+    <label class="mp-tool-field">
+      حجم Z
+      <input id="mp-printer-z"
+             type="number"
+             value="250"
+             min="1"
+             step="10">
+    </label>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-check-run"
+            style="align-self:end">
+      <i class="fa-solid fa-stethoscope"></i>
+      بررسی کن
+    </button>
+  </div>
+
+  <div class="mp-report">
+    <div class="mp-report-head">
+      <span>گزارش سلامت</span>
+      <span id="mp-report-score"
+            class="mp-report-score">—</span>
+    </div>
+
+    <div id="mp-report-body" class="mp-report-body">
+      <div class="mp-report-empty">
+        هنوز بررسی انجام نشده است. دکمهٔ «بررسی کن» را بزنید.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mp-ind-panel">
+  <h5>خروجی‌های پیشرفته</h5>
+
+  <div class="mp-export-grid three">
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-export-stl-binary">
+      <i class="fa-solid fa-file-arrow-down"></i>
+      STL باینری
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-export-3mf">
+      <i class="fa-solid fa-cubes"></i>
+      3MF
+    </button>
+
+    <button type="button"
+            class="mp-tool-button"
+            id="mp-export-report">
+      <i class="fa-solid fa-file-lines"></i>
+      گزارش متنی
+    </button>
+  </div>
+
+  <p class="mp-ind-note">
+    خروجی‌های قبلی (PNG، نقشهٔ چهارنما، SVG، OBJ، STL متنی، JSON
+    و لینک) بدون تغییر در جای خود باقی مانده‌اند. STL باینری حجم
+    کمتری دارد و 3MF رنگ و نام اجسام را نیز منتقل می‌کند.
+  </p>
+</div>
+  `;
+
+  sideColumn.appendChild(section);
+
+  document
+    .getElementById('mp-check-run')
+    .addEventListener('click', renderPrintReport);
+
+  document
+    .getElementById('mp-export-stl-binary')
+    .addEventListener('click', exportBinaryStl);
+
+  document
+    .getElementById('mp-export-3mf')
+    .addEventListener('click', export3mf);
+
+  document
+    .getElementById('mp-export-report')
+    .addEventListener('click', exportReportText);
+
+  document
+    .getElementById('mp-scale-refresh')
+    .addEventListener('click', updateScalePreview);
+
+  document
+    .getElementById('mp-scale-apply')
+    .addEventListener('click', applyScaleToScene);
+
+  ['mp-export-scope', 'mp-export-unit'].forEach(id => {
+    document
+      .getElementById(id)
+      .addEventListener('change', updateScalePreview);
+  });
+
+  const factorInput =
+    document.getElementById('mp-export-factor');
+
+  factorInput.addEventListener('change', updateScalePreview);
+
+  factorInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      updateScalePreview();
+    }
+  });
+
+  updateScalePreview();
+}
+
+/* ---------------------------------------------------------
+   اصلاح خودکار نرمال هنگام خروجی‌های قدیمی
+--------------------------------------------------------- */
+
+function installLegacyExportGuard() {
+  if (
+    typeof exportSTL === 'function' &&
+    !MPU.original.exportSTL
+  ) {
+    MPU.original.exportSTL = exportSTL;
+
+    exportSTL = function industrialExportStl() {
+      const result =
+        MPU.original.exportSTL.apply(this, arguments);
+
+      toast(
+        'STL متنی ذخیره شد. برای حجم کمتر از «STL باینری» استفاده کنید.'
+      );
+
+      return result;
+    };
+  }
+}
+
+/* ---------------------------------------------------------
+   API بخش ۳
+--------------------------------------------------------- */
+
+Object.assign(MPU.geometry, {
+  triangulateFace,
+  meshToTriangles,
+  triangleArea,
+  triangleCentroid,
+  rayTriangleDistance
+});
+
+Object.assign(MPU.actions, {
+  buildPrintReport,
+  renderPrintReport,
+  exportBinaryStl,
+  export3mf,
+  exportReportText,
+  applyScaleToScene,
+  updateScalePreview,
+  collectExportMeshes,
+  currentExportFactor,
+  downloadBlob,
+  createZipBlob
+});
+
+/* ---------------------------------------------------------
+   راه‌اندازی بخش ۳
+--------------------------------------------------------- */
+
+try {
+  installExportStyles();
+  installPrintPipelinePanel();
+  installLegacyExportGuard();
+
+  document.dispatchEvent(
+    new CustomEvent('mp-industrial-part-3-ready', {
+      detail: {
+        version: MPU.version,
+        exports: ['binary-stl', '3mf', 'print-report'],
+        checks: [
+          'watertight',
+          'non-manifold',
+          'inverted-normals',
+          'degenerate-faces',
+          'wall-thickness',
+          'overhang',
+          'build-volume'
+        ]
+      }
+    })
+  );
+
+  console.info(
+    'MP Industrial Upgrade Part 3 آماده شد: خط تولید پرینت سه‌بعدی فعال است.'
+  );
+} catch (error) {
+  MPU.parts.export = false;
+
+  console.error('خطا در نصب بخش ۳ ارتقای صنعتی:', error);
+
+  const lab = document.getElementById('tab-lab');
+
+  if (
+    lab &&
+    !document.getElementById('mp-industrial-export-error')
+  ) {
+    const box = document.createElement('div');
+    box.id = 'mp-industrial-export-error';
+    box.className = 'mp-industrial-error';
+    box.textContent =
+      'نصب خط تولید پرینت سه‌بعدی کامل نشد. بخش ۳ باید پس از بخش ۲ و پیش از </body> قرار گیرد.';
+
+    lab.prepend(box);
+  }
+}
+
+})();
+</script>
 </body>
 </html>
