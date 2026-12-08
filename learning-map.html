@@ -14298,4 +14298,743 @@ if(D.readyState==='loading'){
 }
 
 })();
+</script>
+<!-- ============================================================
+     تعمیر چرخهٔ عمر افزونه‌های زیست‌شناسی
+     محل نصب: بعد از آخرین </script> و پیش از </body>
+============================================================ -->
+
+<style id="mp-biology-lifecycle-fix-style">
+#app[data-bio-active="1"]{
+  max-width:1500px;
+}
+
+#app[data-bio-active="1"] > #bio,
+#app[data-bio-active="1"] > #bioNav,
+#app[data-bio-active="1"] > #biox,
+#app[data-bio-active="1"] > #bio3d,
+#app[data-bio-active="1"] > #biolib,
+#app[data-bio-active="1"] > #biozoo{
+  width:100%;
+}
+
+#bioLifecycleReport{
+  direction:rtl;
+  margin:1rem 0;
+  padding:.7rem .85rem;
+  color:var(--sf);
+  background:var(--s1);
+  border:1px solid var(--ln);
+  border-radius:12px;
+  font-size:.72rem;
+  line-height:1.9;
+}
+
+#bioLifecycleReport[data-state="ok"]{
+  border-color:rgba(16,185,129,.4);
+}
+
+#bioLifecycleReport[data-state="error"]{
+  border-color:rgba(239,68,68,.5);
+}
+
+#bioLifecycleReport b{
+  color:var(--gl);
+}
+
+#bioLifecycleReport .mp-bio-ok{
+  color:#6ee7b7;
+}
+
+#bioLifecycleReport .mp-bio-error{
+  color:#fca5a5;
+}
+
+#bioLifecycleReport .mp-bio-warn{
+  color:#fde68a;
+}
+</style>
+
+<script id="mp-biology-lifecycle-fix-script">
+(function(){
+'use strict';
+
+if(window.MPBiologyLifecycleFixLoaded){
+  return;
+}
+
+window.MPBiologyLifecycleFixLoaded=true;
+
+var D=document;
+var bootTimer=0;
+var resizeTimer=0;
+var observer=null;
+var lastAppSignature='';
+var isBooting=false;
+
+function qs(selector,root){
+  return (root||D).querySelector(selector);
+}
+
+function qsa(selector,root){
+  return Array.prototype.slice.call(
+    (root||D).querySelectorAll(selector)
+  );
+}
+
+function safeCall(label,callback,errors){
+  try{
+    callback();
+    return true;
+  }catch(error){
+    errors.push({
+      label:label,
+      error:error
+    });
+
+    console.error(
+      '[Biology lifecycle] '+label,
+      error
+    );
+
+    return false;
+  }
+}
+
+function toast(message){
+  var element=qs('#toast');
+
+  if(!element){
+    return;
+  }
+
+  element.textContent=message;
+  element.classList.add('on');
+
+  clearTimeout(toast.timer);
+
+  toast.timer=setTimeout(function(){
+    element.classList.remove('on');
+  },2400);
+}
+
+function isBiologyVisible(){
+  var app=qs('#app');
+
+  if(!app){
+    return false;
+  }
+
+  return Boolean(
+    qs('#bio',app) ||
+    qs('#biox',app) ||
+    qs('#bio3d',app) ||
+    qs('#biolib',app) ||
+    qs('#biozoo',app)
+  );
+}
+
+function getSignature(){
+  var app=qs('#app');
+
+  if(!app){
+    return '';
+  }
+
+  return [
+    Boolean(qs('#bio',app)),
+    Boolean(qs('#biox',app)),
+    Boolean(qs('#bio3d',app)),
+    Boolean(qs('#biolib',app)),
+    Boolean(qs('#biozoo',app)),
+    app.childElementCount
+  ].join('|');
+}
+
+function clearStaleMountFlags(){
+  var sections=[
+    qs('#biox'),
+    qs('#bio3d'),
+    qs('#biolib'),
+    qs('#biozoo')
+  ];
+
+  sections.forEach(function(section){
+    if(section){
+      delete section.dataset.mounted;
+    }
+  });
+}
+
+function refreshVisualMath(){
+  var api=window.BIOXVisual;
+
+  if(!api || !qs('#biox')){
+    return;
+  }
+
+  api.mounted=false;
+  api.canvas=null;
+  api.context=null;
+
+  api.mount();
+
+  requestAnimationFrame(function(){
+    if(
+      window.BIOXVisual &&
+      typeof window.BIOXVisual.resize==='function'
+    ){
+      window.BIOXVisual.resize();
+    }
+  });
+}
+
+function refreshAnatomy(){
+  var api=window.BIO3DAnatomy;
+
+  if(!api || !qs('#bio3d')){
+    return;
+  }
+
+  /*
+    اگر مدل قدیمی به Canvas حذف‌شده متصل باشد، فقط ارجاع DOM
+    پاک می‌شود. صحنه هنگام فعال‌سازی دوباره ساخته خواهد شد.
+  */
+  var rendererConnected=
+    api.renderer &&
+    api.renderer.domElement &&
+    api.renderer.domElement.isConnected;
+
+  if(!rendererConnected){
+    if(api.resizeObserver){
+      try{
+        api.resizeObserver.disconnect();
+      }catch(error){}
+
+      api.resizeObserver=null;
+    }
+
+    api.renderer=null;
+    api.scene=null;
+    api.camera=null;
+    api.controls=null;
+    api.modelRoot=null;
+    api.selected=null;
+    api.selectedHelper=null;
+    api.systemGroups={};
+    api.selectable=[];
+    api.materials=[];
+    api.mounted=false;
+  }
+
+  api.mount();
+
+  /*
+    اگر موتور قبلاً بارگذاری شده باشد، دکمه همچنان می‌تواند صحنه
+    را دوباره بسازد؛ شروع خودکار انجام نمی‌شود تا مصرف منابع کم بماند.
+  */
+  requestAnimationFrame(function(){
+    if(
+      window.BIO3DAnatomy &&
+      window.BIO3DAnatomy.renderer &&
+      typeof window.BIO3DAnatomy.resize==='function'
+    ){
+      window.BIO3DAnatomy.resize();
+    }
+  });
+}
+
+function refreshLibrary(){
+  var api=window.BIOVisualLibrary;
+
+  if(!api || !qs('#biolib')){
+    return;
+  }
+
+  api.mounted=false;
+  api.canvas=null;
+  api.context=null;
+
+  api.mount();
+
+  requestAnimationFrame(function(){
+    if(
+      window.BIOVisualLibrary &&
+      typeof window.BIOVisualLibrary.resize==='function'
+    ){
+      window.BIOVisualLibrary.resize();
+    }
+  });
+}
+
+function refreshZoo(){
+  var api=window.BIOZoo;
+
+  if(!api || !qs('#biozoo')){
+    return;
+  }
+
+  api.mounted=false;
+  api.canvas=null;
+  api.context=null;
+  api.flock=null;
+
+  api.mount();
+
+  requestAnimationFrame(function(){
+    if(
+      window.BIOZoo &&
+      typeof window.BIOZoo.resize==='function'
+    ){
+      window.BIOZoo.resize();
+    }
+  });
+}
+
+function orderSections(){
+  var app=qs('#app');
+  var original=qs('#bio',app);
+
+  if(!app || !original){
+    return;
+  }
+
+  var sections=[
+    qs('#biox',app),
+    qs('#bio3d',app),
+    qs('#biolib',app),
+    qs('#biozoo',app)
+  ].filter(Boolean);
+
+  var anchor=original;
+
+  sections.forEach(function(section){
+    if(anchor.nextElementSibling!==section){
+      anchor.insertAdjacentElement(
+        'afterend',
+        section
+      );
+    }
+
+    anchor=section;
+  });
+
+  var navigator=qs('#bioNav',app);
+
+  if(navigator){
+    var firstSection=sections[0]||original;
+
+    if(firstSection.previousElementSibling!==navigator){
+      firstSection.insertAdjacentElement(
+        'beforebegin',
+        navigator
+      );
+    }
+  }
+}
+
+function bindDynamicResize(){
+  var app=qs('#app');
+
+  if(!app || app.dataset.bioResizeBound==='1'){
+    return;
+  }
+
+  app.dataset.bioResizeBound='1';
+
+  app.addEventListener(
+    'click',
+    function(event){
+      var tabButton=event.target.closest(
+        '[data-bz-view]'
+      );
+
+      var modelButton=event.target.closest(
+        '[data-bz-model]'
+      );
+
+      var atlasButton=event.target.closest(
+        '[data-bl-atlas]'
+      );
+
+      var categoryButton=event.target.closest(
+        '[data-bl-category]'
+      );
+
+      if(
+        tabButton ||
+        modelButton ||
+        atlasButton ||
+        categoryButton
+      ){
+        scheduleResize(60);
+      }
+    }
+  );
+}
+
+function scheduleResize(delay){
+  clearTimeout(resizeTimer);
+
+  resizeTimer=setTimeout(function(){
+    if(!isBiologyVisible()){
+      return;
+    }
+
+    requestAnimationFrame(function(){
+      if(
+        window.BIOXVisual &&
+        qs('#biox') &&
+        typeof window.BIOXVisual.resize==='function'
+      ){
+        try{
+          window.BIOXVisual.resize();
+        }catch(error){
+          console.error(error);
+        }
+      }
+
+      if(
+        window.BIO3DAnatomy &&
+        qs('#bio3d') &&
+        window.BIO3DAnatomy.renderer &&
+        typeof window.BIO3DAnatomy.resize==='function'
+      ){
+        try{
+          window.BIO3DAnatomy.resize();
+        }catch(error){
+          console.error(error);
+        }
+      }
+
+      if(
+        window.BIOVisualLibrary &&
+        qs('#biolib') &&
+        typeof window.BIOVisualLibrary.resize==='function'
+      ){
+        try{
+          window.BIOVisualLibrary.resize();
+        }catch(error){
+          console.error(error);
+        }
+      }
+
+      if(
+        window.BIOZoo &&
+        qs('#biozoo') &&
+        typeof window.BIOZoo.resize==='function'
+      ){
+        try{
+          window.BIOZoo.resize();
+        }catch(error){
+          console.error(error);
+        }
+      }
+    });
+  },delay||30);
+}
+
+function createReport(errors){
+  var app=qs('#app');
+
+  if(!app || !isBiologyVisible()){
+    return;
+  }
+
+  var oldReport=qs('#bioLifecycleReport');
+
+  if(oldReport){
+    oldReport.remove();
+  }
+
+  var sections=[
+    {
+      id:'bio',
+      label:'افزونهٔ اصلی زیست',
+      api:Boolean(window.__bio)
+    },
+    {
+      id:'biox',
+      label:'زیست تصویری',
+      api:Boolean(window.BIOXVisual)
+    },
+    {
+      id:'bio3d',
+      label:'آناتومی سه‌بعدی',
+      api:Boolean(window.BIO3DAnatomy)
+    },
+    {
+      id:'biolib',
+      label:'کتابخانهٔ فیزیولوژی و بیوشیمی',
+      api:Boolean(window.BIOVisualLibrary)
+    },
+    {
+      id:'biozoo',
+      label:'رفتارشناسی و گونه‌شناسی',
+      api:Boolean(window.BIOZoo)
+    }
+  ];
+
+  var missingSections=sections.filter(function(item){
+    return !qs('#'+item.id,app);
+  });
+
+  var missingApis=sections.filter(function(item){
+    return !item.api;
+  });
+
+  var report=D.createElement('div');
+
+  report.id='bioLifecycleReport';
+
+  var healthy=
+    errors.length===0 &&
+    missingSections.length===0 &&
+    missingApis.length===0;
+
+  report.dataset.state=healthy?'ok':'error';
+
+  var rows=sections.map(function(item){
+    var domExists=Boolean(qs('#'+item.id,app));
+
+    return (
+      '<div class="'+
+        (domExists && item.api
+          ?'mp-bio-ok'
+          :'mp-bio-error')+
+      '">'+
+        (domExists && item.api?'✓ ':'✕ ')+
+        item.label+
+        ' | DOM: '+
+        (domExists?'موجود':'ناموجود')+
+        ' | API: '+
+        (item.api?'موجود':'ناموجود')+
+      '</div>'
+    );
+  }).join('');
+
+  var errorHTML=errors.map(function(item){
+    return (
+      '<div class="mp-bio-error">'+
+        'خطا در '+item.label+': '+
+        String(
+          item.error &&
+          item.error.message
+            ?item.error.message
+            :item.error
+        )+
+      '</div>'
+    );
+  }).join('');
+
+  report.innerHTML=
+    '<b>گزارش سلامت افزونه‌های زیست</b>'+
+    rows+
+    errorHTML+
+    (
+      healthy
+        ?'<div class="mp-bio-ok">هر چهار بخش با DOM فعلی هماهنگ شدند.</div>'
+        :'<div class="mp-bio-warn">اگر بخشی «ناموجود» است، کد همان بخش پیش از این پچ اجرا نشده یا هنگام کپی ناقص شده است.</div>'
+    );
+
+  var navigator=qs('#bioNav',app);
+  var firstSection=
+    navigator ||
+    qs('#biox',app) ||
+    qs('#bio3d',app) ||
+    qs('#biolib',app) ||
+    qs('#biozoo',app) ||
+    qs('#bio',app);
+
+  if(firstSection){
+    firstSection.insertAdjacentElement(
+      'beforebegin',
+      report
+    );
+  }
+}
+
+function boot(){
+  clearTimeout(bootTimer);
+
+  if(isBooting || !isBiologyVisible()){
+    return;
+  }
+
+  isBooting=true;
+
+  var app=qs('#app');
+  var errors=[];
+
+  if(app){
+    app.dataset.bioActive='1';
+  }
+
+  clearStaleMountFlags();
+
+  safeCall(
+    'مرتب‌سازی بخش‌ها',
+    orderSections,
+    errors
+  );
+
+  safeCall(
+    'زیست تصویری',
+    refreshVisualMath,
+    errors
+  );
+
+  safeCall(
+    'آناتومی سه‌بعدی',
+    refreshAnatomy,
+    errors
+  );
+
+  safeCall(
+    'کتابخانهٔ فیزیولوژی و بیوشیمی',
+    refreshLibrary,
+    errors
+  );
+
+  safeCall(
+    'رفتارشناسی و گونه‌شناسی',
+    refreshZoo,
+    errors
+  );
+
+  safeCall(
+    'مرتب‌سازی نهایی',
+    orderSections,
+    errors
+  );
+
+  bindDynamicResize();
+  scheduleResize(80);
+  createReport(errors);
+
+  lastAppSignature=getSignature();
+  isBooting=false;
+
+  if(errors.length){
+    toast('افزونهٔ زیست با خطا راه‌اندازی شد؛ گزارش سلامت را ببین.');
+  }
+}
+
+function scheduleBoot(delay){
+  clearTimeout(bootTimer);
+
+  bootTimer=setTimeout(
+    boot,
+    delay==null?20:delay
+  );
+}
+
+/*
+  کلیک روی تب زیست در برنامهٔ اصلی ابتدا render() را اجرا می‌کند.
+  اجرای boot به انتهای صف منتقل می‌شود تا innerHTML جدید کامل شده باشد.
+*/
+D.addEventListener(
+  'click',
+  function(event){
+    var biologyTab=event.target.closest(
+      '[data-a="go"][data-t="bio"]'
+    );
+
+    if(biologyTab){
+      scheduleBoot(30);
+      return;
+    }
+
+    if(
+      event.target.closest(
+        '[data-bz-view],'+
+        '[data-bl-category],'+
+        '[data-bl-atlas],'+
+        '[data-bz-model]'
+      )
+    ){
+      scheduleResize(50);
+    }
+  },
+  true
+);
+
+/*
+  فقط تغییر مستقیم فرزندان #app بررسی می‌شود. برخلاف چهار
+  MutationObserver قبلی، تغییرات داخلی Canvas یا کنترل‌ها باعث
+  mount دوباره نمی‌شوند.
+*/
+function attachObserver(){
+  var app=qs('#app');
+
+  if(!app){
+    setTimeout(attachObserver,100);
+    return;
+  }
+
+  if(observer){
+    observer.disconnect();
+  }
+
+  observer=new MutationObserver(function(){
+    var signature=getSignature();
+
+    if(
+      signature!==lastAppSignature &&
+      isBiologyVisible()
+    ){
+      scheduleBoot(20);
+    }
+  });
+
+  observer.observe(
+    app,
+    {
+      childList:true
+    }
+  );
+}
+
+window.addEventListener(
+  'resize',
+  function(){
+    scheduleResize(100);
+  },
+  {passive:true}
+);
+
+window.addEventListener(
+  'orientationchange',
+  function(){
+    scheduleResize(180);
+  },
+  {passive:true}
+);
+
+window.MPBiologyLifecycle={
+  boot:boot,
+  resize:function(){
+    scheduleResize(0);
+  },
+  report:function(){
+    createReport([]);
+  },
+  version:'1.0.0'
+};
+
+if(D.readyState==='loading'){
+  D.addEventListener(
+    'DOMContentLoaded',
+    function(){
+      attachObserver();
+      scheduleBoot(50);
+    },
+    {once:true}
+  );
+}else{
+  attachObserver();
+  scheduleBoot(50);
+}
+
+})();
 </script></body></html>
