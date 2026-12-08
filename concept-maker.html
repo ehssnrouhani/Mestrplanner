@@ -950,5 +950,1324 @@ window.CM2={V3,ML,STU,SCAF,gr,pagerank,betweenness,articulation,findLoops,simula
 
 })();
 </script>
+ <!-- ============================================================
+     افزونه مفهوم‌ساز — میزکار ارائهٔ مفهومی تجسمی
+     نصب:
+     - append-only
+     - بعد از آخرین </script> موجود
+     - دقیقاً پیش از </body>
+     - بدون تغییر کدهای قبلی
+     - guard مستقل: window.MPConceptPresenterLoaded
+
+     امکانات:
+     ۱. تب جدید «ارائه» در پنل مفهوم‌ساز
+     ۲. قالب‌های آماده: دیاگرام، دموگرام، درخت مفهومی، تار مفهومی،
+        فرایند، چرخه، فلوچارت، الگوریتم، نقشه مفهومی، مقایسه،
+        علت‌ومعلول، هرم مفهومی
+     ۳. افزودن قالب به نقشه فعلی یا ساخت صحنه جدید
+     ۴. حذف صحنه، حذف انتخاب، افزودن مفهوم، افزودن یادداشت
+     ۵. ذخیرهٔ صحنه‌های ارائه در localStorage مستقل
+     ۶. حالت ارائه تمام‌صفحه بدون تخریب ابزارهای قبلی
+     ۷. خروجی JSON مخصوص ارائه
+============================================================ -->
+
+<style id="mp-concept-presenter-style">
+:root{
+  --cp-ac:#34d399;
+  --cp-ac2:#fbbf24;
+}
+#mpConceptPresenterMini{
+  display:none;
+}
+.cp-panel{direction:rtl}
+.cp-head{
+  padding:10px 11px;
+  margin-bottom:10px;
+  background:
+    radial-gradient(420px 120px at 100% 0,rgba(52,211,153,.18),transparent 70%),
+    linear-gradient(135deg,#0f172a,#162033);
+  border:1px solid var(--bd);
+  border-radius:12px;
+}
+.cp-head b{
+  display:block;
+  color:var(--cp-ac);
+  font-size:14px;
+  margin-bottom:4px;
+}
+.cp-head span{
+  display:block;
+  color:var(--mu);
+  font-size:12px;
+  line-height:1.8;
+}
+.cp-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+  margin-bottom:12px;
+}
+.cp-template{
+  min-height:92px;
+  padding:9px 10px;
+  text-align:right;
+  background:#0f172a;
+  border:1.5px solid var(--bd);
+  border-radius:11px;
+  color:var(--tx);
+  cursor:pointer;
+}
+.cp-template:hover,
+.cp-template.on{
+  border-color:var(--cp-ac);
+  background:rgba(52,211,153,.08);
+}
+.cp-template i{
+  color:var(--cp-ac2);
+  font-size:17px;
+  margin-left:5px;
+}
+.cp-template b{
+  display:block;
+  font-size:12.5px;
+  margin:0 0 3px;
+}
+.cp-template span{
+  display:block;
+  color:var(--mu);
+  font-size:10.8px;
+  line-height:1.7;
+}
+.cp-form{
+  padding:10px;
+  margin-bottom:10px;
+  background:#0f172a;
+  border:1px solid var(--bd);
+  border-radius:11px;
+}
+.cp-form label{
+  display:block;
+  color:var(--mu);
+  font-size:11.5px;
+  margin-bottom:7px;
+}
+.cp-form input,
+.cp-form textarea,
+.cp-form select{
+  width:100%;
+  margin-top:4px;
+  padding:8px 9px;
+  background:#020617;
+  border:1px solid var(--bd);
+  border-radius:8px;
+  color:var(--tx);
+  font:inherit;
+  font-size:12px;
+}
+.cp-form textarea{
+  min-height:68px;
+  resize:vertical;
+  line-height:1.8;
+}
+.cp-form input:focus,
+.cp-form textarea:focus,
+.cp-form select:focus{
+  outline:none;
+  border-color:var(--cp-ac);
+}
+.cp-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:10px;
+}
+.cp-btn{
+  min-height:31px;
+  padding:6px 10px;
+  background:#0f172a;
+  border:1px solid var(--bd);
+  border-radius:9px;
+  color:var(--tx);
+  font:inherit;
+  font-size:11.5px;
+  font-weight:800;
+  cursor:pointer;
+}
+.cp-btn:hover{
+  color:var(--cp-ac);
+  border-color:var(--cp-ac);
+}
+.cp-btn.pr{
+  background:var(--cp-ac);
+  border-color:var(--cp-ac);
+  color:#052e1b;
+}
+.cp-btn.am{
+  background:var(--cp-ac2);
+  border-color:var(--cp-ac2);
+  color:#0f172a;
+}
+.cp-btn.rd{
+  color:#fca5a5;
+}
+.cp-btn.rd:hover{
+  color:#fff;
+  border-color:#f87171;
+  background:rgba(248,113,113,.14);
+}
+.cp-scene{
+  padding:8px 9px;
+  margin-bottom:6px;
+  background:#0f172a;
+  border:1px solid var(--bd);
+  border-radius:9px;
+  cursor:pointer;
+}
+.cp-scene:hover{
+  border-color:var(--cp-ac);
+}
+.cp-scene.on{
+  border-color:var(--cp-ac);
+  background:rgba(52,211,153,.08);
+}
+.cp-scene b{
+  display:block;
+  color:var(--tx);
+  font-size:12px;
+  margin-bottom:2px;
+}
+.cp-scene span{
+  display:block;
+  color:var(--mu);
+  font-size:10.8px;
+  line-height:1.7;
+}
+.cp-note-list{
+  max-height:170px;
+  overflow:auto;
+  display:grid;
+  gap:6px;
+}
+.cp-note-item{
+  padding:7px 8px;
+  background:#0f172a;
+  border:1px solid var(--bd);
+  border-radius:8px;
+  font-size:11px;
+  line-height:1.75;
+  color:#cbd5e1;
+}
+.cp-note-item b{
+  color:var(--cp-ac2);
+}
+.cp-tip{
+  padding:8px 10px;
+  margin-bottom:8px;
+  background:rgba(251,191,36,.08);
+  border-right:4px solid var(--cp-ac2);
+  border-radius:8px;
+  color:#e2e8f0;
+  font-size:11.5px;
+  line-height:1.85;
+}
+body.cp-presenting .top,
+body.cp-presenting .panel{
+  display:none!important;
+}
+body.cp-presenting #app{
+  display:block!important;
+  height:100dvh!important;
+}
+body.cp-presenting #cvw{
+  height:100dvh!important;
+}
+body.cp-presenting #cv,
+body.cp-presenting #c3{
+  width:100%!important;
+  height:100%!important;
+}
+#cpPresentBar{
+  position:fixed;
+  z-index:90;
+  top:12px;
+  right:50%;
+  transform:translateX(50%);
+  display:none;
+  align-items:center;
+  gap:6px;
+  max-width:calc(100vw - 24px);
+  padding:7px 10px;
+  background:rgba(15,23,42,.92);
+  backdrop-filter:blur(10px);
+  border:1px solid var(--cp-ac);
+  border-radius:999px;
+  direction:rtl;
+  font-family:Vazirmatn,Tahoma,sans-serif;
+}
+body.cp-presenting #cpPresentBar{
+  display:flex;
+}
+#cpPresentBar span{
+  color:#d1fae5;
+  font-size:12px;
+  white-space:nowrap;
+}
+#cpPresentBar button{
+  min-height:28px;
+  padding:4px 10px;
+  color:#f8fafc;
+  background:#0f172a;
+  border:1px solid #334155;
+  border-radius:999px;
+  font:inherit;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+}
+#cpPresentBar button:hover{
+  color:var(--cp-ac);
+  border-color:var(--cp-ac);
+}
+@media(max-width:820px){
+  .cp-grid{grid-template-columns:1fr}
+  #cpPresentBar{
+    top:8px;
+    border-radius:12px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+}
+</style>
+
+<script id="mp-concept-presenter-script">
+(function(){
+'use strict';
+
+if(window.MPConceptPresenterLoaded) return;
+window.MPConceptPresenterLoaded=true;
+
+var CP_KEY='mp_concept_presenter_v1';
+
+var CP={
+  activeTemplate:'conceptmap',
+  activeScene:'',
+  scenes:[],
+  lastTopic:'یادگیری عمیق',
+  lastMode:'append'
+};
+
+var CP_TEMPLATES=[
+  {
+    id:'diagram',
+    icon:'fa-diagram-project',
+    name:'دیاگرام شعاعی',
+    desc:'یک مفهوم مرکزی با چند شاخهٔ توضیحی، مثال و پیامد.'
+  },
+  {
+    id:'demogram',
+    icon:'fa-person-chalkboard',
+    name:'دموگرام',
+    desc:'نمایش آموزشی: مسئله، دمو، مشاهده، نتیجه و قانون.'
+  },
+  {
+    id:'tree',
+    icon:'fa-sitemap',
+    name:'درخت مفهومی',
+    desc:'از کل به جزء: ریشه، شاخه‌ها و زیرشاخه‌ها.'
+  },
+  {
+    id:'web',
+    icon:'fa-spider',
+    name:'تار مفهومی',
+    desc:'شبکهٔ ارتباطی با پیوندهای عرضی میان شاخه‌ها.'
+  },
+  {
+    id:'process',
+    icon:'fa-forward-step',
+    name:'فرایند مرحله‌ای',
+    desc:'گام ۱ تا گام ۵ با ورودی، خروجی و بازخورد.'
+  },
+  {
+    id:'cycle',
+    icon:'fa-arrows-rotate',
+    name:'چرخه مفهومی',
+    desc:'چرخهٔ تکرارشونده با علت، تغییر، پیامد و بازگشت.'
+  },
+  {
+    id:'flowchart',
+    icon:'fa-code-branch',
+    name:'چارت و فلوچارت',
+    desc:'شروع، تصمیم، مسیر بله/خیر، عمل و پایان.'
+  },
+  {
+    id:'algorithm',
+    icon:'fa-list-ol',
+    name:'الگوریتم',
+    desc:'ورودی، شرط، تکرار، اجرای دستور و خروجی.'
+  },
+  {
+    id:'conceptmap',
+    icon:'fa-circle-nodes',
+    name:'نقشه مفهومی ارائه‌ای',
+    desc:'مفهوم مرکزی با رابطه‌های نوعی، جزئی، علت، مثال و قیاس.'
+  },
+  {
+    id:'compare',
+    icon:'fa-scale-balanced',
+    name:'چارت مقایسه',
+    desc:'دو مفهوم، ملاک‌های مقایسه، شباهت‌ها و تفاوت‌ها.'
+  },
+  {
+    id:'causeeffect',
+    icon:'fa-fish',
+    name:'علت‌ومعلول',
+    desc:'استخوان‌ماهی مفهومی برای ریشه‌ها و پیامدها.'
+  },
+  {
+    id:'pyramid',
+    icon:'fa-layer-group',
+    name:'هرم مفهومی',
+    desc:'از پایه‌های اولیه تا اصل مرکزی و نتیجهٔ نهایی.'
+  }
+];
+
+function cpQS(selector,root){
+  return (root||document).querySelector(selector);
+}
+
+function cpQSA(selector,root){
+  return Array.prototype.slice.call((root||document).querySelectorAll(selector));
+}
+
+function cpEsc(value){
+  return String(value==null?'':value).replace(/[&<>"']/g,function(character){
+    return {
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[character];
+  });
+}
+
+function cpUid(prefix){
+  return prefix+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+}
+
+function cpToast(message){
+  if(typeof toast==='function') toast(message);
+  else console.log(message);
+}
+
+function cpLoad(){
+  try{
+    var stored=JSON.parse(localStorage.getItem(CP_KEY)||'null');
+    if(!stored || typeof stored!=='object') return;
+    if(stored.activeTemplate) CP.activeTemplate=stored.activeTemplate;
+    if(stored.activeScene) CP.activeScene=stored.activeScene;
+    if(stored.lastTopic) CP.lastTopic=stored.lastTopic;
+    if(stored.lastMode) CP.lastMode=stored.lastMode;
+    if(Array.isArray(stored.scenes)) CP.scenes=stored.scenes;
+  }catch(error){}
+}
+
+function cpSave(){
+  try{
+    localStorage.setItem(CP_KEY,JSON.stringify(CP));
+  }catch(error){}
+}
+
+function cpTemplate(id){
+  return CP_TEMPLATES.filter(function(item){
+    return item.id===id;
+  })[0] || CP_TEMPLATES[0];
+}
+
+function cpScene(id){
+  return CP.scenes.filter(function(item){
+    return item.id===id;
+  })[0] || null;
+}
+
+function cpActiveScene(){
+  return cpScene(CP.activeScene);
+}
+
+function cpSelectedNodes(){
+  try{
+    return Array.from(sel||[]).map(function(id){
+      return nd(id);
+    }).filter(Boolean);
+  }catch(error){
+    return [];
+  }
+}
+
+function cpCurrentCenter(){
+  var selected=cpSelectedNodes();
+  if(selected.length){
+    var sx=selected.reduce(function(sum,node){return sum+node.x;},0)/selected.length;
+    var sy=selected.reduce(function(sum,node){return sum+node.y;},0)/selected.length;
+    return {x:sx,y:sy};
+  }
+
+  if(S.nodes.length){
+    var ax=S.nodes.reduce(function(sum,node){return sum+node.x;},0)/S.nodes.length;
+    var ay=S.nodes.reduce(function(sum,node){return sum+node.y;},0)/S.nodes.length;
+    return {x:ax+120,y:ay+60};
+  }
+
+  var box=cv.getBoundingClientRect();
+  return {
+    x:(box.width/2-S.v.x)/S.v.k,
+    y:(box.height/2-S.v.y)/S.v.k
+  };
+}
+
+function cpNode(scene,title,x,y,color,note,importance){
+  var node=addNode(title,x,y,color==null?0:color);
+  node.cpScene=scene.id;
+  node.note=note||'';
+  node.imp=importance||3;
+
+  if(scene.nodeIds.indexOf(node.id)===-1){
+    scene.nodeIds.push(node.id);
+  }
+
+  return node;
+}
+
+function cpEdge(scene,a,b,kind,label){
+  var before=S.edges.length;
+  addEdge(
+    typeof a==='string'?a:a.id,
+    typeof b==='string'?b:b.id,
+    kind||'link',
+    label||''
+  );
+
+  if(S.edges.length>before){
+    var edge=S.edges[S.edges.length-1];
+    edge.cpScene=scene.id;
+    return edge;
+  }
+
+  return null;
+}
+
+function cpClearGraphForNewScene(){
+  S.nodes=[];
+  S.edges=[];
+  try{
+    sel.clear();
+    selE=null;
+    arm=null;
+    revealed.clear();
+  }catch(error){}
+}
+
+function cpMakeScene(templateId,topic,mode){
+  var template=cpTemplate(templateId);
+  var scene={
+    id:cpUid('cps'),
+    type:template.id,
+    typeName:template.name,
+    title:topic || 'ارائه مفهومی',
+    topic:topic || 'مفهوم مرکزی',
+    note:'هدف ارائه: مفهوم را به شکلی دیداری، مرحله‌ای و قابل توضیح بساز.',
+    createdAt:new Date().toISOString(),
+    nodeIds:[]
+  };
+
+  if(mode==='replace'){
+    if(S.nodes.length && !confirm('نقشهٔ فعلی پاک و صحنهٔ جدید ساخته شود؟')) return null;
+    snap();
+    cpClearGraphForNewScene();
+  }else{
+    snap();
+  }
+
+  CP.scenes.unshift(scene);
+  CP.activeScene=scene.id;
+  CP.activeTemplate=template.id;
+  CP.lastTopic=scene.topic;
+  CP.lastMode=mode;
+
+  var center=mode==='replace'
+    ?{x:0,y:0}
+    :cpCurrentCenter();
+
+  cpApplyTemplate(scene,template.id,scene.topic,center.x,center.y);
+
+  if(typeof sel!=='undefined'){
+    sel.clear();
+    scene.nodeIds.slice(0,1).forEach(function(id){
+      sel.add(id);
+    });
+  }
+
+  cpSave();
+  save();
+  all();
+  fit();
+
+  cpToast('قالب «'+template.name+'» ساخته شد');
+  return scene;
+}
+
+function cpApplyTemplate(scene,type,topic,cx,cy){
+  if(type==='diagram') return cpBuildDiagram(scene,topic,cx,cy);
+  if(type==='demogram') return cpBuildDemogram(scene,topic,cx,cy);
+  if(type==='tree') return cpBuildTree(scene,topic,cx,cy);
+  if(type==='web') return cpBuildWeb(scene,topic,cx,cy);
+  if(type==='process') return cpBuildProcess(scene,topic,cx,cy);
+  if(type==='cycle') return cpBuildCycle(scene,topic,cx,cy);
+  if(type==='flowchart') return cpBuildFlowchart(scene,topic,cx,cy);
+  if(type==='algorithm') return cpBuildAlgorithm(scene,topic,cx,cy);
+  if(type==='compare') return cpBuildCompare(scene,topic,cx,cy);
+  if(type==='causeeffect') return cpBuildCauseEffect(scene,topic,cx,cy);
+  if(type==='pyramid') return cpBuildPyramid(scene,topic,cx,cy);
+  return cpBuildConceptMap(scene,topic,cx,cy);
+}
+
+function cpBuildDiagram(scene,topic,cx,cy){
+  var main=cpNode(scene,topic,cx,cy,0,'مرکز ارائه: تعریف، اهمیت و پرسش اصلی این مفهوم.',5);
+  var items=[
+    ['تعریف '+topic,-280,-130,1,'تعریف کوتاه و دقیق برای شروع ارائه.','type','چیست؟'],
+    ['اجزای اصلی',0,-210,2,'فهرست اجزا یا ویژگی‌های سازنده.', 'part','از چه ساخته شده؟'],
+    ['مثال ملموس',280,-120,3,'یک مثال نزدیک به تجربهٔ دانش‌آموز.', 'example','مثلاً'],
+    ['پیامد یا کاربرد',250,130,4,'نتیجه، فایده یا کاربرد مفهوم.', 'cause','پس چه؟'],
+    ['پرسش کلیدی',-250,130,5,'پرسشی برای فعال‌کردن ذهن مخاطب.', 'question','سؤال']
+  ];
+  items.forEach(function(item){
+    var node=cpNode(scene,item[0],cx+item[1],cy+item[2],item[3],item[4],4);
+    cpEdge(scene,node,main,item[5],item[6]);
+  });
+}
+
+function cpBuildDemogram(scene,topic,cx,cy){
+  var p=cpNode(scene,'مسئلهٔ نمایشی: '+topic,cx-360,cy,4,'با یک مسئله یا موقعیت واقعی شروع کن.',5);
+  var d1=cpNode(scene,'دمو ۱: مشاهده',cx-160,cy-95,2,'چیزی نشان بده که مخاطب بتواند ببیند یا حدس بزند.',4);
+  var d2=cpNode(scene,'دمو ۲: تغییر کنترل‌شده',cx+55,cy-95,2,'یک عامل را تغییر بده و نتیجه را مقایسه کن.',4);
+  var obs=cpNode(scene,'مشاهدهٔ مشترک',cx+250,cy,5,'مخاطب باید خودش الگو را بیان کند.',4);
+  var rule=cpNode(scene,'قانون یا مفهوم نهایی',cx+55,cy+135,0,'در پایان، نام علمی یا فرمول مفهومی را معرفی کن.',5);
+  var q=cpNode(scene,'پرسش از مخاطب',cx-160,cy+135,6,'قبل از گفتن پاسخ، یک پرسش بازیابی بپرس.',3);
+
+  cpEdge(scene,p,d1,'cause','شروع دمو');
+  cpEdge(scene,d1,d2,'cause','یک عامل را تغییر می‌دهیم');
+  cpEdge(scene,d2,obs,'cause','چه دیدیم؟');
+  cpEdge(scene,obs,rule,'cause','نتیجه‌گیری');
+  cpEdge(scene,q,rule,'question','آیا می‌توانی توضیح بدهی؟');
+  cpEdge(scene,p,q,'link','درگیرکردن ذهن');
+}
+
+function cpBuildTree(scene,topic,cx,cy){
+  var root=cpNode(scene,topic,cx,cy-230,0,'ریشهٔ درخت: مفهوم کلی.',5);
+  var branches=[
+    cpNode(scene,'دستهٔ اول',cx-280,cy-50,1,'اولین شاخهٔ اصلی.',4),
+    cpNode(scene,'دستهٔ دوم',cx,cy-50,2,'دومین شاخهٔ اصلی.',4),
+    cpNode(scene,'دستهٔ سوم',cx+280,cy-50,3,'سومین شاخهٔ اصلی.',4)
+  ];
+
+  branches.forEach(function(branch){
+    cpEdge(scene,branch,root,'type','نوعی از');
+  });
+
+  branches.forEach(function(branch,index){
+    for(var i=0;i<2;i++){
+      var leaf=cpNode(
+        scene,
+        'زیرشاخه '+(index+1)+'-'+(i+1),
+        branch.x+(i?70:-70),
+        cy+140,
+        index+1,
+        'زیرشاخه یا مثال قابل حذف و ویرایش.',
+        3
+      );
+      cpEdge(scene,leaf,branch,'example','نمونه');
+    }
+  });
+}
+
+function cpBuildWeb(scene,topic,cx,cy){
+  var main=cpNode(scene,topic,cx,cy,0,'هستهٔ تار مفهومی. هر شاخه می‌تواند با شاخهٔ دیگر پیوند عرضی داشته باشد.',5);
+  var labels=['علت','مثال','ویژگی','ضد مفهوم','کاربرد','پرسش'];
+  var nodes=[];
+
+  labels.forEach(function(label,index){
+    var angle=-Math.PI/2+index*Math.PI*2/labels.length;
+    var node=cpNode(
+      scene,
+      label+' '+topic,
+      cx+Math.cos(angle)*260,
+      cy+Math.sin(angle)*190,
+      index%PAL.length,
+      'این کارت را با محتوای واقعی جایگزین کن.',
+      4
+    );
+    nodes.push(node);
+    cpEdge(scene,node,main,index===3?'contrast':index===5?'question':'link',label);
+  });
+
+  cpEdge(scene,nodes[0],nodes[4],'cause','علت به کاربرد می‌رسد');
+  cpEdge(scene,nodes[2],nodes[1],'example','ویژگی در مثال دیده می‌شود');
+  cpEdge(scene,nodes[3],nodes[5],'question','چرا متضاد است؟');
+}
+
+function cpBuildProcess(scene,topic,cx,cy){
+  var steps=[
+    ['ورودی',-430,0,1,'داده، تجربه یا پیش‌نیاز ورود به فرایند.'],
+    ['مرحله ۱: فعال‌سازی',-240,0,2,'شروع و آماده‌سازی ذهن.'],
+    ['مرحله ۲: پردازش',-40,0,3,'کار اصلی مفهوم اینجاست.'],
+    ['مرحله ۳: تبدیل',170,0,4,'تغییر، ترکیب یا تصمیم رخ می‌دهد.'],
+    ['خروجی',380,0,5,'نتیجهٔ قابل مشاهده یا قابل سنجش.']
+  ].map(function(item){
+    return cpNode(scene,item[0]+' '+topic,cx+item[1],cy+item[2],item[3],item[4],item[0]==='خروجی'?5:4);
+  });
+
+  for(var i=0;i<steps.length-1;i++){
+    cpEdge(scene,steps[i],steps[i+1],'cause','بعدی');
+  }
+
+  var fb=cpNode(scene,'بازخورد و اصلاح',cx+60,cy+155,6,'پس از خروجی، نتیجه بررسی و فرایند اصلاح می‌شود.',4);
+  cpEdge(scene,steps[4],fb,'cause','بازخورد');
+  cpEdge(scene,fb,steps[1],'cause','اصلاح مسیر');
+}
+
+function cpBuildCycle(scene,topic,cx,cy){
+  var labels=['شروع','تغییر','اثر','بازخورد','بازگشت'];
+  var nodes=[];
+
+  labels.forEach(function(label,index){
+    var angle=-Math.PI/2+index*Math.PI*2/labels.length;
+    nodes.push(cpNode(
+      scene,
+      label+' '+topic,
+      cx+Math.cos(angle)*270,
+      cy+Math.sin(angle)*190,
+      index%PAL.length,
+      'یک مرحله از چرخه؛ می‌توانی حذف یا ویرایش کنی.',
+      4
+    ));
+  });
+
+  for(var i=0;i<nodes.length;i++){
+    cpEdge(scene,nodes[i],nodes[(i+1)%nodes.length],'cause','چرخه');
+  }
+
+  var center=cpNode(scene,'چرخهٔ '+topic,cx,cy,0,'ایدهٔ مرکزی چرخه و توضیح اینکه چرا تکرارشونده است.',5);
+  nodes.forEach(function(node){
+    cpEdge(scene,node,center,'part','مرحله');
+  });
+}
+
+function cpBuildFlowchart(scene,topic,cx,cy){
+  var start=cpNode(scene,'شروع: '+topic,cx-380,cy,1,'ورود به فلوچارت.',5);
+  var data=cpNode(scene,'داده یا وضعیت اولیه',cx-190,cy,2,'چه چیزی داریم؟',4);
+  var decision=cpNode(scene,'تصمیم: شرط برقرار است؟',cx+20,cy,4,'شرط را دقیق و قابل پاسخ بله/خیر بنویس.',5);
+  var yes=cpNode(scene,'مسیر بله: اقدام اصلی',cx+250,cy-105,3,'اگر شرط برقرار بود، چه می‌کنیم؟',4);
+  var no=cpNode(scene,'مسیر خیر: اصلاح یا بازگشت',cx+250,cy+105,5,'اگر شرط برقرار نبود، چه تغییری می‌دهیم؟',4);
+  var end=cpNode(scene,'پایان و نتیجه',cx+470,cy,6,'نتیجهٔ نهایی فلوچارت.',5);
+
+  cpEdge(scene,start,data,'cause','شروع');
+  cpEdge(scene,data,decision,'cause','بررسی');
+  cpEdge(scene,decision,yes,'cause','بله');
+  cpEdge(scene,decision,no,'cause','خیر');
+  cpEdge(scene,yes,end,'cause','نتیجه');
+  cpEdge(scene,no,data,'cause','بازگشت');
+}
+
+function cpBuildAlgorithm(scene,topic,cx,cy){
+  var input=cpNode(scene,'ورودی‌های '+topic,cx-390,cy-105,1,'داده‌ها یا پیش‌نیازهای الگوریتم.',5);
+  var init=cpNode(scene,'مقداردهی اولیه',cx-180,cy-105,2,'تعریف متغیرها و شرایط آغاز.',4);
+  var cond=cpNode(scene,'شرط ادامه؟',cx+20,cy-105,4,'تا وقتی شرط برقرار است، حلقه ادامه دارد.',5);
+  var op=cpNode(scene,'اجرای دستور',cx+20,cy+80,3,'عمل اصلی الگوریتم.',4);
+  var update=cpNode(scene,'به‌روزرسانی',cx-180,cy+80,5,'نتیجهٔ هر دور در متغیرها ذخیره می‌شود.',4);
+  var output=cpNode(scene,'خروجی نهایی',cx+270,cy-105,6,'پاسخ یا محصول نهایی.',5);
+  var error=cpNode(scene,'خطای رایج',cx+270,cy+80,4,'کجا ممکن است اشتباه کنیم؟',3);
+
+  cpEdge(scene,input,init,'cause','شروع');
+  cpEdge(scene,init,cond,'cause','آماده');
+  cpEdge(scene,cond,op,'cause','بله');
+  cpEdge(scene,op,update,'cause','اثر دستور');
+  cpEdge(scene,update,cond,'cause','تکرار');
+  cpEdge(scene,cond,output,'cause','خیر');
+  cpEdge(scene,error,cond,'contrast','هشدار');
+}
+
+function cpBuildConceptMap(scene,topic,cx,cy){
+  var main=cpNode(scene,topic,cx,cy,0,'مرکز نقشهٔ مفهومی ارائه‌ای؛ با تعریف کوتاه شروع کن.',5);
+  var def=cpNode(scene,'تعریف',cx-280,cy-155,1,'تعریف دقیق و یک‌جمله‌ای.',4);
+  var parts=cpNode(scene,'اجزا',cx,cy-220,2,'اجزا و عناصر تشکیل‌دهنده.',4);
+  var cause=cpNode(scene,'علت یا پیش‌نیاز',cx+280,cy-155,3,'چه چیزی باعث شکل‌گیری مفهوم می‌شود؟',4);
+  var example=cpNode(scene,'مثال',cx-280,cy+150,4,'مثال قابل لمس.',3);
+  var contrast=cpNode(scene,'ضد یا سوءبرداشت',cx,cy+220,5,'چیزی که با مفهوم اشتباه گرفته می‌شود.',4);
+  var result=cpNode(scene,'پیامد یا کاربرد',cx+280,cy+150,6,'مفهوم به چه نتیجه‌ای می‌رسد؟',4);
+
+  cpEdge(scene,def,main,'type','چیست');
+  cpEdge(scene,parts,main,'part','از چه ساخته شده');
+  cpEdge(scene,cause,main,'cause','زمینه');
+  cpEdge(scene,example,main,'example','نمونه');
+  cpEdge(scene,contrast,main,'contrast','اشتباه نکن');
+  cpEdge(scene,main,result,'cause','نتیجه');
+  cpEdge(scene,cause,result,'direct','هرچه پیش‌نیاز قوی‌تر');
+}
+
+function cpBuildCompare(scene,topic,cx,cy){
+  var a=cpNode(scene,'مفهوم A',cx-320,cy-170,1,'نام مفهوم اول را جایگزین کن.',5);
+  var b=cpNode(scene,'مفهوم B',cx+320,cy-170,2,'نام مفهوم دوم را جایگزین کن.',5);
+  var criteria=cpNode(scene,'ملاک مقایسه: '+topic,cx,cy-170,0,'ملاک‌ها را روشن کن؛ بدون ملاک، مقایسه مبهم است.',5);
+  var sim=cpNode(scene,'شباهت‌ها',cx,cy,3,'ویژگی‌های مشترک دو مفهوم.',4);
+  var da=cpNode(scene,'تفاوت‌های A',cx-260,cy+160,4,'ویژگی‌هایی که فقط در مفهوم A هست.',4);
+  var db=cpNode(scene,'تفاوت‌های B',cx+260,cy+160,5,'ویژگی‌هایی که فقط در مفهوم B هست.',4);
+
+  cpEdge(scene,a,criteria,'link','ملاک');
+  cpEdge(scene,b,criteria,'link','ملاک');
+  cpEdge(scene,sim,a,'similar','مشترک');
+  cpEdge(scene,sim,b,'similar','مشترک');
+  cpEdge(scene,a,da,'link','ویژه');
+  cpEdge(scene,b,db,'link','ویژه');
+  cpEdge(scene,da,db,'contrast','تفاوت');
+}
+
+function cpBuildCauseEffect(scene,topic,cx,cy){
+  var effect=cpNode(scene,'معلول: '+topic,cx+360,cy,0,'نتیجه یا مسئلهٔ اصلی که می‌خواهیم توضیح دهیم.',5);
+  var spine=cpNode(scene,'خط علت‌ومعلول',cx,cy,6,'همهٔ ریشه‌ها به این خط و سپس به معلول می‌رسند.',3);
+
+  cpEdge(scene,spine,effect,'cause','منجر می‌شود');
+
+  var causes=[
+    ['علت انسانی',-300,-150,1],
+    ['علت محیطی',-80,-150,2],
+    ['علت ابزاری',140,-150,3],
+    ['علت دانشی',-300,150,4],
+    ['علت زمانی',-80,150,5],
+    ['علت پنهان',140,150,6]
+  ];
+
+  causes.forEach(function(item){
+    var node=cpNode(scene,item[0],cx+item[1],cy+item[2],item[3],'ریشهٔ علت را با مثال دقیق کامل کن.',4);
+    cpEdge(scene,node,spine,'cause','ریشه');
+  });
+}
+
+function cpBuildPyramid(scene,topic,cx,cy){
+  var base1=cpNode(scene,'پایه ۱: پیش‌نیاز',cx-310,cy+190,1,'دانش یا مهارت پایه.',4);
+  var base2=cpNode(scene,'پایه ۲: تجربه',cx,cy+190,2,'نمونه، تمرین یا مشاهده.',4);
+  var base3=cpNode(scene,'پایه ۳: زبان مفهوم',cx+310,cy+190,3,'واژه‌ها، نمادها و تعاریف.',4);
+  var mid1=cpNode(scene,'سطح میانی: ارتباط‌ها',cx-155,cy+20,4,'پیوند بین پیش‌نیازها و مفهوم.',4);
+  var mid2=cpNode(scene,'سطح میانی: کاربرد',cx+155,cy+20,5,'کاربرد مفهوم در مسئله.',4);
+  var top=cpNode(scene,'قله: '+topic,cx,cy-170,0,'اصل مرکزی و نتیجهٔ نهایی ارائه.',5);
+
+  [base1,base2,base3].forEach(function(node){
+    cpEdge(scene,node,mid1,'cause','می‌سازد');
+    cpEdge(scene,node,mid2,'cause','پشتیبانی');
+  });
+  cpEdge(scene,mid1,top,'cause','درک');
+  cpEdge(scene,mid2,top,'cause','کاربرد');
+}
+
+function cpAddConcept(){
+  var scene=cpActiveScene();
+  if(!scene){
+    scene={
+      id:cpUid('cps'),
+      type:'free',
+      typeName:'صحنه آزاد',
+      title:'صحنه آزاد',
+      topic:'صحنه آزاد',
+      note:'',
+      createdAt:new Date().toISOString(),
+      nodeIds:[]
+    };
+    CP.scenes.unshift(scene);
+    CP.activeScene=scene.id;
+  }
+
+  var title=(cpQS('#cpNewConcept') && cpQS('#cpNewConcept').value.trim()) || 'مفهوم جدید';
+  var selected=cpSelectedNodes();
+  var center=selected[0] || cpCurrentCenter();
+  var node=cpNode(
+    scene,
+    title,
+    center.x+160+Math.random()*60,
+    center.y+(Math.random()-.5)*90,
+    6,
+    'یادداشت این مفهوم را از همین تب یا تب انتخاب کامل کن.',
+    3
+  );
+
+  if(selected.length){
+    cpEdge(scene,selected[0],node,'link','افزوده شد');
+  }
+
+  try{
+    sel.clear();
+    sel.add(node.id);
+  }catch(error){}
+
+  cpSave();
+  save();
+  all();
+  cpToast('مفهوم جدید اضافه شد');
+}
+
+function cpDeleteScene(){
+  var scene=cpActiveScene();
+  if(!scene) return cpToast('صحنه‌ای انتخاب نشده است');
+
+  if(!confirm('صحنهٔ «'+scene.title+'» و مفاهیم وابسته به آن حذف شود؟')) return;
+
+  snap();
+
+  var ids=new Set(scene.nodeIds || []);
+  S.nodes=S.nodes.filter(function(node){
+    return !ids.has(node.id) && node.cpScene!==scene.id;
+  });
+
+  S.edges=S.edges.filter(function(edge){
+    return !ids.has(edge.a) && !ids.has(edge.b) && edge.cpScene!==scene.id;
+  });
+
+  CP.scenes=CP.scenes.filter(function(item){
+    return item.id!==scene.id;
+  });
+
+  CP.activeScene=CP.scenes[0] ? CP.scenes[0].id : '';
+
+  try{
+    sel.clear();
+    selE=null;
+  }catch(error){}
+
+  cpSave();
+  save();
+  all();
+  cpToast('صحنه حذف شد');
+}
+
+function cpSaveSceneNote(){
+  var scene=cpActiveScene();
+  if(!scene) return cpToast('صحنه‌ای انتخاب نشده است');
+
+  scene.note=cpQS('#cpSceneNote').value.trim();
+  scene.title=cpQS('#cpSceneTitle').value.trim() || scene.title;
+  scene.topic=cpQS('#cpTopic').value.trim() || scene.topic;
+
+  cpSave();
+  all();
+  cpToast('یادداشت صحنه ذخیره شد');
+}
+
+function cpAddNoteToSelection(){
+  var note=cpQS('#cpNodeNote').value.trim();
+
+  if(!note) return cpToast('متن یادداشت را بنویس');
+
+  var nodes=cpSelectedNodes();
+
+  if(!nodes.length) return cpToast('اول یک یا چند مفهوم را انتخاب کن');
+
+  snap();
+
+  nodes.forEach(function(node){
+    node.note=(node.note ? node.note+'\n' : '') + note;
+  });
+
+  cpQS('#cpNodeNote').value='';
+  save();
+  all();
+  cpToast('یادداشت به انتخاب اضافه شد');
+}
+
+function cpDeleteSelected(){
+  try{
+    if(!sel.size && !selE) return cpToast('چیزی انتخاب نشده است');
+    del();
+    cpToast('انتخاب حذف شد');
+  }catch(error){
+    cpToast('حذف انجام نشد');
+  }
+}
+
+function cpFocusScene(){
+  var scene=cpActiveScene();
+
+  if(!scene || !scene.nodeIds.length){
+    return fit();
+  }
+
+  try{
+    sel.clear();
+    scene.nodeIds.forEach(function(id){
+      if(nd(id)) sel.add(id);
+    });
+    all();
+    fit();
+  }catch(error){}
+}
+
+function cpEnterPresent(){
+  document.body.classList.add('cp-presenting');
+  setTimeout(function(){
+    try{
+      fit();
+      if(typeof draw3==='function') draw3();
+    }catch(error){}
+  },80);
+
+  var scene=cpActiveScene();
+  cpQS('#cpPresentTitle').textContent=scene ? scene.title : 'ارائه مفهومی';
+}
+
+function cpExitPresent(){
+  document.body.classList.remove('cp-presenting');
+  setTimeout(function(){
+    try{
+      render();
+      if(typeof draw3==='function') draw3();
+    }catch(error){}
+  },80);
+}
+
+function cpNextScene(step){
+  if(!CP.scenes.length) return;
+
+  var index=CP.scenes.findIndex(function(item){
+    return item.id===CP.activeScene;
+  });
+
+  if(index<0) index=0;
+
+  index=(index+step+CP.scenes.length)%CP.scenes.length;
+  CP.activeScene=CP.scenes[index].id;
+  cpSave();
+  cpFocusScene();
+
+  var scene=cpActiveScene();
+  if(cpQS('#cpPresentTitle')){
+    cpQS('#cpPresentTitle').textContent=scene ? scene.title : 'ارائه مفهومی';
+  }
+}
+
+function cpExportJSON(){
+  var data={
+    app:'MesterPlanner',
+    module:'concept-presenter-workbench',
+    version:1,
+    exportedAt:new Date().toISOString(),
+    presenter:CP,
+    map:{
+      nodes:S.nodes,
+      edges:S.edges,
+      view:S.v
+    }
+  };
+
+  var blob=new Blob([JSON.stringify(data,null,2)],{
+    type:'application/json;charset=utf-8'
+  });
+
+  var link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='mesterplanner-concept-presentation-'+new Date().toISOString().slice(0,10)+'.json';
+  link.click();
+
+  setTimeout(function(){
+    URL.revokeObjectURL(link.href);
+  },1000);
+}
+
+function cpSceneNotesHTML(){
+  var scene=cpActiveScene();
+
+  if(!scene) return '<div class="cp-tip">هنوز صحنه‌ای نساخته‌ای.</div>';
+
+  var ids=new Set(scene.nodeIds || []);
+  var nodes=S.nodes.filter(function(node){
+    return ids.has(node.id) || node.cpScene===scene.id;
+  });
+
+  var notes=nodes.filter(function(node){
+    return node.note;
+  });
+
+  if(!notes.length){
+    return '<div class="cp-tip">برای مفاهیم این صحنه هنوز یادداشتی ثبت نشده است.</div>';
+  }
+
+  return '<div class="cp-note-list">'+notes.map(function(node){
+    return [
+      '<div class="cp-note-item">',
+        '<b>',cpEsc(node.t),'</b><br>',
+        cpEsc(node.note).replace(/\n/g,'<br>'),
+      '</div>'
+    ].join('');
+  }).join('')+'</div>';
+}
+
+function cpRenderPresenter(){
+  cpQSA('.tabs button').forEach(function(button){
+    button.classList.toggle('on',button.dataset.tab==='present');
+  });
+
+  var P=cpQS('#pc');
+  var scene=cpActiveScene();
+  var selected=cpTemplate(CP.activeTemplate);
+
+  P.innerHTML=[
+    '<div class="cp-panel">',
+      '<div class="cp-head">',
+        '<b><i class="fa-solid fa-person-chalkboard"></i> میزکار ارائهٔ مفهومی تجسمی</b>',
+        '<span>از قالب‌های آماده، صحنه‌های قابل حذف و اضافه، یادداشت روی مفهوم و حالت ارائه برای ساخت توضیح دیداری استفاده کن. همهٔ قابلیت‌های قبلی مفهوم‌ساز دست‌نخورده می‌ماند.</span>',
+      '</div>',
+
+      '<h4>قالب‌های آماده</h4>',
+      '<div class="cp-grid">',
+        CP_TEMPLATES.map(function(template){
+          return [
+            '<button class="cp-template ',template.id===CP.activeTemplate?'on':'','" data-cp-template="',template.id,'">',
+              '<b><i class="fa-solid ',template.icon,'"></i> ',cpEsc(template.name),'</b>',
+              '<span>',cpEsc(template.desc),'</span>',
+            '</button>'
+          ].join('');
+        }).join(''),
+      '</div>',
+
+      '<div class="cp-form">',
+        '<label>عنوان یا مفهوم مرکزی',
+          '<input id="cpTopic" value="',cpEsc(scene ? scene.topic : CP.lastTopic),'" placeholder="مثلاً: فتوسنتز، انقلاب مشروطه، یادگیری عمیق">',
+        '</label>',
+        '<label>عنوان صحنه',
+          '<input id="cpSceneTitle" value="',cpEsc(scene ? scene.title : ''),'" placeholder="مثلاً: صحنهٔ شروع، چرخه، جمع‌بندی">',
+        '</label>',
+        '<label>یادداشت صحنه',
+          '<textarea id="cpSceneNote" placeholder="نکته‌های ارائه، سؤال از مخاطب، ترتیب توضیح...">',cpEsc(scene ? scene.note : ''),'</textarea>',
+        '</label>',
+        '<div class="cp-actions">',
+          '<button class="cp-btn pr" data-cp-action="make-append"><i class="fa-solid fa-plus"></i> افزودن قالب به نقشه</button>',
+          '<button class="cp-btn am" data-cp-action="make-replace"><i class="fa-solid fa-file-circle-plus"></i> صحنه جدید</button>',
+          '<button class="cp-btn" data-cp-action="save-note"><i class="fa-solid fa-floppy-disk"></i> ذخیره یادداشت</button>',
+        '</div>',
+        '<div class="cp-tip">قالب انتخابی: <b>',cpEsc(selected.name),'</b>. بعد از ساخت، هر مفهوم و پیوند مثل قبل قابل جابه‌جایی، ویرایش، حذف، یادداشت‌گذاری، خروجی PNG/SVG و نمایش سه‌بعدی است.</div>',
+      '</div>',
+
+      '<h4>ویرایش سریع صحنه</h4>',
+      '<div class="cp-form">',
+        '<label>افزودن مفهوم به صحنه فعال',
+          '<input id="cpNewConcept" placeholder="عنوان مفهوم تازه">',
+        '</label>',
+        '<label>یادداشت برای مفهوم‌های انتخاب‌شده',
+          '<textarea id="cpNodeNote" placeholder="این یادداشت به مفهوم یا مفاهیم انتخاب‌شده اضافه می‌شود."></textarea>',
+        '</label>',
+        '<div class="cp-actions">',
+          '<button class="cp-btn pr" data-cp-action="add-concept"><i class="fa-solid fa-circle-plus"></i> افزودن مفهوم</button>',
+          '<button class="cp-btn" data-cp-action="add-note"><i class="fa-solid fa-note-sticky"></i> افزودن یادداشت</button>',
+          '<button class="cp-btn rd" data-cp-action="delete-selected"><i class="fa-solid fa-trash"></i> حذف انتخاب</button>',
+        '</div>',
+      '</div>',
+
+      '<h4>صحنه‌های ارائه</h4>',
+      CP.scenes.length
+        ?CP.scenes.map(function(item){
+          var liveNodes=S.nodes.filter(function(node){
+            return node.cpScene===item.id || (item.nodeIds||[]).indexOf(node.id)!==-1;
+          }).length;
+
+          return [
+            '<div class="cp-scene ',item.id===CP.activeScene?'on':'','" data-cp-scene="',item.id,'">',
+              '<b>',cpEsc(item.title || item.topic),'</b>',
+              '<span>',cpEsc(item.typeName || item.type),' · ',liveNodes,' مفهوم · ',new Date(item.createdAt).toLocaleDateString('fa-IR'),'</span>',
+            '</div>'
+          ].join('');
+        }).join('')
+        :'<div class="cp-tip">هنوز صحنه‌ای ثبت نشده است. یک قالب انتخاب کن و «افزودن قالب» یا «صحنه جدید» را بزن.</div>',
+
+      '<div class="cp-actions">',
+        '<button class="cp-btn" data-cp-action="focus-scene"><i class="fa-solid fa-bullseye"></i> تمرکز بر صحنه</button>',
+        '<button class="cp-btn rd" data-cp-action="delete-scene"><i class="fa-solid fa-trash-can"></i> حذف صحنه</button>',
+      '</div>',
+
+      '<h4>یادداشت‌های همین صحنه</h4>',
+      cpSceneNotesHTML(),
+
+      '<h4>ارائه و خروجی</h4>',
+      '<div class="cp-actions">',
+        '<button class="cp-btn pr" data-cp-action="present"><i class="fa-solid fa-display"></i> شروع ارائه</button>',
+        '<button class="cp-btn" data-cp-action="export-json"><i class="fa-solid fa-download"></i> خروجی JSON ارائه</button>',
+        '<button class="cp-btn" data-cp-action="fit"><i class="fa-solid fa-expand"></i> نمایش کامل</button>',
+      '</div>',
+
+      '<div class="cp-tip">برای حذف یا ویرایش دقیق‌تر، مثل قبل از تب «انتخاب» استفاده کن. این میزکار فقط لایهٔ ارائه و قالب‌ها را اضافه می‌کند و موتور قبلی مفهوم‌ساز را تغییر نمی‌دهد.</div>',
+    '</div>'
+  ].join('');
+}
+
+function cpInstallTab(){
+  var tabs=cpQS('.tabs');
+  if(!tabs || cpQS('[data-tab="present"]',tabs)) return;
+
+  var button=document.createElement('button');
+  button.type='button';
+  button.dataset.tab='present';
+  button.textContent='ارائه';
+
+  var fileTab=cpQS('[data-tab="file"]',tabs);
+  if(fileTab) tabs.insertBefore(button,fileTab);
+  else tabs.appendChild(button);
+
+  button.addEventListener('click',function(){
+    tab='present';
+    if(innerWidth<=820) cpQS('#panel').classList.remove('min');
+    ui();
+  });
+}
+
+function cpInstallPresentBar(){
+  if(cpQS('#cpPresentBar')) return;
+
+  var bar=document.createElement('div');
+  bar.id='cpPresentBar';
+  bar.innerHTML=[
+    '<button type="button" data-cp-present="prev">قبلی</button>',
+    '<span id="cpPresentTitle">ارائه مفهومی</span>',
+    '<button type="button" data-cp-present="next">بعدی</button>',
+    '<button type="button" data-cp-present="fit">نمایش کامل</button>',
+    '<button type="button" data-cp-present="exit">خروج</button>'
+  ].join('');
+
+  document.body.appendChild(bar);
+
+  bar.addEventListener('click',function(event){
+    var action=event.target && event.target.dataset && event.target.dataset.cpPresent;
+    if(!action) return;
+
+    if(action==='prev') cpNextScene(-1);
+    if(action==='next') cpNextScene(1);
+    if(action==='fit') fit();
+    if(action==='exit') cpExitPresent();
+  });
+}
+
+function cpBindPanel(){
+  var pc=cpQS('#pc');
+  if(!pc || pc.dataset.cpPresenterBound) return;
+  pc.dataset.cpPresenterBound='1';
+
+  pc.addEventListener('click',function(event){
+    var template=event.target.closest('[data-cp-template]');
+    if(template){
+      CP.activeTemplate=template.dataset.cpTemplate;
+      cpSave();
+      cpRenderPresenter();
+      return;
+    }
+
+    var scene=event.target.closest('[data-cp-scene]');
+    if(scene){
+      CP.activeScene=scene.dataset.cpScene;
+      cpSave();
+      cpRenderPresenter();
+      cpFocusScene();
+      return;
+    }
+
+    var button=event.target.closest('[data-cp-action]');
+    if(!button) return;
+
+    var action=button.dataset.cpAction;
+
+    if(action==='make-append'){
+      cpMakeScene(CP.activeTemplate,(cpQS('#cpTopic').value.trim() || CP.lastTopic),'append');
+    }
+
+    if(action==='make-replace'){
+      cpMakeScene(CP.activeTemplate,(cpQS('#cpTopic').value.trim() || CP.lastTopic),'replace');
+    }
+
+    if(action==='save-note') cpSaveSceneNote();
+    if(action==='add-concept') cpAddConcept();
+    if(action==='add-note') cpAddNoteToSelection();
+    if(action==='delete-selected') cpDeleteSelected();
+    if(action==='delete-scene') cpDeleteScene();
+    if(action==='focus-scene') cpFocusScene();
+    if(action==='present') cpEnterPresent();
+    if(action==='export-json') cpExportJSON();
+    if(action==='fit') fit();
+  });
+}
+
+function cpPatchUI(){
+  if(window.__MPConceptPresenterUIPatched) return;
+  window.__MPConceptPresenterUIPatched=true;
+
+  var oldUI=ui;
+
+  ui=function(){
+    if(tab==='present'){
+      cpRenderPresenter();
+      return;
+    }
+
+    oldUI();
+
+    var tabs=cpQS('.tabs');
+    if(tabs){
+      cpQSA('.tabs button').forEach(function(button){
+        button.classList.toggle('on',button.dataset.tab===tab);
+      });
+    }
+  };
+}
+
+function cpPatchKeyboard(){
+  document.addEventListener('keydown',function(event){
+    if(/INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+
+    if(event.key==='Escape' && document.body.classList.contains('cp-presenting')){
+      cpExitPresent();
+    }
+
+    if(document.body.classList.contains('cp-presenting') && event.key==='ArrowLeft'){
+      cpNextScene(1);
+    }
+
+    if(document.body.classList.contains('cp-presenting') && event.key==='ArrowRight'){
+      cpNextScene(-1);
+    }
+  });
+}
+
+function cpInstall(){
+  cpLoad();
+  cpInstallTab();
+  cpInstallPresentBar();
+  cpBindPanel();
+  cpPatchUI();
+  cpPatchKeyboard();
+
+  window.MPConceptPresenter={
+    state:CP,
+    templates:CP_TEMPLATES,
+    makeScene:cpMakeScene,
+    addConcept:cpAddConcept,
+    focusScene:cpFocusScene,
+    enterPresent:cpEnterPresent,
+    exitPresent:cpExitPresent,
+    exportJSON:cpExportJSON
+  };
+
+  if(tab==='present') ui();
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',cpInstall,{once:true});
+}else{
+  cpInstall();
+}
+
+})();
+</script>
 </body>
 </html>
