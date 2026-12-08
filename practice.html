@@ -2391,5 +2391,3693 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+  <!-- =========================================================
+     افزونه محاسبه‌گر ریاضی پیشرفته مستر پلنر
+     بخش ۱ از ۵: ریاضی تصویری (مفاهیم جبر، هندسه، مثلثات،
+     حسابان، آمار و احتمال، نظریه اعداد)
+     بخش‌های بعدی:
+     ۲) دستگاه‌های محاسباتی پیشرفته (ماتریس، معادلات، آمار، ترکیبیات)
+     ۳) جبر خطی و حل عددی پیشرفته (ریشه چندجمله‌ای، دستگاه غیرخطی)
+     ۴) تجسم سه‌بعدی حل مسائل ریاضی (نمودار سه‌بعدی، میدان برداری)
+     ۵) اتصال یکپارچه و رفع تداخل تب‌ها
+========================================================= -->
+<style id="mp-math-visual-style">
+#math-visual-lab{direction:rtl}
+#math-visual-lab *{box-sizing:border-box}
+#math-visual-lab .mv-hero{
+  background:
+    radial-gradient(circle at 15% 10%,rgba(56,189,248,.20),transparent 32%),
+    radial-gradient(circle at 85% 18%,rgba(232,151,31,.18),transparent 30%),
+    linear-gradient(135deg,var(--p,#1e293b),var(--p2,#0b1120));
+  border:1px solid var(--bd,#334155);border-radius:18px;padding:20px;margin-bottom:14px;overflow:hidden;position:relative;
+}
+#math-visual-lab .mv-hero h2{margin:0 0 6px;color:var(--ac2,#fbbf24);font-size:20px}
+#math-visual-lab .mv-hero p{margin:0;color:var(--mu,#94a3b8);font-size:13px;max-width:780px}
+#math-visual-lab .mv-shell{display:grid;grid-template-columns:260px minmax(0,1fr) 310px;gap:12px;align-items:start}
+@media(max-width:1150px){#math-visual-lab .mv-shell{grid-template-columns:230px minmax(0,1fr)}#math-visual-lab .mv-side{grid-column:1/-1}}
+@media(max-width:760px){#math-visual-lab .mv-shell{grid-template-columns:1fr}}
+#math-visual-lab .mv-panel{background:var(--p,#1e293b);border:1px solid var(--bd,#334155);border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+#math-visual-lab .mv-panel h3{margin:0 0 9px;font-size:13.5px;color:var(--ac2,#fbbf24);display:flex;align-items:center;gap:7px}
+#math-visual-lab .mv-panel h4{margin:12px 0 6px;font-size:12.5px;color:#f8fafc;border-bottom:1px solid var(--bd,#334155);padding-bottom:4px}
+#math-visual-lab .mv-cats{display:grid;grid-template-columns:1fr;gap:6px}
+#math-visual-lab .mv-cat,#math-visual-lab .mv-topic,#math-visual-lab .mv-btn{
+  border:1px solid var(--bd2,#475569);background:var(--p2,#0b1120);color:var(--tx,#f1f5f9);
+  border-radius:10px;padding:8px 10px;font-family:inherit;font-size:12px;font-weight:700;line-height:1.6;cursor:pointer;transition:.15s;
+}
+#math-visual-lab .mv-cat{text-align:right}
+#math-visual-lab .mv-cat:hover,#math-visual-lab .mv-topic:hover,#math-visual-lab .mv-btn:hover{border-color:var(--ac,#e8971f);color:var(--ac2,#fbbf24)}
+#math-visual-lab .mv-cat.on,#math-visual-lab .mv-topic.on{background:var(--ac,#e8971f);border-color:var(--ac,#e8971f);color:#fff}
+#math-visual-lab .mv-topic-list{display:grid;grid-template-columns:1fr;gap:6px;max-height:430px;overflow:auto;padding-left:2px}
+#math-visual-lab .mv-topic{text-align:right;font-weight:600}
+#math-visual-lab .mv-stage{min-height:560px;display:grid;grid-template-rows:auto minmax(360px,1fr) auto;gap:10px}
+#math-visual-lab .mv-titlebar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#math-visual-lab .mv-titlebar h3{margin:0;color:#f8fafc;font-size:16px}
+#math-visual-lab .mv-titlebar p{margin:2px 0 0;color:var(--mu,#94a3b8);font-size:12.5px}
+#math-visual-lab .mv-tag{display:inline-flex;align-items:center;gap:4px;min-height:24px;border-radius:999px;border:1px solid var(--bd2,#475569);padding:2px 9px;color:var(--mu,#94a3b8);font-size:11px;white-space:nowrap}
+#math-visual-lab .mv-viz{
+  position:relative;overflow:hidden;border:1px solid var(--bd,#334155);
+  background:radial-gradient(circle at 50% 25%,rgba(56,189,248,.12),transparent 26%),linear-gradient(180deg,rgba(15,23,42,.35),rgba(2,6,23,.55));
+  border-radius:14px;min-height:390px;
+}
+#math-visual-lab .mv-canvas{display:block;width:100%;height:100%;min-height:390px}
+#math-visual-lab .mv-overlay{position:absolute;inset:auto 10px 10px 10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#math-visual-lab .mv-chip{background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.38);color:#e2e8f0;border-radius:999px;padding:4px 9px;font-size:11px}
+#math-visual-lab .mv-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#math-visual-lab .mv-field{display:flex;flex-direction:column;gap:3px;color:var(--mu,#94a3b8);font-size:11.5px}
+#math-visual-lab .mv-field input,#math-visual-lab .mv-field select{
+  width:100%;background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);border-radius:9px;padding:7px 9px;color:var(--tx,#f1f5f9);font-family:inherit;direction:ltr;text-align:left;
+}
+#math-visual-lab .mv-field select{direction:rtl;text-align:right}
+#math-visual-lab .mv-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#math-visual-lab .mv-explain{color:var(--tx,#f1f5f9);font-size:12.5px;line-height:1.9}
+#math-visual-lab .mv-explain p{margin:0 0 8px}
+#math-visual-lab .mv-formula{
+  direction:ltr;text-align:left;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.24);
+  color:var(--ac2,#fbbf24);border-radius:10px;padding:7px 9px;font-family:Consolas,monospace;font-size:12px;margin:7px 0;
+}
+#math-visual-lab .mv-data{display:grid;gap:7px}
+#math-visual-lab .mv-data-item{background:var(--p2,#0b1120);border:1px solid var(--bd,#334155);border-radius:10px;padding:8px 10px}
+#math-visual-lab .mv-data-item b{display:block;color:#f8fafc;font-size:12px}
+#math-visual-lab .mv-data-item span{color:var(--mu,#94a3b8);font-size:11.5px}
+</style>
+
+<section id="math-visual-lab" class="tab-panel" data-mp-addon="math-visual">
+  <div class="mv-hero">
+    <h2><i class="fa-solid fa-square-root-variable"></i> ریاضی تصویری</h2>
+    <p>
+      آزمایشگاه دیداری ریاضیات برای فهم مفاهیم درسی و علمی: جبر، هندسه، مثلثات، حسابان،
+      آمار و احتمال و نظریه اعداد. همه‌چیز در مرورگر اجرا می‌شود و به هیچ تب قبلی دست نمی‌زند.
+    </p>
+  </div>
+
+  <div class="mv-shell">
+    <aside class="mv-panel">
+      <h3><i class="fa-solid fa-layer-group"></i> دسته‌ها</h3>
+      <div id="mvCats" class="mv-cats"></div>
+      <h4>مفهوم‌های این دسته</h4>
+      <div id="mvTopics" class="mv-topic-list"></div>
+    </aside>
+
+    <section class="mv-panel mv-stage">
+      <div class="mv-titlebar">
+        <div>
+          <h3 id="mvTitle">ریاضی تصویری</h3>
+          <p id="mvSubtitle">یک مفهوم را از سمت راست انتخاب کن.</p>
+        </div>
+        <span id="mvLevel" class="mv-tag">سطح: درسی</span>
+      </div>
+      <div class="mv-viz">
+        <canvas id="mvCanvas" class="mv-canvas" width="900" height="520"></canvas>
+        <div id="mvOverlay" class="mv-overlay"></div>
+      </div>
+      <div class="mv-row">
+        <button id="mvPlay" type="button" class="mv-btn"><i class="fa-solid fa-play"></i> اجرا</button>
+        <button id="mvPause" type="button" class="mv-btn"><i class="fa-solid fa-pause"></i> توقف</button>
+        <button id="mvReset" type="button" class="mv-btn"><i class="fa-solid fa-rotate-left"></i> بازنشانی</button>
+        <button id="mvRandom" type="button" class="mv-btn"><i class="fa-solid fa-shuffle"></i> مثال تازه</button>
+      </div>
+    </section>
+
+    <aside class="mv-panel mv-side">
+      <h3><i class="fa-solid fa-sliders"></i> کنترل و توضیح</h3>
+      <div id="mvControls" class="mv-controls"></div>
+      <h4>توضیح علمی</h4>
+      <div id="mvExplain" class="mv-explain"></div>
+      <h4>داده‌ها و نکته‌ها</h4>
+      <div id="mvData" class="mv-data"></div>
+    </aside>
+  </div>
+</section>
+
+<script id="mp-math-visual-script">
+(function(){
+'use strict';
+if(window.MPMathVisualAddonLoaded)return;
+window.MPMathVisualAddonLoaded=true;
+
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const num=(v,d=0)=>{v=Number(v);return Number.isFinite(v)?v:d};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const TAU=Math.PI*2;
+
+function toastMV(msg){
+  const t=$('#toast');
+  if(t){t.textContent=msg;t.classList.add('show');clearTimeout(toastMV.t);toastMV.t=setTimeout(()=>t.classList.remove('show'),2300)}
+  else console.info(msg);
+}
+
+function initMathVisualAddon(){
+  const main=document.querySelector('main')||document.body;
+  const panel=$('#math-visual-lab');
+  if(!panel)return;
+  if(!panel.parentElement||panel.parentElement!==main)main.appendChild(panel);
+  installTabButton();
+  MVApp.init();
+}
+function installTabButton(){
+  const nav=document.querySelector('nav.tabs');
+  const panel=$('#math-visual-lab');
+  if(!nav||!panel||$('#tab-math-visual-btn'))return;
+  const btn=document.createElement('button');
+  btn.id='tab-math-visual-btn';btn.type='button';
+  btn.dataset.tab='math-visual-lab';
+  btn.innerHTML='<i class="fa-solid fa-square-root-variable"></i> ریاضی تصویری';
+  nav.appendChild(btn);
+  btn.addEventListener('click',()=>{
+    $$('.tab-panel').forEach(p=>p.classList.remove('on','active'));
+    $$('nav.tabs button').forEach(b=>b.classList.remove('on','active'));
+    panel.classList.add('on','active');btn.classList.add('on','active');
+    setTimeout(()=>MVApp.resize(),60);
+  });
+  $$('nav.tabs button').forEach(b=>{
+    if(b===btn)return;
+    b.addEventListener('click',()=>{btn.classList.remove('on','active');panel.classList.remove('on','active');});
+  });
+}
+
+const MV_CATS=[
+  {id:'algebra',title:'جبر',icon:'fa-superscript'},
+  {id:'geometry',title:'هندسه',icon:'fa-shapes'},
+  {id:'trig',title:'مثلثات',icon:'fa-wave-square'},
+  {id:'calculus',title:'حسابان',icon:'fa-chart-line'},
+  {id:'stats',title:'آمار و احتمال',icon:'fa-chart-pie'},
+  {id:'number',title:'نظریه اعداد و اعداد مختلط',icon:'fa-hashtag'}
+];
+
+const MV_TOPICS=[
+  {
+    id:'quad-roots',cat:'algebra',title:'معادلهٔ درجه دوم و ممیز',
+    subtitle:'رابطهٔ Δ با تعداد ریشه‌های حقیقی',level:'درسی پایه تا کنکور',type:'quadratic',
+    controls:[['a','ضریب a',1,-5,5,0.1],['b','ضریب b',-2,-10,10,0.1],['c','ضریب c',-3,-10,10,0.1]],
+    explain:[
+      'ریشه‌های معادلهٔ ax²+bx+c=0 از فرمول x=(−b±√Δ)/2a به‌دست می‌آیند که در آن Δ=b²−4ac است.',
+      'اگر Δ مثبت باشد دو ریشهٔ حقیقی متمایز، اگر صفر باشد یک ریشهٔ مضاعف، و اگر منفی باشد دو ریشهٔ مختلط داریم.',
+      'نمودار سهمی محل برخورد با محور x را دقیقاً در همان ریشه‌ها نشان می‌دهد.'
+    ],
+    formula:'x = (−b ± √(b²−4ac)) / 2a',
+    data:[['Δ>0','دو ریشهٔ حقیقی'],['Δ=0','ریشهٔ مضاعف'],['Δ<0','بدون ریشهٔ حقیقی']]
+  },
+  {
+    id:'func-transform',cat:'algebra',title:'تبدیل توابع',
+    subtitle:'انتقال، بازتاب و کشش نمودار تابع',level:'درسی و تحلیلی',type:'transform',
+    controls:[['shiftx','انتقال افقی',1,-5,5,0.2],['shifty','انتقال عمودی',1,-5,5,0.2],['scale','ضریب کشش قائم',1,-3,3,0.1]],
+    explain:[
+      'نمودار f(x−h)+k نسبت به f(x) به اندازهٔ h به راست و k به بالا جابه‌جا می‌شود.',
+      'ضریب منفی در جلوی تابع، نمودار را حول محور x بازتاب می‌دهد.',
+      'بزرگ یا کوچک شدن قدر مطلق ضریب، نمودار را به ترتیب کشیده یا فشرده می‌کند.'
+    ],
+    formula:'g(x) = a·f(x − h) + k',
+    data:[['h>0','انتقال به راست'],['k>0','انتقال به بالا'],['a<0','بازتاب حول x']]
+  },
+  {
+    id:'linear-system',cat:'algebra',title:'دستگاه دو معادلهٔ خطی',
+    subtitle:'تقاطع دو خط به‌عنوان جواب دستگاه',level:'درسی پایه',type:'linsys',
+    controls:[['m1','شیب خط اول',1,-5,5,0.1],['b1','عرض از مبدأ خط اول',2,-10,10,0.5],['m2','شیب خط دوم',-0.5,-5,5,0.1]],
+    explain:[
+      'جواب دستگاه دو معادلهٔ خطی دو‌متغیره، نقطهٔ تقاطع دو خط در صفحه است.',
+      'اگر دو خط موازی باشند و برهم منطبق نباشند، دستگاه جواب ندارد.',
+      'اگر دو خط کاملاً بر هم منطبق باشند، دستگاه بی‌شمار جواب دارد.'
+    ],
+    formula:'y = m₁x + b₁  ,  y = m₂x + b₂',
+    data:[['m₁≠m₂','یک جواب یکتا'],['m₁=m₂ و b₁≠b₂','بدون جواب'],['m₁=m₂ و b₁=b₂','بی‌شمار جواب']]
+  },
+  {
+    id:'pythagorean',cat:'geometry',title:'قضیهٔ فیثاغورس',
+    subtitle:'رابطهٔ ضلع‌های مثلث قائم‌الزاویه',level:'درسی پایه',type:'pythagoras',
+    controls:[['a','ضلع a',3,1,8,0.1],['b','ضلع b',4,1,8,0.1]],
+    explain:[
+      'در مثلث قائم‌الزاویه، مجموع مربع دو ضلع زاویهٔ قائمه برابر مربع وتر است.',
+      'مربع‌های رسم‌شده روی هر ضلع، مساحتشان برابر مربع طول همان ضلع است.',
+      'این رابطه پایهٔ محاسبهٔ فاصله در هندسهٔ تحلیلی و بردارهاست.'
+    ],
+    formula:'a² + b² = c²',
+    data:[['c','√(a²+b²)'],['کاربرد','محاسبهٔ فاصلهٔ دو نقطه'],['تعمیم','قانون کسینوس‌ها']]
+  },
+  {
+    id:'circle-theorem',cat:'geometry',title:'زاویهٔ محاطی و مرکزی',
+    subtitle:'رابطهٔ زاویهٔ محاطی با زاویهٔ مرکزی روی یک کمان',level:'درسی و کنکوری',type:'circle-angle',
+    controls:[['angle','زاویهٔ مرکزی',120,10,350,1],['pos','موقعیت نقطهٔ محاطی',0.6,0,1,0.02]],
+    explain:[
+      'زاویهٔ محاطی رو‌به‌روی یک کمان همیشه نصف زاویهٔ مرکزی روبه‌روی همان کمان است.',
+      'همهٔ زاویه‌های محاطی که روبه‌روی یک کمان مشترک باشند، با هم برابرند.',
+      'زاویهٔ محاطی روبه‌روی قطر همیشه ۹۰ درجه است.'
+    ],
+    formula:'زاویهٔ محاطی = زاویهٔ مرکزی ÷ 2',
+    data:[['قطر','زاویهٔ محاطی = 90°'],['کمان یکسان','زاویه‌های محاطی برابر'],['کاربرد','اثبات‌های هندسی']]
+  },
+  {
+    id:'similar-triangles',cat:'geometry',title:'تشابه مثلث‌ها',
+    subtitle:'نسبت ضلع‌های متناظر در مثلث‌های متشابه',level:'درسی پایه',type:'similar',
+    controls:[['scale','نسبت تشابه',1.6,0.3,3,0.1],['angle','زاویهٔ رأس',55,20,120,1]],
+    explain:[
+      'دو مثلث متشابه، زاویه‌های نظیر برابر و ضلع‌های نظیر با نسبت ثابت دارند.',
+      'اگر نسبت تشابه k باشد، نسبت محیط‌ها نیز k و نسبت مساحت‌ها k² است.',
+      'تشابه مثلث‌ها پایهٔ اثبات بسیاری از قضیه‌های هندسی و کاربردهای اندازه‌گیری غیرمستقیم است.'
+    ],
+    formula:'نسبت مساحت = k²  ,  نسبت محیط = k',
+    data:[['k','نسبت تشابه'],['نسبت مساحت','k²'],['نسبت محیط','k']]
+  },
+  {
+    id:'unit-circle',cat:'trig',title:'دایرهٔ مثلثاتی',
+    subtitle:'تعریف سینوس و کسینوس روی دایرهٔ واحد',level:'درسی پایه',type:'unit-circle',
+    controls:[['angle','زاویه (درجه)',45,0,360,1]],
+    explain:[
+      'روی دایرهٔ واحد، مختصات هر نقطه برابر (cosθ، sinθ) است که θ زاویهٔ آن نقطه از محور x مثبت است.',
+      'علامت سینوس و کسینوس در هر ربع دایره با توجه به علامت مختصات تعیین می‌شود.',
+      'با چرخش کامل (۳۶۰ درجه)، مقدار سینوس و کسینوس به مقدار اولیه برمی‌گردد.'
+    ],
+    formula:'x = cosθ , y = sinθ',
+    data:[['ربع اول','sin>0 , cos>0'],['ربع دوم','sin>0 , cos<0'],['ربع سوم','sin<0 , cos<0']]
+  },
+  {
+    id:'sine-wave',cat:'trig',title:'نمودار سینوسی',
+    subtitle:'دامنه، تناوب و فاز در تابع سینوسی',level:'درسی و تحلیلی',type:'sine-wave',
+    controls:[['amp','دامنه',1,0.2,3,0.1],['period','ضریب تناوب',1,0.3,3,0.1],['phase','فاز (درجه)',0,-180,180,5]],
+    explain:[
+      'دامنه حداکثر فاصلهٔ نمودار از محور افقی را تعیین می‌کند.',
+      'تغییر ضریب تناوب، طول دورهٔ تکرار نمودار را کوتاه یا بلند می‌کند.',
+      'فاز باعث جابه‌جایی افقی نمودار سینوسی می‌شود بدون تغییر شکل آن.'
+    ],
+    formula:'y = A·sin(Bx + C)',
+    data:[['دامنه','A'],['دوره تناوب','2π/B'],['جابه‌جایی فاز','−C/B']]
+  },
+  {
+    id:'law-of-cosines',cat:'trig',title:'قانون کسینوس‌ها',
+    subtitle:'تعمیم فیثاغورس برای مثلث غیرقائم‌الزاویه',level:'درسی پیشرفته',type:'cosine-law',
+    controls:[['a','ضلع a',5,2,10,0.2],['b','ضلع b',7,2,10,0.2],['angle','زاویهٔ بین دو ضلع',60,10,170,1]],
+    explain:[
+      'قانون کسینوس‌ها رابطهٔ بین سه ضلع مثلث و یکی از زاویه‌های آن را به‌دست می‌دهد.',
+      'اگر زاویهٔ بین دو ضلع ۹۰ درجه باشد، این رابطه دقیقاً به قضیهٔ فیثاغورس تبدیل می‌شود.',
+      'از این رابطه برای یافتن ضلع سوم یا یک زاویه، وقتی دو ضلع و زاویهٔ بین آن‌ها معلوم است، استفاده می‌شود.'
+    ],
+    formula:'c² = a² + b² − 2ab·cosC',
+    data:[['C=90°','فیثاغورس'],['کاربرد','مثلث‌های غیرقائم‌الزاویه'],['نیازمند','دو ضلع و زاویهٔ بین آن‌ها']]
+  },
+  {
+    id:'derivative-slope',cat:'calculus',title:'مشتق به‌عنوان شیب خط مماس',
+    subtitle:'حد نسبت تفاضلی و خط مماس بر منحنی',level:'درسی پایه حسابان',type:'derivative',
+    controls:[['x0','نقطهٔ مماس x₀',1.5,-3,3,0.1],['h','فاصلهٔ h',0.8,0.05,2,0.05]],
+    explain:[
+      'مشتق تابع در یک نقطه، شیب خط مماس بر منحنی در همان نقطه است.',
+      'با میل‌کردن h به سمت صفر، خط وصل‌کنندهٔ دو نقطه (خط قاطع) به خط مماس نزدیک می‌شود.',
+      'این مفهوم پایهٔ تعریف رسمی مشتق با حد نسبت تفاضلی است.'
+    ],
+    formula:"f'(x₀) = lim(h→0) [f(x₀+h) − f(x₀)] / h",
+    data:[['h کوچک‌تر','تقریب بهتر به مشتق'],['کاربرد','شیب لحظه‌ای، سرعت لحظه‌ای'],['تابع نمونه','f(x) = x²']]
+  },
+  {
+    id:'riemann-sum',cat:'calculus',title:'مجموع ریمان و انتگرال',
+    subtitle:'تقریب مساحت زیر منحنی با مستطیل‌ها',level:'درسی حسابان',type:'riemann',
+    controls:[['n','تعداد مستطیل‌ها',8,2,40,1],['x1','کران پایین',0,-2,3,0.1],['x2','کران بالا',3,0,6,0.1]],
+    explain:[
+      'مجموع ریمان، مساحت زیر منحنی را با جمع مساحت چند مستطیل باریک تقریب می‌زند.',
+      'با افزایش تعداد مستطیل‌ها و باریک‌تر شدن آن‌ها، مجموع ریمان به مقدار دقیق انتگرال معین نزدیک می‌شود.',
+      'انتگرال معین حد این مجموع، وقتی تعداد مستطیل‌ها به بی‌نهایت میل کند، است.'
+    ],
+    formula:'∫ₐᵇ f(x)dx ≈ Σ f(xᵢ)·Δx',
+    data:[['n بیشتر','تقریب دقیق‌تر'],['Δx','(b−a)/n'],['کاربرد','مساحت، مسافت از سرعت']]
+  },
+  {
+    id:'limit-concept',cat:'calculus',title:'مفهوم حد',
+    subtitle:'نزدیک‌شدن مقدار تابع به یک عدد مشخص',level:'درسی پایه',type:'limit',
+    controls:[['approach','فاصله از نقطهٔ حد',1,0.02,2,0.02]],
+    explain:[
+      'حد تابع در یک نقطه، مقداری است که تابع هنگام نزدیک‌شدن x به آن نقطه به آن میل می‌کند.',
+      'مقدار حد لزوماً برابر مقدار تابع در همان نقطه نیست؛ حتی ممکن است تابع در آن نقطه تعریف نشده باشد.',
+      'بررسی حد از چپ و راست برای تشخیص وجود حد در نقاط ناپیوستگی مهم است.'
+    ],
+    formula:'lim(x→a) f(x) = L',
+    data:[['حد از چپ','x→a⁻'],['حد از راست','x→a⁺'],['شرط وجود حد','برابری حد چپ و راست']]
+  },
+  {
+    id:'normal-dist',cat:'stats',title:'توزیع نرمال',
+    subtitle:'منحنی زنگوله‌ای و قاعدهٔ ۶۸-۹۵-۹۹.۷',level:'درسی آمار',type:'normal',
+    controls:[['mean','میانگین μ',0,-3,3,0.1],['sd','انحراف معیار σ',1,0.3,2.5,0.1]],
+    explain:[
+      'توزیع نرمال یک منحنی متقارن زنگوله‌ای حول میانگین است که با میانگین و انحراف معیار کاملاً مشخص می‌شود.',
+      'طبق قاعدهٔ تجربی، حدود ۶۸٪ داده‌ها در یک انحراف معیار، ۹۵٪ در دو انحراف معیار و ۹۹.۷٪ در سه انحراف معیار از میانگین قرار دارند.',
+      'انحراف معیار بزرگ‌تر یعنی داده‌ها پراکندگی بیشتری حول میانگین دارند.'
+    ],
+    formula:'f(x) = (1/σ√2π)·e^(−(x−μ)²/2σ²)',
+    data:[['۶۸٪ داده‌ها','±1σ'],['۹۵٪ داده‌ها','±2σ'],['۹۹.۷٪ داده‌ها','±3σ']]
+  },
+  {
+    id:'binomial-dist',cat:'stats',title:'توزیع دوجمله‌ای',
+    subtitle:'احتمال تعداد موفقیت در آزمایش‌های تکراری',level:'درسی احتمال',type:'binomial',
+    controls:[['n','تعداد آزمایش n',10,2,30,1],['p','احتمال موفقیت p',0.5,0.05,0.95,0.05]],
+    explain:[
+      'توزیع دوجمله‌ای احتمال وقوع دقیقاً k موفقیت را در n آزمایش مستقل با احتمال موفقیت p در هر آزمایش محاسبه می‌کند.',
+      'با نزدیک‌شدن p به ۰.۵ و بزرگ‌شدن n، شکل توزیع به توزیع نرمال نزدیک می‌شود.',
+      'میانگین این توزیع برابر np و واریانس آن برابر np(1−p) است.'
+    ],
+    formula:'P(X=k) = C(n,k)·pᵏ·(1−p)ⁿ⁻ᵏ',
+    data:[['میانگین','np'],['واریانس','np(1−p)'],['کاربرد','سکه، تاس، کنترل کیفیت']]
+  },
+  {
+    id:'correlation',cat:'stats',title:'همبستگی و رگرسیون خطی',
+    subtitle:'نمودار پراکنش و خط برازش',level:'درسی و تحلیلی',type:'correlation',
+    controls:[['strength','شدت همبستگی',0.75,-1,1,0.05],['points','تعداد نقاط',30,10,80,1]],
+    explain:[
+      'ضریب همبستگی قدرت و جهت رابطهٔ خطی بین دو متغیر را نشان می‌دهد و بین ۱- و ۱+ قرار دارد.',
+      'مقدار نزدیک به ۱+ یعنی رابطهٔ خطی مثبت قوی و نزدیک به ۱- یعنی رابطهٔ خطی منفی قوی است.',
+      'خط رگرسیون، بهترین خط برازش‌شده بر نقاط پراکنش است که مجموع مربعات خطاها را کمینه می‌کند.'
+    ],
+    formula:'r ∈ [−1 , 1]',
+    data:[['r نزدیک ۱','همبستگی مثبت قوی'],['r نزدیک ۰','بدون رابطهٔ خطی'],['r نزدیک ۱-','همبستگی منفی قوی']]
+  },
+  {
+    id:'prime-sieve',cat:'number',title:'غربال اراتستن',
+    subtitle:'یافتن اعداد اول با حذف مضرب‌ها',level:'درسی نظریه اعداد',type:'sieve',
+    controls:[['limit','بازهٔ جست‌وجو',100,30,200,10]],
+    explain:[
+      'غربال اراتستن با حذف مضرب‌های هر عدد اول، باقی‌ماندهٔ اعداد اول را در یک بازه مشخص می‌کند.',
+      'کافی است مضرب‌های اعداد اول تا ریشهٔ دوم بازه حذف شوند تا همهٔ مرکب‌ها شناسایی شوند.',
+      'این الگوریتم یکی از سریع‌ترین روش‌های یافتن همهٔ اعداد اول تا یک کران مشخص است.'
+    ],
+    formula:'اگر n مرکب باشد، یک عامل اول آن ≤ √n است',
+    data:[['عدد اول','فقط بر ۱ و خودش بخش‌پذیر'],['کارایی','O(n log log n)'],['کاربرد','رمزنگاری، نظریه اعداد']]
+  },
+  {
+    id:'gcd-euclid',cat:'number',title:'الگوریتم اقلیدس',
+    subtitle:'محاسبهٔ بزرگ‌ترین مقسوم‌علیه مشترک',level:'درسی نظریه اعداد',type:'euclid',
+    controls:[['a','عدد اول',48,2,300,1],['b','عدد دوم',18,2,300,1]],
+    explain:[
+      'الگوریتم اقلیدس با تقسیم مکرر و جایگزینی باقیمانده، ب.م.م دو عدد را پیدا می‌کند.',
+      'در هر مرحله، عدد بزرگ‌تر را بر کوچک‌تر تقسیم کرده و باقیمانده را جایگزین عدد بزرگ‌تر می‌کنیم تا باقیمانده صفر شود.',
+      'آخرین مقسوم‌علیه غیرصفر، همان بزرگ‌ترین مقسوم‌علیه مشترک دو عدد است.'
+    ],
+    formula:'gcd(a,b) = gcd(b, a mod b)',
+    data:[['کاربرد','ساده‌کردن کسرها'],['رابطه با ک.م.م','lcm(a,b)=a·b/gcd(a,b)'],['سرعت','بسیار سریع برای اعداد بزرگ']]
+  },
+  {
+    id:'complex-plane',cat:'number',title:'صفحهٔ مختلط (آرگاند)',
+    subtitle:'نمایش هندسی اعداد مختلط',level:'درسی پیشرفته',type:'complex',
+    controls:[['re','بخش حقیقی',2,-5,5,0.1],['im','بخش موهومی',3,-5,5,0.1]],
+    explain:[
+      'هر عدد مختلط a+bi را می‌توان به‌صورت نقطه‌ای با مختصات (a,b) در صفحهٔ مختلط نمایش داد.',
+      'اندازهٔ عدد مختلط برابر فاصلهٔ آن نقطه از مبدأ و زاویهٔ آن (آرگومان) زاویهٔ بردار با محور حقیقی است.',
+      'ضرب دو عدد مختلط از نظر هندسی معادل جمع زاویه‌ها و ضرب اندازه‌هاست.'
+    ],
+    formula:'z = a + bi  ,  |z| = √(a²+b²)',
+    data:[['اندازه','|z| = √(a²+b²)'],['آرگومان','θ = arctan(b/a)'],['مزدوج','z̄ = a − bi']]
+  },
+  {
+    id:'modular-clock',cat:'number',title:'حساب پیمانه‌ای (ساعت مُدولار)',
+    subtitle:'باقیمانده تقسیم روی دایرهٔ ساعت',level:'درسی و کاربردی',type:'modular',
+    controls:[['mod','پیمانه n',12,2,24,1],['value','عدد ورودی',17,0,100,1]],
+    explain:[
+      'در حساب پیمانه‌ای، فقط باقیمانده تقسیم بر عدد پیمانه اهمیت دارد؛ شبیه عقربهٔ ساعتی که بعد از ۱۲ دوباره از صفر شروع می‌شود.',
+      'دو عدد که باقیمانده‌ یکسانی بر پیمانهٔ n داشته باشند، هم‌نهشت (مدولار برابر) نامیده می‌شوند.',
+      'این مفهوم پایهٔ رمزنگاری، تقویم و بسیاری از الگوریتم‌های کامپیوتری است.'
+    ],
+    formula:'a ≡ b (mod n)  وقتی  n | (a−b)',
+    data:[['کاربرد','رمزنگاری RSA'],['مثال ساده','ساعت ۲۴ یا ۱۲ تایی'],['خاصیت','دوره‌ای و تکرارشونده']]
+  }
+];
+
+const MVApp={
+  cat:'algebra',topic:null,running:true,t:0,controls:{},
+  init(){
+    this.canvas=$('#mvCanvas');this.ctx=this.canvas.getContext('2d');
+    this.renderCats();this.setCat('algebra');this.bind();this.resize();this.loop();
+  },
+  bind(){
+    window.addEventListener('resize',()=>this.resize());
+    $('#mvPlay').addEventListener('click',()=>{this.running=true;toastMV('انیمیشن اجرا شد')});
+    $('#mvPause').addEventListener('click',()=>{this.running=false;toastMV('انیمیشن متوقف شد')});
+    $('#mvReset').addEventListener('click',()=>this.reset());
+    $('#mvRandom').addEventListener('click',()=>this.randomize());
+  },
+  resize(){
+    const box=this.canvas.parentElement.getBoundingClientRect();
+    const dpr=window.devicePixelRatio||1;
+    this.w=Math.max(320,Math.floor(box.width));this.h=Math.max(360,Math.floor(box.height));
+    this.canvas.width=Math.floor(this.w*dpr);this.canvas.height=Math.floor(this.h*dpr);
+    this.canvas.style.width=this.w+'px';this.canvas.style.height=this.h+'px';
+    this.ctx.setTransform(dpr,0,0,dpr,0,0);this.draw();
+  },
+  renderCats(){
+    const el=$('#mvCats');
+    el.innerHTML=MV_CATS.map(c=>`<button type="button" class="mv-cat" data-cat="${esc(c.id)}"><i class="fa-solid ${esc(c.icon)}"></i> ${esc(c.title)}</button>`).join('');
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;this.setCat(b.dataset.cat)});
+  },
+  setCat(cat){
+    this.cat=cat;
+    $$('.mv-cat').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
+    const list=MV_TOPICS.filter(t=>t.cat===cat);
+    const el=$('#mvTopics');
+    el.innerHTML=list.map(t=>`<button type="button" class="mv-topic" data-topic="${esc(t.id)}">${esc(t.title)}</button>`).join('');
+    el.onclick=e=>{const b=e.target.closest('[data-topic]');if(!b)return;this.setTopic(b.dataset.topic)};
+    this.setTopic(list[0].id);
+  },
+  setTopic(id){
+    this.topic=MV_TOPICS.find(t=>t.id===id)||MV_TOPICS[0];
+    $$('.mv-topic').forEach(b=>b.classList.toggle('on',b.dataset.topic===id));
+    $('#mvTitle').textContent=this.topic.title;
+    $('#mvSubtitle').textContent=this.topic.subtitle;
+    $('#mvLevel').textContent='سطح: '+this.topic.level;
+    this.controls={};
+    (this.topic.controls||[]).forEach(c=>this.controls[c[0]]=c[2]);
+    this.renderControls();this.renderExplain();this.draw();
+  },
+  renderControls(){
+    const el=$('#mvControls');
+    el.innerHTML=(this.topic.controls||[]).map(c=>{
+      const [key,label,val,min,max,step]=c;
+      return `<label class="mv-field">${esc(label)}
+        <input type="range" data-ctrl="${esc(key)}" min="${min}" max="${max}" step="${step}" value="${val}">
+        <input type="number" data-num="${esc(key)}" min="${min}" max="${max}" step="${step}" value="${val}">
+      </label>`;
+    }).join('');
+    el.oninput=e=>{
+      const key=e.target.dataset.ctrl||e.target.dataset.num;if(!key)return;
+      const val=num(e.target.value,this.controls[key]);this.controls[key]=val;
+      $$(`[data-ctrl="${CSS.escape(key)}"],[data-num="${CSS.escape(key)}"]`,el).forEach(i=>{if(i!==e.target)i.value=val});
+      this.draw();
+    };
+  },
+  renderExplain(){
+    const t=this.topic;
+    $('#mvExplain').innerHTML=`${(t.explain||[]).map(p=>`<p>${esc(p)}</p>`).join('')}<div class="mv-formula">${esc(t.formula||'')}</div>`;
+    $('#mvData').innerHTML=(t.data||[]).map(d=>`<div class="mv-data-item"><b>${esc(d[0])}</b><span>${esc(d[1])}</span></div>`).join('');
+  },
+  reset(){this.t=0;toastMV('نمایش بازنشانی شد');this.draw()},
+  randomize(){
+    (this.topic.controls||[]).forEach(c=>{
+      const [key,label,val,min,max,step]=c;
+      const r=min+Math.random()*(max-min);
+      this.controls[key]=Number((Math.round(r/step)*step).toFixed(4));
+    });
+    this.renderControls();this.draw();
+  },
+  loop(){
+    requestAnimationFrame(()=>this.loop());
+    if(this.running){this.t+=0.016;this.draw();}
+  },
+  clear(){
+    const g=this.ctx;g.clearRect(0,0,this.w,this.h);
+    g.fillStyle='#020617';g.fillRect(0,0,this.w,this.h);
+    const grd=g.createRadialGradient(this.w*.5,this.h*.28,20,this.w*.5,this.h*.28,this.w*.65);
+    grd.addColorStop(0,'rgba(56,129,175,.22)');grd.addColorStop(1,'rgba(2,6,23,0)');
+    g.fillStyle=grd;g.fillRect(0,0,this.w,this.h);
+  },
+  draw(){
+    if(!this.ctx||!this.topic)return;
+    this.clear();
+    const map={
+      quadratic:drawQuadratic,transform:drawTransform,linsys:drawLinSys,
+      pythagoras:drawPythagoras,'circle-angle':drawCircleAngle,similar:drawSimilar,
+      'unit-circle':drawUnitCircle,'sine-wave':drawSineWave,'cosine-law':drawCosineLaw,
+      derivative:drawDerivative,riemann:drawRiemann,limit:drawLimit,
+      normal:drawNormal,binomial:drawBinomial,correlation:drawCorrelation,
+      sieve:drawSieve,euclid:drawEuclid,complex:drawComplex,modular:drawModular
+    };
+    (map[this.topic.type]||drawGeneric)(this);
+    this.updateOverlay();
+  },
+  updateOverlay(){
+    const chips=(this.topic.controls||[]).map(c=>`${c[1]}: ${Number(this.controls[c[0]]).toLocaleString('fa-IR')}`);
+    $('#mvOverlay').innerHTML=chips.slice(0,4).map(c=>`<span class="mv-chip">${esc(c)}</span>`).join('');
+  }
+};
+
+function axis(g,x0,y0,w,h,step){
+  g.strokeStyle='rgba(148,163,184,.3)';g.lineWidth=1;
+  g.beginPath();g.moveTo(x0,y0-h/2);g.lineTo(x0,y0+h/2);g.moveTo(x0-w/2,y0);g.lineTo(x0+w/2,y0);g.stroke();
+}
+function text(g,s,x,y,size=13,c='#e2e8f0',align='center'){
+  g.fillStyle=c;g.font=`700 ${size}px Vazirmatn,Tahoma`;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);
+}
+function line(g,x1,y1,x2,y2,c='#fbbf24',w=2){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+function dot(g,x,y,r=5,c='#38bdf8'){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+
+function plotFunc(g,x0,y0,scale,fn,color,lw=3){
+  g.strokeStyle=color;g.lineWidth=lw;g.beginPath();
+  let started=false;
+  for(let px=-x0;px<=x0;px+=1){
+    const xv=px/scale;let yv;
+    try{yv=fn(xv);}catch(e){yv=NaN;}
+    if(!isFinite(yv)){started=false;continue;}
+    const sx=x0+px,sy=y0-yv*scale;
+    if(!started){g.moveTo(sx,sy);started=true;}else g.lineTo(sx,sy);
+  }
+  g.stroke();
+}
+
+function drawQuadratic(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const a=num(c.a,1)||0.01,b=num(c.b,-2),cc=num(c.c,-3);
+  const cx=w/2,cy=h/2,scale=28;
+  axis(g,cx,cy,w-60,h-60);
+  plotFunc(g,cx,cy,scale,x=>a*x*x+b*x+cc,'#fbbf24');
+  const delta=b*b-4*a*cc;
+  if(delta>=0){
+    const r1=(-b+Math.sqrt(delta))/(2*a),r2=(-b-Math.sqrt(delta))/(2*a);
+    dot(g,cx+r1*scale,cy,6,'#22c55e');dot(g,cx+r2*scale,cy,6,'#22c55e');
+    text(g,'x₁='+r1.toFixed(2),cx+r1*scale,cy+24,12,'#86efac');
+    text(g,'x₂='+r2.toFixed(2),cx+r2*scale,cy-24,12,'#86efac');
+  }
+  text(g,'Δ = '+delta.toFixed(2)+(delta>0?' (دو ریشه)':delta===0?' (ریشهٔ مضاعف)':' (بدون ریشهٔ حقیقی)'),cx,40,16,'#fbbf24');
+}
+function drawTransform(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2,scale=32;
+  axis(g,cx,cy,w-60,h-60);
+  plotFunc(g,cx,cy,scale,x=>x*x*0.4,'rgba(148,163,184,.6)',2);
+  const sx=num(c.shiftx,1),sy=num(c.shifty,1),sc=num(c.scale,1);
+  plotFunc(g,cx,cy,scale,x=>sc*((x-sx)*(x-sx)*0.4)+sy,'#fbbf24',3);
+  text(g,'نمودار خاکستری: f(x) — نمودار زرد: تبدیل‌یافته',cx,40,13,'#e2e8f0');
+}
+function drawLinSys(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2,scale=26;
+  axis(g,cx,cy,w-60,h-60);
+  const m1=num(c.m1,1),b1=num(c.b1,2),m2=num(c.m2,-0.5);
+  plotFunc(g,cx,cy,scale,x=>m1*x+b1,'#38bdf8');
+  plotFunc(g,cx,cy,scale,x=>m2*x+b1*0+2,'#f472b6');
+  if(Math.abs(m1-m2)>1e-6){
+    const ix=(2-b1)/(m1-m2);const iy=m1*ix+b1;
+    dot(g,cx+ix*scale,cy-iy*scale,7,'#22c55e');
+    text(g,'تقاطع ('+ix.toFixed(2)+', '+iy.toFixed(2)+')',cx+ix*scale,cy-iy*scale-24,13,'#86efac');
+  }else{
+    text(g,'دو خط موازی‌اند؛ دستگاه جواب ندارد یا بی‌شمار جواب دارد',cx,40,13,'#f87171');
+  }
+}
+function drawPythagoras(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const a=num(c.a,3),b=num(c.b,4),scale=42;
+  const cx=w/2-40,cy=h/2+60;
+  const p1=[cx,cy],p2=[cx+a*scale,cy],p3=[cx+a*scale,cy-b*scale];
+  g.strokeStyle='#38bdf8';g.lineWidth=3;
+  g.beginPath();g.moveTo(...p1);g.lineTo(...p2);g.lineTo(...p3);g.closePath();g.stroke();
+  g.fillStyle='rgba(56,189,248,.35)';g.fill();
+  g.strokeStyle='rgba(34,197,94,.7)';g.strokeRect(p1[0]-a*scale,p1[1],a*scale,a*scale);
+  g.strokeStyle='rgba(251,191,36,.7)';g.strokeRect(p2[0],p2[1]-b*scale,b*scale,b*scale);
+  const c2=Math.sqrt(a*a+b*b);
+  text(g,'a='+a.toFixed(1),cx-a*scale/2,cy+20,13,'#86efac');
+  text(g,'b='+b.toFixed(1),p2[0]+b*scale/2,p2[1]-b*scale/2,13,'#fde68a');
+  text(g,'c=√(a²+b²)='+c2.toFixed(2),cx+a*scale/2,cy-b*scale/2-10,14,'#fbbf24');
+}
+function drawCircleAngle(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2,r=160;
+  const centralDeg=num(c.angle,120),pos=num(c.pos,0.6);
+  const a0=-Math.PI/2,a1=a0+centralDeg*Math.PI/180;
+  g.strokeStyle='rgba(148,163,184,.4)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();
+  const p1=[cx+Math.cos(a0)*r,cy+Math.sin(a0)*r],p2=[cx+Math.cos(a1)*r,cy+Math.sin(a1)*r];
+  line(g,cx,cy,p1[0],p1[1],'#38bdf8',3);line(g,cx,cy,p2[0],p2[1],'#38bdf8',3);
+  const remain=TAU-(a1-a0);
+  const ap=a1+remain*pos;
+  const p3=[cx+Math.cos(ap)*r,cy+Math.sin(ap)*r];
+  line(g,p3[0],p3[1],p1[0],p1[1],'#fbbf24',3);line(g,p3[0],p3[1],p2[0],p2[1],'#fbbf24',3);
+  dot(g,p3[0],p3[1],6,'#fbbf24');
+  text(g,'زاویهٔ مرکزی='+centralDeg.toFixed(0)+'° | محاطی≈'+(centralDeg/2).toFixed(0)+'°',cx,40,15,'#fbbf24');
+}
+function drawSimilar(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const k=num(c.scale,1.6),ang=num(c.angle,55)*Math.PI/180;
+  const cx1=w/2-170,cy1=h/2+60,s1=70;
+  const cx2=w/2+120,cy2=h/2+60,s2=70*k;
+  function tri(cx,cy,s,color){
+    const p1=[cx,cy],p2=[cx+s,cy],p3=[cx+Math.cos(ang)*s,cy-Math.sin(ang)*s];
+    g.strokeStyle=color;g.lineWidth=3;g.beginPath();g.moveTo(...p1);g.lineTo(...p2);g.lineTo(...p3);g.closePath();g.stroke();
+  }
+  tri(cx1,cy1,s1,'#38bdf8');tri(cx2,cy2,s2,'#fbbf24');
+  text(g,'نسبت تشابه k = '+k.toFixed(2),w/2,50,16,'#fbbf24');
+  text(g,'نسبت مساحت = k² = '+(k*k).toFixed(2),w/2,h-40,13,'#e2e8f0');
+}
+function drawUnitCircle(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2,r=170,ang=num(c.angle,45)*Math.PI/180;
+  g.strokeStyle='rgba(148,163,184,.4)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();
+  axis(g,cx,cy,r*2+40,r*2+40);
+  const px=cx+Math.cos(ang)*r,py=cy-Math.sin(ang)*r;
+  line(g,cx,cy,px,py,'#fbbf24',3);
+  line(g,px,py,px,cy,'rgba(56,189,248,.8)',2);
+  line(g,px,cy,cx,cy,'rgba(244,114,182,.8)',2);
+  dot(g,px,py,6,'#22c55e');
+  text(g,'cosθ='+Math.cos(ang).toFixed(2),cx,cy+py>cy?24:-24,12,'#f9a8d4');
+  text(g,'sinθ='+Math.sin(ang).toFixed(2),px+30,(cy+py)/2,12,'#93c5fd');
+  text(g,'θ='+num(c.angle,45).toFixed(0)+'°',cx,40,16,'#fbbf24');
+}
+function drawSineWave(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2,scale=60;
+  axis(g,cx,cy,w-60,h-60);
+  const amp=num(c.amp,1),per=num(c.period,1),phase=num(c.phase,0)*Math.PI/180;
+  plotFunc(g,cx,cy,scale/3,x=>amp*Math.sin(per*x+phase),'#fbbf24');
+  text(g,'y = '+amp.toFixed(1)+'·sin('+per.toFixed(1)+'x + '+(phase*180/Math.PI).toFixed(0)+'°)',cx,40,14,'#e2e8f0');
+}
+function drawCosineLaw(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const a=num(c.a,5),b=num(c.b,7),angDeg=num(c.angle,60),ang=angDeg*Math.PI/180;
+  const scale=24;
+  const cx=w/2-60,cy=h/2+60;
+  const p1=[cx,cy],p2=[cx+a*scale,cy],p3=[cx+Math.cos(ang)*b*scale,cy-Math.sin(ang)*b*scale];
+  g.strokeStyle='#38bdf8';g.lineWidth=3;g.beginPath();g.moveTo(...p1);g.lineTo(...p2);g.lineTo(...p3);g.closePath();g.stroke();
+  const c2=Math.sqrt(a*a+b*b-2*a*b*Math.cos(ang));
+  text(g,'a='+a.toFixed(1),(p1[0]+p2[0])/2,p1[1]+22,13,'#86efac');
+  text(g,'b='+b.toFixed(1),(p1[0]+p3[0])/2-10,(p1[1]+p3[1])/2,13,'#fde68a');
+  text(g,'c=√(a²+b²−2ab·cosC)='+c2.toFixed(2),w/2,50,14,'#fbbf24');
+}
+function drawDerivative(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2,scale=55;
+  axis(g,cx,cy,w-60,h-60);
+  const f=x=>x*x*0.5;
+  plotFunc(g,cx,cy,scale,f,'rgba(148,163,184,.7)',2);
+  const x0=num(c.x0,1.5),hh=num(c.h,0.8);
+  const y0=f(x0),y1=f(x0+hh);
+  const slope=(y1-y0)/hh;
+  line(g,cx+x0*scale,cy-y0*scale,cx+(x0+hh)*scale,cy-y1*scale,'#f472b6',2);
+  dot(g,cx+x0*scale,cy-y0*scale,6,'#38bdf8');dot(g,cx+(x0+hh)*scale,cy-y1*scale,6,'#38bdf8');
+  const tanLen=2;
+  line(g,cx+(x0-tanLen)*scale,cy-(y0-slope*tanLen)*scale,cx+(x0+tanLen)*scale,cy-(y0+slope*tanLen)*scale,'#fbbf24',3);
+  text(g,'شیب خط قاطع ≈ '+slope.toFixed(2)+'  (با h→0 به مشتق میل می‌کند)',cx,40,13,'#fbbf24');
+}
+function drawRiemann(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2+150,scale=50;
+  const n=Math.round(num(c.n,8)),x1=num(c.x1,0),x2=num(c.x2,3);
+  axis(g,cx,cy,w-60,h-60);
+  const f=x=>0.5*x*x+1;
+  const dx=(x2-x1)/n;
+  let sum=0;
+  for(let i=0;i<n;i++){
+    const xi=x1+i*dx;const yi=f(xi);sum+=yi*dx;
+    g.fillStyle='rgba(56,189,248,.4)';g.strokeStyle='#38bdf8';g.lineWidth=1;
+    g.fillRect(cx+xi*scale,cy-yi*scale,dx*scale,yi*scale);
+    g.strokeRect(cx+xi*scale,cy-yi*scale,dx*scale,yi*scale);
+  }
+  plotFunc(g,cx,cy,scale,f,'#fbbf24');
+  text(g,'مجموع ریمان ≈ '+sum.toFixed(3)+'  (n='+n+')',cx,40,14,'#fbbf24');
+}
+function drawLimit(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2,scale=60;
+  axis(g,cx,cy,w-60,h-60);
+  const f=x=>(x*x-1)/(x-1);
+  plotFunc(g,cx,cy,scale,x=>Math.abs(x-1)<0.02?NaN:f(x),'#fbbf24');
+  const d=num(c.approach,1);
+  const xl=1-d*0.3,xr=1+d*0.3;
+  dot(g,cx+xl*scale,cy-f(xl)*scale,6,'#38bdf8');
+  dot(g,cx+xr*scale,cy-f(xr)*scale,6,'#f472b6');
+  g.strokeStyle='rgba(148,163,184,.5)';g.setLineDash([5,4]);
+  g.beginPath();g.arc(cx+1*scale,cy-2*scale,8,0,TAU);g.stroke();g.setLineDash([]);
+  text(g,'f(x)=(x²−1)/(x−1) در x=1 تعریف نشده، اما حدش برابر 2 است',cx,40,13,'#e2e8f0');
+}
+function drawNormal(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h-90,scale=50;
+  const mean=num(c.mean,0),sd=num(c.sd,1);
+  const f=x=>Math.exp(-0.5*Math.pow((x-mean)/sd,2))/(sd*Math.sqrt(2*Math.PI));
+  axis(g,cx,h/2+60,w-60,h-60);
+  plotFunc(g,cx,cy,scale*2,x=>f(x)*2,'#fbbf24');
+  [1,2,3].forEach((k,i)=>{
+    const op=[0.25,0.16,0.08][i];
+    g.fillStyle=`rgba(56,189,248,${op})`;
+    g.fillRect(cx+(mean-k*sd)*scale-cx+cx,0,0,0);
+  });
+  text(g,'μ='+mean.toFixed(1)+'  σ='+sd.toFixed(1),cx,40,16,'#fbbf24');
+  text(g,'۶۸٪ داده‌ها در ±1σ , ۹۵٪ در ±2σ , ۹۹.۷٪ در ±3σ',cx,h-20,12,'#94a3b8');
+}
+function drawBinomial(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const n=Math.round(num(c.n,10)),p=num(c.p,0.5);
+  function comb(n,k){let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return r;}
+  const probs=[];for(let k=0;k<=n;k++)probs.push(comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k));
+  const maxP=Math.max(...probs);
+  const barW=(w-100)/(n+1);
+  probs.forEach((pr,k)=>{
+    const bh=(pr/maxP)*(h-150);
+    g.fillStyle='#38bdf8';
+    g.fillRect(60+k*barW,h-90-bh,barW*0.8,bh);
+  });
+  text(g,'n='+n+'  p='+p.toFixed(2)+'  میانگین='+ (n*p).toFixed(1),w/2,40,15,'#fbbf24');
+}
+function drawCorrelation(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2,scale=10;
+  axis(g,cx,cy,w-60,h-60);
+  const r=num(app.controls.strength,0.75),n=Math.round(num(app.controls.points,30));
+  if(!app._corrPts||app._corrN!==n||app._corrR!==r){
+    app._corrPts=Array.from({length:n},()=>{
+      const x=(Math.random()-0.5)*30;
+      const noise=(Math.random()-0.5)*30*(1-Math.abs(r));
+      const y=r*x+noise;
+      return [x,y];
+    });
+    app._corrN=n;app._corrR=r;
+  }
+  app._corrPts.forEach(p=>dot(g,cx+p[0]*scale,cy-p[1]*scale,4,'#38bdf8'));
+  plotFunc(g,cx,cy,scale,x=>r*x,'#fbbf24',2);
+  text(g,'r ≈ '+r.toFixed(2),cx,40,16,'#fbbf24');
+}
+function drawSieve(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const limit=Math.round(num(c.limit,100));
+  const isComposite=new Array(limit+1).fill(false);
+  for(let i=2;i*i<=limit;i++)if(!isComposite[i])for(let j=i*i;j<=limit;j+=i)isComposite[j]=true;
+  const cols=Math.ceil(Math.sqrt(limit));
+  const cell=Math.min((w-40)/cols,(h-80)/Math.ceil(limit/cols));
+  for(let n=2;n<=limit;n++){
+    const idx=n-2,cx=idx%cols,cy2=Math.floor(idx/cols);
+    const x=20+cx*cell,y=60+cy2*cell;
+    g.fillStyle=isComposite[n]?'rgba(100,116,139,.35)':'#22c55e';
+    g.fillRect(x,y,cell-2,cell-2);
+    if(cell>16){g.fillStyle='#fff';g.font=(cell*0.4)+'px Consolas';g.textAlign='center';g.textBaseline='middle';g.fillText(n,x+cell/2,y+cell/2);}
+  }
+  text(g,'اعداد سبز = اعداد اول تا '+limit,w/2,30,14,'#fbbf24');
+}
+function drawEuclid(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  let a=Math.round(num(c.a,48)),b=Math.round(num(c.b,18));
+  const steps=[];let x=a,y=b;
+  while(y!==0){steps.push([x,y,x%y]);const t=x%y;x=y;y=t;}
+  const gcd=x;
+  let yy=60;
+  text(g,'الگوریتم اقلیدس برای gcd('+a+', '+b+')',w/2,yy,16,'#fbbf24');yy+=40;
+  steps.forEach(s=>{
+    text(g,s[0]+' = '+Math.floor(s[0]/s[1])+' × '+s[1]+' + '+s[2],w/2,yy,14,'#e2e8f0');yy+=32;
+  });
+  text(g,'gcd = '+gcd,w/2,yy+10,18,'#22c55e');
+}
+function drawComplex(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const cx=w/2,cy=h/2,scale=45;
+  axis(g,cx,cy,w-60,h-60);
+  const re=num(c.re,2),im=num(c.im,3);
+  line(g,cx,cy,cx+re*scale,cy-im*scale,'#fbbf24',3);
+  dot(g,cx+re*scale,cy-im*scale,7,'#22c55e');
+  const mag=Math.sqrt(re*re+im*im),arg=Math.atan2(im,re)*180/Math.PI;
+  text(g,'z = '+re.toFixed(1)+' + '+im.toFixed(1)+'i',cx,40,16,'#fbbf24');
+  text(g,'|z| = '+mag.toFixed(2)+'   arg(z) = '+arg.toFixed(1)+'°',cx,h-30,13,'#e2e8f0');
+}
+function drawModular(app){
+  const g=app.ctx,w=app.w,h=app.h,c=app.controls;
+  const n=Math.round(num(c.mod,12)),val=Math.round(num(c.value,17));
+  const r=170,cx=w/2,cy=h/2;
+  g.strokeStyle='rgba(148,163,184,.4)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();
+  for(let i=0;i<n;i++){
+    const a=-Math.PI/2+TAU*i/n;
+    const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+    dot(g,x,y,5,'rgba(148,163,184,.6)');
+    text(g,String(i),x+Math.cos(a)*22,y+Math.sin(a)*22,12,'#94a3b8');
+  }
+  const res=((val%n)+n)%n;
+  const a=-Math.PI/2+TAU*res/n;
+  const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+  dot(g,x,y,9,'#fbbf24');
+  text(g,val+' mod '+n+' = '+res,cx,40,16,'#fbbf24');
+}
+function drawGeneric(app){
+  const g=app.ctx,w=app.w,h=app.h;
+  text(g,app.topic.title,w/2,h/2,22,'#fbbf24');
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',initMathVisualAddon,{once:true});
+}else{
+  initMathVisualAddon();
+}
+window.MPMathVisual=MVApp;
+})();
+</script>
+  <!-- =========================================================
+     افزونه ریاضی پیشرفته مستر پلنر — practice.html
+     بخش ۲ از ۵: دستگاه‌های محاسباتی پیشرفته
+     ماتریس | دستگاه معادلات | آمار توصیفی | ترکیبیات | اعداد مختلط
+========================================================= -->
+<style id="mp-math-adv-style">
+#mp-math-adv-tab{display:none}
+#mp-math-adv-tab.active{display:block}
+.mma-wrap{max-width:980px;margin:0 auto;padding:20px 0 60px;display:grid;gap:18px}
+.mma-hero{
+  background:linear-gradient(135deg,rgba(212,175,55,.13),rgba(7,8,12,.0)),
+             linear-gradient(180deg,var(--panel,#0F1219),var(--bg2,#0B0E15));
+  border:1px solid var(--gold-line,rgba(212,175,55,.35));border-radius:var(--radius,16px);
+  padding:20px 22px;
+}
+.mma-hero h2{margin:0 0 5px;color:var(--gold-bright,#E8C766);font-size:20px}
+.mma-hero p{margin:0;color:var(--ink2,#C0C5D2);font-size:13px}
+.mma-tabs{display:flex;gap:4px;flex-wrap:wrap;padding:4px 0}
+.mma-tab{background:transparent;border:1px solid var(--line,#232838);color:var(--ink2,#C0C5D2);
+  border-radius:999px;padding:7px 16px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.mma-tab:hover{border-color:var(--gold,#D4AF37);color:var(--gold-bright,#E8C766)}
+.mma-tab.on{background:var(--gold,#D4AF37);border-color:var(--gold,#D4AF37);color:#07080C}
+.mma-pane{display:none}.mma-pane.on{display:grid;gap:14px}
+.mma-card{background:var(--panel,#0F1219);border:1px solid var(--line,#232838);
+  border-radius:14px;padding:16px 18px}
+.mma-card h3{margin:0 0 10px;color:var(--gold-bright,#E8C766);font-size:13.5px;
+  display:flex;align-items:center;gap:7px}
+.mma-grid{display:grid;gap:10px}
+.mma-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mma-field{display:flex;flex-direction:column;gap:3px;color:var(--muted,#8B92A5);font-size:11.5px}
+.mma-field input,.mma-field select,.mma-field textarea{
+  background:var(--bg2,#0B0E15);border:1px solid var(--line-strong,#2E3547);
+  border-radius:9px;padding:7px 9px;color:var(--ink,#F2EFE6);font-family:inherit;font-size:12.5px;
+}
+.mma-field input[type="text"],.mma-field input[type="number"]{direction:ltr;text-align:left;font-family:Consolas,monospace}
+.mma-field textarea{min-height:72px;resize:vertical;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:12px}
+.mma-btn{border:1px solid var(--line-strong,#2E3547);background:var(--bg2,#0B0E15);
+  color:var(--ink,#F2EFE6);border-radius:9px;padding:8px 14px;font-family:inherit;font-size:12.5px;
+  font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mma-btn:hover{border-color:var(--gold,#D4AF37);color:var(--gold-bright,#E8C766)}
+.mma-btn.primary{background:var(--gold,#D4AF37);border-color:var(--gold,#D4AF37);color:#07080C}
+.mma-btn.primary:hover{filter:brightness(1.1)}
+.mma-result{background:var(--bg2,#0B0E15);border:1px solid var(--line,#232838);
+  border-radius:11px;padding:12px 14px;min-height:48px;color:var(--ink,#F2EFE6);font-size:13px;line-height:1.9}
+.mma-result.ok{border-color:rgba(88,198,125,.4)}
+.mma-result.err{border-color:rgba(224,108,117,.4);color:var(--bad,#E06C75)}
+.mma-mat-grid{display:inline-grid;gap:5px;direction:ltr}
+.mma-mat-grid input{width:70px;padding:5px 7px;background:var(--bg2,#0B0E15);
+  border:1px solid var(--line-strong,#2E3547);border-radius:7px;
+  color:var(--ink,#F2EFE6);font-family:Consolas,monospace;font-size:12.5px;text-align:center}
+.mma-steps{background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.22);
+  border-radius:10px;padding:10px 12px;direction:ltr;text-align:left;
+  font-family:Consolas,monospace;font-size:11.5px;line-height:2;color:var(--ink2,#C0C5D2);
+  white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
+.mma-kv{width:100%;border-collapse:collapse;font-size:12px}
+.mma-kv th,.mma-kv td{border:1px solid var(--line,#232838);padding:5px 8px;text-align:right}
+.mma-kv th{color:var(--gold-bright,#E8C766);background:rgba(212,175,55,.06)}
+.mma-splits{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:700px){.mma-splits{grid-template-columns:1fr}}
+</style>
+
+<script id="mp-math-adv-inject">
+(function(){
+'use strict';
+if(window.MPMathAdvLoaded)return;
+window.MPMathAdvLoaded=true;
+
+/* ---- کمکی‌ها ---- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const num=(v,d=0)=>{const n=Number(String(v).replace(',','.'));return isFinite(n)?n:d};
+const frac=(n,d=1)=>{if(d===0)throw new Error('تقسیم بر صفر');if(d<0){n=-n;d=-d;}const g=gcd(Math.abs(n),Math.abs(d))||1;return[n/g,d/g]};
+function gcd(a,b){a=Math.round(Math.abs(a));b=Math.round(Math.abs(b));while(b){[a,b]=[b,a%b]}return a||1}
+function lcm(a,b){return Math.abs(a*b)/gcd(a,b)}
+function f(n,d=4){return isFinite(n)?Number(n.toFixed(d)):String(n)}
+function signed(n,d=4){return(n>=0?'+':'')+f(n,d)}
+
+/* ===================================================
+   ۱) ماتریس
+=================================================== */
+const MAT={
+  size:3,
+  grids:{A:null,B:null},
+  get(id){
+    return Array.from($$(`#mmaGrid${id} input`)).map(i=>num(i.value,0));
+  },
+  mat(vals,n){
+    const m=[];for(let i=0;i<n;i++){m.push(vals.slice(i*n,(i+1)*n));}return m;
+  },
+  buildGrid(id,n){
+    const c=$(`#mmaGrid${id}`);
+    if(!c)return;
+    c.style.gridTemplateColumns=`repeat(${n},70px)`;
+    c.innerHTML=Array.from({length:n*n},(_,i)=>`<input type="number" step="any" value="${i%n===Math.floor(i/n)?1:0}">`).join('');
+  },
+  add(A,B){return A.map((r,i)=>r.map((v,j)=>v+B[i][j]))},
+  sub(A,B){return A.map((r,i)=>r.map((v,j)=>v-B[i][j]))},
+  mul(A,B){const n=A.length;return Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>A[i].reduce((s,_,k)=>s+A[i][k]*B[k][j],0)))},
+  transpose(A){return A[0].map((_,j)=>A.map(r=>r[j]))},
+  trace(A){return A.reduce((s,r,i)=>s+r[i],0)},
+  det(A){
+    const n=A.length;
+    if(n===1)return A[0][0];
+    if(n===2)return A[0][0]*A[1][1]-A[0][1]*A[1][0];
+    return A[0].reduce((s,v,j)=>s+(j%2===0?1:-1)*v*this.det(A.slice(1).map(r=>[...r.slice(0,j),...r.slice(j+1)])),0);
+  },
+  inverse(A){
+    const n=A.length,steps=[];
+    const aug=A.map((r,i)=>[...r,...Array.from({length:n},(_,j)=>i===j?1:0)]);
+    steps.push('شروع حذف گاوس-ژردن:');
+    for(let col=0;col<n;col++){
+      let maxRow=col;
+      for(let r=col+1;r<n;r++)if(Math.abs(aug[r][col])>Math.abs(aug[maxRow][col]))maxRow=r;
+      [aug[col],aug[maxRow]]=[aug[maxRow],aug[col]];
+      const piv=aug[col][col];
+      if(Math.abs(piv)<1e-12)return{inv:null,steps:[...steps,'ماتریس وارون‌پذیر نیست (دترمینان صفر)']};
+      for(let j=0;j<2*n;j++)aug[col][j]/=piv;
+      for(let r=0;r<n;r++){
+        if(r===col)continue;
+        const f=aug[r][col];
+        for(let j=0;j<2*n;j++)aug[r][j]-=f*aug[col][j];
+      }
+    }
+    return{inv:aug.map(r=>r.slice(n)),steps:[...steps,'وارون محاسبه شد.']};
+  },
+  eigenvalues2x2(A){
+    const tr=A[0][0]+A[1][1];
+    const det=A[0][0]*A[1][1]-A[0][1]*A[1][0];
+    const disc=tr*tr-4*det;
+    if(disc<0)return{real:false,vals:[],disc};
+    return{real:true,vals:[(tr+Math.sqrt(disc))/2,(tr-Math.sqrt(disc))/2],disc};
+  },
+  formatMat(M,prec=3){
+    return '['+M.map(r=>'['+r.map(v=>f(v,prec)).join(', ')+']').join(', ')+']';
+  }
+};
+
+/* ===================================================
+   ۲) دستگاه معادلات خطی (گاوس با کسرهای گویا)
+=================================================== */
+function gaussSolve(M){
+  const steps=[],n=M.length;
+  const A=M.map(r=>[...r]);
+  steps.push('دستگاه اولیه:');
+  A.forEach((r,i)=>steps.push(`سطر ${i+1}: `+r.map((v,j)=>j<n?`${f(v,3)}x${j+1}`:` = ${f(v,3)}`).join(j<n?' + ':'')));
+
+  for(let col=0;col<n;col++){
+    let maxR=col;
+    for(let r=col+1;r<n;r++)if(Math.abs(A[r][col])>Math.abs(A[maxR][col]))maxR=r;
+    [A[col],A[maxR]]=[A[maxR],A[col]];
+    const piv=A[col][col];
+    if(Math.abs(piv)<1e-12){steps.push(`ستون ${col+1}: محور صفر — احتمال بی‌شمار جواب یا بدون جواب`);continue;}
+    for(let r=0;r<n;r++){
+      if(r===col)continue;
+      const factor=A[r][col]/piv;
+      if(Math.abs(factor)<1e-14)continue;
+      steps.push(`R${r+1} ← R${r+1} − (${f(factor,3)})·R${col+1}`);
+      for(let j=0;j<=n;j++)A[r][j]-=factor*A[col][j];
+    }
+    for(let j=0;j<=n;j++)A[col][j]/=piv;
+  }
+  const sol=A.map((r,i)=>r[n]/r[i]);
+  steps.push('\nجواب:');
+  sol.forEach((v,i)=>steps.push(`x${i+1} = ${f(v,5)}`));
+  return{sol,steps};
+}
+
+/* ===================================================
+   ۳) آمار توصیفی
+=================================================== */
+function descriptiveStats(data){
+  if(!data.length)return null;
+  const n=data.length;
+  const sorted=[...data].sort((a,b)=>a-b);
+  const mean=data.reduce((s,v)=>s+v,0)/n;
+  const variance=data.reduce((s,v)=>s+(v-mean)**2,0)/n;
+  const popStd=Math.sqrt(variance);
+  const sampleStd=Math.sqrt(data.reduce((s,v)=>s+(v-mean)**2,0)/(n-1||1));
+  const median=n%2===0?(sorted[n/2-1]+sorted[n/2])/2:sorted[Math.floor(n/2)];
+  const q1=sorted[Math.floor(n/4)];
+  const q3=sorted[Math.floor(3*n/4)];
+  const mode=()=>{
+    const freq={};let maxF=0;sorted.forEach(v=>{freq[v]=(freq[v]||0)+1;if(freq[v]>maxF)maxF=freq[v];});
+    return Object.keys(freq).filter(k=>freq[k]===maxF).map(Number);
+  };
+  const skewness=data.reduce((s,v)=>s+((v-mean)/popStd)**3,0)/n;
+  const kurtosis=data.reduce((s,v)=>s+((v-mean)/popStd)**4,0)/n-3;
+  return{n,mean,median,mode:mode(),min:sorted[0],max:sorted[n-1],range:sorted[n-1]-sorted[0],
+    q1,q3,iqr:q3-q1,variance,popStd,sampleStd,skewness,kurtosis,sorted};
+}
+
+/* ===================================================
+   ۴) ترکیبیات
+=================================================== */
+function bigFact(n){
+  if(n<0)return 0n;
+  let r=1n;for(let i=2n;i<=BigInt(n);i++)r*=i;return r;
+}
+function comb(n,k){if(k<0||k>n)return 0n;return bigFact(n)/(bigFact(k)*bigFact(n-k))}
+function perm(n,k){if(k<0||k>n)return 0n;return bigFact(n)/bigFact(n-k)}
+function stirling2(n,k){
+  if(k===0)return n===0?1n:0n;
+  if(k===n)return 1n;
+  let sum=0n;
+  for(let j=0;j<=k;j++){
+    const sign=(k-j)%2===0?1n:-1n;
+    sum+=sign*comb(k,j)*BigInt(j)**BigInt(n);
+  }
+  return sum/bigFact(k);
+}
+function catalanNumber(n){return comb(2*n,n)/(BigInt(n)+1n)}
+function fibonacciList(n){const a=[0n,1n];for(let i=2;i<=n;i++)a.push(a[i-1]+a[i-2]);return a.slice(0,n+1)}
+function partitions(n){
+  const dp=new Array(n+1).fill(0n);dp[0]=1n;
+  for(let i=1;i<=n;i++)for(let j=i;j<=n;j++)dp[j]+=dp[j-i];
+  return dp[n];
+}
+function inclusionExclusion(n,sets){
+  let total=0n;
+  for(let mask=1;mask<(1<<sets.length);mask++){
+    let bits=0,inter=BigInt(n);
+    for(let i=0;i<sets.length;i++)if(mask>>i&1){bits++;inter=inter*BigInt(sets[i])/BigInt(n);}
+    total+=(bits%2===1?1n:-1n)*inter;
+  }
+  return BigInt(n)-total;
+}
+
+/* ===================================================
+   ۵) اعداد مختلط
+=================================================== */
+const C={
+  add:(a,b)=>({r:a.r+b.r,i:a.i+b.i}),
+  sub:(a,b)=>({r:a.r-b.r,i:a.i-b.i}),
+  mul:(a,b)=>({r:a.r*b.r-a.i*b.i,i:a.r*b.i+a.i*b.r}),
+  div:(a,b)=>{const d=b.r**2+b.i**2;if(d<1e-15)throw new Error('تقسیم بر صفر');return{r:(a.r*b.r+a.i*b.i)/d,i:(a.i*b.r-a.r*b.i)/d}},
+  abs:(a)=>Math.sqrt(a.r**2+a.i**2),
+  arg:(a)=>Math.atan2(a.i,a.r)*180/Math.PI,
+  conj:(a)=>({r:a.r,i:-a.i}),
+  pow:(a,n)=>{const r=Math.pow(C.abs(a),n),theta=C.arg(a)*Math.PI/180*n;return{r:r*Math.cos(theta),i:r*Math.sin(theta)}},
+  sqrt:(a)=>{const r=Math.sqrt(C.abs(a)),theta=C.arg(a)*Math.PI/180/2;return{r:r*Math.cos(theta),i:r*Math.sin(theta)}},
+  exp:(a)=>{const er=Math.exp(a.r);return{r:er*Math.cos(a.i),i:er*Math.sin(a.i)}},
+  fmt:(a,d=4)=>{const im=Math.abs(a.i);const s=a.i<0?'−':'+';return`${f(a.r,d)} ${s} ${f(im,d)}i`}
+};
+function parseC(s){
+  s=s.replace(/\s+/g,'').replace('−','-');
+  const m=s.match(/^([+-]?[0-9.]+)([+-][0-9.]+)i$/)||s.match(/^([+-]?[0-9.]+)([+-])i$/)||s.match(/^([+-]?[0-9.]*)i$/)||s.match(/^([+-]?[0-9.]+)$/);
+  if(!m)throw new Error('فرمت نامعتبر: a+bi');
+  if(s.endsWith('i')&&!s.slice(0,-1).includes('+')&&!s.slice(1,-1).includes('-'))
+    return{r:0,i:num(s.slice(0,-1)||'1',1)};
+  if(!s.includes('i'))return{r:num(s,0),i:0};
+  const rPart=s.replace(/[+-]?[0-9.]*i$/,'');
+  const iPart=s.match(/([+-]?[0-9.]*)i$/)?.[1];
+  return{r:num(rPart,0),i:num(iPart===''||iPart==='+'?1:iPart==='-'?-1:iPart,0)};
+}
+
+/* ===================================================
+   ساخت UI
+=================================================== */
+function buildUI(){
+  if($('#mp-math-adv-tab'))return;
+  const main=$('.modes')||$('nav');
+  const modeTab=document.createElement('button');
+  modeTab.className='mode-tab';modeTab.dataset.mode='mp-math-adv';
+  modeTab.textContent='دستگاه‌های محاسباتی';
+  if(main)main.appendChild(modeTab);
+
+  const container=$('main')||document.body;
+  const section=document.createElement('section');
+  section.id='mp-math-adv-tab';section.className='mode-panel';
+  section.innerHTML=`
+  <div class="mma-wrap">
+    <div class="mma-hero">
+      <h2>دستگاه‌های محاسباتی پیشرفته</h2>
+      <p>ماتریس | دستگاه معادلات خطی | آمار توصیفی | ترکیبیات | اعداد مختلط — همراه گام‌های حل</p>
+    </div>
+
+    <div class="mma-tabs">
+      <button class="mma-tab on" data-pane="matrix">ماتریس</button>
+      <button class="mma-tab" data-pane="linear">دستگاه معادلات</button>
+      <button class="mma-tab" data-pane="stats">آمار توصیفی</button>
+      <button class="mma-tab" data-pane="combo">ترکیبیات</button>
+      <button class="mma-tab" data-pane="complex">اعداد مختلط</button>
+    </div>
+
+    <!-- ماتریس -->
+    <div id="mma-matrix" class="mma-pane on">
+      <div class="mma-card">
+        <h3>ابعاد ماتریس</h3>
+        <div class="mma-row">
+          <label class="mma-field">ابعاد n×n
+            <select id="mmaSize">
+              <option>2</option><option selected>3</option><option>4</option>
+            </select>
+          </label>
+          <button class="mma-btn" id="mmaBuildGrids">ساخت ماتریس‌ها</button>
+        </div>
+      </div>
+      <div class="mma-splits">
+        <div class="mma-card">
+          <h3>ماتریس A</h3>
+          <div id="mmaGridA" class="mma-mat-grid"></div>
+        </div>
+        <div class="mma-card">
+          <h3>ماتریس B</h3>
+          <div id="mmaGridB" class="mma-mat-grid"></div>
+        </div>
+      </div>
+      <div class="mma-card">
+        <h3>عملیات</h3>
+        <div class="mma-row">
+          <button class="mma-btn primary" data-mop="add">A + B</button>
+          <button class="mma-btn" data-mop="sub">A − B</button>
+          <button class="mma-btn" data-mop="mul">A × B</button>
+          <button class="mma-btn" data-mop="at">Aᵀ</button>
+          <button class="mma-btn" data-mop="det">det(A)</button>
+          <button class="mma-btn" data-mop="inv">A⁻¹</button>
+          <button class="mma-btn" data-mop="eig">مقادیر ویژه A (۲×۲)</button>
+          <button class="mma-btn" data-mop="trace">trace(A)</button>
+        </div>
+        <div id="mmaResult" class="mma-result" style="margin-top:10px">نتیجه اینجا ظاهر می‌شود.</div>
+        <div id="mmaSteps" class="mma-steps" style="margin-top:8px;display:none"></div>
+      </div>
+    </div>
+
+    <!-- دستگاه معادلات -->
+    <div id="mma-linear" class="mma-pane">
+      <div class="mma-card">
+        <h3>ماتریس ضریب‌ها و جملات ثابت [A|b]</h3>
+        <div class="mma-row" style="margin-bottom:10px">
+          <label class="mma-field">تعداد معادله/مجهول
+            <select id="mmaLinSize">
+              <option>2</option><option selected>3</option><option>4</option>
+            </select>
+          </label>
+          <button class="mma-btn" id="mmaBuildLin">ساخت ماتریس</button>
+        </div>
+        <div id="mmaLinGrid" class="mma-mat-grid" style="direction:ltr"></div>
+        <div class="mma-row" style="margin-top:10px">
+          <button class="mma-btn primary" id="mmaSolveLin">حل با گاوس-ژردن</button>
+          <button class="mma-btn" id="mmaSolveCramer">حل با کرامر</button>
+        </div>
+        <div id="mmaLinResult" class="mma-result" style="margin-top:10px"></div>
+        <div id="mmaLinSteps" class="mma-steps" style="margin-top:8px;display:none"></div>
+      </div>
+    </div>
+
+    <!-- آمار توصیفی -->
+    <div id="mma-stats" class="mma-pane">
+      <div class="mma-card">
+        <h3>ورود داده</h3>
+        <div class="mma-field" style="max-width:600px">اعداد را با کاما یا فاصله جدا کن
+          <textarea id="mmaStatsData" placeholder="12.5 , 15 , 9 , 18 , 14.2 , 10 , 16 , 13 , 11"></textarea>
+        </div>
+        <div class="mma-row">
+          <button class="mma-btn primary" id="mmaCaclStats">محاسبه</button>
+          <button class="mma-btn" id="mmaRandStats">داده تصادفی</button>
+        </div>
+      </div>
+      <div id="mmaStatsResult" class="mma-card" style="display:none">
+        <h3>نتایج آمار توصیفی</h3>
+        <div id="mmaStatsTable"></div>
+        <canvas id="mmaStatChart" height="180" style="width:100%;margin-top:12px;border:1px solid var(--line,#232838);border-radius:10px;background:var(--bg2,#0B0E15)"></canvas>
+      </div>
+    </div>
+
+    <!-- ترکیبیات -->
+    <div id="mma-combo" class="mma-pane">
+      <div class="mma-splits">
+        <div class="mma-card">
+          <h3>فاکتوریل، ترکیب، جایگشت</h3>
+          <div class="mma-row">
+            <label class="mma-field">n<input id="cmbN" type="number" value="10" min="0" max="40"></label>
+            <label class="mma-field">r<input id="cmbR" type="number" value="3" min="0" max="40"></label>
+          </div>
+          <div class="mma-row" style="margin-top:8px">
+            <button class="mma-btn primary" data-combo="perm">P(n,r)</button>
+            <button class="mma-btn" data-combo="comb">C(n,r)</button>
+            <button class="mma-btn" data-combo="fact">n!</button>
+            <button class="mma-btn" data-combo="catalan">عدد کاتالان C(n)</button>
+          </div>
+          <div id="cmbBasic" class="mma-result" style="margin-top:10px"></div>
+        </div>
+        <div class="mma-card">
+          <h3>اعداد ویژه ترکیبیاتی</h3>
+          <label class="mma-field">n<input id="cmbN2" type="number" value="6" min="0" max="20"></label>
+          <div class="mma-row" style="margin-top:8px">
+            <button class="mma-btn" data-combo2="stir">استرلینگ نوع ۲ S(n,k)</button>
+            <button class="mma-btn" data-combo2="part">افراز عدد p(n)</button>
+            <button class="mma-btn" data-combo2="fib">فیبوناچی F(n)</button>
+          </div>
+          <label class="mma-field" style="margin-top:7px">k (برای استرلینگ)<input id="cmbK" type="number" value="3" min="1" max="20"></label>
+          <div id="cmbAdv" class="mma-result" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="mma-card">
+        <h3>مثلث پاسکال</h3>
+        <label class="mma-field" style="max-width:200px">تعداد سطرها
+          <input id="cmbPascalN" type="number" value="7" min="2" max="15">
+        </label>
+        <button class="mma-btn" id="cmbPascalDraw" style="margin-top:5px">رسم مثلث پاسکال</button>
+        <div id="cmbPascal" style="margin-top:10px;overflow-x:auto;direction:ltr;text-align:center;font-family:Consolas,monospace;font-size:12.5px;line-height:2;color:var(--gold-bright,#E8C766)"></div>
+      </div>
+    </div>
+
+    <!-- اعداد مختلط -->
+    <div id="mma-complex" class="mma-pane">
+      <div class="mma-splits">
+        <div class="mma-card">
+          <h3>عملیات روی دو عدد مختلط</h3>
+          <div class="mma-row">
+            <label class="mma-field">z₁ (فرمت: a+bi)<input id="cpxZ1" type="text" value="3+4i" placeholder="3+4i"></label>
+            <label class="mma-field">z₂<input id="cpxZ2" type="text" value="1-2i" placeholder="1-2i"></label>
+          </div>
+          <div class="mma-row" style="margin-top:8px">
+            <button class="mma-btn primary" data-cpx="add">z₁+z₂</button>
+            <button class="mma-btn" data-cpx="sub">z₁−z₂</button>
+            <button class="mma-btn" data-cpx="mul">z₁×z₂</button>
+            <button class="mma-btn" data-cpx="div">z₁÷z₂</button>
+          </div>
+          <div id="cpxResult" class="mma-result" style="margin-top:10px"></div>
+        </div>
+        <div class="mma-card">
+          <h3>توان، ریشه، نمایی</h3>
+          <label class="mma-field">z<input id="cpxZ3" type="text" value="1+1i" placeholder="1+1i"></label>
+          <label class="mma-field">توان n<input id="cpxPow" type="number" value="4" step="1"></label>
+          <div class="mma-row" style="margin-top:8px">
+            <button class="mma-btn" data-cpx2="pow">zⁿ</button>
+            <button class="mma-btn" data-cpx2="sqrt">√z</button>
+            <button class="mma-btn" data-cpx2="exp">eᶻ</button>
+            <button class="mma-btn" data-cpx2="conj">z̄ مزدوج</button>
+          </div>
+          <div id="cpxResult2" class="mma-result" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <div class="mma-card">
+        <h3>نمودار صفحه مختلط</h3>
+        <canvas id="cpxCanvas" height="300" style="width:100%;border:1px solid var(--line,#232838);border-radius:11px;background:#0B0E15;cursor:crosshair"></canvas>
+        <div id="cpxInfo" class="mma-result" style="margin-top:7px">z₁ و z₂ را وارد کن و یک عملیات انجام بده.</div>
+      </div>
+    </div>
+
+  </div>`;
+  container.appendChild(section);
+}
+
+/* ===================================================
+   منطق رویدادها
+=================================================== */
+function bindEvents(){
+  /* تب‌بندی داخلی */
+  document.addEventListener('click',e=>{
+    const tab=e.target.closest('.mma-tab[data-pane]');
+    if(!tab)return;
+    $$('.mma-tab').forEach(t=>t.classList.remove('on'));
+    $$('.mma-pane').forEach(p=>p.classList.remove('on'));
+    tab.classList.add('on');
+    const pane=$(`#mma-${tab.dataset.pane}`);
+    if(pane)pane.classList.add('on');
+  });
+
+  /* تب اصلی practice.html */
+  document.addEventListener('click',e=>{
+    const tab=e.target.closest('.mode-tab[data-mode="mp-math-adv"]');
+    if(!tab)return;
+    $$('.mode-panel').forEach(p=>p.classList.remove('active'));
+    $$('.mode-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const panel=$('#mp-math-adv-tab');
+    if(panel)panel.classList.add('active');
+  });
+
+  /* ساخت گریدهای ماتریس */
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#mmaBuildGrids'))return;
+    const n=parseInt($('#mmaSize').value)||3;
+    MAT.size=n;MAT.buildGrid('A',n);MAT.buildGrid('B',n);
+  });
+
+  /* عملیات ماتریس */
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-mop]');if(!btn)return;
+    const n=MAT.size,vals=MAT.get('A'),valsB=MAT.get('B');
+    if(vals.length!==n*n){$('#mmaResult').innerHTML='ابتدا ماتریس را بساز.';return;}
+    const A=MAT.mat(vals,n),B=MAT.mat(valsB,n);
+    const res=$('#mmaResult'),steps=$('#mmaSteps');
+    res.className='mma-result ok';steps.style.display='none';
+    try{
+      const op=btn.dataset.mop;
+      if(op==='add'){res.textContent='A+B = '+MAT.formatMat(MAT.add(A,B));}
+      else if(op==='sub'){res.textContent='A−B = '+MAT.formatMat(MAT.sub(A,B));}
+      else if(op==='mul'){res.textContent='A×B = '+MAT.formatMat(MAT.mul(A,B));}
+      else if(op==='at'){res.textContent='Aᵀ = '+MAT.formatMat(MAT.transpose(A));}
+      else if(op==='det'){res.textContent='det(A) = '+f(MAT.det(A),6);}
+      else if(op==='trace'){res.textContent='trace(A) = '+f(MAT.trace(A),4);}
+      else if(op==='inv'){
+        const {inv,steps:st}=MAT.inverse(A);
+        if(inv){res.textContent='A⁻¹ = '+MAT.formatMat(inv);}
+        else{res.textContent='ماتریس وارون‌پذیر نیست.';res.className='mma-result err';}
+        steps.textContent=st.join('\n');steps.style.display='block';
+      }
+      else if(op==='eig'){
+        if(n!==2){res.textContent='محاسبه مقادیر ویژه فقط برای ماتریس ۲×۲ در این نسخه موجود است.';return;}
+        const {real,vals:ev,disc}=MAT.eigenvalues2x2(A);
+        if(real)res.textContent='λ₁ = '+f(ev[0],4)+'  ,  λ₂ = '+f(ev[1],4)+'  (Δ = '+f(disc,4)+')';
+        else res.textContent='مقادیر ویژه مختلط‌اند (Δ = '+f(disc,4)+' < 0)';
+      }
+    }catch(err){res.textContent='خطا: '+err.message;res.className='mma-result err';}
+  });
+
+  /* ساخت ماتریس دستگاه */
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#mmaBuildLin'))return;
+    const n=parseInt($('#mmaLinSize').value)||3;
+    const g=$('#mmaLinGrid');
+    g.style.gridTemplateColumns=`repeat(${n+1},70px)`;
+    g.innerHTML=Array.from({length:n*(n+1)},(_,i)=>{
+      const col=i%(n+1);const row=Math.floor(i/(n+1));
+      const def=col===n?0:(row===col?1:0);
+      return`<input type="number" step="any" value="${def}" style="border-right:${col===n-1?'2px solid var(--gold-line,rgba(212,175,55,.5))':''}">`;
+    }).join('');
+  });
+
+  /* حل دستگاه: گاوس */
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#mmaSolveLin'))return;
+    const n=parseInt($('#mmaLinSize').value)||3;
+    const inputs=$$('#mmaLinGrid input');
+    if(!inputs.length){$('#mmaLinResult').textContent='ابتدا ماتریس را بساز.';return;}
+    const M=Array.from({length:n},(_,i)=>inputs.slice(i*(n+1),(i+1)*(n+1)).map(inp=>num(inp.value,0)));
+    try{
+      const {sol,steps}=gaussSolve(M);
+      $('#mmaLinResult').innerHTML='جواب: '+sol.map((v,i)=>`x${i+1} = ${f(v,5)}`).join('  ,  ');
+      $('#mmaLinResult').className='mma-result ok';
+      $('#mmaLinSteps').textContent=steps.join('\n');
+      $('#mmaLinSteps').style.display='block';
+    }catch(err){$('#mmaLinResult').textContent='خطا: '+err.message;$('#mmaLinResult').className='mma-result err';}
+  });
+
+  /* حل دستگاه: کرامر */
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#mmaSolveCramer'))return;
+    const n=parseInt($('#mmaLinSize').value)||3;
+    const inputs=$$('#mmaLinGrid input');
+    if(!inputs.length){$('#mmaLinResult').textContent='ابتدا ماتریس را بساز.';return;}
+    const rows=Array.from({length:n},(_,i)=>inputs.slice(i*(n+1),(i+1)*(n+1)).map(inp=>num(inp.value,0)));
+    const A=rows.map(r=>r.slice(0,n));
+    const b=rows.map(r=>r[n]);
+    const d=MAT.det(A);
+    if(Math.abs(d)<1e-12){$('#mmaLinResult').textContent='دترمینان صفر است — قانون کرامر قابل اعمال نیست.';return;}
+    const sol=Array.from({length:n},(_,j)=>{
+      const Aj=A.map((r,i)=>[...r.slice(0,j),b[i],...r.slice(j+1)]);
+      return MAT.det(Aj)/d;
+    });
+    $('#mmaLinResult').innerHTML='کرامر: '+sol.map((v,i)=>`x${i+1} = det(A${i+1})/det(A) = ${f(v,5)}`).join('<br>');
+    $('#mmaLinResult').className='mma-result ok';
+  });
+
+  /* آمار */
+  document.addEventListener('click',e=>{
+    if(e.target.closest('#mmaRandStats')){
+      const data=Array.from({length:20},()=>Math.round(Math.random()*80+10));
+      $('#mmaStatsData').value=data.join(', ');
+    }
+    if(!e.target.closest('#mmaCaclStats'))return;
+    const raw=$('#mmaStatsData').value.split(/[,\s;]+/).map(Number).filter(n=>isFinite(n));
+    if(raw.length<2){$('#mmaStatsResult').style.display='none';return;}
+    const s=descriptiveStats(raw);
+    $('#mmaStatsResult').style.display='block';
+    $('#mmaStatsTable').innerHTML=`<table class="mma-kv">
+      <tr><th>n</th><td>${s.n}</td><th>میانگین</th><td>${f(s.mean,4)}</td></tr>
+      <tr><th>میانه</th><td>${f(s.median,4)}</td><th>مد</th><td>${s.mode.slice(0,4).join(', ')}</td></tr>
+      <tr><th>کمینه</th><td>${f(s.min,4)}</td><th>بیشینه</th><td>${f(s.max,4)}</td></tr>
+      <tr><th>دامنه</th><td>${f(s.range,4)}</td><th>IQR</th><td>${f(s.iqr,4)}</td></tr>
+      <tr><th>واریانس جامعه</th><td>${f(s.variance,4)}</td><th>واریانس نمونه</th><td>${f(s.sampleStd**2,4)}</td></tr>
+      <tr><th>انحراف معیار σ</th><td>${f(s.popStd,4)}</td><th>انحراف معیار s</th><td>${f(s.sampleStd,4)}</td></tr>
+      <tr><th>چولگی</th><td>${f(s.skewness,4)}</td><th>کشیدگی</th><td>${f(s.kurtosis,4)}</td></tr>
+      <tr><th>Q1</th><td>${f(s.q1,4)}</td><th>Q3</th><td>${f(s.q3,4)}</td></tr>
+    </table>`;
+    drawStatsChart(s);
+  });
+
+  /* ترکیبیات */
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-combo]');if(!b)return;
+    const n=parseInt($('#cmbN').value)||0,r=parseInt($('#cmbR').value)||0;
+    const op=b.dataset.combo;const res=$('#cmbBasic');
+    if(op==='perm') res.textContent=`P(${n},${r}) = ${perm(n,r).toString()}`;
+    else if(op==='comb') res.textContent=`C(${n},${r}) = ${comb(n,r).toString()}`;
+    else if(op==='fact') res.textContent=`${n}! = ${bigFact(n).toString()}`;
+    else if(op==='catalan') res.textContent=`C(${n}) = ${catalanNumber(n).toString()}`;
+    res.className='mma-result ok';
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-combo2]');if(!b)return;
+    const n=parseInt($('#cmbN2').value)||0,k=parseInt($('#cmbK').value)||1;
+    const op=b.dataset.combo2;const res=$('#cmbAdv');
+    if(op==='stir') res.textContent=`S(${n},${k}) = ${stirling2(n,k).toString()}`;
+    else if(op==='part') res.textContent=`p(${n}) = ${partitions(n).toString()}`;
+    else if(op==='fib'){const lst=fibonacciList(n);res.textContent=`F(0…${n}): ${lst.slice(-8).join(', ')}\nF(${n}) = ${lst[n].toString()}`;}
+    res.className='mma-result ok';
+  });
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('#cmbPascalDraw'))return;
+    const rows=parseInt($('#cmbPascalN').value)||7;
+    let html='';
+    for(let i=0;i<=rows;i++){
+      const line=[];for(let j=0;j<=i;j++)line.push(comb(i,j).toString());
+      html+='<div>'+line.join('  ')+'</div>';
+    }
+    $('#cmbPascal').innerHTML=html;
+  });
+
+  /* اعداد مختلط */
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-cpx]');if(!b)return;
+    try{
+      const z1=parseC($('#cpxZ1').value);
+      const z2=parseC($('#cpxZ2').value);
+      const op=b.dataset.cpx;
+      let res;
+      if(op==='add')res=C.add(z1,z2);
+      else if(op==='sub')res=C.sub(z1,z2);
+      else if(op==='mul')res=C.mul(z1,z2);
+      else if(op==='div')res=C.div(z1,z2);
+      $(`#cpxResult`).textContent=`= ${C.fmt(res)}   |z| = ${f(C.abs(res),4)}   arg = ${f(C.arg(res),2)}°`;
+      $(`#cpxResult`).className='mma-result ok';
+      drawCpxPlane([z1,z2,res],['z₁','z₂','نتیجه']);
+    }catch(err){$('#cpxResult').textContent='خطا: '+err.message;$('#cpxResult').className='mma-result err';}
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-cpx2]');if(!b)return;
+    try{
+      const z=parseC($('#cpxZ3').value),pw=parseInt($('#cpxPow').value)||1;
+      const op=b.dataset.cpx2;let res;
+      if(op==='pow')res=C.pow(z,pw);
+      else if(op==='sqrt')res=C.sqrt(z);
+      else if(op==='exp')res=C.exp(z);
+      else if(op==='conj')res=C.conj(z);
+      $(`#cpxResult2`).textContent=`= ${C.fmt(res)}   |z| = ${f(C.abs(res),4)}   arg = ${f(C.arg(res),2)}°`;
+      $(`#cpxResult2`).className='mma-result ok';
+      drawCpxPlane([z,res],['z','نتیجه']);
+    }catch(err){$('#cpxResult2').textContent='خطا: '+err.message;$('#cpxResult2').className='mma-result err';}
+  });
+}
+
+/* ===================================================
+   رسم نمودارها
+=================================================== */
+function drawStatsChart(s){
+  const cv=$('#mmaStatChart');if(!cv)return;
+  const g=cv.getContext('2d');
+  cv.width=cv.parentElement.clientWidth||600;const W=cv.width,H=180;
+  g.clearRect(0,0,W,H);g.fillStyle='#0B0E15';g.fillRect(0,0,W,H);
+  const data=s.sorted,n=data.length,maxV=data[n-1],minV=data[0];
+  const bins=Math.ceil(Math.sqrt(n));const binW=(maxV-minV)/bins||1;
+  const freq=new Array(bins).fill(0);
+  data.forEach(v=>{const idx=Math.min(bins-1,Math.floor((v-minV)/binW));freq[idx]++;});
+  const maxFreq=Math.max(...freq);
+  const bw=(W-60)/bins;
+  freq.forEach((f2,i)=>{
+    const bh=(f2/maxFreq)*(H-50);
+    const x=30+i*bw;const y=H-30-bh;
+    g.fillStyle='rgba(212,175,55,.7)';g.fillRect(x,y,bw-2,bh);
+    g.strokeStyle='rgba(232,199,102,.4)';g.strokeRect(x,y,bw-2,bh);
+  });
+  g.strokeStyle='rgba(88,198,125,.85)';g.lineWidth=2;g.setLineDash([5,4]);
+  const mx=30+(s.mean-minV)/binW*bw;
+  g.beginPath();g.moveTo(mx,10);g.lineTo(mx,H-28);g.stroke();g.setLineDash([]);
+  g.fillStyle='#E8C766';g.font='11px Consolas';g.textAlign='center';
+  g.fillText(`μ=${f(s.mean,2)}`,mx,H-14);
+  g.fillStyle='#8B92A5';g.font='10px Consolas';g.textAlign='left';
+  g.fillText(f(minV,1),30,H-5);g.textAlign='right';g.fillText(f(maxV,1),W-20,H-5);
+}
+function drawCpxPlane(points,labels){
+  const cv=$('#cpxCanvas');if(!cv)return;
+  const g=cv.getContext('2d');
+  cv.width=cv.parentElement.clientWidth||600;const W=cv.width,H=300;
+  g.clearRect(0,0,W,H);g.fillStyle='#0B0E15';g.fillRect(0,0,W,H);
+  const cx=W/2,cy=H/2;
+  const all=points.flatMap(p=>[Math.abs(p.r),Math.abs(p.i)]);
+  const scale=Math.max(1,(W/2-40)/Math.max(...all,1));
+  g.strokeStyle='rgba(46,53,71,.8)';g.lineWidth=1;
+  for(let i=-Math.floor(W/scale/2);i<=Math.floor(W/scale/2);i++){
+    g.beginPath();g.moveTo(cx+i*scale,0);g.lineTo(cx+i*scale,H);g.stroke();
+    g.beginPath();g.moveTo(0,cy+i*scale);g.lineTo(W,cy+i*scale);g.stroke();
+  }
+  g.strokeStyle='rgba(139,146,165,.55)';g.lineWidth=2;
+  g.beginPath();g.moveTo(0,cy);g.lineTo(W,cy);g.stroke();
+  g.beginPath();g.moveTo(cx,0);g.lineTo(cx,H);g.stroke();
+  const cols=['#E8C766','#38bdf8','#86efac'];
+  points.forEach((p,i)=>{
+    const x=cx+p.r*scale,y=cy-p.i*scale;
+    g.strokeStyle=cols[i%cols.length];g.lineWidth=2;g.setLineDash([4,3]);
+    g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();g.setLineDash([]);
+    g.fillStyle=cols[i%cols.length];
+    g.beginPath();g.arc(x,y,6,0,2*Math.PI);g.fill();
+    g.fillStyle='#F2EFE6';g.font='700 12px Consolas';g.textAlign='left';
+    g.fillText(`${labels[i]||''} (${f(p.r,2)},${f(p.i,2)})`,x+9,y-6);
+  });
+  $('#cpxInfo').textContent=points.map((p,i)=>`${labels[i]}: ${C.fmt(p)}  |z|=${f(C.abs(p),4)}  arg=${f(C.arg(p),2)}°`).join('  |  ');
+}
+
+/* ===================================================
+   بوت
+=================================================== */
+function boot(){
+  buildUI();
+  MAT.buildGrid('A',3);MAT.buildGrid('B',3);
+  /* ساخت ماتریس دستگاه پیش‌فرض */
+  const linGrid=$('#mmaLinGrid');
+  if(linGrid){
+    const n=3;linGrid.style.gridTemplateColumns=`repeat(${n+1},70px)`;
+    const def=[[2,1,-1,8],[-3,-1,2,-11],[-2,1,2,-3]];
+    linGrid.innerHTML=def.flatMap(r=>r.map(v=>`<input type="number" step="any" value="${v}">`)).join('');
+  }
+  bindEvents();
+  window.MPMathAdv={MAT,gaussSolve,descriptiveStats,C,comb,perm,bigFact};
+}
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+else boot();
+})();
+</script>
+  <!-- =========================================================
+     افزونه ریاضی پیشرفته مستر پلنر — practice.html
+     بخش ۳ از ۵: جبر خطی و حل عددی پیشرفته
+
+     قابلیت‌ها:
+     ۱. ریشه‌یابی چندجمله‌ای حقیقی و مختلط با Durand–Kerner
+     ۲. حل عددی معادله با دونیم‌سازی، نیوتن و سکانت
+     ۳. حل دستگاه غیرخطی دو متغیره با نیوتن
+     ۴. تجزیه LU
+     ۵. تجزیه QR
+     ۶. محاسبه مقادیر ویژه ماتریس n×n با تکرار QR
+     ۷. درون‌یابی لاگرانژ و نیوتن
+========================================================= -->
+
+<style id="mp-math-numerical-style">
+#mma-numerical .mmn-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+#mma-numerical .mmn-full{grid-column:1/-1}
+#mma-numerical .mmn-note{
+  color:var(--muted,#8B92A5);
+  font-size:11.5px;
+  line-height:1.9;
+  margin-top:7px;
+}
+#mma-numerical .mmn-code{
+  direction:ltr;
+  text-align:left;
+  white-space:pre-wrap;
+  overflow:auto;
+  max-height:340px;
+  background:var(--bg2,#0B0E15);
+  border:1px solid var(--line,#232838);
+  border-radius:10px;
+  padding:11px 13px;
+  color:var(--ink2,#C0C5D2);
+  font:12px/1.9 Consolas,monospace;
+}
+#mma-numerical .mmn-table-wrap{
+  overflow:auto;
+  max-height:350px;
+  border:1px solid var(--line,#232838);
+  border-radius:10px;
+}
+#mma-numerical .mmn-table{
+  width:100%;
+  border-collapse:collapse;
+  direction:ltr;
+  font:12px/1.6 Consolas,monospace;
+}
+#mma-numerical .mmn-table th,
+#mma-numerical .mmn-table td{
+  border:1px solid var(--line,#232838);
+  padding:6px 8px;
+  text-align:center;
+  white-space:nowrap;
+}
+#mma-numerical .mmn-table th{
+  position:sticky;
+  top:0;
+  background:var(--panel2,#141824);
+  color:var(--gold-bright,#E8C766);
+}
+#mma-numerical .mmn-matrix{
+  display:inline-grid;
+  gap:5px;
+  direction:ltr;
+}
+#mma-numerical .mmn-matrix input{
+  width:68px;
+  padding:6px;
+  text-align:center;
+  color:var(--ink,#F2EFE6);
+  background:var(--bg2,#0B0E15);
+  border:1px solid var(--line-strong,#2E3547);
+  border-radius:7px;
+  font:12px Consolas,monospace;
+}
+#mma-numerical .mmn-badge{
+  display:inline-flex;
+  align-items:center;
+  min-height:24px;
+  padding:2px 9px;
+  margin:2px;
+  color:var(--gold-bright,#E8C766);
+  background:rgba(212,175,55,.08);
+  border:1px solid rgba(212,175,55,.25);
+  border-radius:999px;
+  direction:ltr;
+  font:12px Consolas,monospace;
+}
+#mma-numerical .mmn-danger{
+  color:var(--bad,#E06C75);
+  border-color:rgba(224,108,117,.4);
+}
+#mma-numerical canvas{
+  display:block;
+  width:100%;
+  height:280px;
+  background:var(--bg2,#0B0E15);
+  border:1px solid var(--line,#232838);
+  border-radius:11px;
+}
+@media(max-width:760px){
+  #mma-numerical .mmn-grid{grid-template-columns:1fr}
+  #mma-numerical .mmn-full{grid-column:auto}
+  #mma-numerical .mmn-matrix input{width:58px}
+}
+</style>
+
+<script id="mp-math-numerical-script">
+(function(){
+'use strict';
+
+if(window.MPMathNumericalLoaded) return;
+window.MPMathNumericalLoaded=true;
+
+const MMN={
+  $:(selector,root=document)=>root.querySelector(selector),
+  $$:(selector,root=document)=>Array.from(root.querySelectorAll(selector)),
+  number(value,fallback=0){
+    const parsed=Number(String(value).trim().replace('−','-').replace(',','.'));
+    return Number.isFinite(parsed)?parsed:fallback;
+  },
+  clamp(value,min,max){
+    return Math.max(min,Math.min(max,value));
+  },
+  format(value,digits=8){
+    if(!Number.isFinite(value)) return String(value);
+    if(Math.abs(value)<1e-13) value=0;
+    if(value===0) return '0';
+    if(Math.abs(value)>=1e8 || Math.abs(value)<1e-6){
+      return value.toExponential(Math.min(digits,8));
+    }
+    return Number(value.toFixed(digits)).toString();
+  },
+  escape(text){
+    return String(text==null?'':text).replace(/[&<>"']/g,char=>({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    })[char]);
+  },
+  setResult(id,message,type='ok'){
+    const element=this.$(id);
+    if(!element) return;
+    element.className='mma-result '+(type==='error'?'err':'ok');
+    element.innerHTML=message;
+  }
+};
+
+/* =========================================================
+   اعداد مختلط
+========================================================= */
+
+const MMNComplex={
+  create(re=0,im=0){
+    return {re:Number(re),im:Number(im)};
+  },
+  add(a,b){
+    return {re:a.re+b.re,im:a.im+b.im};
+  },
+  sub(a,b){
+    return {re:a.re-b.re,im:a.im-b.im};
+  },
+  mul(a,b){
+    return {
+      re:a.re*b.re-a.im*b.im,
+      im:a.re*b.im+a.im*b.re
+    };
+  },
+  div(a,b){
+    const denominator=b.re*b.re+b.im*b.im;
+    if(denominator<1e-30) throw new Error('تقسیم مختلط بر صفر');
+    return {
+      re:(a.re*b.re+a.im*b.im)/denominator,
+      im:(a.im*b.re-a.re*b.im)/denominator
+    };
+  },
+  abs(a){
+    return Math.hypot(a.re,a.im);
+  },
+  fromPolar(radius,angle){
+    return {
+      re:radius*Math.cos(angle),
+      im:radius*Math.sin(angle)
+    };
+  },
+  format(z,digits=8){
+    let re=Math.abs(z.re)<1e-11?0:z.re;
+    let im=Math.abs(z.im)<1e-11?0:z.im;
+
+    if(im===0) return MMN.format(re,digits);
+    if(re===0) return MMN.format(im,digits)+'i';
+
+    return MMN.format(re,digits)
+      +(im>=0?' + ':' − ')
+      +MMN.format(Math.abs(im),digits)+'i';
+  }
+};
+
+/* =========================================================
+   پردازش عبارت ریاضی
+========================================================= */
+
+function compileMathExpression(source,variables){
+  if(typeof source!=='string' || !source.trim()){
+    throw new Error('عبارت ریاضی خالی است.');
+  }
+
+  let expression=source
+    .trim()
+    .replace(/−/g,'-')
+    .replace(/×/g,'*')
+    .replace(/÷/g,'/')
+    .replace(/\^/g,'**')
+    .replace(/\bln\b/gi,'log')
+    .replace(/\bpi\b/gi,'PI')
+    .replace(/π/g,'PI');
+
+  const allowed=/^[0-9a-zA-Z_+\-*/().,\s]*$/;
+  if(!allowed.test(expression)){
+    throw new Error('عبارت شامل نویسه غیرمجاز است.');
+  }
+
+  const names=[
+    'sin','cos','tan','asin','acos','atan','atan2',
+    'sinh','cosh','tanh','sqrt','abs','exp','log',
+    'log10','floor','ceil','round','min','max','pow',
+    'PI','E'
+  ];
+
+  const identifiers=expression.match(/[A-Za-z_][A-Za-z0-9_]*/g)||[];
+  const permitted=new Set([...variables,...names]);
+
+  for(const identifier of identifiers){
+    if(!permitted.has(identifier)){
+      throw new Error('شناسه غیرمجاز در عبارت: '+identifier);
+    }
+  }
+
+  const argumentList=[...variables,...names];
+  const argumentValues=[
+    ...variables.map(()=>0),
+    Math.sin,Math.cos,Math.tan,Math.asin,Math.acos,Math.atan,Math.atan2,
+    Math.sinh||function(x){return (Math.exp(x)-Math.exp(-x))/2;},
+    Math.cosh||function(x){return (Math.exp(x)+Math.exp(-x))/2;},
+    Math.tanh||function(x){
+      const a=Math.exp(x),b=Math.exp(-x);
+      return (a-b)/(a+b);
+    },
+    Math.sqrt,Math.abs,Math.exp,Math.log,
+    Math.log10||function(x){return Math.log(x)/Math.LN10;},
+    Math.floor,Math.ceil,Math.round,Math.min,Math.max,Math.pow,
+    Math.PI,Math.E
+  ];
+
+  let evaluator;
+  try{
+    evaluator=Function(...argumentList,'"use strict"; return ('+expression+');');
+  }catch(error){
+    throw new Error('ساختار عبارت معتبر نیست.');
+  }
+
+  return function(...values){
+    const fullValues=[...values,...argumentValues.slice(variables.length)];
+    const result=evaluator(...fullValues);
+    if(!Number.isFinite(result)){
+      throw new Error('مقدار تابع در این نقطه متناهی نیست.');
+    }
+    return result;
+  };
+}
+
+/* =========================================================
+   ریشه‌های چندجمله‌ای با Durand–Kerner
+========================================================= */
+
+function evaluatePolynomialComplex(coefficients,z){
+  let result=MMNComplex.create(coefficients[0],0);
+
+  for(let i=1;i<coefficients.length;i++){
+    result=MMNComplex.add(
+      MMNComplex.mul(result,z),
+      MMNComplex.create(coefficients[i],0)
+    );
+  }
+
+  return result;
+}
+
+function polynomialDerivativeCoefficients(coefficients){
+  const degree=coefficients.length-1;
+  return coefficients.slice(0,-1).map((coefficient,index)=>{
+    return coefficient*(degree-index);
+  });
+}
+
+function normalizePolynomial(coefficients){
+  const clean=[...coefficients];
+
+  while(clean.length>1 && Math.abs(clean[0])<1e-15){
+    clean.shift();
+  }
+
+  if(clean.length<2){
+    throw new Error('برای ریشه‌یابی حداقل یک چندجمله‌ای درجه یک لازم است.');
+  }
+
+  const leading=clean[0];
+  return clean.map(value=>value/leading);
+}
+
+function durandKerner(coefficients,options={}){
+  const normalized=normalizePolynomial(coefficients);
+  const degree=normalized.length-1;
+  const tolerance=options.tolerance||1e-11;
+  const maxIterations=options.maxIterations||500;
+
+  if(degree===1){
+    return {
+      roots:[MMNComplex.create(-normalized[1],0)],
+      iterations:1,
+      converged:true,
+      history:[]
+    };
+  }
+
+  let radius=1+Math.max(...normalized.slice(1).map(Math.abs));
+  let roots=Array.from({length:degree},(_,index)=>{
+    const angle=2*Math.PI*index/degree+0.23;
+    const adjustedRadius=radius*(1+index*0.012);
+    return MMNComplex.fromPolar(adjustedRadius,angle);
+  });
+
+  const history=[];
+  let converged=false;
+  let iteration=0;
+
+  for(iteration=1;iteration<=maxIterations;iteration++){
+    const nextRoots=[];
+    let maximumChange=0;
+
+    for(let i=0;i<degree;i++){
+      let denominator=MMNComplex.create(1,0);
+
+      for(let j=0;j<degree;j++){
+        if(i===j) continue;
+
+        let difference=MMNComplex.sub(roots[i],roots[j]);
+
+        if(MMNComplex.abs(difference)<1e-14){
+          difference=MMNComplex.add(
+            difference,
+            MMNComplex.create(1e-10*(i+1),1e-10*(j+1))
+          );
+        }
+
+        denominator=MMNComplex.mul(denominator,difference);
+      }
+
+      const polynomialValue=evaluatePolynomialComplex(normalized,roots[i]);
+      const correction=MMNComplex.div(polynomialValue,denominator);
+      const updated=MMNComplex.sub(roots[i],correction);
+      maximumChange=Math.max(
+        maximumChange,
+        MMNComplex.abs(MMNComplex.sub(updated,roots[i]))
+      );
+      nextRoots.push(updated);
+    }
+
+    roots=nextRoots;
+
+    if(iteration<=12 || iteration%10===0){
+      history.push({
+        iteration,
+        error:maximumChange
+      });
+    }
+
+    if(maximumChange<tolerance){
+      converged=true;
+      break;
+    }
+  }
+
+  roots.sort((a,b)=>{
+    if(Math.abs(a.re-b.re)>1e-9) return a.re-b.re;
+    return a.im-b.im;
+  });
+
+  return {
+    roots,
+    iterations:Math.min(iteration,maxIterations),
+    converged,
+    history
+  };
+}
+
+/* =========================================================
+   حل عددی یک معادله
+========================================================= */
+
+function numericalDerivative(fn,x){
+  const h=Math.max(1e-7,Math.abs(x)*1e-6);
+  return (fn(x+h)-fn(x-h))/(2*h);
+}
+
+function solveBisection(fn,a,b,tolerance,maxIterations){
+  let fa=fn(a);
+  let fb=fn(b);
+
+  if(Math.abs(fa)<tolerance){
+    return {root:a,iterations:0,converged:true,rows:[]};
+  }
+
+  if(Math.abs(fb)<tolerance){
+    return {root:b,iterations:0,converged:true,rows:[]};
+  }
+
+  if(fa*fb>0){
+    throw new Error('در بازه انتخاب‌شده تغییر علامت وجود ندارد.');
+  }
+
+  const rows=[];
+  let midpoint=a;
+  let fm=fa;
+
+  for(let iteration=1;iteration<=maxIterations;iteration++){
+    midpoint=(a+b)/2;
+    fm=fn(midpoint);
+
+    rows.push({
+      iteration,
+      x:midpoint,
+      fx:fm,
+      error:Math.abs(b-a)/2
+    });
+
+    if(Math.abs(fm)<tolerance || Math.abs(b-a)/2<tolerance){
+      return {
+        root:midpoint,
+        iterations:iteration,
+        converged:true,
+        rows
+      };
+    }
+
+    if(fa*fm<0){
+      b=midpoint;
+      fb=fm;
+    }else{
+      a=midpoint;
+      fa=fm;
+    }
+  }
+
+  return {
+    root:midpoint,
+    iterations:maxIterations,
+    converged:false,
+    rows
+  };
+}
+
+function solveNewton(fn,x0,tolerance,maxIterations){
+  const rows=[];
+  let x=x0;
+
+  for(let iteration=1;iteration<=maxIterations;iteration++){
+    const fx=fn(x);
+    const derivative=numericalDerivative(fn,x);
+
+    if(Math.abs(derivative)<1e-14){
+      throw new Error('مشتق در مسیر حل تقریباً صفر شد.');
+    }
+
+    const next=x-fx/derivative;
+    const error=Math.abs(next-x);
+
+    rows.push({
+      iteration,
+      x:next,
+      fx:fn(next),
+      error
+    });
+
+    x=next;
+
+    if(error<tolerance || Math.abs(fn(x))<tolerance){
+      return {
+        root:x,
+        iterations:iteration,
+        converged:true,
+        rows
+      };
+    }
+  }
+
+  return {
+    root:x,
+    iterations:maxIterations,
+    converged:false,
+    rows
+  };
+}
+
+function solveSecant(fn,x0,x1,tolerance,maxIterations){
+  const rows=[];
+  let previous=x0;
+  let current=x1;
+
+  for(let iteration=1;iteration<=maxIterations;iteration++){
+    const fPrevious=fn(previous);
+    const fCurrent=fn(current);
+    const denominator=fCurrent-fPrevious;
+
+    if(Math.abs(denominator)<1e-15){
+      throw new Error('مخرج روش سکانت تقریباً صفر شد.');
+    }
+
+    const next=current-fCurrent*(current-previous)/denominator;
+    const error=Math.abs(next-current);
+
+    rows.push({
+      iteration,
+      x:next,
+      fx:fn(next),
+      error
+    });
+
+    previous=current;
+    current=next;
+
+    if(error<tolerance || Math.abs(fn(current))<tolerance){
+      return {
+        root:current,
+        iterations:iteration,
+        converged:true,
+        rows
+      };
+    }
+  }
+
+  return {
+    root:current,
+    iterations:maxIterations,
+    converged:false,
+    rows
+  };
+}
+
+/* =========================================================
+   دستگاه غیرخطی دو متغیره
+========================================================= */
+
+function solveNonlinearSystem(f,g,x0,y0,tolerance,maxIterations){
+  let x=x0;
+  let y=y0;
+  const rows=[];
+
+  for(let iteration=1;iteration<=maxIterations;iteration++){
+    const h=Math.max(1e-6,Math.max(Math.abs(x),Math.abs(y),1)*1e-6);
+
+    const fValue=f(x,y);
+    const gValue=g(x,y);
+
+    const fx=(f(x+h,y)-f(x-h,y))/(2*h);
+    const fy=(f(x,y+h)-f(x,y-h))/(2*h);
+    const gx=(g(x+h,y)-g(x-h,y))/(2*h);
+    const gy=(g(x,y+h)-g(x,y-h))/(2*h);
+
+    const determinant=fx*gy-fy*gx;
+
+    if(Math.abs(determinant)<1e-14){
+      throw new Error('ژاکوبین دستگاه در مسیر حل تکین شد.');
+    }
+
+    const deltaX=(-fValue*gy+fy*gValue)/determinant;
+    const deltaY=(-fx*gValue+fValue*gx)/determinant;
+
+    x+=deltaX;
+    y+=deltaY;
+
+    const residual=Math.hypot(f(x,y),g(x,y));
+    const error=Math.hypot(deltaX,deltaY);
+
+    rows.push({
+      iteration,
+      x,
+      y,
+      residual,
+      error
+    });
+
+    if(error<tolerance || residual<tolerance){
+      return {
+        x,
+        y,
+        iterations:iteration,
+        converged:true,
+        rows
+      };
+    }
+  }
+
+  return {
+    x,
+    y,
+    iterations:maxIterations,
+    converged:false,
+    rows
+  };
+}
+
+/* =========================================================
+   عملیات ماتریسی
+========================================================= */
+
+const MMNMatrix={
+  clone(matrix){
+    return matrix.map(row=>[...row]);
+  },
+  identity(size){
+    return Array.from({length:size},(_,row)=>{
+      return Array.from({length:size},(_,column)=>row===column?1:0);
+    });
+  },
+  transpose(matrix){
+    return matrix[0].map((_,column)=>matrix.map(row=>row[column]));
+  },
+  multiply(a,b){
+    const rows=a.length;
+    const columns=b[0].length;
+    const shared=b.length;
+
+    return Array.from({length:rows},(_,row)=>{
+      return Array.from({length:columns},(_,column)=>{
+        let sum=0;
+        for(let k=0;k<shared;k++){
+          sum+=a[row][k]*b[k][column];
+        }
+        return sum;
+      });
+    });
+  },
+  subtract(a,b){
+    return a.map((row,i)=>row.map((value,j)=>value-b[i][j]));
+  },
+  offDiagonalNorm(matrix){
+    let sum=0;
+
+    for(let i=0;i<matrix.length;i++){
+      for(let j=0;j<matrix.length;j++){
+        if(i!==j) sum+=matrix[i][j]*matrix[i][j];
+      }
+    }
+
+    return Math.sqrt(sum);
+  },
+  format(matrix,digits=6){
+    return matrix.map(row=>{
+      return '[ '+row.map(value=>{
+        return MMN.format(value,digits).padStart(12,' ');
+      }).join('  ')+' ]';
+    }).join('\n');
+  },
+  lu(matrix){
+    const n=matrix.length;
+    const L=Array.from({length:n},()=>Array(n).fill(0));
+    const U=Array.from({length:n},()=>Array(n).fill(0));
+    const steps=[];
+
+    for(let i=0;i<n;i++){
+      for(let k=i;k<n;k++){
+        let sum=0;
+        for(let j=0;j<i;j++){
+          sum+=L[i][j]*U[j][k];
+        }
+        U[i][k]=matrix[i][k]-sum;
+      }
+
+      if(Math.abs(U[i][i])<1e-14){
+        throw new Error(
+          'محور صفر در تجزیه LU بدون محورگیری. ترتیب سطرها را تغییر بده.'
+        );
+      }
+
+      for(let k=i;k<n;k++){
+        if(i===k){
+          L[i][i]=1;
+        }else{
+          let sum=0;
+          for(let j=0;j<i;j++){
+            sum+=L[k][j]*U[j][i];
+          }
+          L[k][i]=(matrix[k][i]-sum)/U[i][i];
+        }
+      }
+
+      steps.push(
+        'مرحله '+(i+1)+
+        ': سطر '+(i+1)+' از U و ستون '+(i+1)+' از L محاسبه شد.'
+      );
+    }
+
+    return {L,U,steps};
+  },
+  qr(matrix){
+    const rows=matrix.length;
+    const columns=matrix[0].length;
+    const qColumns=[];
+    const R=Array.from({length:columns},()=>Array(columns).fill(0));
+
+    for(let column=0;column<columns;column++){
+      let vector=matrix.map(row=>row[column]);
+
+      for(let previous=0;previous<column;previous++){
+        const q=qColumns[previous];
+        const projection=q.reduce((sum,value,index)=>{
+          return sum+value*matrix[index][column];
+        },0);
+
+        R[previous][column]=projection;
+        vector=vector.map((value,index)=>value-projection*q[index]);
+      }
+
+      const norm=Math.hypot(...vector);
+
+      if(norm<1e-14){
+        throw new Error('ستون‌های ماتریس وابسته خطی‌اند؛ QR کامل تشکیل نشد.');
+      }
+
+      R[column][column]=norm;
+      qColumns.push(vector.map(value=>value/norm));
+    }
+
+    const Q=Array.from({length:rows},(_,row)=>{
+      return Array.from({length:columns},(_,column)=>{
+        return qColumns[column][row];
+      });
+    });
+
+    return {Q,R};
+  },
+  eigenQR(matrix,tolerance=1e-10,maxIterations=1000){
+    let current=this.clone(matrix);
+    let accumulatedQ=this.identity(matrix.length);
+    const history=[];
+    let converged=false;
+    let iteration=0;
+
+    for(iteration=1;iteration<=maxIterations;iteration++){
+      let shifted=current;
+
+      const shift=current[current.length-1][current.length-1];
+      shifted=current.map((row,i)=>row.map((value,j)=>{
+        return value-(i===j?shift:0);
+      }));
+
+      let qr;
+
+      try{
+        qr=this.qr(shifted);
+      }catch(error){
+        qr=this.qr(current);
+        current=this.multiply(qr.R,qr.Q);
+        accumulatedQ=this.multiply(accumulatedQ,qr.Q);
+
+        const norm=this.offDiagonalNorm(current);
+        history.push({iteration,norm,shift:0});
+
+        if(norm<tolerance){
+          converged=true;
+          break;
+        }
+
+        continue;
+      }
+
+      current=this.multiply(qr.R,qr.Q).map((row,i)=>row.map((value,j)=>{
+        return value+(i===j?shift:0);
+      }));
+
+      accumulatedQ=this.multiply(accumulatedQ,qr.Q);
+
+      const norm=this.offDiagonalNorm(current);
+
+      if(iteration<=12 || iteration%20===0){
+        history.push({iteration,norm,shift});
+      }
+
+      if(norm<tolerance){
+        converged=true;
+        break;
+      }
+    }
+
+    return {
+      values:current.map((row,index)=>row[index]),
+      vectors:accumulatedQ,
+      schur:current,
+      iterations:Math.min(iteration,maxIterations),
+      converged,
+      history
+    };
+  }
+};
+
+/* =========================================================
+   درون‌یابی
+========================================================= */
+
+function lagrangeValue(points,x){
+  let result=0;
+
+  for(let i=0;i<points.length;i++){
+    let basis=1;
+
+    for(let j=0;j<points.length;j++){
+      if(i===j) continue;
+
+      const denominator=points[i].x-points[j].x;
+
+      if(Math.abs(denominator)<1e-15){
+        throw new Error('مقادیر x نباید تکراری باشند.');
+      }
+
+      basis*=(x-points[j].x)/denominator;
+    }
+
+    result+=points[i].y*basis;
+  }
+
+  return result;
+}
+
+function dividedDifferences(points){
+  const n=points.length;
+  const table=Array.from({length:n},()=>Array(n).fill(null));
+
+  for(let i=0;i<n;i++){
+    table[i][0]=points[i].y;
+  }
+
+  for(let column=1;column<n;column++){
+    for(let row=0;row<n-column;row++){
+      const denominator=points[row+column].x-points[row].x;
+
+      if(Math.abs(denominator)<1e-15){
+        throw new Error('مقادیر x نباید تکراری باشند.');
+      }
+
+      table[row][column]=
+        (table[row+1][column-1]-table[row][column-1])/denominator;
+    }
+  }
+
+  return {
+    coefficients:Array.from({length:n},(_,index)=>table[0][index]),
+    table
+  };
+}
+
+function newtonInterpolationValue(points,coefficients,x){
+  let result=coefficients[0];
+  let product=1;
+
+  for(let i=1;i<coefficients.length;i++){
+    product*=x-points[i-1].x;
+    result+=coefficients[i]*product;
+  }
+
+  return result;
+}
+
+function parsePoints(source){
+  const entries=source
+    .split(/[;\n]+/)
+    .map(part=>part.trim())
+    .filter(Boolean);
+
+  const points=entries.map(entry=>{
+    const pair=entry
+      .replace(/[()]/g,'')
+      .split(',')
+      .map(value=>MMN.number(value,NaN));
+
+    if(pair.length!==2 || !pair.every(Number.isFinite)){
+      throw new Error('فرمت نقاط باید به‌شکل x,y و با ; جدا شود.');
+    }
+
+    return {x:pair[0],y:pair[1]};
+  });
+
+  if(points.length<2){
+    throw new Error('حداقل دو نقطه وارد کن.');
+  }
+
+  return points.sort((a,b)=>a.x-b.x);
+}
+
+/* =========================================================
+   رابط کاربری
+========================================================= */
+
+function numericalMarkup(){
+  return `
+    <div id="mma-numerical" class="mma-pane">
+      <div class="mma-card">
+        <h3>حل عددی و جبر خطی پیشرفته</h3>
+        <p class="mmn-note">
+          توابع را با متغیرهای x و y وارد کن. عملگر توان به هر دو شکل
+          x^2 و x**2 پذیرفته می‌شود. توابع sin، cos، tan، sqrt،
+          abs، exp، log و ثابت‌های PI و E قابل استفاده‌اند.
+        </p>
+      </div>
+
+      <div class="mma-tabs" id="mmnSubTabs">
+        <button type="button" class="mma-tab on" data-mmn-pane="polynomial">
+          ریشه‌های چندجمله‌ای
+        </button>
+        <button type="button" class="mma-tab" data-mmn-pane="equation">
+          حل عددی معادله
+        </button>
+        <button type="button" class="mma-tab" data-mmn-pane="nonlinear">
+          دستگاه غیرخطی
+        </button>
+        <button type="button" class="mma-tab" data-mmn-pane="linear-algebra">
+          LU، QR و مقدار ویژه
+        </button>
+        <button type="button" class="mma-tab" data-mmn-pane="interpolation">
+          درون‌یابی
+        </button>
+      </div>
+
+      <section id="mmn-polynomial" class="mmn-subpane">
+        <div class="mma-card">
+          <h3>ریشه‌های حقیقی و مختلط چندجمله‌ای</h3>
+
+          <label class="mma-field">
+            ضرایب از بالاترین توان تا جمله ثابت
+            <input
+              id="mmnPolyCoefficients"
+              type="text"
+              value="1, 0, 0, -1"
+              placeholder="1, -6, 11, -6"
+            >
+          </label>
+
+          <div class="mma-row" style="margin-top:9px">
+            <label class="mma-field">
+              دقت
+              <input id="mmnPolyTolerance" type="number" value="1e-11" step="any">
+            </label>
+
+            <label class="mma-field">
+              حداکثر تکرار
+              <input id="mmnPolyIterations" type="number" value="500" min="10" max="5000">
+            </label>
+
+            <button type="button" class="mma-btn primary" id="mmnSolvePolynomial">
+              محاسبه ریشه‌ها
+            </button>
+          </div>
+
+          <div id="mmnPolyResult" class="mma-result" style="margin-top:10px">
+            ضرایب را وارد کن.
+          </div>
+
+          <div id="mmnPolySteps" class="mmn-code" style="display:none;margin-top:9px"></div>
+        </div>
+      </section>
+
+      <section id="mmn-equation" class="mmn-subpane" style="display:none">
+        <div class="mmn-grid">
+          <div class="mma-card">
+            <h3>تابع و روش حل</h3>
+
+            <label class="mma-field">
+              f(x)
+              <input id="mmnEquationFunction" type="text" value="x^3 - x - 2">
+            </label>
+
+            <div class="mma-row" style="margin-top:9px">
+              <label class="mma-field">
+                روش
+                <select id="mmnEquationMethod">
+                  <option value="bisection">دونیم‌سازی</option>
+                  <option value="newton">نیوتن</option>
+                  <option value="secant">سکانت</option>
+                </select>
+              </label>
+
+              <label class="mma-field">
+                مقدار/کران اول
+                <input id="mmnEquationX0" type="number" value="1" step="any">
+              </label>
+
+              <label class="mma-field">
+                مقدار/کران دوم
+                <input id="mmnEquationX1" type="number" value="2" step="any">
+              </label>
+            </div>
+
+            <div class="mma-row" style="margin-top:9px">
+              <label class="mma-field">
+                دقت
+                <input id="mmnEquationTolerance" type="number" value="1e-10" step="any">
+              </label>
+
+              <label class="mma-field">
+                حداکثر تکرار
+                <input id="mmnEquationIterations" type="number" value="100" min="2" max="2000">
+              </label>
+
+              <button type="button" class="mma-btn primary" id="mmnSolveEquation">
+                حل معادله
+              </button>
+            </div>
+
+            <p class="mmn-note">
+              در روش دونیم‌سازی، کران اول و دوم باید بازه‌ای با تغییر علامت بسازند.
+              در روش نیوتن فقط مقدار اول استفاده می‌شود.
+            </p>
+          </div>
+
+          <div class="mma-card">
+            <h3>نتیجه</h3>
+            <div id="mmnEquationResult" class="mma-result">
+              روش و مقدار اولیه را انتخاب کن.
+            </div>
+            <canvas id="mmnEquationCanvas" width="700" height="280" style="margin-top:10px"></canvas>
+          </div>
+
+          <div class="mma-card mmn-full">
+            <h3>جدول همگرایی</h3>
+            <div id="mmnEquationTable" class="mmn-table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mmn-nonlinear" class="mmn-subpane" style="display:none">
+        <div class="mmn-grid">
+          <div class="mma-card">
+            <h3>دستگاه دو معادله غیرخطی</h3>
+
+            <label class="mma-field">
+              f(x,y) = 0
+              <input id="mmnNonlinearF" type="text" value="x^2 + y^2 - 4">
+            </label>
+
+            <label class="mma-field" style="margin-top:8px">
+              g(x,y) = 0
+              <input id="mmnNonlinearG" type="text" value="x - y">
+            </label>
+
+            <div class="mma-row" style="margin-top:9px">
+              <label class="mma-field">
+                x₀
+                <input id="mmnNonlinearX" type="number" value="1" step="any">
+              </label>
+
+              <label class="mma-field">
+                y₀
+                <input id="mmnNonlinearY" type="number" value="1.5" step="any">
+              </label>
+
+              <label class="mma-field">
+                دقت
+                <input id="mmnNonlinearTolerance" type="number" value="1e-10" step="any">
+              </label>
+
+              <label class="mma-field">
+                تکرار
+                <input id="mmnNonlinearIterations" type="number" value="50" min="2" max="500">
+              </label>
+            </div>
+
+            <button
+              type="button"
+              class="mma-btn primary"
+              id="mmnSolveNonlinear"
+              style="margin-top:10px"
+            >
+              حل با نیوتن و ژاکوبین عددی
+            </button>
+          </div>
+
+          <div class="mma-card">
+            <h3>جواب دستگاه</h3>
+            <div id="mmnNonlinearResult" class="mma-result">
+              نقطه شروع را وارد کن.
+            </div>
+
+            <p class="mmn-note">
+              جواب نیوتن به نقطه شروع وابسته است. برای یافتن جواب‌های دیگر،
+              مقادیر x₀ و y₀ را تغییر بده.
+            </p>
+          </div>
+
+          <div class="mma-card mmn-full">
+            <h3>مسیر همگرایی</h3>
+            <div id="mmnNonlinearTable" class="mmn-table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mmn-linear-algebra" class="mmn-subpane" style="display:none">
+        <div class="mma-card">
+          <h3>ماتریس مربعی</h3>
+
+          <div class="mma-row">
+            <label class="mma-field">
+              اندازه
+              <select id="mmnMatrixSize">
+                <option value="2">۲×۲</option>
+                <option value="3" selected>۳×۳</option>
+                <option value="4">۴×۴</option>
+                <option value="5">۵×۵</option>
+                <option value="6">۶×۶</option>
+              </select>
+            </label>
+
+            <button type="button" class="mma-btn" id="mmnBuildMatrix">
+              ساخت ماتریس
+            </button>
+
+            <button type="button" class="mma-btn" id="mmnSymmetricMatrix">
+              نمونه متقارن
+            </button>
+          </div>
+
+          <div id="mmnMatrixGrid" class="mmn-matrix" style="margin-top:12px"></div>
+
+          <div class="mma-row" style="margin-top:12px">
+            <button type="button" class="mma-btn primary" data-mmn-matrix="lu">
+              تجزیه LU
+            </button>
+
+            <button type="button" class="mma-btn" data-mmn-matrix="qr">
+              تجزیه QR
+            </button>
+
+            <button type="button" class="mma-btn" data-mmn-matrix="eigen">
+              مقادیر ویژه با QR
+            </button>
+
+            <button type="button" class="mma-btn" data-mmn-matrix="verify">
+              بررسی A≈QR
+            </button>
+          </div>
+        </div>
+
+        <div class="mmn-grid">
+          <div class="mma-card">
+            <h3>نتیجه اصلی</h3>
+            <div id="mmnMatrixResult" class="mma-result">
+              یک عملیات انتخاب کن.
+            </div>
+          </div>
+
+          <div class="mma-card">
+            <h3>جزئیات محاسبه</h3>
+            <div id="mmnMatrixDetails" class="mmn-code">
+              جزئیات تجزیه یا تکرار اینجا نمایش داده می‌شود.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mmn-interpolation" class="mmn-subpane" style="display:none">
+        <div class="mmn-grid">
+          <div class="mma-card">
+            <h3>نقاط داده</h3>
+
+            <label class="mma-field">
+              نقاط به‌صورت x,y و جداشده با ;
+              <textarea
+                id="mmnInterpolationPoints"
+                style="min-height:90px"
+              >0,1; 1,3; 2,2; 3,5; 4,4</textarea>
+            </label>
+
+            <div class="mma-row" style="margin-top:9px">
+              <label class="mma-field">
+                x مورد نظر
+                <input id="mmnInterpolationX" type="number" value="2.5" step="any">
+              </label>
+
+              <button type="button" class="mma-btn primary" id="mmnInterpolate">
+                محاسبه درون‌یابی
+              </button>
+            </div>
+          </div>
+
+          <div class="mma-card">
+            <h3>نتیجه</h3>
+            <div id="mmnInterpolationResult" class="mma-result">
+              نقاط و x را وارد کن.
+            </div>
+
+            <div id="mmnInterpolationFormula" class="mmn-code" style="margin-top:9px"></div>
+          </div>
+
+          <div class="mma-card mmn-full">
+            <h3>نمودار درون‌یابی</h3>
+            <canvas id="mmnInterpolationCanvas" width="900" height="280"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function installNumericalUI(){
+  const parentTabs=MMN.$('#mp-math-adv-tab .mma-wrap > .mma-tabs');
+  const wrapper=MMN.$('#mp-math-adv-tab .mma-wrap');
+
+  if(!parentTabs || !wrapper){
+    return false;
+  }
+
+  if(!MMN.$('[data-pane="numerical"]',parentTabs)){
+    const tab=document.createElement('button');
+    tab.type='button';
+    tab.className='mma-tab';
+    tab.dataset.pane='numerical';
+    tab.textContent='حل عددی و جبر خطی';
+    parentTabs.appendChild(tab);
+  }
+
+  if(!MMN.$('#mma-numerical')){
+    const holder=document.createElement('div');
+    holder.innerHTML=numericalMarkup().trim();
+    wrapper.appendChild(holder.firstElementChild);
+  }
+
+  return true;
+}
+
+/* =========================================================
+   ابزارهای نمایش
+========================================================= */
+
+function renderIterationTable(container,rows,type){
+  if(!container) return;
+
+  if(!rows.length){
+    container.innerHTML='<div class="mma-result">تکراری ثبت نشد.</div>';
+    return;
+  }
+
+  if(type==='equation'){
+    container.innerHTML=`
+      <table class="mmn-table">
+        <thead>
+          <tr>
+            <th>Iteration</th>
+            <th>x</th>
+            <th>f(x)</th>
+            <th>Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(row=>`
+            <tr>
+              <td>${row.iteration}</td>
+              <td>${MMN.format(row.x,10)}</td>
+              <td>${MMN.format(row.fx,10)}</td>
+              <td>${MMN.format(row.error,6)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }else{
+    container.innerHTML=`
+      <table class="mmn-table">
+        <thead>
+          <tr>
+            <th>Iteration</th>
+            <th>x</th>
+            <th>y</th>
+            <th>Residual</th>
+            <th>Error</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(row=>`
+            <tr>
+              <td>${row.iteration}</td>
+              <td>${MMN.format(row.x,10)}</td>
+              <td>${MMN.format(row.y,10)}</td>
+              <td>${MMN.format(row.residual,6)}</td>
+              <td>${MMN.format(row.error,6)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+}
+
+function resizeCanvas(canvas,height=280){
+  const ratio=window.devicePixelRatio||1;
+  const width=Math.max(320,canvas.parentElement.clientWidth||700);
+
+  canvas.style.width=width+'px';
+  canvas.style.height=height+'px';
+  canvas.width=Math.round(width*ratio);
+  canvas.height=Math.round(height*ratio);
+
+  const context=canvas.getContext('2d');
+  context.setTransform(ratio,0,0,ratio,0,0);
+
+  return {context,width,height};
+}
+
+function drawAxes(context,width,height,transform){
+  context.clearRect(0,0,width,height);
+  context.fillStyle='#0B0E15';
+  context.fillRect(0,0,width,height);
+
+  context.strokeStyle='rgba(46,53,71,.65)';
+  context.lineWidth=1;
+
+  for(let i=0;i<=10;i++){
+    const x=i*width/10;
+    const y=i*height/10;
+
+    context.beginPath();
+    context.moveTo(x,0);
+    context.lineTo(x,height);
+    context.stroke();
+
+    context.beginPath();
+    context.moveTo(0,y);
+    context.lineTo(width,y);
+    context.stroke();
+  }
+
+  const zero=transform(0,0);
+
+  context.strokeStyle='rgba(192,197,210,.5)';
+  context.lineWidth=1.5;
+
+  if(zero.x>=0 && zero.x<=width){
+    context.beginPath();
+    context.moveTo(zero.x,0);
+    context.lineTo(zero.x,height);
+    context.stroke();
+  }
+
+  if(zero.y>=0 && zero.y<=height){
+    context.beginPath();
+    context.moveTo(0,zero.y);
+    context.lineTo(width,zero.y);
+    context.stroke();
+  }
+}
+
+function drawEquationGraph(fn,root,x0,x1){
+  const canvas=MMN.$('#mmnEquationCanvas');
+  if(!canvas) return;
+
+  const {context,width,height}=resizeCanvas(canvas,280);
+
+  let minX=Math.min(x0,x1,root)-2;
+  let maxX=Math.max(x0,x1,root)+2;
+
+  if(Math.abs(maxX-minX)<1){
+    minX-=1;
+    maxX+=1;
+  }
+
+  const samples=[];
+  let minY=Infinity;
+  let maxY=-Infinity;
+
+  for(let i=0;i<=500;i++){
+    const x=minX+(maxX-minX)*i/500;
+
+    try{
+      const y=fn(x);
+
+      if(Number.isFinite(y) && Math.abs(y)<1e8){
+        samples.push({x,y});
+        minY=Math.min(minY,y);
+        maxY=Math.max(maxY,y);
+      }else{
+        samples.push(null);
+      }
+    }catch(error){
+      samples.push(null);
+    }
+  }
+
+  if(!Number.isFinite(minY) || !Number.isFinite(maxY)){
+    minY=-5;
+    maxY=5;
+  }
+
+  if(Math.abs(maxY-minY)<1e-10){
+    minY-=1;
+    maxY+=1;
+  }
+
+  const padding=(maxY-minY)*0.12;
+  minY-=padding;
+  maxY+=padding;
+
+  const transform=(x,y)=>({
+    x:(x-minX)/(maxX-minX)*width,
+    y:height-(y-minY)/(maxY-minY)*height
+  });
+
+  drawAxes(context,width,height,transform);
+
+  context.strokeStyle='#E8C766';
+  context.lineWidth=2.5;
+  context.beginPath();
+
+  let drawing=false;
+
+  for(const point of samples){
+    if(!point){
+      drawing=false;
+      continue;
+    }
+
+    const screen=transform(point.x,point.y);
+
+    if(!drawing){
+      context.moveTo(screen.x,screen.y);
+      drawing=true;
+    }else{
+      context.lineTo(screen.x,screen.y);
+    }
+  }
+
+  context.stroke();
+
+  const rootPoint=transform(root,0);
+  context.fillStyle='#58C67D';
+  context.beginPath();
+  context.arc(rootPoint.x,rootPoint.y,6,0,Math.PI*2);
+  context.fill();
+
+  context.fillStyle='#F2EFE6';
+  context.font='12px Consolas';
+  context.textAlign='center';
+  context.fillText(
+    'x = '+MMN.format(root,8),
+    rootPoint.x,
+    Math.max(16,rootPoint.y-13)
+  );
+}
+
+function drawInterpolationGraph(points,evaluator,targetX,targetY){
+  const canvas=MMN.$('#mmnInterpolationCanvas');
+  if(!canvas) return;
+
+  const {context,width,height}=resizeCanvas(canvas,280);
+
+  let minX=Math.min(...points.map(point=>point.x),targetX);
+  let maxX=Math.max(...points.map(point=>point.x),targetX);
+  const xPadding=Math.max(1,(maxX-minX)*0.15);
+
+  minX-=xPadding;
+  maxX+=xPadding;
+
+  const samples=[];
+  let minY=Math.min(...points.map(point=>point.y),targetY);
+  let maxY=Math.max(...points.map(point=>point.y),targetY);
+
+  for(let i=0;i<=400;i++){
+    const x=minX+(maxX-minX)*i/400;
+    const y=evaluator(x);
+
+    samples.push({x,y});
+    minY=Math.min(minY,y);
+    maxY=Math.max(maxY,y);
+  }
+
+  const yPadding=Math.max(1,(maxY-minY)*0.15);
+  minY-=yPadding;
+  maxY+=yPadding;
+
+  const transform=(x,y)=>({
+    x:(x-minX)/(maxX-minX)*width,
+    y:height-(y-minY)/(maxY-minY)*height
+  });
+
+  drawAxes(context,width,height,transform);
+
+  context.strokeStyle='#E8C766';
+  context.lineWidth=2.5;
+  context.beginPath();
+
+  samples.forEach((point,index)=>{
+    const screen=transform(point.x,point.y);
+    if(index===0) context.moveTo(screen.x,screen.y);
+    else context.lineTo(screen.x,screen.y);
+  });
+
+  context.stroke();
+
+  points.forEach(point=>{
+    const screen=transform(point.x,point.y);
+    context.fillStyle='#38BDF8';
+    context.beginPath();
+    context.arc(screen.x,screen.y,5,0,Math.PI*2);
+    context.fill();
+  });
+
+  const target=transform(targetX,targetY);
+  context.fillStyle='#58C67D';
+  context.beginPath();
+  context.arc(target.x,target.y,7,0,Math.PI*2);
+  context.fill();
+
+  context.fillStyle='#F2EFE6';
+  context.font='12px Consolas';
+  context.textAlign='center';
+  context.fillText(
+    '('+MMN.format(targetX,5)+', '+MMN.format(targetY,5)+')',
+    target.x,
+    Math.max(16,target.y-14)
+  );
+}
+
+/* =========================================================
+   ماتریس رابط
+========================================================= */
+
+function buildMatrixGrid(size,values){
+  const grid=MMN.$('#mmnMatrixGrid');
+  if(!grid) return;
+
+  grid.style.gridTemplateColumns='repeat('+size+',68px)';
+
+  const defaults=values||Array.from({length:size*size},(_,index)=>{
+    const row=Math.floor(index/size);
+    const column=index%size;
+    return row===column?2:(Math.abs(row-column)===1?1:0);
+  });
+
+  grid.innerHTML=defaults.map(value=>{
+    return '<input type="number" step="any" value="'+value+'">';
+  }).join('');
+}
+
+function readMatrixGrid(){
+  const size=parseInt(MMN.$('#mmnMatrixSize').value,10);
+  const inputs=MMN.$$('#mmnMatrixGrid input');
+
+  if(inputs.length!==size*size){
+    throw new Error('ابتدا ماتریس را بساز.');
+  }
+
+  return Array.from({length:size},(_,row)=>{
+    return inputs
+      .slice(row*size,(row+1)*size)
+      .map(input=>MMN.number(input.value,0));
+  });
+}
+
+function randomSymmetricMatrix(){
+  const size=parseInt(MMN.$('#mmnMatrixSize').value,10);
+  const matrix=Array.from({length:size},()=>Array(size).fill(0));
+
+  for(let i=0;i<size;i++){
+    for(let j=i;j<size;j++){
+      const value=i===j
+        ?Math.floor(Math.random()*7)+size
+        :Math.floor(Math.random()*7)-3;
+
+      matrix[i][j]=value;
+      matrix[j][i]=value;
+    }
+  }
+
+  buildMatrixGrid(size,matrix.flat());
+}
+
+/* =========================================================
+   رویدادها
+========================================================= */
+
+function bindNumericalEvents(){
+  if(window.MPMathNumericalEventsBound) return;
+  window.MPMathNumericalEventsBound=true;
+
+  document.addEventListener('click',event=>{
+    const mainTab=event.target.closest(
+      '#mp-math-adv-tab .mma-wrap > .mma-tabs [data-pane]'
+    );
+
+    if(mainTab){
+      const tabs=MMN.$$(
+        '#mp-math-adv-tab .mma-wrap > .mma-tabs [data-pane]'
+      );
+
+      const panes=MMN.$$(
+        '#mp-math-adv-tab .mma-wrap > .mma-pane'
+      );
+
+      tabs.forEach(tab=>tab.classList.remove('on'));
+      panes.forEach(pane=>pane.classList.remove('on'));
+
+      mainTab.classList.add('on');
+
+      const selected=MMN.$('#mma-'+mainTab.dataset.pane);
+      if(selected) selected.classList.add('on');
+    }
+
+    const subTab=event.target.closest('[data-mmn-pane]');
+
+    if(subTab){
+      MMN.$$('#mmnSubTabs [data-mmn-pane]').forEach(tab=>{
+        tab.classList.remove('on');
+      });
+
+      MMN.$$('#mma-numerical .mmn-subpane').forEach(pane=>{
+        pane.style.display='none';
+      });
+
+      subTab.classList.add('on');
+
+      const selected=MMN.$('#mmn-'+subTab.dataset.mmnPane);
+      if(selected) selected.style.display='block';
+    }
+  });
+
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('#mmnSolvePolynomial')) return;
+
+    try{
+      const coefficients=MMN.$('#mmnPolyCoefficients').value
+        .split(/[,\s;]+/)
+        .filter(Boolean)
+        .map(value=>MMN.number(value,NaN));
+
+      if(
+        coefficients.length<2 ||
+        coefficients.some(value=>!Number.isFinite(value))
+      ){
+        throw new Error('ضرایب را به‌صورت عددی و با کاما جدا کن.');
+      }
+
+      const tolerance=Math.max(
+        1e-15,
+        MMN.number(MMN.$('#mmnPolyTolerance').value,1e-11)
+      );
+
+      const maxIterations=MMN.clamp(
+        parseInt(MMN.$('#mmnPolyIterations').value,10)||500,
+        10,
+        5000
+      );
+
+      const solution=durandKerner(coefficients,{
+        tolerance,
+        maxIterations
+      });
+
+      const derivative=polynomialDerivativeCoefficients(
+        normalizePolynomial(coefficients)
+      );
+
+      const rootHTML=solution.roots.map((root,index)=>{
+        const residual=MMNComplex.abs(
+          evaluatePolynomialComplex(
+            normalizePolynomial(coefficients),
+            root
+          )
+        );
+
+        return `
+          <span class="mmn-badge">
+            z${index+1} = ${MMN.escape(MMNComplex.format(root,10))}
+          </span>
+          <small style="color:var(--muted,#8B92A5)">
+            |P(z)|=${MMN.escape(MMN.format(residual,3))}
+          </small>
+        `;
+      }).join('<br>');
+
+      MMN.setResult(
+        '#mmnPolyResult',
+        '<div>'+rootHTML+'</div>'+
+        '<div style="margin-top:8px">'+
+        'درجه: '+(coefficients.length-1)+
+        ' | تکرار: '+solution.iterations+
+        ' | وضعیت: '+(solution.converged?'همگرا':'رسیدن به سقف تکرار')+
+        '</div>',
+        solution.converged?'ok':'error'
+      );
+
+      const steps=MMN.$('#mmnPolySteps');
+      steps.style.display='block';
+      steps.textContent=[
+        'P(x) coefficients: ['+coefficients.join(', ')+']',
+        "P'(x) coefficients: ["+derivative.join(', ')+']",
+        '',
+        ...solution.history.map(item=>{
+          return 'iteration '+item.iteration+
+            ' | maximum correction = '+MMN.format(item.error,8);
+        })
+      ].join('\n');
+    }catch(error){
+      MMN.setResult(
+        '#mmnPolyResult',
+        'خطا: '+MMN.escape(error.message),
+        'error'
+      );
+    }
+  });
+
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('#mmnSolveEquation')) return;
+
+    try{
+      const fn=compileMathExpression(
+        MMN.$('#mmnEquationFunction').value,
+        ['x']
+      );
+
+      const method=MMN.$('#mmnEquationMethod').value;
+      const x0=MMN.number(MMN.$('#mmnEquationX0').value,0);
+      const x1=MMN.number(MMN.$('#mmnEquationX1').value,1);
+      const tolerance=Math.max(
+        1e-15,
+        MMN.number(MMN.$('#mmnEquationTolerance').value,1e-10)
+      );
+      const maxIterations=MMN.clamp(
+        parseInt(MMN.$('#mmnEquationIterations').value,10)||100,
+        2,
+        2000
+      );
+
+      let solution;
+
+      if(method==='bisection'){
+        solution=solveBisection(fn,x0,x1,tolerance,maxIterations);
+      }else if(method==='newton'){
+        solution=solveNewton(fn,x0,tolerance,maxIterations);
+      }else{
+        solution=solveSecant(fn,x0,x1,tolerance,maxIterations);
+      }
+
+      MMN.setResult(
+        '#mmnEquationResult',
+        '<b>x ≈ '+MMN.escape(MMN.format(solution.root,12))+'</b><br>'+
+        'f(x) ≈ '+MMN.escape(MMN.format(fn(solution.root),8))+'<br>'+
+        'تعداد تکرار: '+solution.iterations+'<br>'+
+        'وضعیت: '+(solution.converged?'همگرا':'عدم همگرایی در سقف تعیین‌شده'),
+        solution.converged?'ok':'error'
+      );
+
+      renderIterationTable(
+        MMN.$('#mmnEquationTable'),
+        solution.rows,
+        'equation'
+      );
+
+      drawEquationGraph(fn,solution.root,x0,x1);
+    }catch(error){
+      MMN.setResult(
+        '#mmnEquationResult',
+        'خطا: '+MMN.escape(error.message),
+        'error'
+      );
+    }
+  });
+
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('#mmnSolveNonlinear')) return;
+
+    try{
+      const f=compileMathExpression(
+        MMN.$('#mmnNonlinearF').value,
+        ['x','y']
+      );
+
+      const g=compileMathExpression(
+        MMN.$('#mmnNonlinearG').value,
+        ['x','y']
+      );
+
+      const x0=MMN.number(MMN.$('#mmnNonlinearX').value,1);
+      const y0=MMN.number(MMN.$('#mmnNonlinearY').value,1);
+      const tolerance=Math.max(
+        1e-15,
+        MMN.number(MMN.$('#mmnNonlinearTolerance').value,1e-10)
+      );
+      const maxIterations=MMN.clamp(
+        parseInt(MMN.$('#mmnNonlinearIterations').value,10)||50,
+        2,
+        500
+      );
+
+      const solution=solveNonlinearSystem(
+        f,g,x0,y0,tolerance,maxIterations
+      );
+
+      MMN.setResult(
+        '#mmnNonlinearResult',
+        '<b>x ≈ '+MMN.escape(MMN.format(solution.x,12))+'</b><br>'+
+        '<b>y ≈ '+MMN.escape(MMN.format(solution.y,12))+'</b><br>'+
+        'f(x,y) ≈ '+MMN.escape(MMN.format(f(solution.x,solution.y),8))+'<br>'+
+        'g(x,y) ≈ '+MMN.escape(MMN.format(g(solution.x,solution.y),8))+'<br>'+
+        'تکرار: '+solution.iterations,
+        solution.converged?'ok':'error'
+      );
+
+      renderIterationTable(
+        MMN.$('#mmnNonlinearTable'),
+        solution.rows,
+        'nonlinear'
+      );
+    }catch(error){
+      MMN.setResult(
+        '#mmnNonlinearResult',
+        'خطا: '+MMN.escape(error.message),
+        'error'
+      );
+    }
+  });
+
+  document.addEventListener('click',event=>{
+    if(event.target.closest('#mmnBuildMatrix')){
+      const size=parseInt(MMN.$('#mmnMatrixSize').value,10);
+      buildMatrixGrid(size);
+    }
+
+    if(event.target.closest('#mmnSymmetricMatrix')){
+      randomSymmetricMatrix();
+    }
+  });
+
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('[data-mmn-matrix]');
+    if(!button) return;
+
+    try{
+      const matrix=readMatrixGrid();
+      const operation=button.dataset.mmnMatrix;
+      const result=MMN.$('#mmnMatrixResult');
+      const details=MMN.$('#mmnMatrixDetails');
+
+      if(operation==='lu'){
+        const decomposition=MMNMatrix.lu(matrix);
+        const reconstructed=MMNMatrix.multiply(
+          decomposition.L,
+          decomposition.U
+        );
+
+        result.className='mma-result ok';
+        result.innerHTML=
+          '<b>تجزیه A = LU انجام شد.</b><br>'+
+          'خطای بازسازی: '+
+          MMN.escape(MMN.format(
+            MMNMatrix.offDiagonalNorm(
+              MMNMatrix.subtract(matrix,reconstructed)
+            ),
+            8
+          ));
+
+        details.textContent=
+          'L =\n'+MMNMatrix.format(decomposition.L)+'\n\n'+
+          'U =\n'+MMNMatrix.format(decomposition.U)+'\n\n'+
+          decomposition.steps.join('\n');
+      }
+
+      if(operation==='qr'){
+        const decomposition=MMNMatrix.qr(matrix);
+        const reconstructed=MMNMatrix.multiply(
+          decomposition.Q,
+          decomposition.R
+        );
+
+        const difference=MMNMatrix.subtract(matrix,reconstructed);
+        const error=Math.sqrt(
+          difference.flat().reduce((sum,value)=>sum+value*value,0)
+        );
+
+        result.className='mma-result ok';
+        result.innerHTML=
+          '<b>تجزیه A = QR انجام شد.</b><br>'+
+          'خطای فروبنیوس بازسازی: '+MMN.escape(MMN.format(error,10));
+
+        details.textContent=
+          'Q =\n'+MMNMatrix.format(decomposition.Q)+'\n\n'+
+          'R =\n'+MMNMatrix.format(decomposition.R);
+      }
+
+      if(operation==='eigen'){
+        const solution=MMNMatrix.eigenQR(matrix,1e-10,1200);
+
+        result.className='mma-result '+(
+          solution.converged?'ok':'err'
+        );
+
+        result.innerHTML=
+          '<b>مقادیر ویژه تقریبی:</b><br>'+
+          solution.values.map((value,index)=>{
+            return '<span class="mmn-badge">λ'+(index+1)+
+              ' = '+MMN.escape(MMN.format(value,10))+'</span>';
+          }).join(' ')+
+          '<br>تکرار: '+solution.iterations+
+          '<br>وضعیت: '+(
+            solution.converged
+              ?'همگرایی ماتریس به فرم تقریباً قطری'
+              :'عدم همگرایی کامل؛ ممکن است ماتریس مقادیر ویژه مختلط داشته باشد.'
+          );
+
+        details.textContent=
+          'Final QR/Schur approximation:\n'+
+          MMNMatrix.format(solution.schur)+'\n\n'+
+          'Accumulated Q (approximate eigenvectors for symmetric matrices):\n'+
+          MMNMatrix.format(solution.vectors)+'\n\n'+
+          'Convergence history:\n'+
+          solution.history.map(item=>{
+            return 'iteration '+item.iteration+
+              ' | off-diagonal norm = '+MMN.format(item.norm,8)+
+              ' | shift = '+MMN.format(item.shift,6);
+          }).join('\n');
+      }
+
+      if(operation==='verify'){
+        const decomposition=MMNMatrix.qr(matrix);
+        const reconstructed=MMNMatrix.multiply(
+          decomposition.Q,
+          decomposition.R
+        );
+
+        const difference=MMNMatrix.subtract(matrix,reconstructed);
+        const error=Math.sqrt(
+          difference.flat().reduce((sum,value)=>sum+value*value,0)
+        );
+
+        const qtq=MMNMatrix.multiply(
+          MMNMatrix.transpose(decomposition.Q),
+          decomposition.Q
+        );
+
+        result.className='mma-result ok';
+        result.innerHTML=
+          '<b>بررسی عددی QR</b><br>'+
+          '||A−QR||F = '+MMN.escape(MMN.format(error,12));
+
+        details.textContent=
+          'A =\n'+MMNMatrix.format(matrix)+'\n\n'+
+          'QR =\n'+MMNMatrix.format(reconstructed)+'\n\n'+
+          'QᵀQ =\n'+MMNMatrix.format(qtq);
+      }
+    }catch(error){
+      MMN.setResult(
+        '#mmnMatrixResult',
+        'خطا: '+MMN.escape(error.message),
+        'error'
+      );
+    }
+  });
+
+  document.addEventListener('click',event=>{
+    if(!event.target.closest('#mmnInterpolate')) return;
+
+    try{
+      const points=parsePoints(
+        MMN.$('#mmnInterpolationPoints').value
+      );
+
+      const targetX=MMN.number(
+        MMN.$('#mmnInterpolationX').value,
+        NaN
+      );
+
+      if(!Number.isFinite(targetX)){
+        throw new Error('مقدار x معتبر نیست.');
+      }
+
+      const lagrange=lagrangeValue(points,targetX);
+      const newtonData=dividedDifferences(points);
+      const newton=newtonInterpolationValue(
+        points,
+        newtonData.coefficients,
+        targetX
+      );
+
+      MMN.setResult(
+        '#mmnInterpolationResult',
+        '<b>لاگرانژ: P('+
+        MMN.escape(MMN.format(targetX,6))+
+        ') = '+MMN.escape(MMN.format(lagrange,12))+'</b><br>'+
+        '<b>نیوتن: P('+
+        MMN.escape(MMN.format(targetX,6))+
+        ') = '+MMN.escape(MMN.format(newton,12))+'</b><br>'+
+        'اختلاف دو روش: '+
+        MMN.escape(MMN.format(Math.abs(lagrange-newton),8)),
+        'ok'
+      );
+
+      const terms=newtonData.coefficients.map((coefficient,index)=>{
+        if(index===0){
+          return MMN.format(coefficient,8);
+        }
+
+        const product=points
+          .slice(0,index)
+          .map(point=>'(x − '+MMN.format(point.x,6)+')')
+          .join('');
+
+        return (
+          coefficient>=0?' + ':' − '
+        )+MMN.format(Math.abs(coefficient),8)+product;
+      });
+
+      MMN.$('#mmnInterpolationFormula').textContent=
+        'Newton coefficients:\n['+
+        newtonData.coefficients.map(value=>MMN.format(value,8)).join(', ')+
+        ']\n\nP(x) = '+terms.join('');
+
+      drawInterpolationGraph(
+        points,
+        x=>newtonInterpolationValue(
+          points,
+          newtonData.coefficients,
+          x
+        ),
+        targetX,
+        newton
+      );
+    }catch(error){
+      MMN.setResult(
+        '#mmnInterpolationResult',
+        'خطا: '+MMN.escape(error.message),
+        'error'
+      );
+    }
+  });
+
+  window.addEventListener('resize',()=>{
+    const equationPanel=MMN.$('#mmn-equation');
+    const interpolationPanel=MMN.$('#mmn-interpolation');
+
+    if(
+      equationPanel &&
+      equationPanel.style.display!=='none' &&
+      window.MMNLastEquation
+    ){
+      const data=window.MMNLastEquation;
+      drawEquationGraph(
+        data.fn,
+        data.root,
+        data.x0,
+        data.x1
+      );
+    }
+
+    if(
+      interpolationPanel &&
+      interpolationPanel.style.display!=='none' &&
+      window.MMNLastInterpolation
+    ){
+      const data=window.MMNLastInterpolation;
+      drawInterpolationGraph(
+        data.points,
+        data.evaluator,
+        data.targetX,
+        data.targetY
+      );
+    }
+  });
+}
+
+/* نگهداری داده آخرین نمودار با پوشش توابع رسم */
+const originalDrawEquationGraph=drawEquationGraph;
+drawEquationGraph=function(fn,root,x0,x1){
+  window.MMNLastEquation={fn,root,x0,x1};
+  return originalDrawEquationGraph(fn,root,x0,x1);
+};
+
+const originalDrawInterpolationGraph=drawInterpolationGraph;
+drawInterpolationGraph=function(points,evaluator,targetX,targetY){
+  window.MMNLastInterpolation={
+    points,
+    evaluator,
+    targetX,
+    targetY
+  };
+  return originalDrawInterpolationGraph(
+    points,
+    evaluator,
+    targetX,
+    targetY
+  );
+};
+
+/* =========================================================
+   راه‌اندازی
+========================================================= */
+
+function bootNumericalAddon(attempt=0){
+  if(!installNumericalUI()){
+    if(attempt<30){
+      setTimeout(()=>bootNumericalAddon(attempt+1),100);
+    }else{
+      console.warn(
+        'بخش ۳ نتوانست رابط بخش ۲ را پیدا کند. ابتدا کد بخش ۲ را قرار بده.'
+      );
+    }
+    return;
+  }
+
+  bindNumericalEvents();
+  buildMatrixGrid(3);
+
+  window.MPMathNumerical={
+    compileMathExpression,
+    durandKerner,
+    solveBisection,
+    solveNewton,
+    solveSecant,
+    solveNonlinearSystem,
+    matrix:MMNMatrix,
+    lagrangeValue,
+    dividedDifferences,
+    newtonInterpolationValue
+  };
+}
+
+if(document.readyState==='loading'){
+  document.addEventListener(
+    'DOMContentLoaded',
+    ()=>bootNumericalAddon(),
+    {once:true}
+  );
+}else{
+  bootNumericalAddon();
+}
+
+})();
+</script>
 </body>
 </html>
