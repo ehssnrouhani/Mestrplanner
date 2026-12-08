@@ -2391,5 +2391,5373 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+ <!-- ============================================================
+     افزونه ریاضی پیشرفته مستر پلنر — practice.html
+     بخش ۱ از ۳: ریاضی تصویری پیشرفته
+     ۲۰ مفهوم تعاملی: جبر، هندسه، مثلثات، حسابان، آمار، نظریه اعداد
+     کاملاً افزودنی — به mode-calc/explore/practice/ref دست نمی‌زند
+     محل نصب: بعد از آخرین <script> و قبل از </body>
+============================================================ -->
+<style id="mpv-style">
+#mode-vmath{direction:rtl}
+#mode-vmath .mpv-hero{
+  background:
+    radial-gradient(900px 300px at 85% -20%, rgba(212,175,55,.12), transparent 60%),
+    linear-gradient(135deg,var(--panel),var(--bg2));
+  border:1px solid var(--gold-line);border-radius:var(--radius);
+  padding:20px 22px;margin-bottom:16px;box-shadow:var(--shadow);
+}
+#mode-vmath .mpv-hero h2{font-size:20px;font-weight:800;margin:0 0 6px;color:var(--gold-bright)}
+#mode-vmath .mpv-hero h2::after{content:none}
+#mode-vmath .mpv-hero p{margin:0;color:var(--ink2);font-size:13.5px;max-width:760px}
+#mode-vmath .mpv-shell{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media(max-width:1180px){#mode-vmath .mpv-shell{grid-template-columns:220px minmax(0,1fr)}#mode-vmath .mpv-side{grid-column:1/-1}}
+@media(max-width:760px){#mode-vmath .mpv-shell{grid-template-columns:1fr}}
+#mode-vmath .mpv-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+#mode-vmath .mpv-panel h3{font-size:14px;margin:0 0 10px;color:var(--gold-bright)}
+#mode-vmath .mpv-cats{display:grid;gap:6px;margin-bottom:12px}
+#mode-vmath .mpv-cat{
+  width:100%;text-align:right;border:1px solid var(--line-strong);background:var(--bg2);
+  color:var(--ink2);border-radius:var(--radius-sm);padding:9px 11px;font:inherit;font-weight:700;
+  font-size:12.5px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:7px
+}
+#mode-vmath .mpv-cat:hover{border-color:var(--gold-line);color:var(--gold)}
+#mode-vmath .mpv-cat[aria-selected="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+#mode-vmath .mpv-topics{display:grid;gap:5px;max-height:400px;overflow:auto}
+#mode-vmath .mpv-topic{
+  width:100%;text-align:right;border:0;border-right:2px solid transparent;background:transparent;
+  color:var(--ink2);padding:8px 10px;font:inherit;font-size:12.5px;cursor:pointer;border-radius:var(--radius-sm);transition:.2s
+}
+#mode-vmath .mpv-topic:hover{background:var(--bg2);color:var(--ink)}
+#mode-vmath .mpv-topic[aria-selected="true"]{background:var(--gold-soft);border-right-color:var(--gold);color:var(--gold);font-weight:700}
+#mode-vmath .mpv-stage{display:grid;grid-template-rows:auto auto auto;gap:12px}
+#mode-vmath .mpv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#mode-vmath .mpv-head h3{font-size:17px;margin:0 0 3px;color:var(--ink)}
+#mode-vmath .mpv-head p{margin:0;color:var(--muted);font-size:12.5px}
+#mode-vmath .mpv-level{white-space:nowrap;background:var(--gold-soft);color:var(--gold);border:1px solid var(--gold-line);border-radius:var(--pill);padding:3px 12px;font-size:11.5px;font-weight:800}
+#mode-vmath .mpv-canvas-wrap{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#0B0E15;min-height:400px}
+#mode-vmath #mpvCanvas{display:block;width:100%;height:100%;min-height:400px}
+#mode-vmath .mpv-chips{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+#mode-vmath .mpv-chip{background:rgba(11,14,21,.82);border:1px solid var(--gold-line);color:var(--gold-bright);border-radius:var(--pill);padding:3px 10px;font:12px var(--mono);direction:ltr}
+#mode-vmath .mpv-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#mode-vmath .mpv-tool{
+  background:var(--bg2);border:1px solid var(--line-strong);color:var(--ink2);border-radius:var(--radius-sm);
+  padding:7px 13px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:.2s
+}
+#mode-vmath .mpv-tool:hover{border-color:var(--gold);color:var(--gold)}
+#mode-vmath .mpv-slider{display:grid;gap:3px;font-size:11.5px;color:var(--muted);margin-bottom:9px}
+#mode-vmath .mpv-slider .lbl{display:flex;justify-content:space-between}
+#mode-vmath .mpv-slider .lbl b{color:var(--gold);font-family:var(--mono)}
+#mode-vmath .mpv-slider input[type=range]{width:100%;accent-color:var(--gold)}
+#mode-vmath .mpv-explain{font-size:13px;line-height:2;color:var(--ink2)}
+#mode-vmath .mpv-explain p{margin:0 0 8px}
+#mode-vmath .mpv-formula{
+  direction:ltr;text-align:left;background:var(--gold-soft);border:1px solid var(--gold-line);
+  color:var(--gold-bright);border-radius:var(--radius-sm);padding:8px 10px;font:13px var(--mono);margin:8px 0
+}
+#mode-vmath .mpv-facts{display:grid;gap:6px;margin-top:4px}
+#mode-vmath .mpv-fact{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:7px 10px}
+#mode-vmath .mpv-fact b{display:block;font-size:12px;color:var(--ink)}
+#mode-vmath .mpv-fact span{font-size:11.5px;color:var(--muted);direction:ltr}
+</style>
+
+<section id="mode-vmath" hidden aria-label="ریاضی تصویری">
+  <div class="mpv-hero">
+    <h2>ریاضی تصویری</h2>
+    <p>آزمایشگاه دیداری مفاهیم ریاضی: جبر، هندسه، مثلثات، حسابان، آمار و نظریهٔ اعداد. لغزنده‌ها را حرکت بده تا رابطه‌ها زنده تغییر کنند — همان سبکی که در «فیزیک تصویری» دیده‌ای.</p>
+  </div>
+
+  <div class="mpv-shell">
+    <aside class="mpv-panel">
+      <h3>دسته‌ها</h3>
+      <div id="mpvCats" class="mpv-cats"></div>
+      <h3>مفهوم‌ها</h3>
+      <div id="mpvTopics" class="mpv-topics"></div>
+    </aside>
+
+    <section class="mpv-panel mpv-stage">
+      <div class="mpv-head">
+        <div>
+          <h3 id="mpvTitle">—</h3>
+          <p id="mpvSubtitle">یک مفهوم را انتخاب کن.</p>
+        </div>
+        <span id="mpvLevel" class="mpv-level">—</span>
+      </div>
+      <div class="mpv-canvas-wrap">
+        <canvas id="mpvCanvas" width="880" height="460"></canvas>
+        <div id="mpvChips" class="mpv-chips"></div>
+      </div>
+      <div class="mpv-controls">
+        <button type="button" class="mpv-tool" id="mpvPlay">▶ اجرا</button>
+        <button type="button" class="mpv-tool" id="mpvPause">⏸ توقف</button>
+        <button type="button" class="mpv-tool" id="mpvRandom">🎲 مثال تازه</button>
+        <button type="button" class="mpv-tool" id="mpvReset">↺ بازنشانی</button>
+        <button type="button" class="mpv-tool" id="mpvPng">⤓ تصویر</button>
+      </div>
+    </section>
+
+    <aside class="mpv-panel mpv-side">
+      <h3>کنترل‌ها</h3>
+      <div id="mpvSliders"></div>
+      <h3 style="margin-top:12px">توضیح</h3>
+      <div id="mpvExplain" class="mpv-explain"></div>
+      <h3 style="margin-top:12px">نکته‌ها</h3>
+      <div id="mpvFacts" class="mpv-facts"></div>
+    </aside>
+  </div>
+</section>
+
+<script id="mpv-script">
+(function(){
+'use strict';
+if(window.MPVmathLoaded) return;
+window.MPVmathLoaded=true;
+
+var D=document;
+var qs=function(s,r){return (r||D).querySelector(s);};
+var qsa=function(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s));};
+var TAU=Math.PI*2;
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+function nf(v,d){ if(!isFinite(v))return '—'; var r=Number(v.toFixed(d==null?2:d)); return (Object.is(r,-0)?0:r).toString(); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+
+function mpvToast(msg){
+  var t=qs('#toast');
+  if(t){t.textContent=msg;t.classList.add('show');clearTimeout(mpvToast._t);mpvToast._t=setTimeout(function(){t.classList.remove('show');},2400);}
+}
+
+/* ====== دسته‌ها و مفهوم‌ها ====== */
+var CATS=[
+  {id:'algebra',name:'جبر'},
+  {id:'geometry',name:'هندسه'},
+  {id:'trig',name:'مثلثات'},
+  {id:'calculus',name:'حسابان'},
+  {id:'stats',name:'آمار و احتمال'},
+  {id:'number',name:'نظریهٔ اعداد و مختلط'}
+];
+
+/* هر کنترل: [key, label, value, min, max, step] */
+var TOPICS=[
+  /* ---------- جبر ---------- */
+  {id:'quad',cat:'algebra',type:'quad',title:'معادلهٔ درجه دوم و ممیز',sub:'ارتباط Δ با ریشه‌ها و رأس سهمی',level:'پایه تا کنکور',
+    ctrl:[['a','ضریب a',1,-4,4,0.1],['b','ضریب b',-2,-8,8,0.1],['c','ضریب c',-3,-8,8,0.1]],
+    exp:['ریشه‌های ax²+bx+c=0 از x=(−b±√Δ)/2a به‌دست می‌آیند که Δ=b²−4ac است.','Δ>0 دو ریشه، Δ=0 یک ریشهٔ مضاعف و Δ<0 بدون ریشهٔ حقیقی.','رأس سهمی در x=−b/2a قرار دارد.'],
+    formula:'x = (−b ± √(b²−4ac)) / 2a',
+    facts:[['Δ>0','دو ریشهٔ حقیقی'],['Δ=0','ریشهٔ مضاعف'],['رأس','x = −b/2a']]},
+  {id:'transform',cat:'algebra',type:'transform',title:'تبدیل توابع',sub:'انتقال، کشش و بازتاب نمودار',level:'درسی و تحلیلی',
+    ctrl:[['h','انتقال افقی h',1,-5,5,0.2],['k','انتقال عمودی k',1,-5,5,0.2],['a','ضریب کشش a',1,-3,3,0.1]],
+    exp:['نمودار a·f(x−h)+k نسبت به f(x) جابه‌جا و کشیده می‌شود.','h>0 به راست، k>0 به بالا.','a<0 بازتاب حول محور x و |a|>1 کشیدگی قائم.'],
+    formula:'g(x) = a·f(x − h) + k',
+    facts:[['h>0','انتقال به راست'],['k>0','انتقال به بالا'],['a<0','بازتاب حول x']]},
+  {id:'binomial-expand',cat:'algebra',type:'binomialTri',title:'بسط دوجمله‌ای و مثلث خیام',sub:'ضرایب (a+b)ⁿ روی مثلث پاسکال',level:'درسی',
+    ctrl:[['n','توان n',5,1,10,1]],
+    exp:['ضرایب بسط (a+b)ⁿ دقیقاً سطر n اُم مثلث خیام–پاسکال‌اند.','هر عدد برابر جمع دو عدد بالای خود است.','جمع اعداد سطر n برابر 2ⁿ است.'],
+    formula:'(a+b)ⁿ = Σ C(n,k)·aⁿ⁻ᵏ·bᵏ',
+    facts:[['جمع سطر n','2ⁿ'],['درایهٔ k','C(n,k)'],['تقارن','C(n,k)=C(n,n−k)']]},
+  /* ---------- هندسه ---------- */
+  {id:'pythagoras',cat:'geometry',type:'pythagoras',title:'قضیهٔ فیثاغورس',sub:'مربع‌های روی ضلع‌های مثلث قائم',level:'پایه',
+    ctrl:[['a','ضلع a',3,1,7,0.1],['b','ضلع b',4,1,7,0.1]],
+    exp:['در مثلث قائم‌الزاویه مجموع مربع دو ضلع قائم برابر مربع وتر است.','مساحت مربع روی وتر برابر جمع مساحت دو مربع دیگر است.','پایهٔ محاسبهٔ فاصلهٔ دو نقطه در هندسهٔ تحلیلی است.'],
+    formula:'a² + b² = c²',
+    facts:[['وتر c','√(a²+b²)'],['کاربرد','فاصلهٔ دو نقطه'],['تعمیم','قانون کسینوس‌ها']]},
+  {id:'circle-angle',cat:'geometry',type:'circleAngle',title:'زاویهٔ محاطی و مرکزی',sub:'محاطی نصف مرکزی روی یک کمان',level:'درسی و کنکوری',
+    ctrl:[['central','زاویهٔ مرکزی',120,10,330,1],['pos','جای نقطهٔ محاطی',0.55,0.05,0.95,0.02]],
+    exp:['زاویهٔ محاطی روبه‌روی یک کمان نصف زاویهٔ مرکزی روبه‌روی همان کمان است.','همهٔ زاویه‌های محاطی روی یک کمان با هم برابرند.','زاویهٔ محاطی روبه‌روی قطر ۹۰ درجه است.'],
+    formula:'زاویهٔ محاطی = زاویهٔ مرکزی ÷ 2',
+    facts:[['قطر','محاطی = 90°'],['کمان یکسان','محاطی‌های برابر'],['کاربرد','اثبات هندسی']]},
+  {id:'vectors2d',cat:'geometry',type:'vectors',title:'بردارها: جمع و ضرب داخلی',sub:'قانون متوازی‌الاضلاع و زاویهٔ بین بردار',level:'درسی و تحلیلی',
+    ctrl:[['ax','x بردار u',3,-6,6,0.2],['ay','y بردار u',1,-6,6,0.2],['bx','x بردار v',1,-6,6,0.2],['by','y بردار v',3,-6,6,0.2]],
+    exp:['جمع دو بردار از قانون متوازی‌الاضلاع به‌دست می‌آید.','ضرب داخلی u·v=|u||v|cosθ زاویهٔ بین دو بردار را می‌دهد.','اگر ضرب داخلی صفر باشد دو بردار عمودند.'],
+    formula:'u·v = ax·bx + ay·by = |u||v|cosθ',
+    facts:[['u·v = 0','بردارها عمود'],['اندازهٔ u','√(ax²+ay²)'],['زاویه','cos⁻¹(u·v/|u||v|)']]},
+  /* ---------- مثلثات ---------- */
+  {id:'unit-circle',cat:'trig',type:'unitCircle',title:'دایرهٔ مثلثاتی',sub:'سینوس و کسینوس به‌صورت مختصات',level:'پایه',
+    ctrl:[['deg','زاویه (درجه)',45,0,360,1]],
+    exp:['روی دایرهٔ واحد مختصات هر نقطه (cosθ، sinθ) است.','علامت سینوس و کسینوس در هر ربع با علامت مختصات تعیین می‌شود.','با دوران کامل، مقادیر تکرار می‌شوند (تناوب ۳۶۰°).'],
+    formula:'x = cosθ ,  y = sinθ',
+    facts:[['ربع ۱','sin>0, cos>0'],['ربع ۲','sin>0, cos<0'],['ربع ۳','sin<0, cos<0']]},
+  {id:'sine-wave',cat:'trig',type:'sineWave',title:'نمودار سینوسی',sub:'دامنه، تناوب و فاز',level:'درسی و تحلیلی',
+    ctrl:[['A','دامنه A',1,0.2,3,0.1],['B','ضریب تناوب B',1,0.3,4,0.1],['C','فاز C (درجه)',0,-180,180,5]],
+    exp:['دامنه بیشینهٔ فاصلهٔ نمودار از محور افقی را تعیین می‌کند.','افزایش B دورهٔ تناوب را کوتاه می‌کند (دوره = 2π/B).','فاز C نمودار را به‌صورت افقی جابه‌جا می‌کند.'],
+    formula:'y = A·sin(Bx + C)',
+    facts:[['دامنه','A'],['دوره','2π/B'],['جابه‌جایی فاز','−C/B']]},
+  {id:'cosine-law',cat:'trig',type:'cosineLaw',title:'قانون کسینوس‌ها',sub:'تعمیم فیثاغورس برای هر مثلث',level:'پیشرفته',
+    ctrl:[['a','ضلع a',5,2,9,0.2],['b','ضلع b',7,2,9,0.2],['ang','زاویهٔ بین',60,10,170,1]],
+    exp:['قانون کسینوس‌ها رابطهٔ سه ضلع و یک زاویهٔ مثلث است.','اگر زاویه ۹۰ درجه باشد به فیثاغورس تبدیل می‌شود.','برای یافتن ضلع سوم با داشتن دو ضلع و زاویهٔ بین آن‌ها به‌کار می‌رود.'],
+    formula:'c² = a² + b² − 2ab·cosC',
+    facts:[['C=90°','فیثاغورس'],['کاربرد','مثلث غیرقائم'],['نیاز','دو ضلع + زاویهٔ بین']]},
+  /* ---------- حسابان ---------- */
+  {id:'derivative',cat:'calculus',type:'derivative',title:'مشتق به‌عنوان شیب مماس',sub:'حد خط قاطع به خط مماس',level:'پایهٔ حسابان',
+    ctrl:[['x0','نقطهٔ x₀',1.2,-2.5,2.5,0.1],['h','فاصلهٔ h',1,0.05,2,0.05]],
+    exp:['مشتق در یک نقطه شیب خط مماس بر منحنی در همان نقطه است.','با میل h به صفر، خط قاطع به خط مماس نزدیک می‌شود.','این مفهوم پایهٔ تعریف رسمی مشتق با حد است.'],
+    formula:"f'(x₀) = lim(h→0) [f(x₀+h) − f(x₀)] / h",
+    facts:[['h کوچک‌تر','تقریب بهتر'],['کاربرد','سرعت لحظه‌ای'],['تابع نمونه','f(x)=0.5x²']]},
+  {id:'riemann',cat:'calculus',type:'riemann',title:'مجموع ریمان و انتگرال',sub:'تقریب مساحت زیر منحنی با مستطیل',level:'حسابان',
+    ctrl:[['n','تعداد مستطیل',8,2,50,1],['x1','کران پایین',0,-2,3,0.1],['x2','کران بالا',3,0,6,0.1]],
+    exp:['مجموع ریمان مساحت زیر منحنی را با جمع مساحت مستطیل‌ها تقریب می‌زند.','با افزایش تعداد مستطیل‌ها مجموع به انتگرال معین نزدیک می‌شود.','انتگرال معین حد این مجموع در n→∞ است.'],
+    formula:'∫ₐᵇ f(x)dx ≈ Σ f(xᵢ)·Δx',
+    facts:[['n بیشتر','دقیق‌تر'],['Δx','(b−a)/n'],['کاربرد','مساحت، مسافت']]},
+  {id:'taylor',cat:'calculus',type:'taylor',title:'بسط تیلور',sub:'تقریب تابع با چندجمله‌ای',level:'پیشرفته',
+    ctrl:[['order','مرتبهٔ بسط',3,1,9,1]],
+    exp:['بسط تیلور تابع را نزدیک یک نقطه با چندجمله‌ای تقریب می‌زند.','با افزایش مرتبه، تقریب در بازهٔ بزرگ‌تری دقیق می‌شود.','sin(x) با جمله‌های فرد x−x³/6+x⁵/120−… تقریب می‌خورد.'],
+    formula:'sin(x) ≈ x − x³/3! + x⁵/5! − …',
+    facts:[['مرتبهٔ بالاتر','تقریب بهتر']]},
+  {id:'limit',cat:'calculus',type:'limit',title:'مفهوم حد',sub:'نزدیک‌شدن به نقطهٔ حذف‌شدنی',level:'پایه',
+    ctrl:[['d','فاصله از نقطهٔ حد',1,0.02,2,0.02]],
+    exp:['حد تابع در یک نقطه مقداری است که تابع هنگام نزدیک‌شدن به آن میل می‌کند.','مقدار حد لزوماً برابر مقدار تابع در آن نقطه نیست.','در اینجا f(x)=(x²−1)/(x−1) در x=1 تعریف نشده اما حدش ۲ است.'],
+    formula:'lim(x→1) (x²−1)/(x−1) = 2',
+    facts:[['چپ','x→1⁻'],['راست','x→1⁺'],['شرط وجود','برابری دو حد']]},
+  /* ---------- آمار ---------- */
+  {id:'normal',cat:'stats',type:'normal',title:'توزیع نرمال',sub:'منحنی زنگوله‌ای و قاعدهٔ ۶۸-۹۵-۹۹.۷',level:'آمار',
+    ctrl:[['mean','میانگین μ',0,-3,3,0.1],['sd','انحراف معیار σ',1,0.3,2.5,0.1]],
+    exp:['توزیع نرمال منحنی متقارن زنگوله‌ای حول میانگین است.','حدود ۶۸٪ داده‌ها در ±1σ، ۹۵٪ در ±2σ و ۹۹.۷٪ در ±3σ قرار دارند.','σ بزرگ‌تر یعنی پراکندگی بیشتر.'],
+    formula:'f(x) = (1/σ√2π)·e^(−(x−μ)²/2σ²)',
+    facts:[['±1σ','۶۸٪'],['±2σ','۹۵٪'],['±3σ','۹۹.۷٪']]},
+  {id:'regression',cat:'stats',type:'regression',title:'همبستگی و رگرسیون خطی',sub:'نمودار پراکنش و خط برازش',level:'تحلیلی',
+    ctrl:[['r','شدت همبستگی r',0.75,-1,1,0.05],['n','تعداد نقاط',40,10,90,1]],
+    exp:['ضریب همبستگی جهت و قدرت رابطهٔ خطی دو متغیر را بین ۱- و ۱+ نشان می‌دهد.','r نزدیک ۱+ رابطهٔ مثبت قوی و نزدیک ۱- رابطهٔ منفی قوی است.','خط رگرسیون مجموع مربعات خطاها را کمینه می‌کند.'],
+    formula:'ŷ = a + b·x',
+    facts:[['r≈1','مثبت قوی'],['r≈0','بدون رابطهٔ خطی'],['r≈−1','منفی قوی']]},
+  {id:'binomial-dist',cat:'stats',type:'binomialDist',title:'توزیع دوجمله‌ای',sub:'احتمال تعداد موفقیت در n آزمایش',level:'احتمال',
+    ctrl:[['n','تعداد آزمایش n',12,2,30,1],['p','احتمال موفقیت p',0.5,0.05,0.95,0.05]],
+    exp:['توزیع دوجمله‌ای احتمال دقیقاً k موفقیت در n آزمایش مستقل را می‌دهد.','با نزدیک‌شدن p به ۰.۵ و بزرگ‌شدن n، شکل به توزیع نرمال نزدیک می‌شود.','میانگین np و واریانس np(1−p) است.'],
+    formula:'P(X=k) = C(n,k)·pᵏ·(1−p)ⁿ⁻ᵏ',
+    facts:[['میانگین','np'],['واریانس','np(1−p)'],['کاربرد','سکه و تاس']]},
+  /* ---------- نظریهٔ اعداد ---------- */
+  {id:'sieve',cat:'number',type:'sieve',title:'غربال اراتستن',sub:'یافتن اعداد اول با حذف مضرب‌ها',level:'نظریهٔ اعداد',
+    ctrl:[['limit','بازهٔ جست‌وجو',120,30,210,10]],
+    exp:['با حذف مضرب‌های هر عدد اول، باقی‌ماندهٔ اعداد اول مشخص می‌شوند.','کافی است مضرب‌های اعداد اول تا ریشهٔ دوم بازه حذف شوند.','یکی از سریع‌ترین روش‌های یافتن اعداد اول است.'],
+    formula:'عامل اول هر عدد مرکب n ≤ √n',
+    facts:[['عدد اول','فقط بر ۱ و خودش'],['کارایی','O(n log log n)'],['کاربرد','رمزنگاری']]},
+  {id:'complex',cat:'number',type:'complex',title:'صفحهٔ مختلط (آرگاند)',sub:'نمایش هندسی عدد مختلط',level:'پیشرفته',
+    ctrl:[['re','بخش حقیقی',2,-5,5,0.1],['im','بخش موهومی',3,-5,5,0.1]],
+    exp:['هر عدد مختلط a+bi نقطه‌ای با مختصات (a,b) در صفحهٔ مختلط است.','اندازهٔ آن فاصله از مبدأ و آرگومان زاویهٔ بردار با محور حقیقی است.','ضرب دو عدد مختلط یعنی جمع زاویه‌ها و ضرب اندازه‌ها.'],
+    formula:'z = a + bi ,  |z| = √(a²+b²)',
+    facts:[['اندازه','√(a²+b²)'],['آرگومان','atan2(b,a)'],['مزدوج','a − bi']]},
+  {id:'modular',cat:'number',type:'modular',title:'حساب پیمانه‌ای',sub:'باقیمانده روی دایرهٔ ساعت',level:'کاربردی',
+    ctrl:[['mod','پیمانه n',12,2,24,1],['val','عدد ورودی',17,0,100,1]],
+    exp:['در حساب پیمانه‌ای فقط باقیماندهٔ تقسیم بر n اهمیت دارد؛ مثل عقربهٔ ساعت.','دو عددِ هم‌باقیمانده بر n، هم‌نهشت نامیده می‌شوند.','پایهٔ رمزنگاری، تقویم و الگوریتم‌های کامپیوتری است.'],
+    formula:'a ≡ b (mod n)  ⇔  n | (a−b)',
+    facts:[['کاربرد','رمزنگاری RSA'],['مثال','ساعت ۱۲ یا ۲۴'],['خاصیت','دوره‌ای']]}
+];
+
+/* ====== موتور ====== */
+var APP={
+  cat:'algebra', topic:null, running:true, t:0, vals:{}, _rngPts:null,
+  canvas:null, ctx:null, w:880, h:460,
+
+  init:function(){
+    this.canvas=qs('#mpvCanvas');
+    this.ctx=this.canvas.getContext('2d');
+    this.renderCats();
+    this.bind();
+    this.setCat('algebra');
+    this.resize();
+    var self=this;
+    window.addEventListener('resize',function(){ if(!qs('#mode-vmath').hidden) self.resize(); });
+    this.loop();
+  },
+  bind:function(){
+    var self=this;
+    qs('#mpvPlay').onclick=function(){self.running=true;mpvToast('اجرا شد');};
+    qs('#mpvPause').onclick=function(){self.running=false;mpvToast('متوقف شد');};
+    qs('#mpvReset').onclick=function(){self.t=0;self._rngPts=null;self.setTopic(self.topic.id);mpvToast('بازنشانی شد');};
+    qs('#mpvRandom').onclick=function(){self.randomize();};
+    qs('#mpvPng').onclick=function(){self.exportPng();};
+  },
+  resize:function(){
+    var box=this.canvas.parentElement.getBoundingClientRect();
+    var dpr=window.devicePixelRatio||1;
+    this.w=Math.max(320,Math.floor(box.width));
+    this.h=Math.max(400,Math.floor(box.height||460));
+    this.canvas.width=Math.floor(this.w*dpr);
+    this.canvas.height=Math.floor(this.h*dpr);
+    this.canvas.style.width=this.w+'px';
+    this.canvas.style.height=this.h+'px';
+    this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.draw();
+  },
+  renderCats:function(){
+    var self=this;
+    qs('#mpvCats').innerHTML=CATS.map(function(c){
+      return '<button type="button" class="mpv-cat" data-cat="'+c.id+'" aria-selected="false">'+esc(c.name)+'</button>';
+    }).join('');
+    qs('#mpvCats').addEventListener('click',function(e){
+      var b=e.target.closest('[data-cat]'); if(!b)return; self.setCat(b.dataset.cat);
+    });
+  },
+  setCat:function(cat){
+    this.cat=cat;
+    qsa('#mpvCats .mpv-cat').forEach(function(b){ b.setAttribute('aria-selected',b.dataset.cat===cat?'true':'false'); });
+    var list=TOPICS.filter(function(t){return t.cat===cat;});
+    var self=this;
+    qs('#mpvTopics').innerHTML=list.map(function(t){
+      return '<button type="button" class="mpv-topic" data-topic="'+t.id+'" aria-selected="false">'+esc(t.title)+'</button>';
+    }).join('');
+    qs('#mpvTopics').onclick=function(e){
+      var b=e.target.closest('[data-topic]'); if(!b)return; self.setTopic(b.dataset.topic);
+    };
+    this.setTopic(list[0].id);
+  },
+  setTopic:function(id){
+    var self=this;
+    this.topic=TOPICS.filter(function(t){return t.id===id;})[0]||TOPICS[0];
+    qsa('#mpvTopics .mpv-topic').forEach(function(b){ b.setAttribute('aria-selected',b.dataset.topic===id?'true':'false'); });
+    qs('#mpvTitle').textContent=this.topic.title;
+    qs('#mpvSubtitle').textContent=this.topic.sub;
+    qs('#mpvLevel').textContent='سطح: '+this.topic.level;
+    this.vals={};
+    this._rngPts=null;
+    (this.topic.ctrl||[]).forEach(function(c){ self.vals[c[0]]=c[2]; });
+    this.renderSliders();
+    this.renderExplain();
+    this.draw();
+  },
+  renderSliders:function(){
+    var self=this;
+    var el=qs('#mpvSliders');
+    el.innerHTML=(this.topic.ctrl||[]).map(function(c){
+      var key=c[0];
+      return '<label class="mpv-slider"><span class="lbl">'+esc(c[1])+' <b data-out="'+key+'">'+nf(self.vals[key],2)+'</b></span>'+
+        '<input type="range" data-key="'+key+'" min="'+c[3]+'" max="'+c[4]+'" step="'+c[5]+'" value="'+self.vals[key]+'"></label>';
+    }).join('');
+    el.oninput=function(e){
+      var key=e.target.dataset.key; if(!key)return;
+      self.vals[key]=Number(e.target.value);
+      var out=el.querySelector('[data-out="'+key+'"]'); if(out)out.textContent=nf(self.vals[key],2);
+      if(self.topic.type==='regression') self._rngPts=null;
+      self.draw();
+    };
+  },
+  renderExplain:function(){
+    var t=this.topic;
+    qs('#mpvExplain').innerHTML=(t.exp||[]).map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+
+      '<div class="mpv-formula">'+esc(t.formula||'')+'</div>';
+    qs('#mpvFacts').innerHTML=(t.facts||[]).map(function(f){
+      return '<div class="mpv-fact"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>';
+    }).join('');
+  },
+  randomize:function(){
+    var self=this;
+    (this.topic.ctrl||[]).forEach(function(c){
+      var r=c[3]+Math.random()*(c[4]-c[3]);
+      self.vals[c[0]]=Number((Math.round(r/c[5])*c[5]).toFixed(4));
+    });
+    this._rngPts=null;
+    this.renderSliders();
+    this.draw();
+    mpvToast('مثال تازه');
+  },
+  exportPng:function(){
+    try{
+      var a=D.createElement('a');
+      a.download='mp-visual-math-'+Date.now()+'.png';
+      a.href=this.canvas.toDataURL('image/png');
+      a.click();
+      mpvToast('تصویر ذخیره شد');
+    }catch(e){ mpvToast('ذخیره ناموفق بود'); }
+  },
+  loop:function(){
+    var self=this;
+    requestAnimationFrame(function(){self.loop();});
+    if(this.running && !qs('#mode-vmath').hidden){ this.t+=0.016; this.draw(); }
+  },
+  clear:function(){
+    var g=this.ctx;
+    g.clearRect(0,0,this.w,this.h);
+    g.fillStyle='#0B0E15';
+    g.fillRect(0,0,this.w,this.h);
+    var grd=g.createRadialGradient(this.w*0.5,this.h*0.3,20,this.w*0.5,this.h*0.3,this.w*0.7);
+    grd.addColorStop(0,'rgba(212,175,55,.08)');
+    grd.addColorStop(1,'rgba(11,14,21,0)');
+    g.fillStyle=grd;
+    g.fillRect(0,0,this.w,this.h);
+  },
+  draw:function(){
+    if(!this.ctx||!this.topic)return;
+    this.clear();
+    var fn=DRAW[this.topic.type];
+    if(fn) fn(this); else DRAW.generic(this);
+    this.updateChips();
+  },
+  updateChips:function(){
+    var self=this;
+    var chips=(this.topic.ctrl||[]).slice(0,4).map(function(c){
+      return c[1]+' = '+nf(self.vals[c[0]],2);
+    });
+    qs('#mpvChips').innerHTML=chips.map(function(c){return '<span class="mpv-chip">'+esc(c)+'</span>';}).join('');
+  }
+};
+
+/* ====== کمکی‌های رسم ====== */
+var GOLD='#E8C766', GOLD2='#D4AF37', BLUE='#58C4DD', GREEN='#55C67D', RED='#E06C75', PURP='#A78BFA', GREY='rgba(139,146,165,.5)';
+function axes(g,cx,cy,w,h){
+  g.strokeStyle=GREY; g.lineWidth=1.2;
+  g.beginPath(); g.moveTo(cx-w/2,cy); g.lineTo(cx+w/2,cy);
+  g.moveTo(cx,cy-h/2); g.lineTo(cx,cy+h/2); g.stroke();
+}
+function grid(g,cx,cy,w,h,step){
+  g.strokeStyle='rgba(35,40,56,.9)'; g.lineWidth=1;
+  for(var x=step;x<w/2;x+=step){ g.beginPath();g.moveTo(cx+x,cy-h/2);g.lineTo(cx+x,cy+h/2);g.moveTo(cx-x,cy-h/2);g.lineTo(cx-x,cy+h/2);g.stroke(); }
+  for(var y=step;y<h/2;y+=step){ g.beginPath();g.moveTo(cx-w/2,cy+y);g.lineTo(cx+w/2,cy+y);g.moveTo(cx-w/2,cy-y);g.lineTo(cx+w/2,cy-y);g.stroke(); }
+}
+function txt(g,s,x,y,size,color,align){
+  g.fillStyle=color||'#F2EFE6';
+  g.font='700 '+(size||13)+'px Vazirmatn,Tahoma';
+  g.textAlign=align||'center'; g.textBaseline='middle';
+  g.fillText(s,x,y);
+}
+function line(g,x1,y1,x2,y2,color,lw){ g.strokeStyle=color||GOLD;g.lineWidth=lw||2;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke(); }
+function dot(g,x,y,r,color){ g.fillStyle=color||BLUE;g.beginPath();g.arc(x,y,r||5,0,TAU);g.fill(); }
+function plot(g,cx,cy,scale,fn,color,lw){
+  g.strokeStyle=color||GOLD; g.lineWidth=lw||3; g.beginPath();
+  var started=false;
+  for(var px=-cx;px<=cx;px+=1){
+    var xv=px/scale, yv;
+    try{ yv=fn(xv); }catch(e){ yv=NaN; }
+    if(!isFinite(yv)){ started=false; continue; }
+    var sx=cx+px, sy=cy-yv*scale;
+    if(sy< -50 || sy>cy*2+50){ started=false; continue; }
+    if(!started){ g.moveTo(sx,sy); started=true; } else g.lineTo(sx,sy);
+  }
+  g.stroke();
+}
+function comb(n,k){ if(k<0||k>n)return 0; var r=1; for(var i=0;i<k;i++) r=r*(n-i)/(i+1); return Math.round(r); }
+
+/* ====== رسم هر مفهوم ====== */
+var DRAW={
+  generic:function(app){ txt(app.ctx,app.topic.title,app.w/2,app.h/2,22,GOLD); },
+
+  quad:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals;
+    var a=v.a||0.001,b=v.b,c=v.c, cx=w/2,cy=h/2,sc=26;
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    plot(g,cx,cy,sc,function(x){return a*x*x+b*x+c;},GOLD,3);
+    var D2=b*b-4*a*c;
+    var vx=-b/(2*a), vy=a*vx*vx+b*vx+c;
+    dot(g,cx+vx*sc,cy-vy*sc,5,PURP);
+    txt(g,'رأس',cx+vx*sc,cy-vy*sc-16,11,PURP);
+    if(D2>=0){
+      var r1=(-b+Math.sqrt(D2))/(2*a), r2=(-b-Math.sqrt(D2))/(2*a);
+      dot(g,cx+r1*sc,cy,6,GREEN); dot(g,cx+r2*sc,cy,6,GREEN);
+      txt(g,'x₁='+nf(r1,2),cx+r1*sc,cy+22,12,GREEN);
+      txt(g,'x₂='+nf(r2,2),cx+r2*sc,cy-22,12,GREEN);
+    }
+    txt(g,'Δ = '+nf(D2,2)+(D2>0?'  (دو ریشه)':D2===0?'  (ریشهٔ مضاعف)':'  (بدون ریشهٔ حقیقی)'),cx,30,15,GOLD);
+  },
+
+  transform:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h/2,sc=30;
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    plot(g,cx,cy,sc,function(x){return 0.4*x*x;},GREY,2);
+    plot(g,cx,cy,sc,function(x){return v.a*(0.4*(x-v.h)*(x-v.h))+v.k;},GOLD,3);
+    txt(g,'خاکستری: f(x)   طلایی: a·f(x−h)+k',cx,30,13,'#C0C5D2');
+  },
+
+  binomialTri:function(app){
+    var g=app.ctx,w=app.w,h=app.h, n=Math.round(app.vals.n);
+    var top=70, rowH=Math.min(34,(h-top-30)/(n+1));
+    for(var i=0;i<=n;i++){
+      var row=[], y=top+i*rowH;
+      for(var k=0;k<=i;k++) row.push(comb(i,k));
+      var sum=Math.pow(2,i);
+      var spread=Math.min(44,(w-120)/(n+1));
+      var startX=w/2-i*spread/2;
+      for(var k2=0;k2<=i;k2++){
+        var x=startX+k2*spread;
+        var on=(i===n);
+        g.fillStyle=on?'rgba(212,175,55,.25)':'rgba(20,24,36,.9)';
+        g.strokeStyle=on?GOLD:'rgba(46,53,71,.8)';
+        g.lineWidth=1.3;
+        g.beginPath(); g.arc(x,y,13,0,TAU); g.fill(); g.stroke();
+        txt(g,row[k2],x,y,on?12:11,on?GOLD:'#C0C5D2');
+      }
+      txt(g,'2^'+i+'='+sum,w-70,y,11,'#8B92A5','right');
+    }
+    txt(g,'سطر n اُم = ضرایب بسط (a+b)ⁿ',w/2,36,15,GOLD);
+  },
+
+  pythagoras:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, a=v.a,b=v.b, sc=36;
+    var ox=w/2-60, oy=h/2+70;
+    var p1=[ox,oy], p2=[ox+a*sc,oy], p3=[ox+a*sc,oy-b*sc];
+    g.strokeStyle=BLUE;g.lineWidth=3;
+    g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.lineTo(p3[0],p3[1]);g.closePath();g.stroke();
+    g.fillStyle='rgba(88,196,221,.18)';g.fill();
+    g.strokeStyle='rgba(85,198,125,.7)';g.strokeRect(p1[0]-a*sc,p1[1],a*sc,a*sc);
+    g.strokeStyle='rgba(212,175,55,.7)';g.strokeRect(p2[0],p2[1]-b*sc,b*sc,b*sc);
+    var cc=Math.sqrt(a*a+b*b);
+    txt(g,'a='+nf(a,1),ox-a*sc/2,oy+18,12,GREEN);
+    txt(g,'b='+nf(b,1),p2[0]+b*sc/2,p2[1]-b*sc/2,12,GOLD);
+    txt(g,'c='+nf(cc,2),(p1[0]+p3[0])/2-14,(p1[1]+p3[1])/2,12,BLUE);
+    txt(g,'a² + b² = c²  →  '+nf(a*a,1)+' + '+nf(b*b,1)+' = '+nf(cc*cc,1),w/2,30,15,GOLD);
+  },
+
+  circleAngle:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h/2+10,r=140;
+    var cen=v.central*Math.PI/180, pos=v.pos;
+    g.strokeStyle=GREY;g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();
+    var a0=-Math.PI/2, a1=a0+cen;
+    var pA=[cx+Math.cos(a0)*r,cy+Math.sin(a0)*r], pB=[cx+Math.cos(a1)*r,cy+Math.sin(a1)*r];
+    line(g,cx,cy,pA[0],pA[1],BLUE,3); line(g,cx,cy,pB[0],pB[1],BLUE,3);
+    dot(g,cx,cy,4,BLUE);
+    var remain=TAU-cen, ap=a1+remain*pos;
+    var pP=[cx+Math.cos(ap)*r,cy+Math.sin(ap)*r];
+    line(g,pP[0],pP[1],pA[0],pA[1],GOLD,3); line(g,pP[0],pP[1],pB[0],pB[1],GOLD,3);
+    dot(g,pP[0],pP[1],6,GOLD);
+    txt(g,'مرکزی = '+nf(v.central,0)+'°    محاطی ≈ '+nf(v.central/2,0)+'°',w/2,30,15,GOLD);
+  },
+
+  vectors:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h/2,sc=28;
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    function arrow(x,y,color){
+      line(g,cx,cy,cx+x*sc,cy-y*sc,color,3);
+      var ang=Math.atan2(-y,x);
+      var ex=cx+x*sc, ey=cy-y*sc;
+      g.fillStyle=color;g.beginPath();
+      g.moveTo(ex,ey);
+      g.lineTo(ex-10*Math.cos(ang-0.4),ey+10*Math.sin(ang-0.4));
+      g.lineTo(ex-10*Math.cos(ang+0.4),ey+10*Math.sin(ang+0.4));
+      g.closePath();g.fill();
+    }
+    var sx=v.ax+v.bx, sy=v.ay+v.by;
+    g.setLineDash([5,4]);
+    line(g,cx+v.ax*sc,cy-v.ay*sc,cx+sx*sc,cy-sy*sc,'rgba(139,146,165,.6)',1.5);
+    line(g,cx+v.bx*sc,cy-v.by*sc,cx+sx*sc,cy-sy*sc,'rgba(139,146,165,.6)',1.5);
+    g.setLineDash([]);
+    arrow(v.ax,v.ay,BLUE); arrow(v.bx,v.by,PURP); arrow(sx,sy,GOLD);
+    txt(g,'u',cx+v.ax*sc+10,cy-v.ay*sc-6,12,BLUE);
+    txt(g,'v',cx+v.bx*sc+10,cy-v.by*sc-6,12,PURP);
+    txt(g,'u+v',cx+sx*sc+14,cy-sy*sc-6,12,GOLD);
+    var dp=v.ax*v.bx+v.ay*v.by;
+    var mu=Math.hypot(v.ax,v.ay),mv=Math.hypot(v.bx,v.by);
+    var ang=(mu&&mv)?Math.acos(clamp(dp/(mu*mv),-1,1))*180/Math.PI:0;
+    txt(g,'u·v = '+nf(dp,2)+'    زاویه ≈ '+nf(ang,1)+'°',w/2,30,14,GOLD);
+  },
+
+  unitCircle:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h/2,r=150, ang=v.deg*Math.PI/180;
+    g.strokeStyle=GREY;g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();
+    axes(g,cx,cy,r*2+60,r*2+60);
+    var px=cx+Math.cos(ang)*r, py=cy-Math.sin(ang)*r;
+    line(g,cx,cy,px,py,GOLD,3);
+    line(g,px,py,px,cy,BLUE,2);
+    line(g,cx,cy,px,cy,RED,2);
+    dot(g,px,py,6,GREEN);
+    txt(g,'cosθ='+nf(Math.cos(ang),3),(cx+px)/2,cy+18,12,RED);
+    txt(g,'sinθ='+nf(Math.sin(ang),3),px+54,(cy+py)/2,12,BLUE);
+    txt(g,'θ = '+nf(v.deg,0)+'°',w/2,30,16,GOLD);
+  },
+
+  sineWave:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h/2,sc=46;
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    var ph=v.C*Math.PI/180;
+    plot(g,cx,cy,sc,function(x){return v.A*Math.sin(v.B*x+ph);},GOLD,3);
+    txt(g,'y = '+nf(v.A,1)+'·sin('+nf(v.B,1)+'x + '+nf(v.C,0)+'°)    دوره = '+nf(TAU/v.B,2),w/2,30,14,GOLD);
+  },
+
+  cosineLaw:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, sc=22, ang=v.ang*Math.PI/180;
+    var ox=w/2-70, oy=h/2+60;
+    var p1=[ox,oy], p2=[ox+v.a*sc,oy], p3=[ox+Math.cos(ang)*v.b*sc,oy-Math.sin(ang)*v.b*sc];
+    g.strokeStyle=BLUE;g.lineWidth=3;
+    g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.lineTo(p3[0],p3[1]);g.closePath();g.stroke();
+    g.fillStyle='rgba(88,196,221,.12)';g.fill();
+    var cc=Math.sqrt(v.a*v.a+v.b*v.b-2*v.a*v.b*Math.cos(ang));
+    txt(g,'a='+nf(v.a,1),(p1[0]+p2[0])/2,oy+18,12,GREEN);
+    txt(g,'b='+nf(v.b,1),(p1[0]+p3[0])/2-12,(p1[1]+p3[1])/2,12,GOLD);
+    txt(g,'C='+nf(v.ang,0)+'°',p1[0]+26,oy-10,11,PURP);
+    txt(g,'c = √(a²+b²−2ab·cosC) = '+nf(cc,2),w/2,30,14,GOLD);
+  },
+
+  derivative:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h/2+40,sc=50;
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    var f=function(x){return 0.5*x*x;};
+    plot(g,cx,cy,sc,f,GREY,2);
+    var x0=v.x0,hh=v.h, y0=f(x0),y1=f(x0+hh), slope=(y1-y0)/hh;
+    line(g,cx+(x0-2.5)*sc,cy-(y0-slope*2.5)*sc,cx+(x0+2.5)*sc,cy-(y0+slope*2.5)*sc,GOLD,3);
+    line(g,cx+x0*sc,cy-y0*sc,cx+(x0+hh)*sc,cy-y1*sc,RED,2);
+    dot(g,cx+x0*sc,cy-y0*sc,6,BLUE);
+    dot(g,cx+(x0+hh)*sc,cy-y1*sc,6,BLUE);
+    txt(g,'شیب قاطع ≈ '+nf(slope,3)+'   (با h→0 به مشتق 2x='+nf(2*x0,2)+' میل می‌کند)',w/2,30,13,GOLD);
+  },
+
+  riemann:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h/2+130,sc=48;
+    var n=Math.round(v.n), x1=v.x1, x2=v.x2;
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    var f=function(x){return 0.4*x*x+1;};
+    var dx=(x2-x1)/n, sum=0;
+    for(var i=0;i<n;i++){
+      var xi=x1+i*dx, yi=f(xi); sum+=yi*dx;
+      g.fillStyle='rgba(88,196,221,.35)'; g.strokeStyle=BLUE; g.lineWidth=1;
+      g.fillRect(cx+xi*sc,cy-yi*sc,dx*sc,yi*sc);
+      g.strokeRect(cx+xi*sc,cy-yi*sc,dx*sc,yi*sc);
+    }
+    plot(g,cx,cy,sc,f,GOLD,3);
+    txt(g,'مجموع ریمان ≈ '+nf(sum,3)+'   (n = '+n+')',w/2,30,15,GOLD);
+  },
+
+  taylor:function(app){
+    var g=app.ctx,w=app.w,h=app.h, cx=w/2,cy=h/2,sc=46, ord=Math.round(app.vals.order);
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    plot(g,cx,cy,sc,function(x){return Math.sin(x);},GREY,2);
+    function fact(k){var r=1;for(var i=2;i<=k;i++)r*=i;return r;}
+    plot(g,cx,cy,sc,function(x){
+      var s=0;
+      for(var k=0;k<=ord;k++){ if(k%2===1){ s+=(k%4===1?1:-1)*Math.pow(x,k)/fact(k); } }
+      return s;
+    },GOLD,3);
+    txt(g,'خاکستری: sin(x)    طلایی: بسط تیلور مرتبهٔ '+ord,w/2,30,14,GOLD);
+  },
+
+  limit:function(app){
+    var g=app.ctx,w=app.w,h=app.h, cx=w/2,cy=h/2,sc=54, d=app.vals.d;
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    var f=function(x){return (x*x-1)/(x-1);};
+    plot(g,cx,cy,sc,function(x){return Math.abs(x-1)<0.02?NaN:f(x);},GOLD,3);
+    var xl=1-d*0.4, xr=1+d*0.4;
+    dot(g,cx+xl*sc,cy-f(xl)*sc,6,BLUE);
+    dot(g,cx+xr*sc,cy-f(xr)*sc,6,RED);
+    g.strokeStyle=GREY;g.setLineDash([5,4]);
+    g.beginPath();g.arc(cx+1*sc,cy-2*sc,8,0,TAU);g.stroke();g.setLineDash([]);
+    txt(g,'f(x)=(x²−1)/(x−1) در x=1 تعریف نشده، اما حد = 2',w/2,30,13,'#C0C5D2');
+  },
+
+  normal:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h-80,sc=46;
+    var mean=v.mean,sd=v.sd;
+    var f=function(x){return Math.exp(-0.5*Math.pow((x-mean)/sd,2))/(sd*Math.sqrt(TAU));};
+    grid(g,cx,h/2,w,h,sc); 
+    g.strokeStyle=GREY;g.lineWidth=1.2;g.beginPath();g.moveTo(cx-w/2+20,cy);g.lineTo(cx+w/2-20,cy);g.stroke();
+    [[3,'rgba(88,196,221,.08)'],[2,'rgba(88,196,221,.14)'],[1,'rgba(88,196,221,.22)']].forEach(function(band){
+      var k=band[0];
+      g.fillStyle=band[1];g.beginPath();var st=true;
+      for(var x=mean-k*sd;x<=mean+k*sd;x+=0.05){ var sx=cx+x*sc,sy=cy-f(x)*sc*2; if(st){g.moveTo(sx,cy);g.lineTo(sx,sy);st=false;}else g.lineTo(sx,sy); }
+      g.lineTo(cx+(mean+k*sd)*sc,cy);g.closePath();g.fill();
+    });
+    plot(g,cx,cy,sc*2,function(x){return f(x)*1;},GOLD,3);
+    line(g,cx+mean*sc,cy,cx+mean*sc,cy-f(mean)*sc*2,PURP,2);
+    txt(g,'μ = '+nf(mean,1)+'    σ = '+nf(sd,1),w/2,30,16,GOLD);
+    txt(g,'۶۸٪ در ±1σ   ·   ۹۵٪ در ±2σ   ·   ۹۹.۷٪ در ±3σ',w/2,h-20,12,'#8B92A5');
+  },
+
+  regression:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h/2,sc=11;
+    var r=v.r, n=Math.round(v.n);
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    if(!app._rngPts || app._rngPts.length!==n){
+      app._rngPts=[];
+      for(var i=0;i<n;i++){
+        var x=(Math.random()-0.5)*32;
+        var noise=(Math.random()-0.5)*32*(1-Math.abs(r));
+        app._rngPts.push([x, r*x+noise]);
+      }
+    }
+    app._rngPts.forEach(function(p){ dot(g,cx+p[0]*sc,cy-p[1]*sc,4,BLUE); });
+    plot(g,cx,cy,sc,function(x){return r*x;},GOLD,2.5);
+    txt(g,'r ≈ '+nf(r,2)+'    ('+(r>0.3?'مثبت':r<-0.3?'منفی':'ضعیف')+')',w/2,30,16,GOLD);
+  },
+
+  binomialDist:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, n=Math.round(v.n), p=v.p;
+    var probs=[], maxP=0;
+    for(var k=0;k<=n;k++){ var pr=comb(n,k)*Math.pow(p,k)*Math.pow(1-p,n-k); probs.push(pr); if(pr>maxP)maxP=pr; }
+    var bw=(w-100)/(n+1), base=h-70;
+    probs.forEach(function(pr,k){
+      var bh=(pr/maxP)*(h-140);
+      g.fillStyle=GOLD2; g.fillRect(55+k*bw, base-bh, bw*0.78, bh);
+      if(bw>18){ txt(g,k,55+k*bw+bw*0.39,base+14,10,'#8B92A5'); }
+    });
+    txt(g,'n = '+n+'   p = '+nf(p,2)+'   میانگین = np = '+nf(n*p,1),w/2,30,15,GOLD);
+  },
+
+  sieve:function(app){
+    var g=app.ctx,w=app.w,h=app.h, limit=Math.round(app.vals.limit);
+    var comp=new Array(limit+1); 
+    for(var i=2;i*i<=limit;i++){ if(!comp[i]){ for(var j=i*i;j<=limit;j+=i) comp[j]=true; } }
+    var cols=Math.ceil(Math.sqrt(limit*1.6));
+    var cell=Math.min((w-40)/cols,(h-70)/Math.ceil((limit-1)/cols));
+    for(var nn=2;nn<=limit;nn++){
+      var idx=nn-2, cxi=idx%cols, cyi=Math.floor(idx/cols);
+      var x=20+cxi*cell, y=56+cyi*cell;
+      g.fillStyle=comp[nn]?'rgba(100,116,139,.3)':'#55C67D';
+      g.fillRect(x,y,cell-2,cell-2);
+      if(cell>15){ g.fillStyle=comp[nn]?'#8B92A5':'#07080C'; g.font=(cell*0.4)+'px Consolas'; g.textAlign='center';g.textBaseline='middle'; g.fillText(nn,x+cell/2,y+cell/2); }
+    }
+    txt(g,'سبز = اعداد اول تا '+limit,w/2,28,14,GOLD);
+  },
+
+  complex:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, cx=w/2,cy=h/2,sc=44;
+    grid(g,cx,cy,w,h,sc); axes(g,cx,cy,w,h);
+    txt(g,'Re',cx+w/2-24,cy-12,11,'#8B92A5'); txt(g,'Im',cx+14,cy-h/2+16,11,'#8B92A5');
+    line(g,cx,cy,cx+v.re*sc,cy-v.im*sc,GOLD,3);
+    dot(g,cx+v.re*sc,cy-v.im*sc,7,GREEN);
+    var mag=Math.sqrt(v.re*v.re+v.im*v.im), arg=Math.atan2(v.im,v.re)*180/Math.PI;
+    txt(g,'z = '+nf(v.re,1)+(v.im>=0?' + ':' − ')+nf(Math.abs(v.im),1)+'i',w/2,30,16,GOLD);
+    txt(g,'|z| = '+nf(mag,2)+'    arg(z) = '+nf(arg,1)+'°',w/2,h-26,13,'#C0C5D2');
+  },
+
+  modular:function(app){
+    var g=app.ctx,w=app.w,h=app.h,v=app.vals, n=Math.round(v.mod), val=Math.round(v.val);
+    var cx=w/2,cy=h/2,r=150;
+    g.strokeStyle=GREY;g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,TAU);g.stroke();
+    for(var i=0;i<n;i++){
+      var a=-Math.PI/2+TAU*i/n, x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+      dot(g,x,y,4,'rgba(139,146,165,.6)');
+      txt(g,String(i),cx+Math.cos(a)*(r+20),cy+Math.sin(a)*(r+20),11,'#8B92A5');
+    }
+    var res=((val%n)+n)%n, ar=-Math.PI/2+TAU*res/n;
+    line(g,cx,cy,cx+Math.cos(ar)*r,cy+Math.sin(ar)*r,GOLD,3);
+    dot(g,cx+Math.cos(ar)*r,cy+Math.sin(ar)*r,9,GOLD);
+    txt(g,val+' mod '+n+' = '+res,w/2,30,16,GOLD);
+  }
+};
+
+/* ====== تب و اتصال به switchMode ====== */
+function installTab(){
+  var nav=qs('.modes');
+  if(!nav || qs('#mpvTabBtn')) return;
+  var btn=D.createElement('button');
+  btn.id='mpvTabBtn';
+  btn.type='button';
+  btn.className='mode-tab';
+  btn.setAttribute('role','tab');
+  btn.setAttribute('aria-selected','false');
+  btn.setAttribute('data-vmath','1');
+  btn.textContent='◉ ریاضی تصویری';
+  nav.appendChild(btn);
+
+  /* capture: جلوی switchMode اصلی را می‌گیرد چون این تب در MODES نیست */
+  nav.addEventListener('click',function(e){
+    var b=e.target.closest('#mpvTabBtn');
+    if(!b) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    openVmath();
+  },true);
+
+  /* اگر تب اصلی کلیک شد، این تب را خاموش کن */
+  nav.addEventListener('click',function(e){
+    var b=e.target.closest('.mode-tab');
+    if(!b || b.id==='mpvTabBtn') return;
+    btn.setAttribute('aria-selected','false');
+    qs('#mode-vmath').hidden=true;
+  },false);
+}
+
+function openVmath(){
+  ['calc','explore','practice','ref','solid','stats','strategy'].forEach(function(k){
+    var el=qs('#mode-'+k); if(el) el.hidden=true;
+  });
+  qsa('.mode-tab').forEach(function(b){ b.setAttribute('aria-selected', b.id==='mpvTabBtn'?'true':'false'); });
+  qs('#mode-vmath').hidden=false;
+  setTimeout(function(){ APP.resize(); },50);
+}
+
+function boot(){
+  installTab();
+  APP.init();
+  window.MPVisualMath=APP;
+}
+
+if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',boot,{once:true});
+else boot();
+
+})();
+</script>
+  <!-- ============================================================
+     افزونه ریاضی پیشرفته مستر پلنر — practice.html
+     بخش ۲ از ۳: کتابخانهٔ دستگاه‌های محاسباتی پیشرفته
+     ماتریس | دستگاه معادلات | آمار توصیفی | ترکیبیات |
+     اعداد مختلط | حل عددی (ریشهٔ چندجمله‌ای، معادله، دستگاه غیرخطی)
+     کاملاً افزودنی — تب جدید mode-mcalc با گریز capture از switchMode
+     محل نصب: بعد از کد بخش ۱ و قبل از </body>
+============================================================ -->
+<style id="mmc-style">
+#mode-mcalc{direction:rtl}
+#mode-mcalc .mmc-hero{
+  background:
+    radial-gradient(900px 300px at 15% -20%, rgba(212,175,55,.12), transparent 60%),
+    linear-gradient(135deg,var(--panel),var(--bg2));
+  border:1px solid var(--gold-line);border-radius:var(--radius);
+  padding:20px 22px;margin-bottom:16px;box-shadow:var(--shadow);
+}
+#mode-mcalc .mmc-hero h2{font-size:20px;font-weight:800;margin:0 0 6px;color:var(--gold-bright)}
+#mode-mcalc .mmc-hero h2::after{content:none}
+#mode-mcalc .mmc-hero p{margin:0;color:var(--ink2);font-size:13.5px;max-width:780px}
+#mode-mcalc .mmc-subtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:16px}
+#mode-mcalc .mmc-subtab{
+  background:var(--bg2);border:1px solid var(--line-strong);color:var(--ink2);
+  border-radius:var(--pill);padding:8px 16px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:.2s
+}
+#mode-mcalc .mmc-subtab:hover{border-color:var(--gold-line);color:var(--gold)}
+#mode-mcalc .mmc-subtab[aria-selected="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+#mode-mcalc .mmc-pane{display:none}
+#mode-mcalc .mmc-pane.on{display:grid;gap:16px}
+#mode-mcalc .mmc-panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+#mode-mcalc .mmc-panel h3{font-size:14px;margin:0 0 12px;color:var(--gold-bright);display:flex;align-items:center;gap:7px}
+#mode-mcalc .mmc-panel h3::after{content:none}
+#mode-mcalc .mmc-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:800px){#mode-mcalc .mmc-grid2{grid-template-columns:1fr}}
+#mode-mcalc .mmc-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+#mode-mcalc .mmc-field{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:11.5px}
+#mode-mcalc .mmc-field input,#mode-mcalc .mmc-field select,#mode-mcalc .mmc-field textarea{
+  background:var(--bg2);border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+  padding:8px 10px;color:var(--ink);font:inherit;font-size:12.5px
+}
+#mode-mcalc .mmc-field input[type=text],#mode-mcalc .mmc-field input[type=number],#mode-mcalc .mmc-field textarea{direction:ltr;text-align:left;font-family:var(--mono)}
+#mode-mcalc .mmc-field textarea{min-height:74px;resize:vertical}
+#mode-mcalc .mmc-btn{
+  background:var(--bg2);border:1px solid var(--line-strong);color:var(--ink2);border-radius:var(--radius-sm);
+  padding:8px 15px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:.2s
+}
+#mode-mcalc .mmc-btn:hover{border-color:var(--gold);color:var(--gold)}
+#mode-mcalc .mmc-btn.primary{background:var(--gold);border-color:var(--gold);color:#07080C}
+#mode-mcalc .mmc-btn.primary:hover{filter:brightness(1.1)}
+#mode-mcalc .mmc-out{
+  background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:12px 14px;min-height:48px;font-size:13px;line-height:2;color:var(--ink);margin-top:10px
+}
+#mode-mcalc .mmc-out.ok{border-color:var(--good-soft);border-left:3px solid var(--good)}
+#mode-mcalc .mmc-out.err{border-color:var(--bad-soft);border-left:3px solid var(--bad);color:var(--bad)}
+#mode-mcalc .mmc-code{
+  direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;overflow:auto;max-height:300px;
+  background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:11px 13px;color:var(--ink2);font:12px/1.9 var(--mono);margin-top:10px
+}
+#mode-mcalc .mmc-badge{
+  display:inline-flex;align-items:center;min-height:24px;padding:3px 10px;margin:2px;
+  color:var(--gold-bright);background:var(--gold-soft);border:1px solid var(--gold-line);
+  border-radius:var(--pill);direction:ltr;font:12px var(--mono)
+}
+#mode-mcalc .mmc-mat{display:inline-grid;gap:5px;direction:ltr}
+#mode-mcalc .mmc-mat input{
+  width:68px;padding:6px;text-align:center;color:var(--ink);background:var(--bg2);
+  border:1px solid var(--line-strong);border-radius:7px;font:12px var(--mono)
+}
+#mode-mcalc .mmc-kv{width:100%;border-collapse:collapse;font-size:12.5px}
+#mode-mcalc .mmc-kv th,#mode-mcalc .mmc-kv td{border:1px solid var(--line);padding:6px 9px;text-align:right}
+#mode-mcalc .mmc-kv th{color:var(--gold-bright);background:var(--gold-soft);font-weight:700}
+#mode-mcalc .mmc-tablewrap{overflow:auto;max-height:320px;border:1px solid var(--line);border-radius:var(--radius-sm);margin-top:10px}
+#mode-mcalc .mmc-itr{width:100%;border-collapse:collapse;direction:ltr;font:12px/1.6 var(--mono)}
+#mode-mcalc .mmc-itr th,#mode-mcalc .mmc-itr td{border:1px solid var(--line);padding:5px 8px;text-align:center;white-space:nowrap}
+#mode-mcalc .mmc-itr th{position:sticky;top:0;background:var(--panel2);color:var(--gold-bright)}
+#mode-mcalc .mmc-note{color:var(--muted);font-size:11.5px;line-height:1.9;margin-top:8px}
+#mode-mcalc canvas.mmc-canvas{display:block;width:100%;height:280px;background:#0B0E15;border:1px solid var(--line);border-radius:var(--radius-sm);margin-top:10px}
+#mode-mcalc .mmc-full{grid-column:1/-1}
+</style>
+
+<section id="mode-mcalc" hidden aria-label="دستگاه‌های محاسباتی">
+  <div class="mmc-hero">
+    <h2>کتابخانهٔ دستگاه‌های محاسباتی پیشرفته</h2>
+    <p>ماتریس، دستگاه معادلات خطی، آمار توصیفی، ترکیبیات، اعداد مختلط و حل عددی (ریشهٔ چندجمله‌ای، معادلهٔ تک‌متغیره و دستگاه غیرخطی) — همراه گام‌های حل و نمودار.</p>
+  </div>
+
+  <div class="mmc-subtabs" id="mmcSubtabs">
+    <button type="button" class="mmc-subtab" data-pane="matrix" aria-selected="true">ماتریس</button>
+    <button type="button" class="mmc-subtab" data-pane="linear" aria-selected="false">دستگاه معادلات</button>
+    <button type="button" class="mmc-subtab" data-pane="stats" aria-selected="false">آمار توصیفی</button>
+    <button type="button" class="mmc-subtab" data-pane="combo" aria-selected="false">ترکیبیات</button>
+    <button type="button" class="mmc-subtab" data-pane="complex" aria-selected="false">اعداد مختلط</button>
+    <button type="button" class="mmc-subtab" data-pane="numeric" aria-selected="false">حل عددی</button>
+  </div>
+
+  <!-- ===== ماتریس ===== -->
+  <div id="mmc-matrix" class="mmc-pane on">
+    <div class="mmc-panel">
+      <h3>ابعاد ماتریس</h3>
+      <div class="mmc-row">
+        <label class="mmc-field">ابعاد n×n
+          <select id="mmcMatSize"><option>2</option><option selected>3</option><option>4</option></select>
+        </label>
+        <button type="button" class="mmc-btn" id="mmcMatBuild">ساخت ماتریس‌ها</button>
+        <button type="button" class="mmc-btn" id="mmcMatRand">اعداد تصادفی</button>
+      </div>
+    </div>
+    <div class="mmc-grid2">
+      <div class="mmc-panel"><h3>ماتریس A</h3><div id="mmcMatA" class="mmc-mat"></div></div>
+      <div class="mmc-panel"><h3>ماتریس B</h3><div id="mmcMatB" class="mmc-mat"></div></div>
+    </div>
+    <div class="mmc-panel">
+      <h3>عملیات</h3>
+      <div class="mmc-row">
+        <button type="button" class="mmc-btn primary" data-mop="add">A + B</button>
+        <button type="button" class="mmc-btn" data-mop="sub">A − B</button>
+        <button type="button" class="mmc-btn" data-mop="mul">A × B</button>
+        <button type="button" class="mmc-btn" data-mop="at">Aᵀ</button>
+        <button type="button" class="mmc-btn" data-mop="det">det(A)</button>
+        <button type="button" class="mmc-btn" data-mop="inv">A⁻¹</button>
+        <button type="button" class="mmc-btn" data-mop="rank">رتبه A</button>
+        <button type="button" class="mmc-btn" data-mop="trace">trace(A)</button>
+        <button type="button" class="mmc-btn" data-mop="eig">مقادیر ویژه A</button>
+      </div>
+      <div id="mmcMatOut" class="mmc-out">یک عملیات را انتخاب کن.</div>
+      <div id="mmcMatSteps" class="mmc-code" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ===== دستگاه معادلات ===== -->
+  <div id="mmc-linear" class="mmc-pane">
+    <div class="mmc-panel">
+      <h3>ماتریس افزوده [A|b]</h3>
+      <div class="mmc-row" style="margin-bottom:12px">
+        <label class="mmc-field">تعداد معادله/مجهول
+          <select id="mmcLinSize"><option>2</option><option selected>3</option><option>4</option></select>
+        </label>
+        <button type="button" class="mmc-btn" id="mmcLinBuild">ساخت ماتریس</button>
+      </div>
+      <div id="mmcLinGrid" class="mmc-mat" style="direction:ltr"></div>
+      <div class="mmc-row" style="margin-top:12px">
+        <button type="button" class="mmc-btn primary" id="mmcLinGauss">حل با گاوس–ژردن</button>
+        <button type="button" class="mmc-btn" id="mmcLinCramer">حل با کرامر</button>
+      </div>
+      <div id="mmcLinOut" class="mmc-out"></div>
+      <div id="mmcLinSteps" class="mmc-code" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ===== آمار ===== -->
+  <div id="mmc-stats" class="mmc-pane">
+    <div class="mmc-panel">
+      <h3>ورود داده</h3>
+      <label class="mmc-field" style="max-width:640px">اعداد را با کاما، فاصله یا خط‌جدید جدا کن
+        <textarea id="mmcStatsData" placeholder="12.5, 15, 9, 18, 14.2, 10, 16, 13, 11, 17"></textarea>
+      </label>
+      <div class="mmc-row" style="margin-top:10px">
+        <button type="button" class="mmc-btn primary" id="mmcStatsCalc">محاسبه</button>
+        <button type="button" class="mmc-btn" id="mmcStatsRand">دادهٔ تصادفی</button>
+      </div>
+    </div>
+    <div id="mmcStatsResult" class="mmc-panel" style="display:none">
+      <h3>نتایج آمار توصیفی</h3>
+      <div id="mmcStatsTable"></div>
+      <canvas id="mmcStatsChart" class="mmc-canvas" width="860" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- ===== ترکیبیات ===== -->
+  <div id="mmc-combo" class="mmc-pane">
+    <div class="mmc-grid2">
+      <div class="mmc-panel">
+        <h3>فاکتوریل، ترکیب، جایگشت</h3>
+        <div class="mmc-row">
+          <label class="mmc-field">n<input id="mmcCmbN" type="number" value="10" min="0" max="170"></label>
+          <label class="mmc-field">r<input id="mmcCmbR" type="number" value="3" min="0" max="170"></label>
+        </div>
+        <div class="mmc-row" style="margin-top:10px">
+          <button type="button" class="mmc-btn primary" data-cmb="perm">P(n,r)</button>
+          <button type="button" class="mmc-btn" data-cmb="comb">C(n,r)</button>
+          <button type="button" class="mmc-btn" data-cmb="fact">n!</button>
+          <button type="button" class="mmc-btn" data-cmb="catalan">کاتالان Cₙ</button>
+        </div>
+        <div id="mmcCmbOut1" class="mmc-out"></div>
+      </div>
+      <div class="mmc-panel">
+        <h3>اعداد ویژهٔ ترکیبیاتی</h3>
+        <div class="mmc-row">
+          <label class="mmc-field">n<input id="mmcCmbN2" type="number" value="6" min="0" max="25"></label>
+          <label class="mmc-field">k<input id="mmcCmbK" type="number" value="3" min="0" max="25"></label>
+        </div>
+        <div class="mmc-row" style="margin-top:10px">
+          <button type="button" class="mmc-btn" data-cmb2="stir">استرلینگ S(n,k)</button>
+          <button type="button" class="mmc-btn" data-cmb2="part">افراز p(n)</button>
+          <button type="button" class="mmc-btn" data-cmb2="fib">فیبوناچی F(n)</button>
+          <button type="button" class="mmc-btn" data-cmb2="bell">بل Bₙ</button>
+        </div>
+        <div id="mmcCmbOut2" class="mmc-out"></div>
+      </div>
+    </div>
+    <div class="mmc-panel mmc-full">
+      <h3>مثلث خیام–پاسکال</h3>
+      <div class="mmc-row">
+        <label class="mmc-field">تعداد سطر<input id="mmcPascalN" type="number" value="8" min="2" max="16"></label>
+        <button type="button" class="mmc-btn" id="mmcPascalDraw">رسم</button>
+      </div>
+      <div id="mmcPascalOut" class="mmc-code" style="text-align:center;display:none"></div>
+    </div>
+  </div>
+
+  <!-- ===== اعداد مختلط ===== -->
+  <div id="mmc-complex" class="mmc-pane">
+    <div class="mmc-grid2">
+      <div class="mmc-panel">
+        <h3>عملیات دو عدد مختلط</h3>
+        <div class="mmc-row">
+          <label class="mmc-field">z₁<input id="mmcZ1" type="text" value="3+4i"></label>
+          <label class="mmc-field">z₂<input id="mmcZ2" type="text" value="1-2i"></label>
+        </div>
+        <div class="mmc-row" style="margin-top:10px">
+          <button type="button" class="mmc-btn primary" data-cpx="add">z₁+z₂</button>
+          <button type="button" class="mmc-btn" data-cpx="sub">z₁−z₂</button>
+          <button type="button" class="mmc-btn" data-cpx="mul">z₁×z₂</button>
+          <button type="button" class="mmc-btn" data-cpx="div">z₁÷z₂</button>
+        </div>
+        <div id="mmcCpxOut1" class="mmc-out"></div>
+      </div>
+      <div class="mmc-panel">
+        <h3>توان، ریشه، نمایی</h3>
+        <div class="mmc-row">
+          <label class="mmc-field">z<input id="mmcZ3" type="text" value="1+1i"></label>
+          <label class="mmc-field">توان n<input id="mmcCpxPow" type="number" value="4"></label>
+        </div>
+        <div class="mmc-row" style="margin-top:10px">
+          <button type="button" class="mmc-btn" data-cpx2="pow">zⁿ</button>
+          <button type="button" class="mmc-btn" data-cpx2="sqrt">√z</button>
+          <button type="button" class="mmc-btn" data-cpx2="exp">eᶻ</button>
+          <button type="button" class="mmc-btn" data-cpx2="conj">z̄</button>
+        </div>
+        <div id="mmcCpxOut2" class="mmc-out"></div>
+      </div>
+    </div>
+    <div class="mmc-panel mmc-full">
+      <h3>صفحهٔ مختلط</h3>
+      <canvas id="mmcCpxCanvas" class="mmc-canvas" width="860" height="300"></canvas>
+    </div>
+  </div>
+
+  <!-- ===== حل عددی ===== -->
+  <div id="mmc-numeric" class="mmc-pane">
+    <div class="mmc-subtabs" id="mmcNumTabs">
+      <button type="button" class="mmc-subtab" data-nsub="poly" aria-selected="true">ریشهٔ چندجمله‌ای</button>
+      <button type="button" class="mmc-subtab" data-nsub="eq" aria-selected="false">حل معادله f(x)=0</button>
+      <button type="button" class="mmc-subtab" data-nsub="sys" aria-selected="false">دستگاه غیرخطی</button>
+    </div>
+
+    <div id="mmc-npoly" class="mmc-nsub">
+      <div class="mmc-panel">
+        <h3>ریشه‌های حقیقی و مختلط چندجمله‌ای</h3>
+        <label class="mmc-field">ضرایب از بالاترین توان تا جملهٔ ثابت
+          <input id="mmcPolyC" type="text" value="1, -6, 11, -6">
+        </label>
+        <div class="mmc-row" style="margin-top:10px">
+          <button type="button" class="mmc-btn primary" id="mmcPolySolve">محاسبهٔ ریشه‌ها</button>
+        </div>
+        <div id="mmcPolyOut" class="mmc-out"></div>
+        <div id="mmcPolySteps" class="mmc-code" style="display:none"></div>
+      </div>
+    </div>
+
+    <div id="mmc-neq" class="mmc-nsub" style="display:none">
+      <div class="mmc-grid2">
+        <div class="mmc-panel">
+          <h3>تابع و روش</h3>
+          <label class="mmc-field">f(x)<input id="mmcEqF" type="text" value="x^3 - x - 2"></label>
+          <div class="mmc-row" style="margin-top:10px">
+            <label class="mmc-field">روش
+              <select id="mmcEqMethod"><option value="bisection">دونیم‌سازی</option><option value="newton">نیوتن</option><option value="secant">سکانت</option></select>
+            </label>
+            <label class="mmc-field">مقدار/کران ۱<input id="mmcEqX0" type="number" value="1" step="any"></label>
+            <label class="mmc-field">مقدار/کران ۲<input id="mmcEqX1" type="number" value="2" step="any"></label>
+          </div>
+          <div class="mmc-row" style="margin-top:10px">
+            <button type="button" class="mmc-btn primary" id="mmcEqSolve">حل معادله</button>
+          </div>
+          <p class="mmc-note">دونیم‌سازی و سکانت به دو کران نیاز دارند؛ نیوتن فقط به مقدار اول. توابع: sin, cos, tan, sqrt, abs, exp, log, ثابت‌های PI و E.</p>
+        </div>
+        <div class="mmc-panel">
+          <h3>نتیجه</h3>
+          <div id="mmcEqOut" class="mmc-out"></div>
+          <canvas id="mmcEqCanvas" class="mmc-canvas" width="500" height="260"></canvas>
+        </div>
+        <div class="mmc-panel mmc-full">
+          <h3>جدول همگرایی</h3>
+          <div id="mmcEqTable" class="mmc-tablewrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mmc-nsys" class="mmc-nsub" style="display:none">
+      <div class="mmc-grid2">
+        <div class="mmc-panel">
+          <h3>دستگاه دو معادلهٔ غیرخطی</h3>
+          <label class="mmc-field">f(x,y) = 0<input id="mmcSysF" type="text" value="x^2 + y^2 - 4"></label>
+          <label class="mmc-field" style="margin-top:8px">g(x,y) = 0<input id="mmcSysG" type="text" value="x - y"></label>
+          <div class="mmc-row" style="margin-top:10px">
+            <label class="mmc-field">x₀<input id="mmcSysX" type="number" value="1" step="any"></label>
+            <label class="mmc-field">y₀<input id="mmcSysY" type="number" value="1.5" step="any"></label>
+          </div>
+          <button type="button" class="mmc-btn primary" id="mmcSysSolve" style="margin-top:10px">حل با نیوتن</button>
+          <p class="mmc-note">جواب نیوتن به نقطهٔ شروع وابسته است؛ برای جواب‌های دیگر مقادیر اولیه را تغییر بده.</p>
+        </div>
+        <div class="mmc-panel">
+          <h3>جواب</h3>
+          <div id="mmcSysOut" class="mmc-out"></div>
+          <div id="mmcSysTable" class="mmc-tablewrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="mmc-script">
+(function(){
+'use strict';
+if(window.MMCLoaded) return;
+window.MMCLoaded=true;
+
+var D=document;
+var qs=function(s,r){return (r||D).querySelector(s);};
+var qsa=function(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s));};
+
+function num(v,d){ var n=Number(String(v==null?'':v).trim().replace('−','-').replace(',','.')); return isFinite(n)?n:(d==null?0:d); }
+function fmt(v,d){ if(!isFinite(v))return String(v); if(Math.abs(v)<1e-13)v=0; var r=Number(v.toFixed(d==null?6:d)); return (Object.is(r,-0)?0:r).toString(); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+function gcd(a,b){ a=Math.abs(Math.round(a));b=Math.abs(Math.round(b)); while(b){var t=b;b=a%b;a=t;} return a||1; }
+function mmcToast(m){ var t=qs('#toast'); if(t){t.textContent=m;t.classList.add('show');clearTimeout(mmcToast._t);mmcToast._t=setTimeout(function(){t.classList.remove('show');},2400);} }
+function setOut(id,html,type){ var el=qs(id); if(!el)return; el.className='mmc-out '+(type==='err'?'err':'ok'); el.innerHTML=html; }
+
+/* =========================================================
+   ماتریس
+========================================================= */
+var MAT={
+  size:3,
+  build:function(id,n){
+    var c=qs(id); if(!c)return;
+    c.style.gridTemplateColumns='repeat('+n+',68px)';
+    var html='';
+    for(var i=0;i<n*n;i++){ var diag=(i%n===Math.floor(i/n))?1:0; html+='<input type="number" step="any" value="'+diag+'">'; }
+    c.innerHTML=html;
+  },
+  read:function(id,n){
+    var inp=qsa(id+' input');
+    var m=[];
+    for(var i=0;i<n;i++){ var row=[]; for(var j=0;j<n;j++) row.push(num(inp[i*n+j]&&inp[i*n+j].value,0)); m.push(row); }
+    return m;
+  },
+  add:function(A,B){ return A.map(function(r,i){return r.map(function(v,j){return v+B[i][j];});}); },
+  sub:function(A,B){ return A.map(function(r,i){return r.map(function(v,j){return v-B[i][j];});}); },
+  mul:function(A,B){ var n=A.length; var out=[]; for(var i=0;i<n;i++){var row=[];for(var j=0;j<n;j++){var s=0;for(var k=0;k<n;k++)s+=A[i][k]*B[k][j];row.push(s);}out.push(row);} return out; },
+  transpose:function(A){ return A[0].map(function(_,j){return A.map(function(r){return r[j];});}); },
+  trace:function(A){ var s=0; for(var i=0;i<A.length;i++)s+=A[i][i]; return s; },
+  det:function(A){
+    var n=A.length;
+    if(n===1)return A[0][0];
+    if(n===2)return A[0][0]*A[1][1]-A[0][1]*A[1][0];
+    var d=0;
+    for(var j=0;j<n;j++){
+      var minor=A.slice(1).map(function(r){return r.slice(0,j).concat(r.slice(j+1));});
+      d+=(j%2?-1:1)*A[0][j]*MAT.det(minor);
+    }
+    return d;
+  },
+  inverse:function(A){
+    var n=A.length, steps=['حذف گاوس–ژردن روی [A|I]:'];
+    var aug=A.map(function(r,i){ return r.concat(Array.from({length:n},function(_,j){return i===j?1:0;})); });
+    for(var col=0;col<n;col++){
+      var mx=col;
+      for(var r=col+1;r<n;r++) if(Math.abs(aug[r][col])>Math.abs(aug[mx][col])) mx=r;
+      var tmp=aug[col];aug[col]=aug[mx];aug[mx]=tmp;
+      var piv=aug[col][col];
+      if(Math.abs(piv)<1e-12) return {inv:null,steps:steps.concat('محور صفر در ستون '+(col+1)+' → وارون‌ناپذیر')};
+      for(var j=0;j<2*n;j++) aug[col][j]/=piv;
+      for(var r2=0;r2<n;r2++){ if(r2===col)continue; var f=aug[r2][col]; for(var j2=0;j2<2*n;j2++) aug[r2][j2]-=f*aug[col][j2]; }
+      steps.push('ستون '+(col+1)+' نرمال و حذف شد.');
+    }
+    return {inv:aug.map(function(r){return r.slice(n);}),steps:steps.concat('وارون محاسبه شد.')};
+  },
+  rank:function(A){
+    var M=A.map(function(r){return r.slice();}), n=A.length, m=A[0].length, rank=0;
+    for(var col=0;col<m && rank<n;col++){
+      var piv=rank;
+      for(var r=rank+1;r<n;r++) if(Math.abs(M[r][col])>Math.abs(M[piv][col])) piv=r;
+      if(Math.abs(M[piv][col])<1e-10) continue;
+      var t=M[rank];M[rank]=M[piv];M[piv]=t;
+      for(var r2=0;r2<n;r2++){ if(r2===rank)continue; var f=M[r2][col]/M[rank][col]; for(var j=col;j<m;j++) M[r2][j]-=f*M[rank][j]; }
+      rank++;
+    }
+    return rank;
+  },
+  eig:function(A,tol,maxIt){
+    tol=tol||1e-10; maxIt=maxIt||800;
+    var n=A.length, H=A.map(function(r){return r.slice();});
+    function qr(M){
+      var m=M.length, Q=[], R=[];
+      for(var i=0;i<m;i++){R.push(new Array(m).fill(0));}
+      var cols=[];
+      for(var c=0;c<m;c++){
+        var v=M.map(function(r){return r[c];});
+        for(var p=0;p<c;p++){
+          var q=cols[p], dp=0; for(var i2=0;i2<m;i2++)dp+=q[i2]*M[i2][c];
+          R[p][c]=dp; for(var i3=0;i3<m;i3++)v[i3]-=dp*q[i3];
+        }
+        var norm=Math.hypot.apply(null,v);
+        if(norm<1e-13)norm=1e-13;
+        R[c][c]=norm; cols.push(v.map(function(x){return x/norm;}));
+      }
+      for(var i=0;i<m;i++){Q.push(new Array(m));for(var j=0;j<m;j++)Q[i][j]=cols[j][i];}
+      return {Q:Q,R:R};
+    }
+    var it=0, conv=false;
+    for(it=1;it<=maxIt;it++){
+      var sh=H[n-1][n-1];
+      var S=H.map(function(r,i){return r.map(function(v,j){return v-(i===j?sh:0);});});
+      var d=qr(S);
+      H=MAT.mul(d.R,d.Q).map(function(r,i){return r.map(function(v,j){return v+(i===j?sh:0);});});
+      var off=0; for(var i=1;i<n;i++)for(var j=0;j<i;j++)off+=H[i][j]*H[i][j];
+      if(Math.sqrt(off)<tol){conv=true;break;}
+    }
+    return {vals:H.map(function(r,i){return r[i];}),iterations:Math.min(it,maxIt),converged:conv};
+  },
+  fmtMat:function(M,p){ return '['+M.map(function(r){return '['+r.map(function(v){return fmt(v,p==null?3:p);}).join(', ')+']';}).join(',\n ')+']'; }
+};
+
+/* =========================================================
+   دستگاه معادلات خطی
+========================================================= */
+function gaussSolve(M){
+  var n=M.length, A=M.map(function(r){return r.slice();}), steps=['ماتریس افزودهٔ اولیه نوشته شد.'];
+  for(var col=0;col<n;col++){
+    var mx=col;
+    for(var r=col+1;r<n;r++) if(Math.abs(A[r][col])>Math.abs(A[mx][col])) mx=r;
+    var t=A[col];A[col]=A[mx];A[mx]=t;
+    var piv=A[col][col];
+    if(Math.abs(piv)<1e-12){ steps.push('محور صفر در ستون '+(col+1)+' → بی‌شمار جواب یا بدون جواب'); continue; }
+    for(var r2=0;r2<n;r2++){
+      if(r2===col)continue;
+      var f=A[r2][col]/piv;
+      if(Math.abs(f)<1e-14)continue;
+      steps.push('R'+(r2+1)+' ← R'+(r2+1)+' − ('+fmt(f,3)+')·R'+(col+1));
+      for(var j=0;j<=n;j++) A[r2][j]-=f*A[col][j];
+    }
+    for(var j2=0;j2<=n;j2++) A[col][j2]/=piv;
+  }
+  var sol=A.map(function(r,i){return r[n]/(Math.abs(r[i])<1e-12?1:r[i]);});
+  steps.push('');steps.push('جواب:');
+  sol.forEach(function(v,i){steps.push('x'+(i+1)+' = '+fmt(v,6));});
+  return {sol:sol,steps:steps};
+}
+
+/* =========================================================
+   آمار توصیفی
+========================================================= */
+function describe(data){
+  var n=data.length, sorted=data.slice().sort(function(a,b){return a-b;});
+  var mean=data.reduce(function(s,v){return s+v;},0)/n;
+  var variance=data.reduce(function(s,v){return s+(v-mean)*(v-mean);},0)/n;
+  var popStd=Math.sqrt(variance);
+  var sampStd=Math.sqrt(data.reduce(function(s,v){return s+(v-mean)*(v-mean);},0)/(n>1?n-1:1));
+  var median=n%2?sorted[(n-1)/2]:(sorted[n/2-1]+sorted[n/2])/2;
+  function qtile(p){ var pos=p*(n-1), lo=Math.floor(pos), hi=Math.ceil(pos); return sorted[lo]+(sorted[hi]-sorted[lo])*(pos-lo); }
+  var freq={},maxF=0; sorted.forEach(function(v){freq[v]=(freq[v]||0)+1;if(freq[v]>maxF)maxF=freq[v];});
+  var mode=Object.keys(freq).filter(function(k){return freq[k]===maxF;}).map(Number);
+  var skew=popStd?data.reduce(function(s,v){return s+Math.pow((v-mean)/popStd,3);},0)/n:0;
+  var kurt=popStd?data.reduce(function(s,v){return s+Math.pow((v-mean)/popStd,4);},0)/n-3:0;
+  return {n:n,mean:mean,median:median,mode:mode,min:sorted[0],max:sorted[n-1],range:sorted[n-1]-sorted[0],
+    q1:qtile(0.25),q3:qtile(0.75),iqr:qtile(0.75)-qtile(0.25),variance:variance,popStd:popStd,sampStd:sampStd,skew:skew,kurt:kurt,sum:mean*n,sorted:sorted};
+}
+
+/* =========================================================
+   ترکیبیات (BigInt)
+========================================================= */
+function bigFact(n){ if(n<0)return 0n; var r=1n; for(var i=2n;i<=BigInt(n);i++)r*=i; return r; }
+function bigComb(n,k){ if(k<0||k>n)return 0n; k=Math.min(k,n-k); var num2=1n,den=1n; for(var i=0;i<k;i++){num2*=BigInt(n-i);den*=BigInt(i+1);} return num2/den; }
+function bigPerm(n,k){ if(k<0||k>n)return 0n; var r=1n; for(var i=0;i<k;i++)r*=BigInt(n-i); return r; }
+function catalan(n){ return bigComb(2*n,n)/(BigInt(n)+1n); }
+function stirling2(n,k){
+  if(k===0)return n===0?1n:0n;
+  if(k>n)return 0n;
+  var sum=0n;
+  for(var j=0;j<=k;j++){ var sign=((k-j)%2===0)?1n:-1n; sum+=sign*bigComb(k,j)*(BigInt(j)**BigInt(n)); }
+  return sum/bigFact(k);
+}
+function bell(n){ var s=0n; for(var k=0;k<=n;k++)s+=stirling2(n,k); return s; }
+function partitions(n){ var dp=new Array(n+1).fill(0n); dp[0]=1n; for(var i=1;i<=n;i++)for(var j=i;j<=n;j++)dp[j]+=dp[j-i]; return dp[n]; }
+function fibList(n){ var a=[0n,1n]; for(var i=2;i<=n;i++)a.push(a[i-1]+a[i-2]); return a.slice(0,n+1); }
+
+/* =========================================================
+   اعداد مختلط
+========================================================= */
+var CX={
+  add:function(a,b){return {r:a.r+b.r,i:a.i+b.i};},
+  sub:function(a,b){return {r:a.r-b.r,i:a.i-b.i};},
+  mul:function(a,b){return {r:a.r*b.r-a.i*b.i,i:a.r*b.i+a.i*b.r};},
+  div:function(a,b){var d=b.r*b.r+b.i*b.i;if(d<1e-30)throw new Error('تقسیم مختلط بر صفر');return {r:(a.r*b.r+a.i*b.i)/d,i:(a.i*b.r-a.r*b.i)/d};},
+  abs:function(a){return Math.hypot(a.r,a.i);},
+  arg:function(a){return Math.atan2(a.i,a.r)*180/Math.PI;},
+  conj:function(a){return {r:a.r,i:-a.i};},
+  pow:function(a,n){var r=Math.pow(CX.abs(a),n),th=Math.atan2(a.i,a.r)*n;return {r:r*Math.cos(th),i:r*Math.sin(th)};},
+  sqrt:function(a){var r=Math.sqrt(CX.abs(a)),th=Math.atan2(a.i,a.r)/2;return {r:r*Math.cos(th),i:r*Math.sin(th)};},
+  exp:function(a){var e=Math.exp(a.r);return {r:e*Math.cos(a.i),i:e*Math.sin(a.i)};},
+  fmt:function(a,d){d=d==null?4:d;var re=Math.abs(a.r)<1e-11?0:a.r,im=Math.abs(a.i)<1e-11?0:a.i;if(im===0)return fmt(re,d);if(re===0)return fmt(im,d)+'i';return fmt(re,d)+(im>=0?' + ':' − ')+fmt(Math.abs(im),d)+'i';}
+};
+function parseCX(s){
+  s=String(s).replace(/\s+/g,'').replace(/−/g,'-').replace(/I/g,'i');
+  if(!s)throw new Error('ورودی خالی');
+  if(!/i/.test(s)) return {r:num(s,NaN),i:0};
+  var m=s.match(/^([+-]?[0-9]*\.?[0-9]+)?([+-]?)([0-9]*\.?[0-9]*)i$/);
+  if(m){
+    var re=m[1]!==undefined && m[2]==='' ? 0 : (m[1]?num(m[1]):0);
+    if(m[2]){ re=m[1]?num(m[1]):0; var imStr=m[3]===''?'1':m[3]; return {r:re,i:num(m[2]+imStr)}; }
+    var imStr2=m[3]===''?'1':m[3]; return {r:m[1]?0:0,i:num((m[1]||'+').replace(/[0-9.]/g,'')+imStr2)};
+  }
+  var mm=s.match(/^([+-]?[0-9]*\.?[0-9]+)([+-][0-9]*\.?[0-9]*)i$/);
+  if(mm){ var imS=mm[2]==='+'?'1':mm[2]==='-'?'-1':mm[2]; return {r:num(mm[1]),i:num(imS)}; }
+  var only=s.match(/^([+-]?[0-9]*\.?[0-9]*)i$/);
+  if(only){ var v=only[1]===''||only[1]==='+'?'1':only[1]==='-'?'-1':only[1]; return {r:0,i:num(v)}; }
+  throw new Error('فرمت نامعتبر؛ مثل 3+4i بنویس');
+}
+
+/* =========================================================
+   پردازش عبارت ریاضی امن
+========================================================= */
+function compileExpr(src,vars){
+  if(typeof src!=='string'||!src.trim())throw new Error('عبارت خالی است');
+  var e=src.trim().replace(/−/g,'-').replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**').replace(/\bln\b/gi,'log').replace(/π/g,'PI').replace(/\bpi\b/gi,'PI');
+  if(!/^[0-9a-zA-Z_+\-*/().,\s]*$/.test(e))throw new Error('نویسهٔ غیرمجاز در عبارت');
+  var names=['sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','sqrt','abs','exp','log','log10','floor','ceil','round','min','max','pow','PI','E'];
+  var ids=e.match(/[A-Za-z_][A-Za-z0-9_]*/g)||[];
+  var ok={}; vars.concat(names).forEach(function(n){ok[n]=1;});
+  for(var i=0;i<ids.length;i++) if(!ok[ids[i]]) throw new Error('شناسهٔ غیرمجاز: '+ids[i]);
+  var argN=vars.concat(names);
+  var argV=vars.map(function(){return 0;}).concat([
+    Math.sin,Math.cos,Math.tan,Math.asin,Math.acos,Math.atan,
+    Math.sinh||function(x){return (Math.exp(x)-Math.exp(-x))/2;},
+    Math.cosh||function(x){return (Math.exp(x)+Math.exp(-x))/2;},
+    Math.tanh||function(x){var a=Math.exp(x),b=Math.exp(-x);return (a-b)/(a+b);},
+    Math.sqrt,Math.abs,Math.exp,Math.log,Math.log10||function(x){return Math.log(x)/Math.LN10;},
+    Math.floor,Math.ceil,Math.round,Math.min,Math.max,Math.pow,Math.PI,Math.E
+  ]);
+  var fn;
+  try{ fn=Function.apply(null,argN.concat(['"use strict"; return ('+e+');'])); }
+  catch(err){ throw new Error('ساختار عبارت نامعتبر است'); }
+  return function(){
+    var vals=Array.prototype.slice.call(arguments).concat(argV.slice(vars.length));
+    var res=fn.apply(null,vals);
+    if(!isFinite(res))throw new Error('مقدار تابع متناهی نیست');
+    return res;
+  };
+}
+
+/* =========================================================
+   حل عددی
+========================================================= */
+function dpnum(fn,x){ var h=Math.max(1e-7,Math.abs(x)*1e-6); return (fn(x+h)-fn(x-h))/(2*h); }
+
+function bisection(fn,a,b,tol,maxIt){
+  var fa=fn(a),fb=fn(b),rows=[];
+  if(fa*fb>0) throw new Error('در بازهٔ انتخابی تغییر علامت نیست');
+  var mid=a,fm=fa;
+  for(var it=1;it<=maxIt;it++){
+    mid=(a+b)/2; fm=fn(mid);
+    rows.push({it:it,x:mid,fx:fm,err:Math.abs(b-a)/2});
+    if(Math.abs(fm)<tol||Math.abs(b-a)/2<tol) return {root:mid,iterations:it,converged:true,rows:rows};
+    if(fa*fm<0){b=mid;fb=fm;}else{a=mid;fa=fm;}
+  }
+  return {root:mid,iterations:maxIt,converged:false,rows:rows};
+}
+function newton(fn,x0,tol,maxIt){
+  var x=x0,rows=[];
+  for(var it=1;it<=maxIt;it++){
+    var fx=fn(x),d=dpnum(fn,x);
+    if(Math.abs(d)<1e-14)throw new Error('مشتق تقریباً صفر شد');
+    var nx=x-fx/d, err=Math.abs(nx-x);
+    rows.push({it:it,x:nx,fx:fn(nx),err:err});
+    x=nx;
+    if(err<tol||Math.abs(fn(x))<tol) return {root:x,iterations:it,converged:true,rows:rows};
+  }
+  return {root:x,iterations:maxIt,converged:false,rows:rows};
+}
+function secant(fn,x0,x1,tol,maxIt){
+  var p=x0,c=x1,rows=[];
+  for(var it=1;it<=maxIt;it++){
+    var fp=fn(p),fc=fn(c),den=fc-fp;
+    if(Math.abs(den)<1e-15)throw new Error('مخرج سکانت صفر شد');
+    var nx=c-fc*(c-p)/den, err=Math.abs(nx-c);
+    rows.push({it:it,x:nx,fx:fn(nx),err:err});
+    p=c;c=nx;
+    if(err<tol||Math.abs(fn(c))<tol) return {root:c,iterations:it,converged:true,rows:rows};
+  }
+  return {root:c,iterations:maxIt,converged:false,rows:rows};
+}
+function newtonSystem(f,g,x0,y0,tol,maxIt){
+  var x=x0,y=y0,rows=[];
+  for(var it=1;it<=maxIt;it++){
+    var h=Math.max(1e-6,Math.max(Math.abs(x),Math.abs(y),1)*1e-6);
+    var fv=f(x,y),gv=g(x,y);
+    var fx=(f(x+h,y)-f(x-h,y))/(2*h), fy=(f(x,y+h)-f(x,y-h))/(2*h);
+    var gx=(g(x+h,y)-g(x-h,y))/(2*h), gy=(g(x,y+h)-g(x,y-h))/(2*h);
+    var det=fx*gy-fy*gx;
+    if(Math.abs(det)<1e-14)throw new Error('ژاکوبین تکین شد');
+    var dx=(-fv*gy+fy*gv)/det, dy=(-fx*gv+fv*gx)/det;
+    x+=dx;y+=dy;
+    var res=Math.hypot(f(x,y),g(x,y)), err=Math.hypot(dx,dy);
+    rows.push({it:it,x:x,y:y,res:res,err:err});
+    if(err<tol||res<tol) return {x:x,y:y,iterations:it,converged:true,rows:rows};
+  }
+  return {x:x,y:y,iterations:maxIt,converged:false,rows:rows};
+}
+
+/* ریشهٔ چندجمله‌ای: Durand–Kerner */
+function cxEvalPoly(coef,z){
+  var res={r:coef[0],i:0};
+  for(var i=1;i<coef.length;i++){ res=CX.add(CX.mul(res,z),{r:coef[i],i:0}); }
+  return res;
+}
+function normalizePoly(coef){
+  var c=coef.slice();
+  while(c.length>1 && Math.abs(c[0])<1e-15) c.shift();
+  if(c.length<2)throw new Error('چندجمله‌ای حداقل درجه یک لازم است');
+  var lead=c[0];
+  return c.map(function(v){return v/lead;});
+}
+function durandKerner(coef,tol,maxIt){
+  tol=tol||1e-11;maxIt=maxIt||600;
+  var c=normalizePoly(coef), deg=c.length-1;
+  if(deg===1) return {roots:[{r:-c[1],i:0}],iterations:1,converged:true};
+  var radius=1+Math.max.apply(null,c.slice(1).map(Math.abs));
+  var roots=[];
+  for(var k=0;k<deg;k++){ var ang=TAU*k/deg+0.23; roots.push({r:radius*Math.cos(ang),i:radius*Math.sin(ang)}); }
+  var TAUx=Math.PI*2;
+  var it=0,conv=false;
+  for(it=1;it<=maxIt;it++){
+    var nextR=[],maxCh=0;
+    for(var i=0;i<deg;i++){
+      var den={r:1,i:0};
+      for(var j=0;j<deg;j++){
+        if(i===j)continue;
+        var diff=CX.sub(roots[i],roots[j]);
+        if(CX.abs(diff)<1e-14) diff=CX.add(diff,{r:1e-10*(i+1),i:1e-10*(j+1)});
+        den=CX.mul(den,diff);
+      }
+      var corr=CX.div(cxEvalPoly(c,roots[i]),den);
+      var upd=CX.sub(roots[i],corr);
+      maxCh=Math.max(maxCh,CX.abs(CX.sub(upd,roots[i])));
+      nextR.push(upd);
+    }
+    roots=nextR;
+    if(maxCh<tol){conv=true;break;}
+  }
+  roots.sort(function(a,b){ return Math.abs(a.r-b.r)>1e-9?a.r-b.r:a.i-b.i; });
+  return {roots:roots,iterations:Math.min(it,maxIt),converged:conv};
+}
+var TAU=Math.PI*2;
+
+/* =========================================================
+   رسم
+========================================================= */
+function setupCanvas(cv,h){
+  h=h||280;
+  var dpr=window.devicePixelRatio||1;
+  var w=Math.max(320,cv.parentElement.clientWidth-38||600);
+  cv.style.width=w+'px';cv.style.height=h+'px';
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  var g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  return {g:g,w:w,h:h};
+}
+function drawStatsChart(s){
+  var cv=qs('#mmcStatsChart'); if(!cv)return;
+  var o=setupCanvas(cv,220), g=o.g, W=o.w, H=o.h;
+  g.clearRect(0,0,W,H);g.fillStyle='#0B0E15';g.fillRect(0,0,W,H);
+  var data=s.sorted,n=data.length,mn=data[0],mx=data[n-1];
+  var bins=Math.max(4,Math.ceil(Math.sqrt(n))), bw=(mx-mn)/bins||1;
+  var freq=new Array(bins).fill(0);
+  data.forEach(function(v){var idx=Math.min(bins-1,Math.floor((v-mn)/bw));freq[idx]++;});
+  var maxF=Math.max.apply(null,freq);
+  var barW=(W-60)/bins;
+  freq.forEach(function(f,i){
+    var bh=(f/maxF)*(H-50), x=30+i*barW, y=H-30-bh;
+    g.fillStyle='rgba(212,175,55,.7)';g.fillRect(x,y,barW-2,bh);
+    g.strokeStyle='rgba(232,199,102,.4)';g.strokeRect(x,y,barW-2,bh);
+  });
+  g.strokeStyle='#55C67D';g.lineWidth=2;g.setLineDash([5,4]);
+  var mpos=30+(s.mean-mn)/bw*barW;
+  g.beginPath();g.moveTo(mpos,10);g.lineTo(mpos,H-28);g.stroke();g.setLineDash([]);
+  g.fillStyle='#E8C766';g.font='11px Consolas';g.textAlign='center';
+  g.fillText('μ='+fmt(s.mean,2),mpos,H-12);
+  g.fillStyle='#8B92A5';g.textAlign='left';g.fillText(fmt(mn,1),30,H-6);g.textAlign='right';g.fillText(fmt(mx,1),W-20,H-6);
+}
+function drawCpxPlane(points,labels){
+  var cv=qs('#mmcCpxCanvas'); if(!cv)return;
+  var o=setupCanvas(cv,300), g=o.g, W=o.w, H=o.h, cx=W/2, cy=H/2;
+  g.clearRect(0,0,W,H);g.fillStyle='#0B0E15';g.fillRect(0,0,W,H);
+  var all=[]; points.forEach(function(p){all.push(Math.abs(p.r),Math.abs(p.i));});
+  var scale=Math.max(12,(Math.min(W,H)/2-40)/Math.max.apply(null,all.concat(1)));
+  g.strokeStyle='rgba(35,40,56,.9)';g.lineWidth=1;
+  for(var gx=cx%scale;gx<W;gx+=scale){g.beginPath();g.moveTo(gx,0);g.lineTo(gx,H);g.stroke();}
+  for(var gy=cy%scale;gy<H;gy+=scale){g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke();}
+  g.strokeStyle='rgba(139,146,165,.55)';g.lineWidth=1.5;
+  g.beginPath();g.moveTo(0,cy);g.lineTo(W,cy);g.moveTo(cx,0);g.lineTo(cx,H);g.stroke();
+  var cols=['#E8C766','#58C4DD','#55C67D'];
+  points.forEach(function(p,i){
+    var x=cx+p.r*scale,y=cy-p.i*scale,col=cols[i%3];
+    g.strokeStyle=col;g.lineWidth=2;g.setLineDash([4,3]);g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();g.setLineDash([]);
+    g.fillStyle=col;g.beginPath();g.arc(x,y,6,0,TAU);g.fill();
+    g.fillStyle='#F2EFE6';g.font='700 12px Consolas';g.textAlign='left';
+    g.fillText((labels[i]||'')+' ('+fmt(p.r,2)+','+fmt(p.i,2)+')',x+9,y-7);
+  });
+}
+function drawEqGraph(fn,root,x0,x1){
+  var cv=qs('#mmcEqCanvas'); if(!cv)return;
+  var o=setupCanvas(cv,260), g=o.g, W=o.w, H=o.h;
+  var minX=Math.min(x0,x1,root)-2, maxX=Math.max(x0,x1,root)+2;
+  if(maxX-minX<1){minX-=1;maxX+=1;}
+  var pts=[],minY=1e9,maxY=-1e9;
+  for(var i=0;i<=400;i++){
+    var x=minX+(maxX-minX)*i/400;
+    try{var y=fn(x);}catch(e){pts.push(null);continue;}
+    if(isFinite(y)&&Math.abs(y)<1e8){pts.push({x:x,y:y});minY=Math.min(minY,y);maxY=Math.max(maxY,y);}else pts.push(null);
+  }
+  if(!isFinite(minY)){minY=-5;maxY=5;}
+  if(maxY-minY<1e-9){minY-=1;maxY+=1;}
+  var pad=(maxY-minY)*0.12;minY-=pad;maxY+=pad;
+  function TX(x){return (x-minX)/(maxX-minX)*W;}
+  function TY(y){return H-(y-minY)/(maxY-minY)*H;}
+  g.clearRect(0,0,W,H);g.fillStyle='#0B0E15';g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(139,146,165,.5)';g.lineWidth=1.3;
+  if(TY(0)>=0&&TY(0)<=H){g.beginPath();g.moveTo(0,TY(0));g.lineTo(W,TY(0));g.stroke();}
+  if(TX(0)>=0&&TX(0)<=W){g.beginPath();g.moveTo(TX(0),0);g.lineTo(TX(0),H);g.stroke();}
+  g.strokeStyle='#E8C766';g.lineWidth=2.5;g.beginPath();var st=false;
+  pts.forEach(function(p){ if(!p){st=false;return;} var sx=TX(p.x),sy=TY(p.y); if(!st){g.moveTo(sx,sy);st=true;}else g.lineTo(sx,sy); });
+  g.stroke();
+  g.fillStyle='#55C67D';g.beginPath();g.arc(TX(root),TY(0),6,0,TAU);g.fill();
+  g.fillStyle='#F2EFE6';g.font='12px Consolas';g.textAlign='center';
+  g.fillText('x='+fmt(root,6),TX(root),Math.max(16,TY(0)-12));
+}
+
+/* =========================================================
+   رویدادها
+========================================================= */
+function bindAll(){
+  /* زیرتب‌های اصلی */
+  qs('#mmcSubtabs').addEventListener('click',function(e){
+    var b=e.target.closest('[data-pane]'); if(!b)return;
+    qsa('#mmcSubtabs .mmc-subtab').forEach(function(x){x.setAttribute('aria-selected','false');});
+    qsa('#mode-mcalc > .mmc-pane').forEach(function(p){p.classList.remove('on');});
+    b.setAttribute('aria-selected','true');
+    qs('#mmc-'+b.dataset.pane).classList.add('on');
+    if(b.dataset.pane==='complex') drawCpxPlane([parseCX('3+4i'),parseCX('1-2i')],['z₁','z₂']);
+  });
+  /* زیرتب‌های حل عددی */
+  qs('#mmcNumTabs').addEventListener('click',function(e){
+    var b=e.target.closest('[data-nsub]'); if(!b)return;
+    qsa('#mmcNumTabs .mmc-subtab').forEach(function(x){x.setAttribute('aria-selected','false');});
+    qsa('#mmc-numeric .mmc-nsub').forEach(function(p){p.style.display='none';});
+    b.setAttribute('aria-selected','true');
+    var map={poly:'#mmc-npoly',eq:'#mmc-neq',sys:'#mmc-nsys'};
+    qs(map[b.dataset.nsub]).style.display='block';
+  });
+
+  /* --- ماتریس --- */
+  qs('#mmcMatBuild').onclick=function(){ MAT.size=parseInt(qs('#mmcMatSize').value)||3; MAT.build('#mmcMatA',MAT.size); MAT.build('#mmcMatB',MAT.size); };
+  qs('#mmcMatRand').onclick=function(){
+    qsa('#mmcMatA input').concat(qsa('#mmcMatB input')).forEach(function(inp){ inp.value=Math.floor(Math.random()*9)-4; });
+  };
+  qs('#mode-mcalc').addEventListener('click',function(e){
+    var btn=e.target.closest('[data-mop]'); if(!btn)return;
+    var n=MAT.size, A=MAT.read('#mmcMatA',n), B=MAT.read('#mmcMatB',n), op=btn.dataset.mop;
+    var steps=qs('#mmcMatSteps'); steps.style.display='none';
+    try{
+      if(op==='add') setOut('#mmcMatOut','A+B =<div class="mmc-code" style="margin-top:6px">'+esc(MAT.fmtMat(MAT.add(A,B)))+'</div>');
+      else if(op==='sub') setOut('#mmcMatOut','A−B =<div class="mmc-code" style="margin-top:6px">'+esc(MAT.fmtMat(MAT.sub(A,B)))+'</div>');
+      else if(op==='mul') setOut('#mmcMatOut','A×B =<div class="mmc-code" style="margin-top:6px">'+esc(MAT.fmtMat(MAT.mul(A,B)))+'</div>');
+      else if(op==='at') setOut('#mmcMatOut','Aᵀ =<div class="mmc-code" style="margin-top:6px">'+esc(MAT.fmtMat(MAT.transpose(A)))+'</div>');
+      else if(op==='det') setOut('#mmcMatOut','<b>det(A) = '+fmt(MAT.det(A),6)+'</b>');
+      else if(op==='trace') setOut('#mmcMatOut','<b>trace(A) = '+fmt(MAT.trace(A),4)+'</b>');
+      else if(op==='rank') setOut('#mmcMatOut','<b>rank(A) = '+MAT.rank(A)+'</b>  (از '+n+')');
+      else if(op==='inv'){
+        var r=MAT.inverse(A);
+        if(r.inv) setOut('#mmcMatOut','A⁻¹ =<div class="mmc-code" style="margin-top:6px">'+esc(MAT.fmtMat(r.inv))+'</div>');
+        else setOut('#mmcMatOut','ماتریس وارون‌پذیر نیست (det = 0).','err');
+        steps.textContent=r.steps.join('\n'); steps.style.display='block';
+      }
+      else if(op==='eig'){
+        var ev=MAT.eig(A);
+        setOut('#mmcMatOut','<b>مقادیر ویژهٔ تقریبی:</b><br>'+ev.vals.map(function(v,i){return '<span class="mmc-badge">λ'+(i+1)+' = '+fmt(v,6)+'</span>';}).join(' ')+
+          '<br>تکرار QR: '+ev.iterations+' | وضعیت: '+(ev.converged?'همگرا':'ممکن است مقادیر ویژهٔ مختلط داشته باشد'));
+      }
+    }catch(err){ setOut('#mmcMatOut','خطا: '+esc(err.message),'err'); }
+  });
+
+  /* --- دستگاه معادلات --- */
+  qs('#mmcLinBuild').onclick=function(){
+    var n=parseInt(qs('#mmcLinSize').value)||3, g=qs('#mmcLinGrid');
+    g.style.gridTemplateColumns='repeat('+(n+1)+',68px)';
+    var html='';
+    for(var i=0;i<n;i++) for(var j=0;j<=n;j++){ var def=j===n?0:(i===j?1:0); html+='<input type="number" step="any" value="'+def+'"'+(j===n-1?' style="margin-left:6px;border-color:var(--gold-line)"':'')+'>'; }
+    g.innerHTML=html;
+  };
+  qs('#mmcLinGauss').onclick=function(){
+    var n=parseInt(qs('#mmcLinSize').value)||3, inp=qsa('#mmcLinGrid input');
+    if(!inp.length){ setOut('#mmcLinOut','ابتدا ماتریس را بساز.','err'); return; }
+    var M=[]; for(var i=0;i<n;i++){var row=[];for(var j=0;j<=n;j++)row.push(num(inp[i*(n+1)+j].value,0));M.push(row);}
+    try{
+      var r=gaussSolve(M);
+      setOut('#mmcLinOut','<b>جواب:</b> '+r.sol.map(function(v,i){return 'x'+(i+1)+' = '+fmt(v,6);}).join('  ,  '));
+      qs('#mmcLinSteps').textContent=r.steps.join('\n'); qs('#mmcLinSteps').style.display='block';
+    }catch(err){ setOut('#mmcLinOut','خطا: '+esc(err.message),'err'); }
+  };
+  qs('#mmcLinCramer').onclick=function(){
+    var n=parseInt(qs('#mmcLinSize').value)||3, inp=qsa('#mmcLinGrid input');
+    if(!inp.length){ setOut('#mmcLinOut','ابتدا ماتریس را بساز.','err'); return; }
+    var A=[],b=[];
+    for(var i=0;i<n;i++){var row=[];for(var j=0;j<n;j++)row.push(num(inp[i*(n+1)+j].value,0));A.push(row);b.push(num(inp[i*(n+1)+n].value,0));}
+    var d=MAT.det(A);
+    if(Math.abs(d)<1e-12){ setOut('#mmcLinOut','det(A)=0 → قانون کرامر قابل اعمال نیست.','err'); return; }
+    var sol=[];
+    for(var k=0;k<n;k++){ var Ak=A.map(function(r,i){return r.slice(0,k).concat([b[i]]).concat(r.slice(k+1));}); sol.push(MAT.det(Ak)/d); }
+    setOut('#mmcLinOut','<b>کرامر (det A = '+fmt(d,4)+'):</b><br>'+sol.map(function(v,i){return 'x'+(i+1)+' = det(A'+(i+1)+')/det(A) = '+fmt(v,6);}).join('<br>'));
+  };
+
+  /* --- آمار --- */
+  qs('#mmcStatsRand').onclick=function(){
+    var arr=[]; for(var i=0;i<20;i++)arr.push(Math.round(Math.random()*80+10));
+    qs('#mmcStatsData').value=arr.join(', ');
+  };
+  qs('#mmcStatsCalc').onclick=function(){
+    var raw=qs('#mmcStatsData').value.split(/[,\s;]+/).map(Number).filter(function(x){return isFinite(x);});
+    if(raw.length<2){ qs('#mmcStatsResult').style.display='none'; mmcToast('حداقل دو عدد وارد کن'); return; }
+    var s=describe(raw);
+    qs('#mmcStatsResult').style.display='block';
+    qs('#mmcStatsTable').innerHTML='<table class="mmc-kv">'+
+      '<tr><th>تعداد n</th><td>'+s.n+'</td><th>مجموع</th><td>'+fmt(s.sum,3)+'</td></tr>'+
+      '<tr><th>میانگین</th><td>'+fmt(s.mean,4)+'</td><th>میانه</th><td>'+fmt(s.median,4)+'</td></tr>'+
+      '<tr><th>مد</th><td>'+s.mode.slice(0,4).join(', ')+'</td><th>دامنه</th><td>'+fmt(s.range,3)+'</td></tr>'+
+      '<tr><th>کمینه</th><td>'+fmt(s.min,3)+'</td><th>بیشینه</th><td>'+fmt(s.max,3)+'</td></tr>'+
+      '<tr><th>Q1</th><td>'+fmt(s.q1,3)+'</td><th>Q3</th><td>'+fmt(s.q3,3)+'</td></tr>'+
+      '<tr><th>IQR</th><td>'+fmt(s.iqr,3)+'</td><th>واریانس جامعه</th><td>'+fmt(s.variance,4)+'</td></tr>'+
+      '<tr><th>انحراف معیار σ</th><td>'+fmt(s.popStd,4)+'</td><th>انحراف معیار نمونه s</th><td>'+fmt(s.sampStd,4)+'</td></tr>'+
+      '<tr><th>چولگی</th><td>'+fmt(s.skew,4)+'</td><th>کشیدگی</th><td>'+fmt(s.kurt,4)+'</td></tr>'+
+      '</table>';
+    drawStatsChart(s);
+  };
+
+  /* --- ترکیبیات --- */
+  qs('#mode-mcalc').addEventListener('click',function(e){
+    var b=e.target.closest('[data-cmb]'); if(!b)return;
+    var n=parseInt(qs('#mmcCmbN').value)||0, r=parseInt(qs('#mmcCmbR').value)||0, op=b.dataset.cmb;
+    try{
+      var out;
+      if(op==='perm')out='P('+n+','+r+') = '+bigPerm(n,r).toString();
+      else if(op==='comb')out='C('+n+','+r+') = '+bigComb(n,r).toString();
+      else if(op==='fact')out=n+'! = '+bigFact(n).toString();
+      else if(op==='catalan')out='Catalan C'+n+' = '+catalan(n).toString();
+      setOut('#mmcCmbOut1','<b style="word-break:break-all">'+esc(out)+'</b>');
+    }catch(err){ setOut('#mmcCmbOut1','خطا: '+esc(err.message),'err'); }
+  });
+  qs('#mode-mcalc').addEventListener('click',function(e){
+    var b=e.target.closest('[data-cmb2]'); if(!b)return;
+    var n=parseInt(qs('#mmcCmbN2').value)||0, k=parseInt(qs('#mmcCmbK').value)||0, op=b.dataset.cmb2;
+    try{
+      var out;
+      if(op==='stir')out='S('+n+','+k+') = '+stirling2(n,k).toString();
+      else if(op==='part')out='p('+n+') = '+partitions(n).toString();
+      else if(op==='bell')out='Bell B'+n+' = '+bell(n).toString();
+      else if(op==='fib'){var l=fibList(n);out='F(0…'+n+'): '+l.slice(-8).join(', ')+'\nF('+n+') = '+l[n].toString();}
+      setOut('#mmcCmbOut2','<b style="word-break:break-all;white-space:pre-wrap">'+esc(out)+'</b>');
+    }catch(err){ setOut('#mmcCmbOut2','خطا: '+esc(err.message),'err'); }
+  });
+  qs('#mmcPascalDraw').onclick=function(){
+    var rows=parseInt(qs('#mmcPascalN').value)||8, html='', out=qs('#mmcPascalOut');
+    for(var i=0;i<=rows;i++){ var line=[]; for(var j=0;j<=i;j++)line.push(bigComb(i,j).toString()); html+='<div>'+line.join('  ')+'</div>'; }
+    out.innerHTML=html; out.style.display='block';
+  };
+
+  /* --- اعداد مختلط --- */
+  qs('#mode-mcalc').addEventListener('click',function(e){
+    var b=e.target.closest('[data-cpx]'); if(!b)return;
+    try{
+      var z1=parseCX(qs('#mmcZ1').value), z2=parseCX(qs('#mmcZ2').value), op=b.dataset.cpx, res;
+      if(op==='add')res=CX.add(z1,z2); else if(op==='sub')res=CX.sub(z1,z2); else if(op==='mul')res=CX.mul(z1,z2); else res=CX.div(z1,z2);
+      setOut('#mmcCpxOut1','<b>= '+esc(CX.fmt(res))+'</b><br>|z| = '+fmt(CX.abs(res),4)+'   arg = '+fmt(CX.arg(res),2)+'°');
+      drawCpxPlane([z1,z2,res],['z₁','z₂','نتیجه']);
+    }catch(err){ setOut('#mmcCpxOut1','خطا: '+esc(err.message),'err'); }
+  });
+  qs('#mode-mcalc').addEventListener('click',function(e){
+    var b=e.target.closest('[data-cpx2]'); if(!b)return;
+    try{
+      var z=parseCX(qs('#mmcZ3').value), pw=parseInt(qs('#mmcCpxPow').value)||1, op=b.dataset.cpx2, res;
+      if(op==='pow')res=CX.pow(z,pw); else if(op==='sqrt')res=CX.sqrt(z); else if(op==='exp')res=CX.exp(z); else res=CX.conj(z);
+      setOut('#mmcCpxOut2','<b>= '+esc(CX.fmt(res))+'</b><br>|z| = '+fmt(CX.abs(res),4)+'   arg = '+fmt(CX.arg(res),2)+'°');
+      drawCpxPlane([z,res],['z','نتیجه']);
+    }catch(err){ setOut('#mmcCpxOut2','خطا: '+esc(err.message),'err'); }
+  });
+
+  /* --- حل عددی: چندجمله‌ای --- */
+  qs('#mmcPolySolve').onclick=function(){
+    try{
+      var coef=qs('#mmcPolyC').value.split(/[,\s;]+/).filter(Boolean).map(function(v){return num(v,NaN);});
+      if(coef.length<2||coef.some(function(v){return !isFinite(v);})) throw new Error('ضرایب را عددی و با کاما بنویس');
+      var sol=durandKerner(coef,1e-11,600);
+      var c=normalizePoly(coef);
+      var html=sol.roots.map(function(rt,i){
+        var resid=CX.abs(cxEvalPoly(c,rt));
+        return '<span class="mmc-badge">z'+(i+1)+' = '+esc(CX.fmt(rt,8))+'</span>'+
+               ' <small style="color:var(--muted)">|P(z)|='+fmt(resid,3)+'</small>';
+      }).join('<br>');
+      setOut('#mmcPolyOut','<div>'+html+'</div><div style="margin-top:8px">درجه: '+(coef.length-1)+' | تکرار: '+sol.iterations+' | '+(sol.converged?'همگرا':'رسیدن به سقف تکرار')+'</div>',sol.converged?'ok':'err');
+      qs('#mmcPolySteps').textContent='ضرایب نرمال‌شده: ['+c.map(function(v){return fmt(v,4);}).join(', ')+']\nروش: Durand–Kerner (همهٔ ریشه‌ها هم‌زمان)';
+      qs('#mmcPolySteps').style.display='block';
+    }catch(err){ setOut('#mmcPolyOut','خطا: '+esc(err.message),'err'); }
+  };
+
+  /* --- حل عددی: معادله --- */
+  qs('#mmcEqSolve').onclick=function(){
+    try{
+      var fn=compileExpr(qs('#mmcEqF').value,['x']);
+      var method=qs('#mmcEqMethod').value, x0=num(qs('#mmcEqX0').value,0), x1=num(qs('#mmcEqX1').value,1);
+      var tol=1e-10, maxIt=120, sol;
+      if(method==='bisection')sol=bisection(fn,x0,x1,tol,maxIt);
+      else if(method==='newton')sol=newton(fn,x0,tol,maxIt);
+      else sol=secant(fn,x0,x1,tol,maxIt);
+      setOut('#mmcEqOut','<b>x ≈ '+fmt(sol.root,10)+'</b><br>f(x) ≈ '+fmt(fn(sol.root),8)+'<br>تکرار: '+sol.iterations+' | '+(sol.converged?'همگرا':'عدم همگرایی'),sol.converged?'ok':'err');
+      qs('#mmcEqTable').innerHTML='<table class="mmc-itr"><thead><tr><th>#</th><th>x</th><th>f(x)</th><th>خطا</th></tr></thead><tbody>'+
+        sol.rows.map(function(r){return '<tr><td>'+r.it+'</td><td>'+fmt(r.x,8)+'</td><td>'+fmt(r.fx,8)+'</td><td>'+fmt(r.err,6)+'</td></tr>';}).join('')+'</tbody></table>';
+      drawEqGraph(fn,sol.root,x0,x1);
+    }catch(err){ setOut('#mmcEqOut','خطا: '+esc(err.message),'err'); }
+  };
+
+  /* --- حل عددی: دستگاه --- */
+  qs('#mmcSysSolve').onclick=function(){
+    try{
+      var f=compileExpr(qs('#mmcSysF').value,['x','y']), g=compileExpr(qs('#mmcSysG').value,['x','y']);
+      var x0=num(qs('#mmcSysX').value,1), y0=num(qs('#mmcSysY').value,1);
+      var sol=newtonSystem(f,g,x0,y0,1e-10,60);
+      setOut('#mmcSysOut','<b>x ≈ '+fmt(sol.x,10)+'</b><br><b>y ≈ '+fmt(sol.y,10)+'</b><br>f ≈ '+fmt(f(sol.x,sol.y),8)+' | g ≈ '+fmt(g(sol.x,sol.y),8)+'<br>تکرار: '+sol.iterations,sol.converged?'ok':'err');
+      qs('#mmcSysTable').innerHTML='<table class="mmc-itr"><thead><tr><th>#</th><th>x</th><th>y</th><th>باقیمانده</th><th>خطا</th></tr></thead><tbody>'+
+        sol.rows.map(function(r){return '<tr><td>'+r.it+'</td><td>'+fmt(r.x,7)+'</td><td>'+fmt(r.y,7)+'</td><td>'+fmt(r.res,6)+'</td><td>'+fmt(r.err,6)+'</td></tr>';}).join('')+'</tbody></table>';
+    }catch(err){ setOut('#mmcSysOut','خطا: '+esc(err.message),'err'); }
+  };
+
+  window.addEventListener('resize',function(){ if(!qs('#mode-mcalc').hidden){ var cp=qs('#mmc-complex'); if(cp.classList.contains('on')) drawCpxPlane([parseCX(qs('#mmcZ1').value),parseCX(qs('#mmcZ2').value)],['z₁','z₂']); } });
+}
+
+/* =========================================================
+   تب و اتصال
+========================================================= */
+function installTab(){
+  var nav=qs('.modes');
+  if(!nav || qs('#mmcTabBtn')) return;
+  var btn=D.createElement('button');
+  btn.id='mmcTabBtn'; btn.type='button'; btn.className='mode-tab';
+  btn.setAttribute('role','tab'); btn.setAttribute('aria-selected','false'); btn.setAttribute('data-mcalc','1');
+  btn.textContent='∑ دستگاه‌های محاسباتی';
+  nav.appendChild(btn);
+
+  nav.addEventListener('click',function(e){
+    var b=e.target.closest('#mmcTabBtn'); if(!b)return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    openMcalc();
+  },true);
+  nav.addEventListener('click',function(e){
+    var b=e.target.closest('.mode-tab'); if(!b||b.id==='mmcTabBtn')return;
+    btn.setAttribute('aria-selected','false'); qs('#mode-mcalc').hidden=true;
+  },false);
+}
+function openMcalc(){
+  ['calc','explore','practice','ref','solid','stats','strategy','vmath'].forEach(function(k){ var el=qs('#mode-'+k); if(el)el.hidden=true; });
+  qsa('.mode-tab').forEach(function(b){ b.setAttribute('aria-selected', b.id==='mmcTabBtn'?'true':'false'); });
+  qs('#mode-mcalc').hidden=false;
+}
+
+function boot(){
+  installTab();
+  MAT.build('#mmcMatA',3); MAT.build('#mmcMatB',3);
+  var lin=qs('#mmcLinGrid');
+  if(lin){ lin.style.gridTemplateColumns='repeat(4,68px)';
+    var def=[[2,1,-1,8],[-3,-1,2,-11],[-2,1,2,-3]];
+    lin.innerHTML=def.map(function(r){return r.map(function(v){return '<input type="number" step="any" value="'+v+'">';}).join('');}).join('');
+  }
+  bindAll();
+  window.MPCalcLibrary={MAT:MAT,gaussSolve:gaussSolve,describe:describe,CX:CX,durandKerner:durandKerner,bisection:bisection,newton:newton,secant:secant,newtonSystem:newtonSystem,compileExpr:compileExpr};
+}
+
+if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',boot,{once:true});
+else boot();
+
+})();
+</script>
+  <!-- ============================================================
+     افزونه ریاضی پیشرفته مستر پلنر — practice.html
+     بخش ۳ از ۳: آزمایشگاه سه‌بعدی حل مسئله
+
+     قابلیت‌ها:
+     ۱. رسم سه‌بعدی z=f(x,y)
+     ۲. گرادیان، نقاط بحرانی و مسیر گرادیان‌کاهشی
+     ۳. حل دستگاه غیرخطی با نیوتن و تجسم سطح باقیمانده
+     ۴. میدان برداری سه‌بعدی
+     ۵. صفحه مماس، بردار نرمال و تحلیل مشتق‌های جزئی
+     ۶. نمایش گام‌به‌گام الگوریتم حل
+     ۷. بارگذاری تنبل Three.js
+     ۸. ذخیره تصویر PNG
+     ۹. بدون حذف یا تغییر کدهای قبلی
+============================================================ -->
+
+<style id="mp3dmath-style">
+#mode-math3d{
+  direction:rtl;
+}
+
+#mode-math3d *{
+  box-sizing:border-box;
+}
+
+#mode-math3d .m3d-hero{
+  position:relative;
+  overflow:hidden;
+  padding:20px 22px;
+  margin-bottom:16px;
+  border:1px solid var(--gold-line);
+  border-radius:var(--radius);
+  background:
+    radial-gradient(700px 260px at 90% -30%,rgba(212,175,55,.18),transparent 65%),
+    radial-gradient(600px 260px at 5% 0%,rgba(56,189,248,.10),transparent 65%),
+    linear-gradient(135deg,var(--panel),var(--bg2));
+  box-shadow:var(--shadow);
+}
+
+#mode-math3d .m3d-hero::before{
+  content:"";
+  position:absolute;
+  left:-50px;
+  bottom:-90px;
+  width:220px;
+  height:220px;
+  border:1px solid rgba(212,175,55,.12);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 28px rgba(212,175,55,.025),
+    0 0 0 58px rgba(212,175,55,.018);
+  pointer-events:none;
+}
+
+#mode-math3d .m3d-hero h2{
+  position:relative;
+  margin:0 0 6px;
+  color:var(--gold-bright);
+  font-size:20px;
+  font-weight:900;
+}
+
+#mode-math3d .m3d-hero h2::after{
+  content:none;
+}
+
+#mode-math3d .m3d-hero p{
+  position:relative;
+  max-width:820px;
+  margin:0;
+  color:var(--ink2);
+  font-size:13.5px;
+  line-height:2;
+}
+
+#mode-math3d .m3d-layout{
+  display:grid;
+  grid-template-columns:260px minmax(0,1fr) 300px;
+  gap:14px;
+  align-items:start;
+}
+
+#mode-math3d .m3d-panel{
+  min-width:0;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:var(--panel);
+  box-shadow:var(--shadow);
+}
+
+#mode-math3d .m3d-panel h3{
+  margin:0 0 10px;
+  color:var(--gold-bright);
+  font-size:14px;
+}
+
+#mode-math3d .m3d-panel h3::after{
+  content:none;
+}
+
+#mode-math3d .m3d-panel h4{
+  margin:14px 0 7px;
+  padding-bottom:5px;
+  color:var(--ink);
+  font-size:12.5px;
+  border-bottom:1px solid var(--line);
+}
+
+#mode-math3d .m3d-tools{
+  display:grid;
+  gap:6px;
+}
+
+#mode-math3d .m3d-tool{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 10px;
+  color:var(--ink2);
+  background:var(--bg2);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  font:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  text-align:right;
+  cursor:pointer;
+  transition:.18s;
+}
+
+#mode-math3d .m3d-tool:hover{
+  color:var(--gold);
+  border-color:var(--gold-line);
+}
+
+#mode-math3d .m3d-tool[aria-selected="true"]{
+  color:var(--gold);
+  background:var(--gold-soft);
+  border-color:var(--gold);
+}
+
+#mode-math3d .m3d-tool-index{
+  width:24px;
+  height:24px;
+  display:grid;
+  place-items:center;
+  flex:none;
+  color:var(--gold);
+  background:rgba(212,175,55,.08);
+  border:1px solid var(--gold-line);
+  border-radius:7px;
+  font:700 11px var(--mono);
+}
+
+#mode-math3d .m3d-stage{
+  display:grid;
+  gap:12px;
+}
+
+#mode-math3d .m3d-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+#mode-math3d .m3d-head h3{
+  margin:0 0 3px;
+  color:var(--ink);
+  font-size:17px;
+}
+
+#mode-math3d .m3d-head p{
+  margin:0;
+  color:var(--muted);
+  font-size:12.5px;
+}
+
+#mode-math3d .m3d-engine-state{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:26px;
+  padding:3px 10px;
+  color:var(--muted);
+  background:var(--bg2);
+  border:1px solid var(--line);
+  border-radius:var(--pill);
+  font-size:11.5px;
+  white-space:nowrap;
+}
+
+#mode-math3d .m3d-engine-state.ready{
+  color:var(--good);
+  border-color:rgba(88,198,125,.35);
+}
+
+#mode-math3d .m3d-engine-state.error{
+  color:var(--bad);
+  border-color:rgba(224,108,117,.35);
+}
+
+#mode-math3d .m3d-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:currentColor;
+  box-shadow:0 0 10px currentColor;
+}
+
+#mode-math3d .m3d-viewport{
+  position:relative;
+  width:100%;
+  min-height:520px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:
+    radial-gradient(circle at 50% 30%,rgba(30,41,59,.9),#05070c 72%);
+  touch-action:none;
+}
+
+#mode-math3d #m3dCanvasHost{
+  position:absolute;
+  inset:0;
+}
+
+#mode-math3d #m3dCanvasHost canvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+#mode-math3d .m3d-loader{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  text-align:center;
+  color:var(--ink2);
+  background:
+    radial-gradient(circle at 50% 40%,rgba(212,175,55,.08),transparent 40%),
+    rgba(7,8,12,.92);
+}
+
+#mode-math3d .m3d-loader[hidden]{
+  display:none;
+}
+
+#mode-math3d .m3d-loader-ring{
+  width:46px;
+  height:46px;
+  margin:0 auto 12px;
+  border:3px solid rgba(212,175,55,.16);
+  border-top-color:var(--gold);
+  border-radius:50%;
+  animation:m3dSpin .9s linear infinite;
+}
+
+@keyframes m3dSpin{
+  to{transform:rotate(360deg)}
+}
+
+#mode-math3d .m3d-overlay{
+  position:absolute;
+  z-index:4;
+  right:10px;
+  left:10px;
+  bottom:10px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:10px;
+  pointer-events:none;
+}
+
+#mode-math3d .m3d-metrics{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  max-width:75%;
+}
+
+#mode-math3d .m3d-chip{
+  padding:4px 9px;
+  color:var(--gold-bright);
+  background:rgba(7,8,12,.82);
+  border:1px solid var(--gold-line);
+  border-radius:var(--pill);
+  font:11.5px var(--mono);
+  direction:ltr;
+  backdrop-filter:blur(5px);
+}
+
+#mode-math3d .m3d-view-label{
+  padding:4px 9px;
+  color:var(--ink2);
+  background:rgba(7,8,12,.78);
+  border:1px solid var(--line-strong);
+  border-radius:var(--pill);
+  font-size:11px;
+  white-space:nowrap;
+}
+
+#mode-math3d .m3d-actions{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+
+#mode-math3d .m3d-btn{
+  min-height:34px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  padding:7px 12px;
+  color:var(--ink2);
+  background:var(--bg2);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  font:inherit;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.18s;
+}
+
+#mode-math3d .m3d-btn:hover{
+  color:var(--gold);
+  border-color:var(--gold);
+}
+
+#mode-math3d .m3d-btn.primary{
+  color:#07080C;
+  background:var(--gold);
+  border-color:var(--gold);
+}
+
+#mode-math3d .m3d-btn.primary:hover{
+  filter:brightness(1.1);
+}
+
+#mode-math3d .m3d-fields{
+  display:grid;
+  gap:9px;
+}
+
+#mode-math3d .m3d-field{
+  display:grid;
+  gap:4px;
+  color:var(--muted);
+  font-size:11.5px;
+}
+
+#mode-math3d .m3d-field input,
+#mode-math3d .m3d-field select{
+  width:100%;
+  min-width:0;
+  padding:8px 9px;
+  color:var(--ink);
+  background:var(--bg2);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  font:12px var(--mono);
+  direction:ltr;
+  text-align:left;
+}
+
+#mode-math3d .m3d-field select{
+  font-family:inherit;
+  direction:rtl;
+  text-align:right;
+}
+
+#mode-math3d .m3d-field input:focus,
+#mode-math3d .m3d-field select:focus{
+  border-color:var(--gold);
+}
+
+#mode-math3d .m3d-range-line{
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+#mode-math3d .m3d-range-line input[type="range"]{
+  flex:1;
+  padding:0;
+  accent-color:var(--gold);
+}
+
+#mode-math3d .m3d-range-value{
+  min-width:45px;
+  color:var(--gold);
+  font:11px var(--mono);
+  text-align:left;
+  direction:ltr;
+}
+
+#mode-math3d .m3d-workflow{
+  display:grid;
+  gap:6px;
+}
+
+#mode-math3d .m3d-step{
+  position:relative;
+  display:grid;
+  grid-template-columns:25px minmax(0,1fr);
+  gap:7px;
+  align-items:start;
+  padding:7px 8px;
+  color:var(--muted);
+  background:var(--bg2);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  font-size:11.5px;
+  transition:.2s;
+}
+
+#mode-math3d .m3d-step b{
+  display:block;
+  margin-bottom:1px;
+  color:var(--ink2);
+  font-size:11.5px;
+}
+
+#mode-math3d .m3d-step-index{
+  width:23px;
+  height:23px;
+  display:grid;
+  place-items:center;
+  color:var(--muted);
+  border:1px solid var(--line-strong);
+  border-radius:50%;
+  font:700 10px var(--mono);
+}
+
+#mode-math3d .m3d-step.active{
+  color:var(--ink2);
+  background:var(--gold-soft);
+  border-color:var(--gold-line);
+}
+
+#mode-math3d .m3d-step.active .m3d-step-index{
+  color:#07080C;
+  background:var(--gold);
+  border-color:var(--gold);
+}
+
+#mode-math3d .m3d-step.done{
+  border-color:rgba(88,198,125,.35);
+}
+
+#mode-math3d .m3d-step.done .m3d-step-index{
+  color:var(--good);
+  border-color:var(--good);
+}
+
+#mode-math3d .m3d-explain{
+  color:var(--ink2);
+  font-size:12px;
+  line-height:1.95;
+}
+
+#mode-math3d .m3d-explain p{
+  margin:0 0 7px;
+}
+
+#mode-math3d .m3d-formula{
+  padding:8px 9px;
+  color:var(--gold-bright);
+  background:var(--gold-soft);
+  border:1px solid var(--gold-line);
+  border-radius:var(--radius-sm);
+  font:12px/1.9 var(--mono);
+  direction:ltr;
+  text-align:left;
+  overflow:auto;
+}
+
+#mode-math3d .m3d-log{
+  max-height:210px;
+  overflow:auto;
+  padding:8px 9px;
+  color:var(--ink2);
+  background:var(--bg2);
+  border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+  font:11px/1.9 var(--mono);
+  direction:ltr;
+  text-align:left;
+  white-space:pre-wrap;
+}
+
+#mode-math3d .m3d-error{
+  color:var(--bad);
+}
+
+#mode-math3d .m3d-check{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 0;
+  color:var(--ink2);
+  font-size:12px;
+}
+
+#mode-math3d .m3d-check input{
+  accent-color:var(--gold);
+}
+
+@media(max-width:1180px){
+  #mode-math3d .m3d-layout{
+    grid-template-columns:230px minmax(0,1fr);
+  }
+
+  #mode-math3d .m3d-right{
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+  }
+
+  #mode-math3d .m3d-right > h3,
+  #mode-math3d .m3d-right > h4{
+    grid-column:1/-1;
+  }
+}
+
+@media(max-width:780px){
+  #mode-math3d .m3d-layout{
+    grid-template-columns:1fr;
+  }
+
+  #mode-math3d .m3d-right{
+    grid-column:auto;
+    display:block;
+  }
+
+  #mode-math3d .m3d-viewport{
+    min-height:430px;
+  }
+
+  #mode-math3d .m3d-metrics{
+    max-width:100%;
+  }
+
+  #mode-math3d .m3d-overlay{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+}
+
+@media(max-width:480px){
+  #mode-math3d .m3d-viewport{
+    min-height:390px;
+  }
+
+  #mode-math3d .m3d-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  #mode-math3d .m3d-btn{
+    width:100%;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  #mode-math3d .m3d-loader-ring{
+    animation:none;
+  }
+}
+</style>
+
+<section id="mode-math3d" hidden aria-label="تجسم سه‌بعدی حل مسائل ریاضی">
+  <div class="m3d-hero">
+    <h2>الگوریتم تجسمی سه‌بعدی حل مسائل ریاضی</h2>
+    <p>
+      مسئله را به مدل ریاضی تبدیل کن، سطح و میدان را ببین، الگوریتم را گام‌به‌گام اجرا کن
+      و جواب را با باقیمانده، گرادیان یا صفحهٔ مماس بررسی کن. موتور سه‌بعدی فقط هنگام
+      بازشدن این تب بارگذاری می‌شود.
+    </p>
+  </div>
+
+  <div class="m3d-layout">
+    <aside class="m3d-panel">
+      <h3>نوع مسئله</h3>
+
+      <div id="m3dTools" class="m3d-tools">
+        <button type="button" class="m3d-tool" data-m3d-tool="surface" aria-selected="true">
+          <span class="m3d-tool-index">01</span>
+          <span>سطح سه‌بعدی تابع</span>
+        </button>
+
+        <button type="button" class="m3d-tool" data-m3d-tool="gradient" aria-selected="false">
+          <span class="m3d-tool-index">02</span>
+          <span>گرادیان‌کاهشی و بهینه‌سازی</span>
+        </button>
+
+        <button type="button" class="m3d-tool" data-m3d-tool="newton" aria-selected="false">
+          <span class="m3d-tool-index">03</span>
+          <span>دستگاه غیرخطی و نیوتن</span>
+        </button>
+
+        <button type="button" class="m3d-tool" data-m3d-tool="vector" aria-selected="false">
+          <span class="m3d-tool-index">04</span>
+          <span>میدان برداری سه‌بعدی</span>
+        </button>
+
+        <button type="button" class="m3d-tool" data-m3d-tool="tangent" aria-selected="false">
+          <span class="m3d-tool-index">05</span>
+          <span>صفحهٔ مماس و مشتق جزئی</span>
+        </button>
+      </div>
+
+      <h4>روند حل مسئله</h4>
+
+      <div id="m3dWorkflow" class="m3d-workflow">
+        <div class="m3d-step active" data-m3d-step="0">
+          <span class="m3d-step-index">1</span>
+          <span>
+            <b>تعریف مسئله</b>
+            تابع، نقطه یا دستگاه را وارد کن.
+          </span>
+        </div>
+
+        <div class="m3d-step" data-m3d-step="1">
+          <span class="m3d-step-index">2</span>
+          <span>
+            <b>ساخت مدل</b>
+            سطح، میدان یا تابع باقیمانده ساخته می‌شود.
+          </span>
+        </div>
+
+        <div class="m3d-step" data-m3d-step="2">
+          <span class="m3d-step-index">3</span>
+          <span>
+            <b>اجرای الگوریتم</b>
+            مسیر عددی به‌صورت گام‌به‌گام نمایش داده می‌شود.
+          </span>
+        </div>
+
+        <div class="m3d-step" data-m3d-step="3">
+          <span class="m3d-step-index">4</span>
+          <span>
+            <b>بررسی جواب</b>
+            خطا، باقیمانده یا مشتق در جواب سنجیده می‌شود.
+          </span>
+        </div>
+      </div>
+
+      <h4>نمایش</h4>
+
+      <label class="m3d-check">
+        <input id="m3dWireframe" type="checkbox">
+        نمایش شبکهٔ سطح
+      </label>
+
+      <label class="m3d-check">
+        <input id="m3dAutoRotate" type="checkbox">
+        چرخش خودکار دوربین
+      </label>
+
+      <label class="m3d-check">
+        <input id="m3dShowGrid" type="checkbox" checked>
+        نمایش صفحه و محورهای مختصات
+      </label>
+    </aside>
+
+    <section class="m3d-panel m3d-stage">
+      <div class="m3d-head">
+        <div>
+          <h3 id="m3dTitle">سطح سه‌بعدی تابع</h3>
+          <p id="m3dSubtitle">تابع z=f(x,y) را روی یک دامنهٔ دوبعدی بررسی کن.</p>
+        </div>
+
+        <span id="m3dEngineState" class="m3d-engine-state">
+          <span class="m3d-dot"></span>
+          موتور هنوز بارگذاری نشده
+        </span>
+      </div>
+
+      <div id="m3dViewport" class="m3d-viewport">
+        <div id="m3dCanvasHost"></div>
+
+        <div id="m3dLoader" class="m3d-loader">
+          <div>
+            <div class="m3d-loader-ring"></div>
+            <div id="m3dLoaderText">برای شروع، تب را باز کن.</div>
+          </div>
+        </div>
+
+        <div class="m3d-overlay">
+          <div id="m3dMetrics" class="m3d-metrics"></div>
+          <div id="m3dViewLabel" class="m3d-view-label">نمای پرسپکتیو</div>
+        </div>
+      </div>
+
+      <div class="m3d-actions">
+        <button type="button" class="m3d-btn primary" id="m3dBuild">ساخت مدل</button>
+        <button type="button" class="m3d-btn" id="m3dPlay">▶ اجرای مراحل</button>
+        <button type="button" class="m3d-btn" id="m3dStep">گام بعد</button>
+        <button type="button" class="m3d-btn" id="m3dPause">توقف</button>
+        <button type="button" class="m3d-btn" id="m3dReset">بازنشانی</button>
+        <button type="button" class="m3d-btn" id="m3dTopView">نمای بالا</button>
+        <button type="button" class="m3d-btn" id="m3dPerspective">نمای سه‌بعدی</button>
+        <button type="button" class="m3d-btn" id="m3dSavePng">ذخیره PNG</button>
+      </div>
+    </section>
+
+    <aside class="m3d-panel m3d-right">
+      <h3>ورودی‌های مسئله</h3>
+      <div id="m3dFields" class="m3d-fields"></div>
+
+      <h4>توضیح الگوریتم</h4>
+      <div id="m3dExplain" class="m3d-explain"></div>
+
+      <h4>گزارش محاسبه</h4>
+      <div id="m3dLog" class="m3d-log">مدل را بساز تا مراحل محاسبه نمایش داده شود.</div>
+    </aside>
+  </div>
+</section>
+
+<script id="mp3dmath-script">
+(function(){
+'use strict';
+
+if(window.MP3DMathLoaded) return;
+window.MP3DMathLoaded=true;
+
+var D=document;
+
+function m3dQuery(selector,root){
+  return (root||D).querySelector(selector);
+}
+
+function m3dQueryAll(selector,root){
+  return Array.prototype.slice.call(
+    (root||D).querySelectorAll(selector)
+  );
+}
+
+function m3dNumber(value,fallback){
+  var numberValue=Number(
+    String(value==null?'':value)
+      .trim()
+      .replace(/−/g,'-')
+      .replace(',','.')
+  );
+
+  return Number.isFinite(numberValue)
+    ?numberValue
+    :(fallback==null?0:fallback);
+}
+
+function m3dClamp(value,min,max){
+  return Math.max(min,Math.min(max,value));
+}
+
+function m3dFormat(value,digits){
+  if(!Number.isFinite(value)) return String(value);
+
+  if(Math.abs(value)<1e-13) value=0;
+
+  var fixed=Number(
+    value.toFixed(digits==null?5:digits)
+  );
+
+  return Object.is(fixed,-0)?'0':String(fixed);
+}
+
+function m3dEscape(value){
+  return String(value==null?'':value).replace(
+    /[&<>"']/g,
+    function(character){
+      return {
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+      }[character];
+    }
+  );
+}
+
+function m3dToast(message){
+  var toast=m3dQuery('#toast');
+
+  if(toast){
+    toast.textContent=message;
+    toast.classList.add('show');
+
+    clearTimeout(m3dToast.timer);
+
+    m3dToast.timer=setTimeout(function(){
+      toast.classList.remove('show');
+    },2400);
+  }
+}
+
+/* ============================================================
+   پردازش محدود عبارت‌های ریاضی
+============================================================ */
+
+function m3dCompileExpression(source,variables){
+  if(typeof source!=='string' || !source.trim()){
+    throw new Error('عبارت ریاضی خالی است.');
+  }
+
+  var expression=source
+    .trim()
+    .replace(/−/g,'-')
+    .replace(/×/g,'*')
+    .replace(/÷/g,'/')
+    .replace(/\^/g,'**')
+    .replace(/\bln\b/gi,'log')
+    .replace(/\bpi\b/gi,'PI')
+    .replace(/π/g,'PI');
+
+  if(!/^[0-9a-zA-Z_+\-*/().,\s]*$/.test(expression)){
+    throw new Error('عبارت شامل نویسهٔ غیرمجاز است.');
+  }
+
+  var mathNames=[
+    'sin','cos','tan',
+    'asin','acos','atan','atan2',
+    'sinh','cosh','tanh',
+    'sqrt','abs','exp','log','log10',
+    'floor','ceil','round',
+    'min','max','pow',
+    'PI','E'
+  ];
+
+  var allowed={};
+
+  variables.concat(mathNames).forEach(function(name){
+    allowed[name]=true;
+  });
+
+  var identifiers=expression.match(
+    /[A-Za-z_][A-Za-z0-9_]*/g
+  )||[];
+
+  identifiers.forEach(function(identifier){
+    if(!allowed[identifier]){
+      throw new Error(
+        'شناسهٔ غیرمجاز در عبارت: '+identifier
+      );
+    }
+  });
+
+  var names=variables.concat(mathNames);
+
+  var values=[
+    Math.sin,
+    Math.cos,
+    Math.tan,
+    Math.asin,
+    Math.acos,
+    Math.atan,
+    Math.atan2,
+    Math.sinh||function(x){
+      return (Math.exp(x)-Math.exp(-x))/2;
+    },
+    Math.cosh||function(x){
+      return (Math.exp(x)+Math.exp(-x))/2;
+    },
+    Math.tanh||function(x){
+      var positive=Math.exp(x);
+      var negative=Math.exp(-x);
+      return (positive-negative)/(positive+negative);
+    },
+    Math.sqrt,
+    Math.abs,
+    Math.exp,
+    Math.log,
+    Math.log10||function(x){
+      return Math.log(x)/Math.LN10;
+    },
+    Math.floor,
+    Math.ceil,
+    Math.round,
+    Math.min,
+    Math.max,
+    Math.pow,
+    Math.PI,
+    Math.E
+  ];
+
+  var evaluator;
+
+  try{
+    evaluator=Function.apply(
+      null,
+      names.concat([
+        '"use strict"; return ('+expression+');'
+      ])
+    );
+  }catch(error){
+    throw new Error('ساختار عبارت ریاضی معتبر نیست.');
+  }
+
+  return function(){
+    var args=Array.prototype.slice.call(arguments);
+    var result=evaluator.apply(
+      null,
+      args.concat(values)
+    );
+
+    if(!Number.isFinite(result)){
+      throw new Error(
+        'مقدار تابع در این نقطه متناهی نیست.'
+      );
+    }
+
+    return result;
+  };
+}
+
+/* ============================================================
+   مشتق‌ها و الگوریتم‌های عددی
+============================================================ */
+
+function m3dGradient(fn,x,y){
+  var h=Math.max(
+    1e-5,
+    Math.max(Math.abs(x),Math.abs(y),1)*1e-5
+  );
+
+  return {
+    x:(fn(x+h,y)-fn(x-h,y))/(2*h),
+    y:(fn(x,y+h)-fn(x,y-h))/(2*h)
+  };
+}
+
+function m3dSecondDerivatives(fn,x,y){
+  var h=Math.max(
+    1e-4,
+    Math.max(Math.abs(x),Math.abs(y),1)*1e-4
+  );
+
+  var center=fn(x,y);
+
+  var fxx=(
+    fn(x+h,y)-2*center+fn(x-h,y)
+  )/(h*h);
+
+  var fyy=(
+    fn(x,y+h)-2*center+fn(x,y-h)
+  )/(h*h);
+
+  var fxy=(
+    fn(x+h,y+h)
+    -fn(x+h,y-h)
+    -fn(x-h,y+h)
+    +fn(x-h,y-h)
+  )/(4*h*h);
+
+  return {
+    fxx:fxx,
+    fyy:fyy,
+    fxy:fxy,
+    determinant:fxx*fyy-fxy*fxy
+  };
+}
+
+function m3dGradientDescent(fn,x0,y0,learningRate,maxSteps,tolerance){
+  var path=[];
+  var x=x0;
+  var y=y0;
+
+  for(var step=0;step<=maxSteps;step++){
+    var value=fn(x,y);
+    var gradient=m3dGradient(fn,x,y);
+    var gradientNorm=Math.hypot(
+      gradient.x,
+      gradient.y
+    );
+
+    path.push({
+      step:step,
+      x:x,
+      y:y,
+      z:value,
+      gx:gradient.x,
+      gy:gradient.y,
+      gradientNorm:gradientNorm
+    });
+
+    if(gradientNorm<tolerance){
+      return {
+        path:path,
+        converged:true,
+        x:x,
+        y:y,
+        z:value
+      };
+    }
+
+    var effectiveRate=learningRate;
+    var nextX=x-effectiveRate*gradient.x;
+    var nextY=y-effectiveRate*gradient.y;
+    var currentValue=value;
+    var accepted=false;
+
+    for(var search=0;search<14;search++){
+      try{
+        var nextValue=fn(nextX,nextY);
+
+        if(nextValue<=currentValue || effectiveRate<1e-8){
+          accepted=true;
+          break;
+        }
+      }catch(error){}
+
+      effectiveRate*=0.5;
+      nextX=x-effectiveRate*gradient.x;
+      nextY=y-effectiveRate*gradient.y;
+    }
+
+    if(!accepted){
+      nextX=x-learningRate*gradient.x;
+      nextY=y-learningRate*gradient.y;
+    }
+
+    x=nextX;
+    y=nextY;
+
+    if(!Number.isFinite(x) || !Number.isFinite(y)){
+      throw new Error(
+        'مسیر گرادیان واگرا شد؛ نرخ یادگیری را کاهش بده.'
+      );
+    }
+
+    if(Math.abs(x)>1e5 || Math.abs(y)>1e5){
+      throw new Error(
+        'مسیر از دامنهٔ عددی خارج شد؛ نقطهٔ شروع یا نرخ را تغییر بده.'
+      );
+    }
+  }
+
+  var finalValue=fn(x,y);
+
+  return {
+    path:path,
+    converged:false,
+    x:x,
+    y:y,
+    z:finalValue
+  };
+}
+
+function m3dNewtonSystem(f,g,x0,y0,maxSteps,tolerance){
+  var path=[];
+  var x=x0;
+  var y=y0;
+
+  for(var step=0;step<=maxSteps;step++){
+    var fValue=f(x,y);
+    var gValue=g(x,y);
+    var residual=Math.hypot(fValue,gValue);
+
+    path.push({
+      step:step,
+      x:x,
+      y:y,
+      z:residual,
+      f:fValue,
+      g:gValue,
+      residual:residual
+    });
+
+    if(residual<tolerance){
+      return {
+        path:path,
+        converged:true,
+        x:x,
+        y:y,
+        residual:residual
+      };
+    }
+
+    var h=Math.max(
+      1e-5,
+      Math.max(Math.abs(x),Math.abs(y),1)*1e-5
+    );
+
+    var fx=(f(x+h,y)-f(x-h,y))/(2*h);
+    var fy=(f(x,y+h)-f(x,y-h))/(2*h);
+    var gx=(g(x+h,y)-g(x-h,y))/(2*h);
+    var gy=(g(x,y+h)-g(x,y-h))/(2*h);
+
+    var determinant=fx*gy-fy*gx;
+
+    if(Math.abs(determinant)<1e-13){
+      throw new Error(
+        'ژاکوبین دستگاه در مسیر حل تکین شد.'
+      );
+    }
+
+    var deltaX=(-fValue*gy+fy*gValue)/determinant;
+    var deltaY=(-fx*gValue+fValue*gx)/determinant;
+
+    var damping=1;
+    var nextX=x+deltaX;
+    var nextY=y+deltaY;
+
+    for(var search=0;search<10;search++){
+      var nextResidual;
+
+      try{
+        nextResidual=Math.hypot(
+          f(nextX,nextY),
+          g(nextX,nextY)
+        );
+      }catch(error){
+        nextResidual=Infinity;
+      }
+
+      if(nextResidual<=residual || damping<0.002){
+        break;
+      }
+
+      damping*=0.5;
+      nextX=x+damping*deltaX;
+      nextY=y+damping*deltaY;
+    }
+
+    x=nextX;
+    y=nextY;
+
+    if(!Number.isFinite(x) || !Number.isFinite(y)){
+      throw new Error(
+        'روش نیوتن واگرا شد؛ نقطهٔ شروع را تغییر بده.'
+      );
+    }
+  }
+
+  return {
+    path:path,
+    converged:false,
+    x:x,
+    y:y,
+    residual:Math.hypot(f(x,y),g(x,y))
+  };
+}
+
+/* ============================================================
+   تنظیمات ابزارها
+============================================================ */
+
+var M3D_TOOL_DATA={
+  surface:{
+    title:'سطح سه‌بعدی تابع',
+    subtitle:'تابع z=f(x,y) را روی یک دامنهٔ دوبعدی بررسی کن.',
+    formula:'z = f(x,y)',
+    explanation:[
+      'هر زوج (x,y) یک ارتفاع z می‌سازد و همهٔ نقاط با هم سطح تابع را تشکیل می‌دهند.',
+      'رنگ سطح از ارتفاع کم به ارتفاع زیاد تغییر می‌کند.',
+      'با چرخاندن مدل می‌توان قله‌ها، دره‌ها، نقاط زینی و تقارن تابع را دید.'
+    ],
+    fields:[
+      {
+        key:'example',
+        label:'مثال آماده',
+        type:'select',
+        value:'saddle',
+        options:[
+          ['saddle','سطح زینی'],
+          ['bowl','کاسهٔ سهموی'],
+          ['wave','موج سینوسی'],
+          ['peaks','قله‌های ترکیبی'],
+          ['custom','تابع دلخواه']
+        ]
+      },
+      {
+        key:'function',
+        label:'f(x,y)',
+        type:'text',
+        value:'x^2 - y^2'
+      },
+      {
+        key:'range',
+        label:'دامنهٔ x و y',
+        type:'range',
+        value:4,
+        min:1,
+        max:8,
+        step:0.5
+      },
+      {
+        key:'resolution',
+        label:'تفکیک سطح',
+        type:'range',
+        value:50,
+        min:18,
+        max:90,
+        step:2
+      },
+      {
+        key:'vertical',
+        label:'مقیاس ارتفاع',
+        type:'range',
+        value:0.55,
+        min:0.1,
+        max:2,
+        step:0.05
+      }
+    ]
+  },
+
+  gradient:{
+    title:'گرادیان‌کاهشی و بهینه‌سازی',
+    subtitle:'حرکت گام‌به‌گام در خلاف جهت گرادیان برای یافتن کمینه.',
+    formula:'(xₙ₊₁,yₙ₊₁) = (xₙ,yₙ) − α∇f(xₙ,yₙ)',
+    explanation:[
+      'گرادیان جهت بیشترین افزایش تابع را نشان می‌دهد؛ حرکت در خلاف آن مقدار تابع را کاهش می‌دهد.',
+      'نرخ یادگیری α اندازهٔ هر گام را تعیین می‌کند. مقدار بسیار بزرگ ممکن است باعث نوسان یا واگرایی شود.',
+      'خط طلایی مسیر الگوریتم و کرهٔ سبز بهترین نقطهٔ پیدا‌شده را نمایش می‌دهد.'
+    ],
+    fields:[
+      {
+        key:'example',
+        label:'مثال آماده',
+        type:'select',
+        value:'quadratic',
+        options:[
+          ['quadratic','کمینهٔ سهموی'],
+          ['rosenbrock','درهٔ روزنبروک'],
+          ['multi','تابع چندکمینه‌ای'],
+          ['custom','تابع دلخواه']
+        ]
+      },
+      {
+        key:'function',
+        label:'f(x,y)',
+        type:'text',
+        value:'(x-1)^2 + 2*(y+1)^2'
+      },
+      {
+        key:'x0',
+        label:'نقطهٔ شروع x₀',
+        type:'number',
+        value:-3,
+        step:0.1
+      },
+      {
+        key:'y0',
+        label:'نقطهٔ شروع y₀',
+        type:'number',
+        value:3,
+        step:0.1
+      },
+      {
+        key:'rate',
+        label:'نرخ یادگیری α',
+        type:'range',
+        value:0.16,
+        min:0.005,
+        max:0.5,
+        step:0.005
+      },
+      {
+        key:'steps',
+        label:'حداکثر گام',
+        type:'range',
+        value:35,
+        min:5,
+        max:100,
+        step:1
+      },
+      {
+        key:'range',
+        label:'دامنهٔ نمایش',
+        type:'range',
+        value:4,
+        min:2,
+        max:8,
+        step:0.5
+      }
+    ]
+  },
+
+  newton:{
+    title:'حل دستگاه غیرخطی با نیوتن',
+    subtitle:'دستگاه f(x,y)=0 و g(x,y)=0 روی سطح باقیمانده حل می‌شود.',
+    formula:'J(xₙ,yₙ)·Δ = −F(xₙ,yₙ)',
+    explanation:[
+      'دو معادله در بردار F=(f,g) ترکیب می‌شوند و ارتفاع سطح برابر اندازهٔ باقیمانده ||F|| است.',
+      'روش نیوتن در هر مرحله دستگاه خطی حاصل از ژاکوبین را حل می‌کند.',
+      'جواب روی پایین‌ترین نقطهٔ سطح باقیمانده قرار دارد؛ در جواب ایدئال ارتفاع تقریباً صفر است.'
+    ],
+    fields:[
+      {
+        key:'example',
+        label:'مثال آماده',
+        type:'select',
+        value:'circle-line',
+        options:[
+          ['circle-line','دایره و خط'],
+          ['circle-parabola','دایره و سهمی'],
+          ['trig','دستگاه مثلثاتی'],
+          ['custom','دستگاه دلخواه']
+        ]
+      },
+      {
+        key:'f',
+        label:'f(x,y)',
+        type:'text',
+        value:'x^2 + y^2 - 4'
+      },
+      {
+        key:'g',
+        label:'g(x,y)',
+        type:'text',
+        value:'x - y'
+      },
+      {
+        key:'x0',
+        label:'نقطهٔ شروع x₀',
+        type:'number',
+        value:1,
+        step:0.1
+      },
+      {
+        key:'y0',
+        label:'نقطهٔ شروع y₀',
+        type:'number',
+        value:1.5,
+        step:0.1
+      },
+      {
+        key:'steps',
+        label:'حداکثر تکرار',
+        type:'range',
+        value:20,
+        min:3,
+        max:50,
+        step:1
+      },
+      {
+        key:'range',
+        label:'دامنهٔ نمایش',
+        type:'range',
+        value:3,
+        min:1.5,
+        max:7,
+        step:0.5
+      }
+    ]
+  },
+
+  vector:{
+    title:'میدان برداری سه‌بعدی',
+    subtitle:'بردار F(x,y,z) را در نقاط مختلف فضا ببین.',
+    formula:'F(x,y,z) = ⟨P(x,y,z), Q(x,y,z), R(x,y,z)⟩',
+    explanation:[
+      'در هر نقطه از فضا یک بردار جهت و شدت میدان را نشان می‌دهد.',
+      'طول و رنگ پیکان‌ها با اندازهٔ میدان تغییر می‌کند.',
+      'میدان‌های برداری در معادلات دیفرانسیل، سیالات، الکترومغناطیس و دستگاه‌های دینامیکی استفاده می‌شوند.'
+    ],
+    fields:[
+      {
+        key:'example',
+        label:'مثال آماده',
+        type:'select',
+        value:'rotation',
+        options:[
+          ['rotation','میدان چرخشی'],
+          ['radial','میدان شعاعی'],
+          ['sink','چاه جاذب'],
+          ['helix','میدان مارپیچی'],
+          ['custom','میدان دلخواه']
+        ]
+      },
+      {
+        key:'p',
+        label:'P(x,y,z)',
+        type:'text',
+        value:'-y'
+      },
+      {
+        key:'q',
+        label:'Q(x,y,z)',
+        type:'text',
+        value:'x'
+      },
+      {
+        key:'r',
+        label:'R(x,y,z)',
+        type:'text',
+        value:'0.25*z'
+      },
+      {
+        key:'density',
+        label:'تراکم میدان',
+        type:'range',
+        value:5,
+        min:3,
+        max:8,
+        step:1
+      },
+      {
+        key:'range',
+        label:'دامنهٔ میدان',
+        type:'range',
+        value:3,
+        min:1,
+        max:5,
+        step:0.5
+      },
+      {
+        key:'scale',
+        label:'مقیاس پیکان',
+        type:'range',
+        value:0.55,
+        min:0.15,
+        max:1.2,
+        step:0.05
+      }
+    ]
+  },
+
+  tangent:{
+    title:'صفحهٔ مماس و مشتق‌های جزئی',
+    subtitle:'صفحهٔ مماس، بردار نرمال و نوع نقطه را بررسی کن.',
+    formula:'z ≈ f(a,b) + fₓ(a,b)(x−a) + fᵧ(a,b)(y−b)',
+    explanation:[
+      'مشتق‌های جزئی شیب سطح را در راستای محورهای x و y اندازه می‌گیرند.',
+      'صفحهٔ مماس بهترین تقریب خطی سطح در نزدیکی نقطهٔ انتخاب‌شده است.',
+      'دترمینان هسین برای تشخیص کمینه، بیشینه یا نقطهٔ زینی استفاده می‌شود.'
+    ],
+    fields:[
+      {
+        key:'example',
+        label:'مثال آماده',
+        type:'select',
+        value:'bowl',
+        options:[
+          ['bowl','کاسهٔ سهموی'],
+          ['saddle','سطح زینی'],
+          ['wave','سطح موجی'],
+          ['custom','تابع دلخواه']
+        ]
+      },
+      {
+        key:'function',
+        label:'f(x,y)',
+        type:'text',
+        value:'0.5*x^2 + 0.5*y^2'
+      },
+      {
+        key:'x0',
+        label:'مختصات a',
+        type:'number',
+        value:1,
+        step:0.1
+      },
+      {
+        key:'y0',
+        label:'مختصات b',
+        type:'number',
+        value:1,
+        step:0.1
+      },
+      {
+        key:'range',
+        label:'دامنهٔ نمایش',
+        type:'range',
+        value:4,
+        min:2,
+        max:8,
+        step:0.5
+      },
+      {
+        key:'planeSize',
+        label:'اندازهٔ صفحهٔ مماس',
+        type:'range',
+        value:2.8,
+        min:1,
+        max:6,
+        step:0.1
+      }
+    ]
+  }
+};
+
+var M3D_EXAMPLES={
+  surface:{
+    saddle:{
+      function:'x^2 - y^2',
+      range:4,
+      vertical:0.55
+    },
+    bowl:{
+      function:'0.45*(x^2 + y^2)',
+      range:4,
+      vertical:0.45
+    },
+    wave:{
+      function:'2*sin(x)*cos(y)',
+      range:5,
+      vertical:0.8
+    },
+    peaks:{
+      function:'3*exp(-(x^2+y^2)) - 2*exp(-((x-2)^2+(y+1)^2))',
+      range:5,
+      vertical:1
+    }
+  },
+
+  gradient:{
+    quadratic:{
+      function:'(x-1)^2 + 2*(y+1)^2',
+      x0:-3,
+      y0:3,
+      rate:0.16,
+      range:4
+    },
+    rosenbrock:{
+      function:'(1-x)^2 + 20*(y-x^2)^2',
+      x0:-1.4,
+      y0:1.8,
+      rate:0.002,
+      range:3
+    },
+    multi:{
+      function:'0.18*(x^2+y^2) + sin(2*x)*cos(2*y)',
+      x0:3,
+      y0:2.5,
+      rate:0.12,
+      range:5
+    }
+  },
+
+  newton:{
+    'circle-line':{
+      f:'x^2 + y^2 - 4',
+      g:'x - y',
+      x0:1,
+      y0:1.5,
+      range:3
+    },
+    'circle-parabola':{
+      f:'x^2 + y^2 - 4',
+      g:'y - 0.5*x^2',
+      x0:1.5,
+      y0:1,
+      range:3
+    },
+    trig:{
+      f:'sin(x) + y - 1',
+      g:'x + cos(y) - 1',
+      x0:0.5,
+      y0:0.5,
+      range:3
+    }
+  },
+
+  vector:{
+    rotation:{
+      p:'-y',
+      q:'x',
+      r:'0.25*z',
+      range:3
+    },
+    radial:{
+      p:'x',
+      q:'y',
+      r:'z',
+      range:3
+    },
+    sink:{
+      p:'-x',
+      q:'-y',
+      r:'-z',
+      range:3
+    },
+    helix:{
+      p:'-y',
+      q:'x',
+      r:'1',
+      range:3
+    }
+  },
+
+  tangent:{
+    bowl:{
+      function:'0.5*x^2 + 0.5*y^2',
+      x0:1,
+      y0:1,
+      range:4
+    },
+    saddle:{
+      function:'x^2 - y^2',
+      x0:1,
+      y0:0.7,
+      range:4
+    },
+    wave:{
+      function:'2*sin(x)*cos(y)',
+      x0:0.8,
+      y0:0.6,
+      range:5
+    }
+  }
+};
+
+/* ============================================================
+   موتور Three.js
+============================================================ */
+
+var M3D={
+  THREE:null,
+  OrbitControls:null,
+  loading:null,
+  ready:false,
+  tool:'surface',
+  values:{},
+  scene:null,
+  camera:null,
+  renderer:null,
+  controls:null,
+  root:null,
+  grid:null,
+  axes:null,
+  model:null,
+  pathGroup:null,
+  marker:null,
+  animationFrame:null,
+  animationTimer:null,
+  animationIndex:0,
+  animationPath:[],
+  lastResult:null,
+  resizeObserver:null,
+  fallbackRotation:{
+    active:false,
+    lastX:0,
+    lastY:0,
+    theta:0.8,
+    phi:0.95
+  },
+
+  async loadEngine(){
+    if(this.ready) return true;
+    if(this.loading) return this.loading;
+
+    var self=this;
+
+    this.setEngineState(
+      'loading',
+      'در حال بارگذاری موتور سه‌بعدی'
+    );
+
+    m3dQuery('#m3dLoader').hidden=false;
+    m3dQuery('#m3dLoaderText').textContent=
+      'در حال بارگذاری موتور سه‌بعدی…';
+
+    this.loading=(async function(){
+      try{
+        var threeModule=await import(
+          'https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.module.js'
+        );
+
+        self.THREE=threeModule;
+
+        try{
+          var controlsModule=await import(
+            'https://cdn.jsdelivr.net/npm/three@0.159.0/examples/jsm/controls/OrbitControls.js'
+          );
+
+          self.OrbitControls=controlsModule.OrbitControls;
+        }catch(controlError){
+          self.OrbitControls=null;
+        }
+
+        self.initScene();
+        self.ready=true;
+
+        self.setEngineState(
+          'ready',
+          self.OrbitControls
+            ?'موتور سه‌بعدی آماده است'
+            :'موتور آماده است؛ کنترل سادهٔ دوربین فعال شد'
+        );
+
+        m3dQuery('#m3dLoader').hidden=true;
+
+        return true;
+      }catch(error){
+        self.ready=false;
+        self.loading=null;
+
+        self.setEngineState(
+          'error',
+          'بارگذاری موتور ناموفق بود'
+        );
+
+        m3dQuery('#m3dLoaderText').innerHTML=
+          '<span class="m3d-error">'+
+          'موتور سه‌بعدی بارگذاری نشد. اتصال اینترنت و دسترسی CDN را بررسی کن.'+
+          '</span>';
+
+        throw error;
+      }
+    })();
+
+    return this.loading;
+  },
+
+  setEngineState(type,text){
+    var state=m3dQuery('#m3dEngineState');
+
+    state.classList.remove('ready','error');
+
+    if(type==='ready'){
+      state.classList.add('ready');
+    }
+
+    if(type==='error'){
+      state.classList.add('error');
+    }
+
+    state.innerHTML=
+      '<span class="m3d-dot"></span>'+
+      m3dEscape(text);
+  },
+
+  initScene(){
+    var THREE=this.THREE;
+    var host=m3dQuery('#m3dCanvasHost');
+
+    host.innerHTML='';
+
+    this.scene=new THREE.Scene();
+    this.scene.background=new THREE.Color(0x07090f);
+    this.scene.fog=new THREE.FogExp2(0x07090f,0.018);
+
+    this.camera=new THREE.PerspectiveCamera(
+      45,
+      1,
+      0.1,
+      300
+    );
+
+    this.camera.position.set(10,9,12);
+
+    this.renderer=new THREE.WebGLRenderer({
+      antialias:true,
+      alpha:false,
+      preserveDrawingBuffer:true,
+      powerPreference:'high-performance'
+    });
+
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio||1,2)
+    );
+
+    this.renderer.outputColorSpace=
+      THREE.SRGBColorSpace;
+
+    this.renderer.shadowMap.enabled=true;
+    this.renderer.shadowMap.type=
+      THREE.PCFSoftShadowMap;
+
+    host.appendChild(this.renderer.domElement);
+
+    var ambient=new THREE.AmbientLight(
+      0xb9c8e8,
+      1.2
+    );
+
+    this.scene.add(ambient);
+
+    var key=new THREE.DirectionalLight(
+      0xffe8a3,
+      2.4
+    );
+
+    key.position.set(8,14,10);
+    key.castShadow=true;
+    key.shadow.mapSize.set(1024,1024);
+
+    this.scene.add(key);
+
+    var fill=new THREE.DirectionalLight(
+      0x68b8ff,
+      1.3
+    );
+
+    fill.position.set(-10,7,-8);
+
+    this.scene.add(fill);
+
+    this.root=new THREE.Group();
+    this.scene.add(this.root);
+
+    this.grid=new THREE.GridHelper(
+      16,
+      16,
+      0x66572a,
+      0x252b38
+    );
+
+    this.grid.position.y=-0.02;
+    this.scene.add(this.grid);
+
+    this.axes=new THREE.AxesHelper(5.5);
+    this.scene.add(this.axes);
+
+    if(this.OrbitControls){
+      this.controls=new this.OrbitControls(
+        this.camera,
+        this.renderer.domElement
+      );
+
+      this.controls.enableDamping=true;
+      this.controls.dampingFactor=0.07;
+      this.controls.minDistance=4;
+      this.controls.maxDistance=45;
+      this.controls.target.set(0,0,0);
+    }else{
+      this.installFallbackCamera();
+    }
+
+    var self=this;
+
+    this.resizeObserver=new ResizeObserver(function(){
+      self.resize();
+    });
+
+    this.resizeObserver.observe(
+      m3dQuery('#m3dViewport')
+    );
+
+    this.resize();
+    this.renderLoop();
+  },
+
+  installFallbackCamera(){
+    var canvas=this.renderer.domElement;
+    var self=this;
+
+    canvas.addEventListener('pointerdown',function(event){
+      self.fallbackRotation.active=true;
+      self.fallbackRotation.lastX=event.clientX;
+      self.fallbackRotation.lastY=event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+    });
+
+    canvas.addEventListener('pointermove',function(event){
+      if(!self.fallbackRotation.active) return;
+
+      var dx=event.clientX-self.fallbackRotation.lastX;
+      var dy=event.clientY-self.fallbackRotation.lastY;
+
+      self.fallbackRotation.theta-=dx*0.008;
+      self.fallbackRotation.phi=m3dClamp(
+        self.fallbackRotation.phi+dy*0.008,
+        0.2,
+        Math.PI-0.2
+      );
+
+      self.fallbackRotation.lastX=event.clientX;
+      self.fallbackRotation.lastY=event.clientY;
+
+      self.updateFallbackCamera();
+    });
+
+    canvas.addEventListener('pointerup',function(){
+      self.fallbackRotation.active=false;
+    });
+
+    canvas.addEventListener('wheel',function(event){
+      event.preventDefault();
+
+      var radius=self.camera.position.length();
+      radius=m3dClamp(
+        radius+event.deltaY*0.012,
+        5,
+        40
+      );
+
+      var direction=self.camera.position
+        .clone()
+        .normalize();
+
+      self.camera.position.copy(
+        direction.multiplyScalar(radius)
+      );
+
+      self.camera.lookAt(0,0,0);
+    },{passive:false});
+
+    this.updateFallbackCamera();
+  },
+
+  updateFallbackCamera(){
+    if(!this.camera) return;
+
+    var radius=17;
+    var rotation=this.fallbackRotation;
+
+    this.camera.position.set(
+      radius*Math.sin(rotation.phi)*Math.cos(rotation.theta),
+      radius*Math.cos(rotation.phi),
+      radius*Math.sin(rotation.phi)*Math.sin(rotation.theta)
+    );
+
+    this.camera.lookAt(0,0,0);
+  },
+
+  resize(){
+    if(!this.ready && !this.renderer) return;
+
+    var viewport=m3dQuery('#m3dViewport');
+    var rect=viewport.getBoundingClientRect();
+
+    var width=Math.max(320,Math.floor(rect.width));
+    var height=Math.max(390,Math.floor(rect.height));
+
+    this.camera.aspect=width/height;
+    this.camera.updateProjectionMatrix();
+
+    this.renderer.setSize(
+      width,
+      height,
+      false
+    );
+  },
+
+  renderLoop(){
+    var self=this;
+
+    function frame(){
+      self.animationFrame=requestAnimationFrame(frame);
+
+      var panel=m3dQuery('#mode-math3d');
+
+      if(!panel || panel.hidden || !self.renderer){
+        return;
+      }
+
+      if(self.controls){
+        self.controls.autoRotate=
+          m3dQuery('#m3dAutoRotate').checked;
+
+        self.controls.autoRotateSpeed=1.2;
+        self.controls.update();
+      }else if(
+        m3dQuery('#m3dAutoRotate').checked
+      ){
+        self.fallbackRotation.theta+=0.003;
+        self.updateFallbackCamera();
+      }
+
+      self.renderer.render(
+        self.scene,
+        self.camera
+      );
+    }
+
+    frame();
+  },
+
+  clearModel(){
+    this.pauseAnimation();
+
+    if(!this.root) return;
+
+    while(this.root.children.length){
+      var child=this.root.children.pop();
+
+      child.traverse(function(object){
+        if(object.geometry){
+          object.geometry.dispose();
+        }
+
+        if(object.material){
+          if(Array.isArray(object.material)){
+            object.material.forEach(function(material){
+              material.dispose();
+            });
+          }else{
+            object.material.dispose();
+          }
+        }
+      });
+    }
+
+    this.model=null;
+    this.pathGroup=null;
+    this.marker=null;
+    this.animationPath=[];
+    this.animationIndex=0;
+  },
+
+  createSurface(fn,options){
+    var THREE=this.THREE;
+
+    var range=options.range||4;
+    var resolution=Math.round(
+      options.resolution||55
+    );
+    var vertical=options.vertical==null
+      ?0.65
+      :options.vertical;
+    var clampHeight=options.clampHeight||8;
+
+    var positions=[];
+    var colors=[];
+    var indices=[];
+    var values=[];
+
+    var minValue=Infinity;
+    var maxValue=-Infinity;
+
+    for(var row=0;row<=resolution;row++){
+      var y=-range+(2*range*row/resolution);
+
+      for(var column=0;column<=resolution;column++){
+        var x=-range+(2*range*column/resolution);
+        var z;
+
+        try{
+          z=fn(x,y);
+        }catch(error){
+          z=0;
+        }
+
+        if(!Number.isFinite(z)){
+          z=0;
+        }
+
+        z=m3dClamp(
+          z,
+          -clampHeight,
+          clampHeight
+        );
+
+        values.push(z);
+
+        minValue=Math.min(minValue,z);
+        maxValue=Math.max(maxValue,z);
+
+        positions.push(
+          x,
+          z*vertical,
+          y
+        );
+      }
+    }
+
+    var span=Math.max(
+      1e-9,
+      maxValue-minValue
+    );
+
+    values.forEach(function(value){
+      var t=(value-minValue)/span;
+
+      var color=new THREE.Color();
+
+      if(t<0.5){
+        color.setRGB(
+          0.12+0.45*t,
+          0.35+0.45*t,
+          0.65+0.55*t
+        );
+      }else{
+        var upper=(t-0.5)*2;
+
+        color.setRGB(
+          0.57+0.43*upper,
+          0.80-0.20*upper,
+          0.93-0.55*upper
+        );
+      }
+
+      colors.push(
+        color.r,
+        color.g,
+        color.b
+      );
+    });
+
+    for(var r=0;r<resolution;r++){
+      for(var c=0;c<resolution;c++){
+        var a=r*(resolution+1)+c;
+        var b=a+1;
+        var d=(r+1)*(resolution+1)+c;
+        var e=d+1;
+
+        indices.push(a,d,b);
+        indices.push(b,d,e);
+      }
+    }
+
+    var geometry=new THREE.BufferGeometry();
+
+    geometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(
+        positions,
+        3
+      )
+    );
+
+    geometry.setAttribute(
+      'color',
+      new THREE.Float32BufferAttribute(
+        colors,
+        3
+      )
+    );
+
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+
+    var material=new THREE.MeshStandardMaterial({
+      vertexColors:true,
+      side:THREE.DoubleSide,
+      roughness:0.62,
+      metalness:0.05,
+      transparent:true,
+      opacity:0.96,
+      wireframe:m3dQuery('#m3dWireframe').checked
+    });
+
+    var mesh=new THREE.Mesh(
+      geometry,
+      material
+    );
+
+    mesh.castShadow=true;
+    mesh.receiveShadow=true;
+
+    mesh.userData={
+      minValue:minValue,
+      maxValue:maxValue,
+      range:range,
+      vertical:vertical
+    };
+
+    this.root.add(mesh);
+    this.model=mesh;
+
+    return mesh;
+  },
+
+  createPath(path,vertical,color){
+    var THREE=this.THREE;
+    var group=new THREE.Group();
+    var points=[];
+
+    path.forEach(function(point){
+      points.push(
+        new THREE.Vector3(
+          point.x,
+          point.z*vertical+0.08,
+          point.y
+        )
+      );
+    });
+
+    if(points.length>1){
+      var geometry=new THREE.BufferGeometry()
+        .setFromPoints(points);
+
+      var lineMaterial=new THREE.LineBasicMaterial({
+        color:color||0xffd95e,
+        linewidth:3
+      });
+
+      var line=new THREE.Line(
+        geometry,
+        lineMaterial
+      );
+
+      group.add(line);
+    }
+
+    path.forEach(function(point,index){
+      var radius=index===path.length-1
+        ?0.13
+        :0.075;
+
+      var sphere=new THREE.Mesh(
+        new THREE.SphereGeometry(
+          radius,
+          14,
+          10
+        ),
+        new THREE.MeshStandardMaterial({
+          color:index===path.length-1
+            ?0x55e58c
+            :0xffd95e,
+          emissive:index===path.length-1
+            ?0x163d26
+            :0x3d3312,
+          roughness:0.4
+        })
+      );
+
+      sphere.position.set(
+        point.x,
+        point.z*vertical+0.1,
+        point.y
+      );
+
+      sphere.visible=false;
+      group.add(sphere);
+    });
+
+    this.root.add(group);
+    this.pathGroup=group;
+
+    var marker=new THREE.Mesh(
+      new THREE.SphereGeometry(
+        0.17,
+        18,
+        14
+      ),
+      new THREE.MeshStandardMaterial({
+        color:0xffffff,
+        emissive:0x6d5512,
+        roughness:0.28
+      })
+    );
+
+    marker.visible=false;
+    group.add(marker);
+
+    this.marker=marker;
+    this.animationPath=path;
+    this.animationIndex=0;
+
+    return group;
+  },
+
+  buildSurfaceTool(){
+    var fn=m3dCompileExpression(
+      this.values.function,
+      ['x','y']
+    );
+
+    var mesh=this.createSurface(fn,{
+      range:Number(this.values.range),
+      resolution:Number(this.values.resolution),
+      vertical:Number(this.values.vertical),
+      clampHeight:12
+    });
+
+    var data=mesh.userData;
+
+    this.lastResult={
+      fn:fn,
+      min:data.minValue,
+      max:data.maxValue
+    };
+
+    this.setMetrics([
+      'min z = '+m3dFormat(data.minValue,4),
+      'max z = '+m3dFormat(data.maxValue,4),
+      'شبکه = '+this.values.resolution+'×'+this.values.resolution
+    ]);
+
+    this.setLog([
+      '1. تابع تفسیر شد:',
+      '   z = '+this.values.function,
+      '',
+      '2. دامنه نمونه‌برداری شد:',
+      '   x,y ∈ ['+
+        (-Number(this.values.range))+
+        ', '+this.values.range+']',
+      '',
+      '3. برای هر نقطه ارتفاع z محاسبه شد.',
+      '',
+      '4. کمینهٔ نمونه‌برداری‌شده = '+
+        m3dFormat(data.minValue,8),
+      '   بیشینهٔ نمونه‌برداری‌شده = '+
+        m3dFormat(data.maxValue,8)
+    ]);
+
+    this.setWorkflow(3);
+  },
+
+  buildGradientTool(){
+    var fn=m3dCompileExpression(
+      this.values.function,
+      ['x','y']
+    );
+
+    var range=Number(this.values.range);
+
+    this.createSurface(fn,{
+      range:range,
+      resolution:62,
+      vertical:0.34,
+      clampHeight:18
+    });
+
+    var result=m3dGradientDescent(
+      fn,
+      Number(this.values.x0),
+      Number(this.values.y0),
+      Number(this.values.rate),
+      Math.round(Number(this.values.steps)),
+      1e-6
+    );
+
+    this.createPath(
+      result.path,
+      0.34,
+      0xffd95e
+    );
+
+    var finalPoint=result.path[
+      result.path.length-1
+    ];
+
+    var hessian=m3dSecondDerivatives(
+      fn,
+      finalPoint.x,
+      finalPoint.y
+    );
+
+    this.lastResult=result;
+
+    this.setMetrics([
+      'x* = '+m3dFormat(result.x,5),
+      'y* = '+m3dFormat(result.y,5),
+      'f* = '+m3dFormat(result.z,6),
+      '||∇f|| = '+
+        m3dFormat(finalPoint.gradientNorm,4)
+    ]);
+
+    var lines=[
+      'Gradient descent',
+      'f(x,y) = '+this.values.function,
+      'α = '+this.values.rate,
+      '',
+      'step | x | y | f(x,y) | ||grad||'
+    ];
+
+    result.path.forEach(function(point){
+      lines.push(
+        String(point.step).padStart(3,' ')+
+        ' | '+
+        m3dFormat(point.x,5)+
+        ' | '+
+        m3dFormat(point.y,5)+
+        ' | '+
+        m3dFormat(point.z,6)+
+        ' | '+
+        m3dFormat(point.gradientNorm,5)
+      );
+    });
+
+    lines.push('');
+    lines.push(
+      'Hessian determinant ≈ '+
+      m3dFormat(hessian.determinant,6)
+    );
+
+    lines.push(
+      'status: '+
+      (result.converged
+        ?'converged'
+        :'maximum steps reached')
+    );
+
+    this.setLog(lines);
+    this.setWorkflow(1);
+  },
+
+  buildNewtonTool(){
+    var f=m3dCompileExpression(
+      this.values.f,
+      ['x','y']
+    );
+
+    var g=m3dCompileExpression(
+      this.values.g,
+      ['x','y']
+    );
+
+    var residualFunction=function(x,y){
+      return Math.hypot(
+        f(x,y),
+        g(x,y)
+      );
+    };
+
+    var range=Number(this.values.range);
+
+    this.createSurface(
+      residualFunction,
+      {
+        range:range,
+        resolution:62,
+        vertical:0.62,
+        clampHeight:10
+      }
+    );
+
+    var result=m3dNewtonSystem(
+      f,
+      g,
+      Number(this.values.x0),
+      Number(this.values.y0),
+      Math.round(Number(this.values.steps)),
+      1e-9
+    );
+
+    this.createPath(
+      result.path,
+      0.62,
+      0xffd95e
+    );
+
+    this.lastResult=result;
+
+    this.setMetrics([
+      'x = '+m3dFormat(result.x,7),
+      'y = '+m3dFormat(result.y,7),
+      '||F|| = '+m3dFormat(result.residual,5),
+      'تکرار = '+(result.path.length-1)
+    ]);
+
+    var lines=[
+      'Newton method for nonlinear system',
+      'f(x,y) = '+this.values.f,
+      'g(x,y) = '+this.values.g,
+      '',
+      'step | x | y | f | g | residual'
+    ];
+
+    result.path.forEach(function(point){
+      lines.push(
+        String(point.step).padStart(3,' ')+
+        ' | '+
+        m3dFormat(point.x,6)+
+        ' | '+
+        m3dFormat(point.y,6)+
+        ' | '+
+        m3dFormat(point.f,5)+
+        ' | '+
+        m3dFormat(point.g,5)+
+        ' | '+
+        m3dFormat(point.residual,6)
+      );
+    });
+
+    lines.push('');
+    lines.push(
+      'status: '+
+      (result.converged
+        ?'converged'
+        :'maximum iterations reached')
+    );
+
+    this.setLog(lines);
+    this.setWorkflow(1);
+  },
+
+  buildVectorTool(){
+    var THREE=this.THREE;
+
+    var p=m3dCompileExpression(
+      this.values.p,
+      ['x','y','z']
+    );
+
+    var q=m3dCompileExpression(
+      this.values.q,
+      ['x','y','z']
+    );
+
+    var r=m3dCompileExpression(
+      this.values.r,
+      ['x','y','z']
+    );
+
+    var density=Math.round(
+      Number(this.values.density)
+    );
+
+    var range=Number(this.values.range);
+    var arrowScale=Number(this.values.scale);
+    var group=new THREE.Group();
+
+    var maxMagnitude=0;
+    var minMagnitude=Infinity;
+    var count=0;
+
+    for(var ix=0;ix<density;ix++){
+      var x=-range+2*range*ix/(density-1);
+
+      for(var iy=0;iy<density;iy++){
+        var y=-range+2*range*iy/(density-1);
+
+        for(var iz=0;iz<density;iz++){
+          var z=-range+2*range*iz/(density-1);
+
+          var vx;
+          var vy;
+          var vz;
+
+          try{
+            vx=p(x,y,z);
+            vy=q(x,y,z);
+            vz=r(x,y,z);
+          }catch(error){
+            continue;
+          }
+
+          var magnitude=Math.hypot(
+            vx,
+            vy,
+            vz
+          );
+
+          if(!Number.isFinite(magnitude) || magnitude<1e-8){
+            continue;
+          }
+
+          maxMagnitude=Math.max(
+            maxMagnitude,
+            magnitude
+          );
+
+          minMagnitude=Math.min(
+            minMagnitude,
+            magnitude
+          );
+
+          var direction=new THREE.Vector3(
+            vx,
+            vz,
+            vy
+          ).normalize();
+
+          var normalizedMagnitude=
+            magnitude/(1+magnitude);
+
+          var length=
+            arrowScale*
+            (0.35+1.15*normalizedMagnitude);
+
+          var color=new THREE.Color();
+
+          color.setHSL(
+            0.58-0.48*normalizedMagnitude,
+            0.78,
+            0.58
+          );
+
+          var arrow=new THREE.ArrowHelper(
+            direction,
+            new THREE.Vector3(x,z,y),
+            length,
+            color.getHex(),
+            Math.min(0.22,length*0.3),
+            Math.min(0.14,length*0.22)
+          );
+
+          group.add(arrow);
+          count++;
+        }
+      }
+    }
+
+    this.root.add(group);
+    this.model=group;
+
+    this.lastResult={
+      count:count,
+      maxMagnitude:maxMagnitude,
+      minMagnitude:minMagnitude
+    };
+
+    this.setMetrics([
+      'پیکان‌ها = '+count,
+      '|F|min = '+m3dFormat(minMagnitude,4),
+      '|F|max = '+m3dFormat(maxMagnitude,4)
+    ]);
+
+    this.setLog([
+      'Vector field',
+      'P = '+this.values.p,
+      'Q = '+this.values.q,
+      'R = '+this.values.r,
+      '',
+      'grid density = '+density+'³',
+      'arrows rendered = '+count,
+      'minimum magnitude = '+
+        m3dFormat(minMagnitude,7),
+      'maximum magnitude = '+
+        m3dFormat(maxMagnitude,7),
+      '',
+      'رنگ گرم‌تر و طول بیشتر نشان‌دهندهٔ اندازهٔ بزرگ‌تر میدان است.'
+    ]);
+
+    this.setWorkflow(3);
+  },
+
+  buildTangentTool(){
+    var THREE=this.THREE;
+
+    var fn=m3dCompileExpression(
+      this.values.function,
+      ['x','y']
+    );
+
+    var range=Number(this.values.range);
+    var x0=Number(this.values.x0);
+    var y0=Number(this.values.y0);
+    var planeSize=Number(this.values.planeSize);
+    var vertical=0.58;
+
+    this.createSurface(fn,{
+      range:range,
+      resolution:62,
+      vertical:vertical,
+      clampHeight:12
+    });
+
+    var z0=fn(x0,y0);
+    var gradient=m3dGradient(fn,x0,y0);
+    var hessian=m3dSecondDerivatives(
+      fn,
+      x0,
+      y0
+    );
+
+    var planeGeometry=new THREE.PlaneGeometry(
+      planeSize,
+      planeSize,
+      1,
+      1
+    );
+
+    var positions=
+      planeGeometry.attributes.position;
+
+    for(var i=0;i<positions.count;i++){
+      var localX=positions.getX(i);
+      var localY=positions.getY(i);
+
+      var worldX=x0+localX;
+      var worldY=y0+localY;
+
+      var tangentZ=
+        z0+
+        gradient.x*(worldX-x0)+
+        gradient.y*(worldY-y0);
+
+      positions.setXYZ(
+        i,
+        worldX,
+        tangentZ*vertical+0.04,
+        worldY
+      );
+    }
+
+    planeGeometry.computeVertexNormals();
+
+    var planeMaterial=
+      new THREE.MeshStandardMaterial({
+        color:0xffd95e,
+        transparent:true,
+        opacity:0.5,
+        side:THREE.DoubleSide,
+        roughness:0.42,
+        metalness:0.05
+      });
+
+    var plane=new THREE.Mesh(
+      planeGeometry,
+      planeMaterial
+    );
+
+    this.root.add(plane);
+
+    var point=new THREE.Mesh(
+      new THREE.SphereGeometry(
+        0.16,
+        20,
+        14
+      ),
+      new THREE.MeshStandardMaterial({
+        color:0x55e58c,
+        emissive:0x153e26
+      })
+    );
+
+    point.position.set(
+      x0,
+      z0*vertical+0.1,
+      y0
+    );
+
+    this.root.add(point);
+
+    var normal=new THREE.Vector3(
+      -gradient.x,
+      1/vertical,
+      -gradient.y
+    ).normalize();
+
+    var normalArrow=new THREE.ArrowHelper(
+      normal,
+      point.position.clone(),
+      2,
+      0xffffff,
+      0.28,
+      0.16
+    );
+
+    this.root.add(normalArrow);
+
+    var classification;
+
+    if(hessian.determinant>1e-7){
+      classification=hessian.fxx>0
+        ?'کمینهٔ موضعی'
+        :'بیشینهٔ موضعی';
+    }else if(hessian.determinant<-1e-7){
+      classification='نقطهٔ زینی';
+    }else{
+      classification='نامعین یا نیازمند آزمون بیشتر';
+    }
+
+    this.lastResult={
+      x:x0,
+      y:y0,
+      z:z0,
+      gradient:gradient,
+      hessian:hessian,
+      classification:classification
+    };
+
+    this.setMetrics([
+      'f(a,b) = '+m3dFormat(z0,5),
+      'fₓ = '+m3dFormat(gradient.x,5),
+      'fᵧ = '+m3dFormat(gradient.y,5),
+      'det(H) = '+
+        m3dFormat(hessian.determinant,5)
+    ]);
+
+    this.setLog([
+      'Tangent plane analysis',
+      'f(x,y) = '+this.values.function,
+      '',
+      'point:',
+      '  a = '+m3dFormat(x0,7),
+      '  b = '+m3dFormat(y0,7),
+      '  f(a,b) = '+m3dFormat(z0,7),
+      '',
+      'partial derivatives:',
+      '  fx = '+m3dFormat(gradient.x,7),
+      '  fy = '+m3dFormat(gradient.y,7),
+      '',
+      'Hessian:',
+      '  fxx = '+m3dFormat(hessian.fxx,7),
+      '  fxy = '+m3dFormat(hessian.fxy,7),
+      '  fyy = '+m3dFormat(hessian.fyy,7),
+      '  det(H) = '+
+        m3dFormat(hessian.determinant,7),
+      '',
+      'classification: '+classification,
+      '',
+      'tangent plane:',
+      'z = '+m3dFormat(z0,5)+
+      ' + ('+m3dFormat(gradient.x,5)+
+      ')(x−'+m3dFormat(x0,4)+')'+
+      ' + ('+m3dFormat(gradient.y,5)+
+      ')(y−'+m3dFormat(y0,4)+')'
+    ]);
+
+    this.setWorkflow(3);
+  },
+
+  async build(){
+    try{
+      await this.loadEngine();
+
+      this.readValues();
+      this.clearModel();
+      this.setWorkflow(1);
+
+      if(this.tool==='surface'){
+        this.buildSurfaceTool();
+      }else if(this.tool==='gradient'){
+        this.buildGradientTool();
+      }else if(this.tool==='newton'){
+        this.buildNewtonTool();
+      }else if(this.tool==='vector'){
+        this.buildVectorTool();
+      }else if(this.tool==='tangent'){
+        this.buildTangentTool();
+      }
+
+      this.applyDisplaySettings();
+      this.resetPerspective();
+      m3dToast('مدل سه‌بعدی ساخته شد');
+    }catch(error){
+      this.setLog([
+        'ERROR',
+        error.message
+      ],true);
+
+      m3dToast('ساخت مدل ناموفق بود');
+    }
+  },
+
+  readValues(){
+    var values={};
+
+    m3dQueryAll(
+      '#m3dFields [data-m3d-field]'
+    ).forEach(function(input){
+      var key=input.dataset.m3dField;
+
+      values[key]=input.type==='number' ||
+        input.type==='range'
+        ?Number(input.value)
+        :input.value;
+    });
+
+    this.values=values;
+  },
+
+  applyDisplaySettings(){
+    if(this.model && this.model.material){
+      this.model.material.wireframe=
+        m3dQuery('#m3dWireframe').checked;
+
+      this.model.material.needsUpdate=true;
+    }
+
+    var visible=m3dQuery(
+      '#m3dShowGrid'
+    ).checked;
+
+    if(this.grid){
+      this.grid.visible=visible;
+    }
+
+    if(this.axes){
+      this.axes.visible=visible;
+    }
+  },
+
+  setMetrics(items){
+    m3dQuery('#m3dMetrics').innerHTML=
+      items.map(function(item){
+        return '<span class="m3d-chip">'+
+          m3dEscape(item)+
+          '</span>';
+      }).join('');
+  },
+
+  setLog(lines,isError){
+    var log=m3dQuery('#m3dLog');
+
+    log.classList.toggle(
+      'm3d-error',
+      !!isError
+    );
+
+    log.textContent=Array.isArray(lines)
+      ?lines.join('\n')
+      :String(lines);
+  },
+
+  setWorkflow(activeIndex){
+    m3dQueryAll(
+      '#m3dWorkflow .m3d-step'
+    ).forEach(function(step,index){
+      step.classList.toggle(
+        'active',
+        index===activeIndex
+      );
+
+      step.classList.toggle(
+        'done',
+        index<activeIndex
+      );
+    });
+  },
+
+  playAnimation(){
+    if(
+      this.tool!=='gradient' &&
+      this.tool!=='newton'
+    ){
+      this.setWorkflow(3);
+      m3dToast(
+        'این مدل مسیر تکراری ندارد؛ نتیجهٔ کامل نمایش داده شده است'
+      );
+      return;
+    }
+
+    if(!this.animationPath.length){
+      m3dToast('ابتدا مدل را بساز');
+      return;
+    }
+
+    this.pauseAnimation();
+    this.animationIndex=0;
+    this.hidePathMarkers();
+    this.setWorkflow(2);
+
+    var self=this;
+
+    this.animationTimer=setInterval(function(){
+      var hasNext=self.showNextAnimationStep();
+
+      if(!hasNext){
+        self.pauseAnimation();
+        self.setWorkflow(3);
+      }
+    },430);
+  },
+
+  pauseAnimation(){
+    if(this.animationTimer){
+      clearInterval(this.animationTimer);
+      this.animationTimer=null;
+    }
+  },
+
+  hidePathMarkers(){
+    if(!this.pathGroup) return;
+
+    this.pathGroup.children.forEach(function(child){
+      if(
+        child.type==='Mesh' &&
+        child!==M3D.marker
+      ){
+        child.visible=false;
+      }
+    });
+
+    if(this.marker){
+      this.marker.visible=false;
+    }
+  },
+
+  showNextAnimationStep(){
+    if(
+      !this.pathGroup ||
+      !this.animationPath.length
+    ){
+      return false;
+    }
+
+    var path=this.animationPath;
+
+    if(this.animationIndex>=path.length){
+      return false;
+    }
+
+    var meshChildren=this.pathGroup.children.filter(
+      function(child){
+        return child.type==='Mesh' &&
+          child!==M3D.marker;
+      }
+    );
+
+    if(meshChildren[this.animationIndex]){
+      meshChildren[this.animationIndex].visible=true;
+    }
+
+    var point=path[this.animationIndex];
+    var vertical=this.tool==='newton'
+      ?0.62
+      :0.34;
+
+    if(this.marker){
+      this.marker.position.set(
+        point.x,
+        point.z*vertical+0.13,
+        point.y
+      );
+
+      this.marker.visible=true;
+    }
+
+    this.setMetrics(
+      this.tool==='gradient'
+        ?[
+          'گام = '+point.step,
+          'x = '+m3dFormat(point.x,5),
+          'y = '+m3dFormat(point.y,5),
+          'f = '+m3dFormat(point.z,6),
+          '||∇f|| = '+
+            m3dFormat(point.gradientNorm,5)
+        ]
+        :[
+          'تکرار = '+point.step,
+          'x = '+m3dFormat(point.x,6),
+          'y = '+m3dFormat(point.y,6),
+          '||F|| = '+
+            m3dFormat(point.residual,6)
+        ]
+    );
+
+    this.animationIndex++;
+
+    return this.animationIndex<path.length;
+  },
+
+  stepAnimation(){
+    if(!this.animationPath.length){
+      m3dToast('ابتدا مدل را بساز');
+      return;
+    }
+
+    this.pauseAnimation();
+    this.setWorkflow(2);
+
+    var hasNext=this.showNextAnimationStep();
+
+    if(!hasNext){
+      this.setWorkflow(3);
+    }
+  },
+
+  resetAnimation(){
+    this.pauseAnimation();
+    this.animationIndex=0;
+    this.hidePathMarkers();
+    this.setWorkflow(1);
+
+    if(this.tool==='gradient' && this.lastResult){
+      var first=this.lastResult.path[0];
+
+      this.setMetrics([
+        'شروع x = '+m3dFormat(first.x,4),
+        'شروع y = '+m3dFormat(first.y,4),
+        'f = '+m3dFormat(first.z,5)
+      ]);
+    }
+
+    if(this.tool==='newton' && this.lastResult){
+      var start=this.lastResult.path[0];
+
+      this.setMetrics([
+        'شروع x = '+m3dFormat(start.x,4),
+        'شروع y = '+m3dFormat(start.y,4),
+        '||F|| = '+
+          m3dFormat(start.residual,5)
+      ]);
+    }
+  },
+
+  topView(){
+    if(!this.camera) return;
+
+    this.camera.position.set(0,18,0.01);
+    this.camera.lookAt(0,0,0);
+
+    if(this.controls){
+      this.controls.target.set(0,0,0);
+      this.controls.update();
+    }
+
+    m3dQuery('#m3dViewLabel').textContent=
+      'نمای بالا';
+  },
+
+  resetPerspective(){
+    if(!this.camera) return;
+
+    this.camera.position.set(10,9,12);
+    this.camera.lookAt(0,0,0);
+
+    if(this.controls){
+      this.controls.target.set(0,0,0);
+      this.controls.update();
+    }
+
+    this.fallbackRotation.theta=0.8;
+    this.fallbackRotation.phi=0.95;
+
+    m3dQuery('#m3dViewLabel').textContent=
+      'نمای پرسپکتیو';
+  },
+
+  savePng(){
+    if(!this.renderer){
+      m3dToast('ابتدا مدل سه‌بعدی را بساز');
+      return;
+    }
+
+    try{
+      this.renderer.render(
+        this.scene,
+        this.camera
+      );
+
+      var link=D.createElement('a');
+
+      link.download=
+        'mesterplanner-math-3d-'+
+        this.tool+'-'+Date.now()+'.png';
+
+      link.href=this.renderer.domElement
+        .toDataURL('image/png');
+
+      link.click();
+
+      m3dToast('تصویر سه‌بعدی ذخیره شد');
+    }catch(error){
+      m3dToast('ذخیرهٔ تصویر ناموفق بود');
+    }
+  }
+};
+
+/* ============================================================
+   رابط کاربری پویا
+============================================================ */
+
+function m3dRenderFields(){
+  var definition=M3D_TOOL_DATA[M3D.tool];
+  var container=m3dQuery('#m3dFields');
+
+  M3D.values={};
+
+  var html=definition.fields.map(function(field){
+    M3D.values[field.key]=field.value;
+
+    if(field.type==='select'){
+      return (
+        '<label class="m3d-field">'+
+          m3dEscape(field.label)+
+          '<select data-m3d-field="'+
+            m3dEscape(field.key)+
+          '">'+
+            field.options.map(function(option){
+              return (
+                '<option value="'+
+                  m3dEscape(option[0])+
+                  '"'+
+                  (String(option[0])===String(field.value)
+                    ?' selected'
+                    :'')+
+                '>'+
+                  m3dEscape(option[1])+
+                '</option>'
+              );
+            }).join('')+
+          '</select>'+
+        '</label>'
+      );
+    }
+
+    if(field.type==='range'){
+      return (
+        '<label class="m3d-field">'+
+          '<span>'+
+            m3dEscape(field.label)+
+          '</span>'+
+          '<span class="m3d-range-line">'+
+            '<input type="range" '+
+              'data-m3d-field="'+
+                m3dEscape(field.key)+
+              '" '+
+              'min="'+field.min+'" '+
+              'max="'+field.max+'" '+
+              'step="'+field.step+'" '+
+              'value="'+field.value+'">'+
+            '<span class="m3d-range-value" '+
+              'data-m3d-range-output="'+
+                m3dEscape(field.key)+
+              '">'+
+              m3dEscape(field.value)+
+            '</span>'+
+          '</span>'+
+        '</label>'
+      );
+    }
+
+    return (
+      '<label class="m3d-field">'+
+        m3dEscape(field.label)+
+        '<input type="'+
+          (field.type==='number'?'number':'text')+
+        '" data-m3d-field="'+
+          m3dEscape(field.key)+
+        '" value="'+
+          m3dEscape(field.value)+
+        '"'+
+        (field.step!=null
+          ?' step="'+field.step+'"'
+          :'')+
+        '>'+
+      '</label>'
+    );
+  }).join('');
+
+  container.innerHTML=html;
+
+  m3dQuery('#m3dTitle').textContent=
+    definition.title;
+
+  m3dQuery('#m3dSubtitle').textContent=
+    definition.subtitle;
+
+  m3dQuery('#m3dExplain').innerHTML=
+    definition.explanation.map(function(paragraph){
+      return '<p>'+m3dEscape(paragraph)+'</p>';
+    }).join('')+
+    '<div class="m3d-formula">'+
+      m3dEscape(definition.formula)+
+    '</div>';
+
+  container.addEventListener(
+    'input',
+    m3dHandleFieldInput
+  );
+
+  container.addEventListener(
+    'change',
+    m3dHandleFieldChange
+  );
+
+  M3D.setMetrics([
+    'آمادهٔ ساخت مدل'
+  ]);
+
+  M3D.setLog([
+    'ورودی‌ها را تنظیم کن و «ساخت مدل» را بزن.'
+  ]);
+
+  M3D.setWorkflow(0);
+}
+
+function m3dHandleFieldInput(event){
+  var input=event.target.closest(
+    '[data-m3d-field]'
+  );
+
+  if(!input) return;
+
+  if(input.type==='range'){
+    var output=m3dQuery(
+      '[data-m3d-range-output="'+
+      input.dataset.m3dField+
+      '"]'
+    );
+
+    if(output){
+      output.textContent=input.value;
+    }
+  }
+}
+
+function m3dHandleFieldChange(event){
+  var input=event.target.closest(
+    '[data-m3d-field]'
+  );
+
+  if(!input) return;
+
+  if(input.dataset.m3dField==='example'){
+    m3dApplyExample(input.value);
+  }
+}
+
+function m3dApplyExample(exampleName){
+  if(exampleName==='custom') return;
+
+  var exampleGroup=M3D_EXAMPLES[M3D.tool];
+
+  if(!exampleGroup || !exampleGroup[exampleName]){
+    return;
+  }
+
+  var values=exampleGroup[exampleName];
+
+  Object.keys(values).forEach(function(key){
+    var input=m3dQuery(
+      '#m3dFields [data-m3d-field="'+key+'"]'
+    );
+
+    if(!input) return;
+
+    input.value=values[key];
+
+    var output=m3dQuery(
+      '[data-m3d-range-output="'+key+'"]'
+    );
+
+    if(output){
+      output.textContent=values[key];
+    }
+  });
+}
+
+function m3dSelectTool(tool){
+  if(!M3D_TOOL_DATA[tool]) return;
+
+  M3D.tool=tool;
+  M3D.clearModel();
+
+  m3dQueryAll(
+    '#m3dTools [data-m3d-tool]'
+  ).forEach(function(button){
+    button.setAttribute(
+      'aria-selected',
+      button.dataset.m3dTool===tool
+        ?'true'
+        :'false'
+    );
+  });
+
+  m3dRenderFields();
+
+  if(M3D.ready){
+    M3D.build();
+  }
+}
+
+/* ============================================================
+   تب اصلی و هماهنگی با تب‌های قبلی
+============================================================ */
+
+function m3dInstallTab(){
+  var nav=m3dQuery('.modes');
+
+  if(!nav || m3dQuery('#m3dTabBtn')){
+    return;
+  }
+
+  var button=D.createElement('button');
+
+  button.id='m3dTabBtn';
+  button.type='button';
+  button.className='mode-tab';
+  button.setAttribute('role','tab');
+  button.setAttribute('aria-selected','false');
+  button.setAttribute('data-math3d','1');
+  button.textContent='⬡ حل سه‌بعدی';
+
+  nav.appendChild(button);
+
+  nav.addEventListener(
+    'click',
+    function(event){
+      var selected=event.target.closest(
+        '#m3dTabBtn'
+      );
+
+      if(!selected) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+
+      m3dOpenTab();
+    },
+    true
+  );
+
+  nav.addEventListener(
+    'click',
+    function(event){
+      var selected=event.target.closest(
+        '.mode-tab'
+      );
+
+      if(
+        !selected ||
+        selected.id==='m3dTabBtn'
+      ){
+        return;
+      }
+
+      button.setAttribute(
+        'aria-selected',
+        'false'
+      );
+
+      m3dQuery('#mode-math3d').hidden=true;
+    },
+    false
+  );
+
+  var observer=new MutationObserver(function(){
+    if(
+      button.getAttribute('aria-selected')!=='true'
+    ){
+      m3dQuery('#mode-math3d').hidden=true;
+    }
+  });
+
+  observer.observe(button,{
+    attributes:true,
+    attributeFilter:['aria-selected']
+  });
+}
+
+async function m3dOpenTab(){
+  [
+    'calc',
+    'explore',
+    'practice',
+    'ref',
+    'solid',
+    'stats',
+    'strategy',
+    'vmath',
+    'mcalc'
+  ].forEach(function(name){
+    var panel=m3dQuery('#mode-'+name);
+
+    if(panel){
+      panel.hidden=true;
+    }
+  });
+
+  m3dQueryAll('.mode-tab').forEach(
+    function(button){
+      button.setAttribute(
+        'aria-selected',
+        button.id==='m3dTabBtn'
+          ?'true'
+          :'false'
+      );
+    }
+  );
+
+  var panel=m3dQuery('#mode-math3d');
+  panel.hidden=false;
+
+  try{
+    await M3D.loadEngine();
+    M3D.resize();
+
+    if(!M3D.model){
+      await M3D.build();
+    }
+  }catch(error){
+    console.error(error);
+  }
+}
+
+/* ============================================================
+   رویدادها و راه‌اندازی
+============================================================ */
+
+function m3dBindEvents(){
+  m3dQuery('#m3dTools').addEventListener(
+    'click',
+    function(event){
+      var button=event.target.closest(
+        '[data-m3d-tool]'
+      );
+
+      if(!button) return;
+
+      m3dSelectTool(
+        button.dataset.m3dTool
+      );
+    }
+  );
+
+  m3dQuery('#m3dBuild').addEventListener(
+    'click',
+    function(){
+      M3D.build();
+    }
+  );
+
+  m3dQuery('#m3dPlay').addEventListener(
+    'click',
+    function(){
+      M3D.playAnimation();
+    }
+  );
+
+  m3dQuery('#m3dStep').addEventListener(
+    'click',
+    function(){
+      M3D.stepAnimation();
+    }
+  );
+
+  m3dQuery('#m3dPause').addEventListener(
+    'click',
+    function(){
+      M3D.pauseAnimation();
+      m3dToast('اجرای الگوریتم متوقف شد');
+    }
+  );
+
+  m3dQuery('#m3dReset').addEventListener(
+    'click',
+    function(){
+      M3D.resetAnimation();
+      M3D.resetPerspective();
+      m3dToast('نمایش بازنشانی شد');
+    }
+  );
+
+  m3dQuery('#m3dTopView').addEventListener(
+    'click',
+    function(){
+      M3D.topView();
+    }
+  );
+
+  m3dQuery('#m3dPerspective').addEventListener(
+    'click',
+    function(){
+      M3D.resetPerspective();
+    }
+  );
+
+  m3dQuery('#m3dSavePng').addEventListener(
+    'click',
+    function(){
+      M3D.savePng();
+    }
+  );
+
+  m3dQuery('#m3dWireframe').addEventListener(
+    'change',
+    function(){
+      M3D.applyDisplaySettings();
+    }
+  );
+
+  m3dQuery('#m3dShowGrid').addEventListener(
+    'change',
+    function(){
+      M3D.applyDisplaySettings();
+    }
+  );
+
+  document.addEventListener(
+    'visibilitychange',
+    function(){
+      if(document.hidden){
+        M3D.pauseAnimation();
+      }
+    }
+  );
+}
+
+function m3dBoot(){
+  m3dInstallTab();
+  m3dRenderFields();
+  m3dBindEvents();
+
+  window.MP3DMath=M3D;
+  window.MP3DMathAlgorithms={
+    compileExpression:m3dCompileExpression,
+    gradient:m3dGradient,
+    secondDerivatives:m3dSecondDerivatives,
+    gradientDescent:m3dGradientDescent,
+    newtonSystem:m3dNewtonSystem
+  };
+}
+
+if(D.readyState==='loading'){
+  D.addEventListener(
+    'DOMContentLoaded',
+    m3dBoot,
+    {once:true}
+  );
+}else{
+  m3dBoot();
+}
+
+})();
+</script>
 </body>
 </html>
