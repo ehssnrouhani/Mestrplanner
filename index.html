@@ -341,7 +341,29 @@ img{max-width:100%;display:block}
 .path-card .btn{margin-top:8px}
 @media (max-width:760px){.paths{grid-template-columns:1fr}}
 
-/* ====== ابزارها + جست‌وجو و فیلتر نقش ====== */
+/* ====== کارت موتور تقاضامحور ====== */
+.need-router-card{
+  border-color:rgba(212,175,55,.32);
+  background:
+    radial-gradient(500px 180px at 90% 0%,rgba(212,175,55,.10),transparent 65%),
+    linear-gradient(160deg,rgba(26,32,45,.92),rgba(15,19,28,.96));
+}
+
+.need-router-card .ladder-step i{
+  margin-inline-end:5px;
+}
+
+@media(max-width:760px){
+  .need-router-card{
+    align-items:stretch !important;
+  }
+
+  .need-router-card .btn{
+    width:100%;
+  }
+}
+
+/* ====== ابزارها ====== */
 .tools-filter-bar{display:flex;flex-direction:column;align-items:center;gap:13px;margin-bottom:32px}
 .cat-head{display:flex;align-items:center;gap:10px;margin:38px 0 16px}
 .tools-groups .cat-head:first-child{margin-top:0}
@@ -672,6 +694,36 @@ img{max-width:100%;display:block}
           <p>نمی‌دانی از کجا شروع کنی؟ سه سؤال کوتاه جواب می‌دهد کدام ابزار و کدام مأموریت، همین حالا به کار تو می‌آید.</p>
           <a class="btn btn-ghost" href="start.html" data-tool="start" data-kind="cta">شروع مسیریابی</a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== موتور تقاضامحور ابزارها ====== -->
+  <section class="sec main-sec" id="need-router" aria-labelledby="needRouterTitle">
+    <div class="wrap">
+      <div class="card need-router-card reveal" style="align-items:center;justify-content:space-between;gap:20px;padding:26px 28px;">
+        <div style="min-width:0;">
+          <span class="ladder-step">
+            <i class="fa-solid fa-compass"></i>
+            شروع هوشمند
+          </span>
+          <h2 id="needRouterTitle" style="font-size:1.12rem;font-weight:800;margin-top:10px;">
+            الان دقیقاً به کدام ابزار نیاز داری؟
+          </h2>
+          <p style="color:var(--muted);font-size:.87rem;margin-top:5px;">
+            با چند سؤال کوتاه، مسیر مناسب بین شبیه‌سازی، تحلیل آزمون، تحلیل خطا، تسلط، برنامه‌ریزی و راهبرد مطالعه را پیدا کن.
+          </p>
+        </div>
+
+        <a class="btn btn-primary"
+           href="start.html"
+           data-tool="need-router"
+           data-kind="cta"
+           aria-label="پیدا کردن ابزار مناسب"
+           style="flex:none;justify-content:center;">
+          <i class="fa-solid fa-compass"></i>
+          پیدا کردن ابزار مناسب
+        </a>
       </div>
     </div>
   </section>
