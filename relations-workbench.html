@@ -15263,5 +15263,198 @@ else boot();
 
 })();
 </script>
+<style id="mp2-hotfix-styles">
+  [data-theme="dark"] .btn.danger:hover {
+    background: #3b1212;
+    border-color: var(--neg);
+    color: var(--neg);
+  }
+  [data-theme="dark"] .chip.strong {
+    background: #0d3320;
+    color: #6ee7a8;
+    border-color: #1d6b45;
+  }
+  [data-theme="dark"] .chip.med {
+    background: #0c1f3a;
+    color: #93c5fd;
+    border-color: #1e3a8a;
+  }
+  [data-theme="dark"] .msg.ok {
+    background: #0d3320;
+    color: #6ee7a8;
+    border-color: #1d6b45;
+  }
+  [data-theme="dark"] .msg.err {
+    background: #3b1212;
+    color: #fca5a5;
+    border-color: #7f1d1d;
+  }
+  .sitem .shead {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 12.5px;
+    margin-bottom: 3px;
+  }
+  .sitem .sstats {
+    font-size: 10.5px;
+    color: var(--muted);
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .sitem .sdel {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1;
+    display: none;
+    place-items: center;
+    padding: 0;
+    z-index: 2;
+  }
+  .sitem:hover .sdel {
+    display: grid;
+  }
+  #pvCanvas .sitem,
+  #pvCanvas .edge-hit {
+    pointer-events: none;
+  }
+</style>
+
+<script id="mp2-hotfix-script">
+(function () {
+  'use strict';
+
+  // ۱) اصلاح محاسبه پیرسون روی زوج‌های معتبر عددی
+  if (window.M && typeof window.M.pearson === 'function') {
+    window.M.pearson = function (x, y) {
+      const n = Math.min(Array.isArray(x) ? x.length : 0, Array.isArray(y) ? y.length : 0);
+      const vx = [];
+      const vy = [];
+      for (let i = 0; i < n; i++) {
+        if (isFinite(x[i]) && isFinite(y[i])) {
+          vx.push(Number(x[i]));
+          vy.push(Number(y[i]));
+        }
+      }
+      if (vx.length < 2) return NaN;
+      const mx = vx.reduce((s, v) => s + v, 0) / vx.length;
+      const my = vy.reduce((s, v) => s + v, 0) / vy.length;
+      let sxy = 0, sxx = 0, syy = 0;
+      for (let i = 0; i < vx.length; i++) {
+        const dx = vx[i] - mx;
+        const dy = vy[i] - my;
+        sxy += dx * dy;
+        sxx += dx * dx;
+        syy += dy * dy;
+      }
+      if (sxx === 0 || syy === 0) return NaN;
+      return sxy / Math.sqrt(sxx * syy);
+    };
+  }
+
+  // ۲) اصلاح ورودی histBoxSVG در نگارخانه (پذیرش هم شیء node و هم آرایه values)
+  if (typeof window.histBoxSVG === 'function') {
+    window.histBoxSVG = function (ndOrValues, st) {
+      const values = Array.isArray(ndOrValues) ? ndOrValues : (ndOrValues && ndOrValues.values) || [];
+      if (!values.length || !st) {
+        return '<svg viewBox="0 0 300 170"><text x="150" y="90" text-anchor="middle" class="axis-label">داده کافی نیست</text></svg>';
+      }
+      const W = 300, H = 170, P = { l: 12, r: 12, t: 14, b: 26 };
+      const min = isFinite(st.min) ? st.min : Math.min(...values);
+      const max = isFinite(st.max) ? st.max : Math.max(...values);
+      const span = (max - min) || 1;
+      const B = 8;
+      const hist = Array(B).fill(0);
+
+      values.forEach(function (v) {
+        if (!isFinite(v)) return;
+        const idx = Math.floor(((v - min) / span) * B);
+        hist[Math.min(B - 1, Math.max(0, idx))]++;
+      });
+
+      const mx = Math.max(...hist, 1);
+      const bw = (W - P.l - P.r) / B;
+      const parts = [];
+
+      hist.forEach(function (c, i) {
+        const h = (c / mx) * (H - P.t - P.b - 30);
+        parts.push('<rect x="' + (P.l + i * bw + 2) + '" y="' + (H - P.b - h) + '" width="' + Math.max(2, bw - 4) + '" height="' + h + '" rx="3" fill="var(--accent)" opacity=".75"/>');
+        if (c) {
+          parts.push('<text x="' + (P.l + i * bw + bw / 2) + '" y="' + (H - P.b - h - 4) + '" class="axis-label" text-anchor="middle">' + fa(c, 0) + '</text>');
+        }
+      });
+
+      const xS = function (v) { return P.l + ((v - min) / span) * (W - P.l - P.r); };
+      const q1 = isFinite(st.q1) ? st.q1 : min;
+      const q3 = isFinite(st.q3) ? st.q3 : max;
+      const med = isFinite(st.median) ? st.median : (min + max) / 2;
+
+      parts.push('<line x1="' + xS(min) + '" y1="' + (H - P.b + 6) + '" x2="' + xS(q1) + '" y2="' + (H - P.b + 6) + '" stroke="var(--ink)" stroke-width="1.4"/>');
+      parts.push('<rect x="' + xS(q1) + '" y="' + (H - P.b - 1) + '" width="' + Math.max(2, xS(q3) - xS(q1)) + '" height="8" rx="2" fill="var(--purple)" opacity=".85"/>');
+      parts.push('<line x1="' + xS(med) + '" y1="' + (H - P.b - 3) + '" x2="' + xS(med) + '" y2="' + (H - P.b + 9) + '" stroke="var(--amber)" stroke-width="2.4"/>');
+      parts.push('<line x1="' + xS(q3) + '" y1="' + (H - P.b + 6) + '" x2="' + xS(max) + '" y2="' + (H - P.b + 6) + '" stroke="var(--ink)" stroke-width="1.4"/>');
+      parts.push('<text x="' + P.l + '" y="' + (H - 4) + '" class="axis-label">' + fa(min, 1) + '</text><text x="' + (W - P.r) + '" y="' + (H - 4) + '" class="axis-label" text-anchor="end">' + fa(max, 1) + '</text>');
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '">' + parts.join('') + '</svg>';
+    };
+  }
+
+  // ۳) گارد امن برای توابع تکمیلی بخش ۴/۵ تا در صورت نبودِ بخش ۵ خطای ReferenceError رخ ندهد
+  const MP2 = window.MP2 = window.MP2 || {};
+  if (typeof MP2.renderStyleInspector !== 'function') MP2.renderStyleInspector = function () {};
+  if (typeof MP2.updateCanvasStatus !== 'function') MP2.updateCanvasStatus = function () {};
+  if (typeof MP2.renderProfessionalCanvas !== 'function') MP2.renderProfessionalCanvas = function () {};
+
+  // ۴) تکمیل امن بخش fishbone در صورت بریده شدن در فایل اصلی
+  if (typeof MP2.addDiagramTemplate === 'function') {
+    const _origDiagram = MP2.addDiagramTemplate;
+    MP2.addDiagramTemplate = function (kind) {
+      if (kind === 'fishbone') {
+        const slide = typeof MP2.getCanvasSlide === 'function' ? MP2.getCanvasSlide() : null;
+        if (slide && Array.isArray(slide.elements)) {
+          slide.elements.push(MP2.makeCanvasElement('arrow', {
+            x: 110, y: 270, w: 700, h: 4,
+            style: { stroke: '#334155', strokeWidth: 5, opacity: 1 }
+          }));
+          slide.elements.push(MP2.makeCanvasElement('ellipse', {
+            x: 755, y: 220, w: 160, h: 100,
+            text: 'مسئله یا پیامد',
+            style: { fill: '#fee2e2', stroke: '#dc2626', color: '#991b1b', fontSize: 20 }
+          }));
+          ['عامل ۱', 'عامل ۲', 'عامل ۳', 'عامل ۴', 'عامل ۵', 'عامل ۶'].forEach(function (label, i) {
+            const top = i % 2 === 0;
+            const col = Math.floor(i / 2);
+            const x = 180 + col * 190;
+            slide.elements.push(MP2.makeCanvasElement('line', {
+              x: x, y: top ? 160 : 270, w: 130, h: 110,
+              rotation: top ? 45 : -45,
+              style: { stroke: '#64748b', strokeWidth: 3, opacity: 1 }
+            }));
+            slide.elements.push(MP2.makeCanvasElement('text', {
+              x: x - 25, y: top ? 105 : 380, w: 150, h: 45,
+              text: label,
+              style: { fontSize: 18, fontWeight: 600, textAlign: 'center', color: '#334155' }
+            }));
+          });
+          if (typeof MP2.commitCanvasDeck === 'function') MP2.commitCanvasDeck(false);
+          if (typeof MP2.pushCanvasHistory === 'function') MP2.pushCanvasHistory();
+          MP2.renderProfessionalCanvas();
+          return;
+        }
+      }
+      return _origDiagram.apply(this, arguments);
+    };
+  }
+})();
+</script>
 </body>
 </html>
