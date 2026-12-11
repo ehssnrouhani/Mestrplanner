@@ -431,5 +431,220 @@ document.addEventListener('keydown',e=>{
 });
 render();
 </script>
+<script>
+/* error-plus — الگوریتم تجسمی نظریهٔ اسناد علّی (وینر)، پروفایل اسنادی، دفتر خطای هوشمند با مرور فاصله‌دار */
+(function(){
+'use strict';
+if(typeof CATS==='undefined'||typeof render!=='function'||typeof H==='undefined')return;
+const K='ea-plus-v1',Q=s=>document.querySelector(s);
+const X=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=(v,d)=>(v==null||isNaN(v))?'—':Number(v).toLocaleString('fa-IR',{maximumFractionDigits:d==null?0:d});
+let P={};try{P=JSON.parse(localStorage.getItem(K))||{};}catch(e){P={};}
+P.log=P.log||[];P.nb=P.nb||[];P.alg=P.alg||{m:'f',a:[]};
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(P));}catch(e){}};
+const day=()=>Math.floor(Date.now()/864e5),fdate=d=>new Date(d*864e5).toLocaleDateString('fa-IR');
+const st=document.createElement('style');
+st.textContent=`
+.ep-sub{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.ep-b{border:1px solid var(--bd,#334155);background:var(--p,#1e293b);color:var(--tx,#f8fafc);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}.ep-b.p{background:var(--ac,#f59e0b);color:#111;font-weight:700;border-color:var(--ac,#f59e0b)}.ep-b.on{border-color:var(--ac,#f59e0b);color:var(--ac,#f59e0b)}
+.ep-in{width:100%;padding:8px 10px;border:1px solid var(--bd,#334155);border-radius:10px;background:#0f172a;color:var(--tx,#f8fafc);font:inherit;font-size:13px}
+.ep-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:640px){.ep-g{grid-template-columns:1fr}}
+.ep-nt{border-right:4px solid var(--c,var(--ac,#f59e0b));background:rgba(148,163,184,.1);border-radius:10px;padding:9px 13px;margin:8px 0;font-size:13.5px;line-height:1.95}
+.ep-yn{display:flex;gap:10px;margin:10px 0}.ep-yn button{flex:1;padding:12px;border:0;border-radius:12px;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}.ep-y{background:#059669}.ep-n{background:#d97706}
+.ep-tree{overflow-x:auto;border:1px solid var(--bd,#334155);border-radius:12px;background:rgba(15,23,42,.6);padding:8px}.ep-tree svg{display:block;direction:ltr}
+.ep-nd{height:100%;box-sizing:border-box;border:2px solid var(--bd,#475569);border-radius:12px;background:#0f172a;padding:6px 8px;font-size:11.5px;line-height:1.65;overflow:hidden;text-align:center;direction:rtl;color:var(--tx,#f8fafc);opacity:.4}
+.ep-nd.v{opacity:1;cursor:pointer}.ep-nd.c{opacity:1;border-color:var(--ac,#f59e0b);animation:epp 1.4s ease-in-out infinite}.ep-nd.l{font-weight:700;display:flex;align-items:center;justify-content:center}
+@keyframes epp{50%{box-shadow:0 0 0 8px transparent}}@media(prefers-reduced-motion:reduce){.ep-nd.c{animation:none}}
+.ep-t{width:100%;border-collapse:collapse;font-size:12.5px}.ep-t th{color:var(--mu,#94a3b8);text-align:right;padding:6px;border-bottom:2px solid var(--bd,#334155)}.ep-t td{padding:6px;border-bottom:1px solid var(--bd,#334155)}
+.ep-bar{height:9px;background:#0f172a;border:1px solid var(--bd,#334155);border-radius:5px;overflow:hidden}.ep-bar i{display:block;height:100%}
+`;
+document.head.appendChild(st);
+
+/* ================= نظریهٔ اسناد: ۸ ترکیب ================= */
+const LV={
+ISC:{nm:'عادت و روش مزمن (قابل تغییر)',col:'#f59e0b',ad:'نیمه‌سازگار',ex:'تعلل همیشگی، روش مرور ناکارآمد، بی‌برنامگی، شب‌بیداری مداوم',em:'احساس تقصیر و پشیمانی، ولی چون قابل تغییر است امید باقی می‌ماند',
+ why:'علت درونی و پایدار است، یعنی اگر کاری نکنی تکرار می‌شود؛ اما چون کنترل‌پذیر است با ساختن عادت جایگزین حل می‌شود. خطر اصلی این است که با «من همیشه همینم» به باور ثابت (درونی-پایدار-کنترل‌ناپذیر) تبدیل شود.',
+ f:['عادت را با رفتار مشخص بنویس (نه «تنبل‌م»): «چهار شب از هفت شب بعد از ۱۱ بیدار می‌مانم».','فقط یک عادت جایگزین کوچک انتخاب کن (قانون دو دقیقه) و برایش نشانهٔ ثابت بگذار: «بعد از شام، ۲۵ دقیقه ریاضی».','نیت اجرایی بنویس: «اگر گوشی را برداشتم، آنگاه آن را در اتاق دیگر می‌گذارم».','هر هفته با یک خط ثبت کن چند بار انجام شد؛ هدف ۷۰٪ است، نه ۱۰۰٪.'],
+ s:'اگر موفق شدی و علتش عادت‌های خوبت بود، دقیقاً همان عادت را ثبت کن تا تکرار شود؛ این نوع نسبت‌دادن پایدار و سازنده است.',trap:'تعمیم افراطی: «من آدم بی‌نظمی هستم». رفتار را مشخص کن، نه هویت را.',say:'«این یک عادت است، نه شخصیتِ من؛ عادت را می‌شود جایگزین کرد.»',kpi:'۴ هفتهٔ پیاپی با رعایت ≥ ۷۰٪ عادت جایگزین'},
+ISN:{nm:'باور به استعداد ثابت (پرخطرترین الگو)',col:'#ef4444',ad:'ناسازگار',ex:'«من ریاضی‌خوان نیستم»، «مغزم برای این درس ساخته نشده»، «هوش‌م کم است»',em:'شرم، ناامیدی، بی‌انگیزگی و ریسک درماندگی آموخته‌شده؛ انتظار شکست در آینده',
+ why:'درونی بودن + پایداری + کنترل‌ناپذیری بدترین ترکیب برای انگیزه است، چون هم از خودت ناامید می‌شوی و هم پیش‌بینی می‌کنی هیچ‌چیز تغییر نمی‌کند (درماندگی آموخته‌شده). پژوهش‌ها نشان می‌دهند این الگو با ذهنیت ثابت‌پندار (Dweck) و کاهش تلاش همراه است و با بازآموزی اسنادی قابل تغییر است.',
+ f:['جمله را به دو بخش تقسیم کن: «چه دقیق اتفاق افتاد؟» و «چه کاری انجام ندادم/می‌توانستم انجام دهم؟» (راهبرد، تمرین، منبع).','سه شاهد مخالف بنویس: موقعی که در این درس یا درس مشابه پیشرفت کردی، حتی کوچک.','«هنوز» را به جمله اضافه کن: «هنوز این مبحث را بلد نیستم».','هدف تسلطی بگذار نه مقایسه‌ای: «این هفته ۱۰ مسئلهٔ نوع X را بدون نگاه حل کنم».','اگر چند هفته با این باور فلج‌کننده زندگی می‌کنی یا خلقت افت کرده، با مشاور مدرسه حرف بزن.'],
+ s:'اگر می‌گویی «چون با استعداد هستم موفق شدم»، این هم خطرناک است: وقتی شکست بخوری باور به استعداد می‌ریزد. موفقیت را به تلاش و راهبردِ مشخص نسبت بده.',trap:'تأیید باور ثابت با اتکا به یک شکست؛ نادیده‌گرفتن شواهد پیشرفت.',say:'«هنوز یاد نگرفته‌ام، و یادگرفتن راه دارد: روشم را عوض می‌کنم.»',kpi:'تبدیل جمله به «هنوز + راهبرد مشخص» و ثبت ≥ ۳ پیشرفت کوچک در دو هفته'},
+IUC:{nm:'تلاش و راهبرد این بار (سازنده‌ترین الگو)',col:'#10b981',ad:'سازگار',ex:'کم‌مطالعه‌کردن این هفته، انتخاب روش نامناسب برای این مبحث، شروع دیرهنگام',em:'احساس مسئولیت سازنده، امید به بهبود، انگیزهٔ بالا',
+ why:'درونی، ناپایدار و کنترل‌پذیر؛ یعنی علت از خودت است ولی موقتی و قابل اصلاح. این ترکیب بیشترین امید و پشتکار را می‌سازد و مبنای بازآموزی اسنادی است: بقیهٔ الگوها را باید به این سمت برد.',
+ f:['فهرست کن دقیقاً چه کاری انجام ندادی یا چه روشی جواب نداد (نه «کم خواندم»، بلکه «مبحث X را فقط خواندم و تست نزدم»).','دو تغییر مشخص و قابل‌اندازه‌گیری برای آزمون بعدی انتخاب کن (روش یا زمان، نه فقط «بیشتر»).','نیت اجرایی: «اگر ساعت ۱۶ شد، آنگاه ۳۰ دقیقه بازیابی فعال مبحث X».','پس از آزمون بعد بسنج: آیا تغییر جواب داد؟ اگر نه، راهبرد را عوض کن نه خودت را.'],
+ s:'تلاش و راهبردی که جواب داد را دقیق ثبت کن (چه کردی، چند ساعت، کدام روش) تا بتوانی تکرارش کنی.',trap:'سرزنش بی‌حدِ خود حتی در این الگو؛ این الگو برای اقدام است، نه تنبیه.',say:'«این بار روشم کافی نبود؛ دفعهٔ بعد این دو تغییر را امتحان می‌کنم.»',kpi:'اجرای دو تغییر مشخص در ≥ ۸۰٪ روزها و بهبود در آزمون بعدی'},
+IUN:{nm:'حال و سلامت آن روز',col:'#8b5cf6',ad:'نیمه‌سازگار',ex:'خستگی شدید، بیماری، استرس ویژه، بی‌خوابی، اضطراب آزمون',em:'دلسوزی به خود و ناراحتی کوتاه؛ اگر تکرار شود، نگرانی و ناامنی',
+ why:'علت درونی و موقت است ولی مستقیم در دست تو نیست. اگر یک بار رخ داده، نباید روی برنامه‌ات اثر بگذارد؛ اگر در چند آزمون تکرار شده، در واقع «پایدار» است و باید جدی گرفته شود (مثلاً اضطراب آزمون).',
+ f:['بررسی کن: آیا در دو آزمون اخیر هم رخ داده؟ اگر بله، آن را «پایدار» حساب کن و دوباره الگوریتم را برای آن علت اجرا کن.','بخش قابل‌کنترل را جدا کن: خواب، غذا، ورزش، تنفس، برنامهٔ شب قبل.','برای روز آزمون پروتکل بنویس (شام سبک، ۷ ساعت خواب، تنفس ۳ دقیقه‌ای در سالن).','اگر اضطراب غالب است، از ابزارهای تنظیم هیجان شبیه‌ساز آزمون و در صورت نیاز مشاور کمک بگیر.'],
+ s:'اگر در روز عالی بودنت موفق شدی، آن شرایط را (خواب، تغذیه، آرامش) به‌عنوان «دستورالعمل روز آزمون» ثبت کن.',trap:'استفاده از «حالم بد بود» به‌عنوان بهانهٔ دائمی؛ برای تأیید، سه آزمون اخیر را مقایسه کن.',say:'«این بار حالم مانع شد؛ یک پروتکل برای روز آزمون می‌سازم.»',kpi:'اجرای پروتکل روز آزمون در دو آزمون پیاپی'},
+ESC:{nm:'محیط ثابت قابل تغییر',col:'#3b82f6',ad:'نیمه‌سازگار',ex:'جای مطالعهٔ شلوغ، منبع نامناسب، معلم یا کلاس یا مدرسه‌ای که قابل تغییر است، نبود تمرین کافی',em:'ناکامی یا خشم، اما چون قابل اقدام است می‌توان ساختنش کرد',
+ why:'علت بیرونی و پایدار است (شرایط ثابت) ولی کنترل‌پذیر؛ یعنی با تغییر محیط، منابع یا حمایت حل می‌شود. این نوع نسبت‌دادن وقتی سازنده است که به اقدام برسد و بهانه نماند.',
+ f:['شرایط را دقیق بنویس: «اتاقم از ۴ تا ۸ شلوغ است»، «کتاب X مثال حل‌شدهٔ کم دارد».','یک تغییر محیطی انجام بده: جا، ساعت، منبع جایگزین، معلم خصوصی، گروه مطالعه.','اگر مسئله با معلم یا مدرسه است، گفت‌وگوی محترمانه و مشخص با مشاور یا معلم داشته باش.','یک ماه بعد بسنج: آیا تغییر محیط بر نتیجه اثر داشت؟'],
+ s:'اگر موفقیتت به محیط و حمایت وابسته بود، از آن قدردانی کن و بخشی را درونی کن: «چه کاری کردم که از این شرایط استفاده کردم؟»',trap:'گیرکردن در شکایت از محیط بدون اقدام؛ یا برعکس، نادیده‌گرفتن نقش واقعی شرایط.',say:'«محیط قابل تغییر است؛ اول یک تغییر کوچک.»',kpi:'اجرای یک تغییر محیطی در دو هفته و مقایسهٔ نتیجه'},
+ESN:{nm:'سخت‌گیری ثابت سیستم (کنترل‌ناپذیر)',col:'#64748b',ad:'ناسازگار',ex:'دشواری ذاتی آزمون یا درس، سبک ثابت معلم، قوانین سخت، رقابت شدید کنکور',em:'خشم، تسلیم، بی‌انگیزگی و احساس بی‌اثر بودن',
+ why:'علت بیرونی، پایدار و غیرقابل‌کنترل است؛ احساس بی‌قدرتی می‌آورد و موجب کنار کشیدن می‌شود. راه‌حل این نیست که واقعیت را انکار کنی، بلکه آن را به بخش‌های کنترل‌پذیرِ خودت ترجمه کنی (راهبرد، منبع، مهارت).',
+ f:['واقعیت را بپذیر: «این آزمون ذاتاً سخت است»؛ بعد بپرس: «برای من در این شرایط چه کاری مؤثر است؟»','سخت‌ترین نوع سؤال را بشناس و روی آن مهارت‌سازی هدفمند کن.','با کسانی که در همین شرایط موفق بوده‌اند گفت‌وگو کن: چه راهبردی داشتند؟','هدف‌های رقابتی را به هدف‌های رشدی تبدیل کن: «بهتر از آزمون قبلی خودم».'],
+ s:'اگر موفقیتت را به آسانی ذاتی آزمون نسبت می‌دهی، فرصت یادگیری از دست می‌رود؛ بررسی کن چه مهارتی را واقعاً به کار بردی.',trap:'تسلیم و پناه‌بردن به «دست من نیست»؛ مقایسهٔ اجتماعی مداوم.',say:'«سیستم سخت است؛ من روی بخش‌هایی که در دستم است کار می‌کنم.»',kpi:'تعیین ۲ اقدام کنترل‌پذیر و اجرای هفتگی'},
+EUC:{nm:'اتفاق موقتِ قابل مدیریت',col:'#06b6d4',ad:'سازگار',ex:'سروصدای ناگهانی، نبود منبع در آن هفته، تغییر برنامه، تأخیر در رسیدن به سالن',em:'ناراحتی گذرا؛ امید به آینده حفظ می‌شود',
+ why:'علت بیرونی، ناپایدار و کنترل‌پذیر است؛ یعنی دفعهٔ بعد با برنامهٔ پشتیبان می‌توان آن را پیشگیری کرد. اگر چند بار تکرار شود، به «محیط ثابت» تبدیل می‌شود.',
+ f:['برای هر اتفاق، یک برنامهٔ پشتیبان بنویس (دو مسیر رفت‌وآمد، دو منبع، گوش‌گیر).','فهرست «ریسک‌های روز آزمون» بساز و برای هر کدام یک راه‌حل ۱۰ ثانیه‌ای بنویس.','اگر دو بار تکرار شد، آن را به الگوریتم «محیط ثابت» ببر.'],
+ s:'اگر موفقیت به شرایط مساعد موقت وابسته بود، بررسی کن کدام بخش را خودت ساختی.',trap:'سرگرم شدن به جزئیات بیرونی و غفلت از مهارت‌های داخلی.',say:'«این بار اتفاق افتاد؛ دفعهٔ بعد برنامهٔ پشتیبان دارم.»',kpi:'نوشتن برنامهٔ پشتیبان پیش از آزمون بعدی'},
+ENU:{nm:'شانس و رخداد تصادفی',col:'#a855f7',ad:'نیمه‌سازگار',ex:'مباحث نخوانده در سؤال‌ها، گزینهٔ حدسی، اتفاق تصادفی در سالن',em:'تعجب یا بی‌تفاوتی؛ انگیزه ثابت ولی یادگیری کم',
+ why:'علت بیرونی، ناپایدار و کنترل‌ناپذیر است؛ در کوتاه‌مدت از احساس بد محافظت می‌کند ولی راه یادگیری را می‌بندد. شانس واقعی وجود دارد؛ اما غالباً می‌توان واریانس آن را با پوشش کامل مباحث کم کرد.',
+ f:['بررسی صادقانه: آیا واقعاً شانس بود یا مباحث را ناقص آماده کرده بودم؟','برای کم‌کردن اثر شانس، پوشش مباحث را کامل کن (فهرست سرفصل‌های آزمون).','برای حدس‌ها قاعدهٔ حذف گزینه و نمرهٔ منفی را به کار ببر (کتابخانهٔ شبیه‌ساز آزمون).'],
+ s:'اگر موفقیتت را به شانس می‌دهی، از سهم تلاش و راهبردت غافل می‌شوی؛ فهرست کن چه کارهایی دخیل بود.',trap:'پناه‌بردن به «شانس» به‌عنوان توجیه دائمی.',say:'«شاید شانس نقشی داشت، اما سهم خودم چه بود؟»',kpi:'بررسی سهم شانس در سه آزمون پیاپی'}
+};
+const DIM=k=>({loc:k[0]==='I'?'درونی':'بیرونی',sta:k[1]==='S'?'پایدار':'ناپایدار',con:k[2]==='C'?'کنترل‌پذیر':'کنترل‌ناپذیر'});
+const ADC={'سازگار':'#10b981','نیمه‌سازگار':'#f59e0b','ناسازگار':'#ef4444'};
+const mk=(id,t,h,y,n,au)=>({id,t,h,y,n,au});
+const Lf=k=>({leaf:1,id:'L'+k,k,nm:LV[k].nm,col:LV[k].col});
+const TREE=mk('q1','علت اصلی این نتیجه به خودت برمی‌گردد (توانایی، تلاش، روش، حال و وضعیت خودت)؟','«درونی» یعنی علت در خود فرد است (توانایی، تلاش، راهبرد، حال و سلامت)، و «بیرونی» یعنی عامل بیرون از او (دشواری آزمون، شانس، معلم، شرایط). این بُعد بیشتر بر عزت‌نفس و احساس غرور یا شرم اثر می‌گذارد.',
+ mk('q2','این علت در آزمون‌های بعدی هم احتمالاً تکرار می‌شود (پایدار است)؟','«پایدار» یعنی علتی که طی زمان تغییر نمی‌کند (استعداد ثابت، عادت مزمن، شرایط دائمی)، و «ناپایدار» یعنی موقتی (تلاش این هفته، حال آن روز، شانس). این بُعد توقع موفقیت یا شکست آینده را می‌سازد.',
+  mk('q3','می‌توانی با کاری که خودت انجام می‌دهی این علت را تغییر بدهی (کنترل‌پذیر است)؟','«کنترل‌پذیر» یعنی با رفتار و تصمیم خودت قابل تغییر است (روش مطالعه، عادت‌ها)، و «کنترل‌ناپذیر» یعنی در اختیار تو نیست (توانایی ذاتیِ باورشده، شانس). این بُعد هیجان‌هایی مثل گناه، خشم و ترحم را می‌سازد.',Lf('ISC'),Lf('ISN'),
+   c=>c.cat?[['concept','calc','careless','time','doubt'].includes(c.cat),'همهٔ دسته‌های خطای این ابزار با تمرین قابل بهبودند']:null),
+  mk('q3b','می‌توانی با کاری که خودت انجام می‌دهی این علت را تغییر بدهی (کنترل‌پذیر است)؟','علت موقتی درونی (مثل تلاش و راهبرد آن بار) معمولاً کنترل‌پذیر است؛ حال و سلامت آن روز فقط تا حدی.',Lf('IUC'),Lf('IUN'),
+   c=>c.cat?[c.cat!=='time'||true,'خطاهای ناپایدار این ابزار معمولاً با راهبرد قابل اصلاح‌اند']:null),
+  c=>c.stab),
+ mk('q2e','این علت در آزمون‌های بعدی هم احتمالاً تکرار می‌شود (پایدار است)؟','«پایدار» برای بیرونی‌ها یعنی شرایط ثابتی مثل سبک ثابت معلم یا دشواری ذاتی آزمون؛ «ناپایدار» یعنی رخداد موقت یا شانس.',
+  mk('q3c','می‌توانی با کاری که خودت انجام می‌دهی این شرایط را تغییر بدهی؟','بسیاری از شرایط ثابت (مثل جا یا منبع مطالعه) قابل تغییرند، اما بعضی (دشواری ذاتی آزمون) نیستند.',Lf('ESC'),Lf('ESN'),null),
+  mk('q3d','می‌توانی با کاری که خودت انجام می‌دهی از تکرار این اتفاق پیشگیری کنی؟','اتفاق موقت قابل‌پیشگیری (برنامهٔ پشتیبان) با شانس محض فرق دارد.',Lf('EUC'),Lf('ENU'),null),
+  null),
+ c=>null);
+function lay(r){let xi=0,mx=0;(function f(n,d){n.dp=d;mx=Math.max(mx,d);if(n.leaf){n.x=xi++;return;}f(n.n,d+1);f(n.y,d+1);n.x=(n.n.x+n.y.x)/2;})(r,0);return {L:xi,D:mx};}
+function wlk(r,an){const vis=[r],ed=[];let cur=r;for(const a of an){if(cur.leaf)break;const nx=a==='y'?cur.y:cur.n;ed.push(cur.id+'>'+nx.id);vis.push(nx);cur=nx;}return {vis,ed,cur};}
+const NW=168,NH=94,GX=12,GY=54;
+function treeSVG(an){
+  const {L,D}=lay(TREE),w=Math.max(680,L*(NW+GX)+10),h=(D+1)*(NH+GY)+16,W=wlk(TREE,an),vid=new Set(W.vis.map(n=>n.id));let ed='',nd='';
+  const x=n=>n.x*(NW+GX)+NW/2+(w-L*(NW+GX))/2,y=n=>n.dp*(NH+GY)+8;
+  (function f(n){if(n.leaf)return;[['n','خیر','#d97706'],['y','بله','#059669']].forEach(([k,l,c])=>{const m=n[k],on=W.ed.includes(n.id+'>'+m.id),x1=x(n),y1=y(n)+NH,x2=x(m),y2=y(m);ed+='<path d="M'+x1+' '+y1+' C'+x1+' '+(y1+GY/2)+','+x2+' '+(y2-GY/2)+','+x2+' '+y2+'" fill="none" stroke="'+(on?c:'#64748b')+'" stroke-width="'+(on?4:1.5)+'" opacity="'+(on?1:.45)+'"/><text x="'+((x1+x2)/2)+'" y="'+((y1+y2)/2+4)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+c+'" opacity="'+(on?1:.45)+'">'+l+'</text>';f(m);});})(TREE);
+  (function f(n){const v=vid.has(n.id),cur=W.cur===n,ix=W.vis.indexOf(n),dd=n.leaf?DIM(n.k):null;nd+='<foreignObject x="'+(x(n)-NW/2)+'" y="'+y(n)+'" width="'+NW+'" height="'+NH+'"><div class="ep-nd'+(v?' v':'')+(cur?' c':'')+(n.leaf?' l':'')+'"'+(n.leaf&&v?' style="border-color:'+n.col+';background:'+n.col+'33"':'')+(v?' data-i="'+ix+'"':'')+'>'+X(n.leaf?'✔ '+n.nm:n.t)+'</div></foreignObject>';if(!n.leaf){f(n.n);f(n.y);}})(TREE);
+  return '<div class="ep-tree"><svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'">'+ed+nd+'</svg></div>';
+}
+/* پیشنهاد داده از تاریخچهٔ تحلیل‌ها */
+function dataCtx(){
+  const r=H[0];if(!r)return {};
+  const top=ranked(r.counts)[0],cat=top.n_>0?top.id:null,tops=H.slice(0,3).map(x=>{const k=ranked(x.counts)[0];return k.n_>0?k.id:null;});
+  return {cat,stab:H.length>=2?[tops.filter(t=>t===cat).length>=2,'دستهٔ «'+top.n+'» در '+f0(tops.filter(t=>t===cat).length)+' از '+f0(tops.length)+' آزمون اخیر بیشترین خطا بوده']:null,top:top.n};
+}
+function auto(node,c){
+  if(node.id==='q1')return c.cat?[true,'خطاهای ثبت‌شده در ابزار (آخرین آزمون: '+c.top+') همگی درونی‌اند؛ علل بیرونی (شانس، دشواری) را خودت بسنج']:null;
+  if(node.id==='q2'||node.id==='q2e')return c.stab||null;
+  return node.au?node.au(c):null;
+}
+const flip=(k,m)=>m==='f'?LV[k].f:[LV[k].s];
+
+/* ================= نماها ================= */
+const MY={};
+function tabs(){return '';}
+MY.attr=function(){
+  const a=P.alg,an=a.a,W=wlk(TREE,an),c=W.cur,dc=dataCtx();
+  let h='<section class="cd"><h2>الگوریتم تجسمی نظریهٔ اسناد علّی (وینر)</h2><p class="hn">بر پایهٔ نظریهٔ وینر، تفسیری که از علت نتیجه می‌کنی، انگیزه و رفتار بعدی‌ات را می‌سازد؛ مهم‌تر از «علت واقعی». سه بُعد: <b>درونی/بیرونی</b>، <b>پایدار/ناپایدار</b> و <b>کنترل‌پذیر/کنترل‌ناپذیر</b>. با سه پاسخ بله/خیر یکی از هشت الگو را می‌یابی و توصیهٔ مشروح همان الگو را می‌خوانی.</p>'
+  +'<div class="ep-sub"><span class="hn" style="margin:0">دربارهٔ:</span><button class="ep-b '+(a.m==='f'?'on':'')+'" data-m="f">نتیجهٔ ناخوشایند (شکست)</button><button class="ep-b '+(a.m==='s'?'on':'')+'" data-m="s">نتیجهٔ خوشایند (موفقیت)</button></div>'
+  +'<label class="l" style="display:block;font-size:13px">این نتیجه کدام آزمون است؟ (برای ثبت در پروفایل)</label><input class="ep-in" id="epEx" placeholder="مثلاً آزمون ۱۵ آبان — زیست" value="'+X(a.ex||'')+'"></section>';
+  if(!c.leaf){const s=auto(c,dc);h+='<section class="cd"><div class="ep-nt" style="--c:#3b82f6;font-size:15px"><b>پرسش '+f0(an.length+1)+' از ۳:</b> '+X(c.t)+'</div><div class="ep-nt">💡 '+X(c.h)+'</div>'
+  +(s?'<div class="ep-nt" style="--c:#10b981">📊 داده‌های تاریخچهٔ تو می‌گویند: <b>'+(s[0]?'بله':'خیر')+'</b> — '+X(s[1])+' <button class="ep-b" data-p="auto" data-v="'+(s[0]?'y':'n')+'">قبول پیشنهاد</button></div>':'<div class="ep-nt" style="--c:#64748b">پیشنهاد خودکاری برای این پرسش نیست؛ خودت صادقانه پاسخ بده.</div>')
+  +'<div class="ep-yn"><button class="ep-y" data-p="ans" data-v="y">بله ✔</button><button class="ep-n" data-p="ans" data-v="n">خیر ✘</button></div></section>';}
+  else{const L=LV[c.k],d=DIM(c.k);
+    h+='<section class="cd" style="border-right:5px solid '+L.col+'"><h2 style="color:'+L.col+'">'+X(L.nm)+'</h2><div class="chips"><span class="chip">'+d.loc+'</span><span class="chip">'+d.sta+'</span><span class="chip">'+d.con+'</span><span class="chip" style="border-color:'+ADC[L.ad]+';color:'+ADC[L.ad]+'">'+L.ad+'</span></div>'
+    +'<div class="ep-nt" style="--c:'+L.col+'"><b>مثال‌ها:</b> '+X(L.ex)+'<br><b>هیجان و انتظار معمول:</b> '+X(L.em)+'</div><p>'+X(L.why)+'</p>'
+    +(a.m==='f'?'<h3>توصیهٔ مشروح (برای نتیجهٔ ناخوشایند)</h3><ol>'+L.f.map(s=>'<li style="margin:6px 0">'+X(s)+'</li>').join('')+'</ol>':'<h3>توصیهٔ مشروح (برای نتیجهٔ خوشایند)</h3><div class="ep-nt" style="--c:#10b981">'+X(L.s)+'</div>')
+    +'<div class="ep-nt" style="--c:#f59e0b">⚠ دام شناختی: '+X(L.trap)+'</div><div class="ep-nt" style="--c:#8b5cf6">🗣 جملهٔ بازچارچوب‌دهی: <b>'+X(L.say)+'</b></div><div class="ep-nt" style="--c:#10b981">🎯 شاخص پیشرفت: '+X(L.kpi)+'</div>'
+    +'<div class="row noprint" style="margin-top:10px;flex-wrap:wrap"><button class="ep-b p" data-p="log">ثبت در پروفایل اسنادی</button><button class="ep-b" data-p="toadapt">چطور به الگوی سازگار نزدیک شوم؟</button></div><div id="epAdapt"></div></section>';}
+  h+=treeSVG(an)+'<section class="cd" style="margin-top:10px"><div class="row noprint" style="flex-wrap:wrap"><button class="ep-b" data-p="undo">↩ یک مرحله به عقب</button><button class="ep-b" data-p="reset">شروع دوباره</button></div></section>';
+  h+=theoryCard();return h;
+};
+function theoryCard(){
+  return '<section class="cd"><h2>نظریه در یک نگاه</h2><table class="ep-t"><thead><tr><th>علت</th><th>مکان</th><th>پایداری</th><th>کنترل</th></tr></thead><tbody>'
+  +[['توانایی (باور به استعداد ثابت)','درونی','پایدار','کنترل‌ناپذیر'],['تلاش این بار','درونی','ناپایدار','کنترل‌پذیر'],['دشواری ذاتی آزمون','بیرونی','پایدار','کنترل‌ناپذیر'],['شانس','بیرونی','ناپایدار','کنترل‌ناپذیر'],['راهبرد مطالعه','درونی','ناپایدار','کنترل‌پذیر'],['حال و سلامت آن روز','درونی','ناپایدار','کنترل‌ناپذیر']].map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+  +'<p class="hn">پیامدها (وینر ۱۹۸۵): <b>پایداری</b> ← توقع موفقیت/شکست آینده؛ <b>مکان</b> ← غرور و شرم؛ <b>کنترل‌پذیری</b> ← گناه، خشم و ترحم. هدف «بازآموزی اسنادی» است: بردن شکست‌ها از «درونی-پایدار-کنترل‌ناپذیر» به «درونی-ناپایدار-کنترل‌پذیر» (تلاش و راهبرد)، بدون انکار واقعیت. این ابزار تشخیص روان‌شناختی نیست.</p>'
+  +'<details class="faq"><summary>بازآموزی اسنادی در ۵ گام</summary><div><ol class="howto"><li>علت اولیه‌ات را بی‌پرده بنویس.</li><li>بر اساس سه بُعد آن را طبقه‌بندی کن.</li><li>شواهد مخالف و موافق را بنویس (چه چیزی نشان می‌دهد این علت پایدار نیست؟).</li><li>علت را به عبارت رفتاری و کنترل‌پذیر بازنویسی کن.</li><li>یک اقدام کوچک انتخاب کن و نتیجه را در آزمون بعدی بسنج.</li></ol></div></details></section>';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-p],[data-m],.ep-nd.v');if(!b||typeof tab==='undefined'||tab!=='attr')return;const a=P.alg;
+  if(b.dataset.m){a.m=b.dataset.m;}
+  else if(b.dataset.i!=null&&!b.dataset.p)a.a=a.a.slice(0,+b.dataset.i);
+  else if(b.dataset.p==='ans'||b.dataset.p==='auto')a.a.push(b.dataset.v);
+  else if(b.dataset.p==='undo')a.a.pop();else if(b.dataset.p==='reset')a.a=[];
+  else if(b.dataset.p==='log'){const c=wlk(TREE,a.a).cur;if(c.leaf){const ex=(Q('#epEx')||{}).value||a.ex||'';P.log.unshift({id:Date.now().toString(36),d:day(),ex:ex.trim()||'بدون نام',o:a.m,k:c.k,cat:dataCtx().cat||''});sv();toast('در پروفایل اسنادی ثبت شد');}return;}
+  else if(b.dataset.p==='toadapt'){const c=wlk(TREE,a.a).cur,L=LV[c.k];Q('#epAdapt').innerHTML=c.k==='IUC'?'<div class="ep-nt" style="--c:#10b981">این الگو همان الگوی هدف است؛ فقط مراقب باش به سرزنش تبدیل نشود.</div>':'<div class="ep-nt" style="--c:#10b981"><b>مسیر بازآموزی:</b> علت «'+X(L.nm)+'» را به‌صورت یک رفتار مشخص و قابل‌تغییر بازنویسی کن (درونی ← ناپایدار ← کنترل‌پذیر): چه کاری، چند بار، با چه روشی؟ سپس فقط دو اقدام کوچک برای آزمون بعد بنویس و پس از آن نتیجه را بسنج.</div>';return;}
+  const ex=Q('#epEx');if(ex)a.ex=ex.value;sv();render();
+});
+document.addEventListener('input',e=>{if(e.target.id==='epEx'){P.alg.ex=e.target.value;sv();}});
+
+/* ===== پروفایل اسنادی ===== */
+MY.prof=function(){
+  const lg=P.log,f=lg.filter(x=>x.o==='f'),s=lg.filter(x=>x.o==='s'),sh=(a,fn)=>a.length?a.filter(fn).length/a.length:null;
+  let h='<section class="cd"><h2>پروفایل اسنادی و روند بین‌آزمونی</h2><p class="hn">هر بار با الگوریتم «اسناد علّی» نتیجه را در پروفایل ثبت کن تا الگوی کلی تفسیرهای تو دیده شود؛ نه یک آزمون، بلکه سبک اسنادی‌ات در طول زمان. با ۵ ثبت یا بیشتر، نتیجه معنادارتر است.</p>';
+  if(!lg.length)h+='<div class="ep-nt">هنوز موردی ثبت نشده است.</div>';
+  else{
+    const cnt=Object.fromEntries(Object.keys(LV).map(k=>[k,lg.filter(x=>x.k===k).length])),mx=Math.max(1,...Object.values(cnt));
+    const isn=f.filter(x=>x.k==='ISN').length,ctrl=sh(f,x=>x.k[2]==='C'),stab=sh(f,x=>x.k[1]==='S'),intF=sh(f,x=>x.k[0]==='I'),intS=sh(s,x=>x.k[0]==='I'),iuc=sh(f,x=>x.k==='IUC');
+    h+='<div class="kpi"><div><b>'+f0(lg.length)+'</b>ثبت</div><div><b>'+(ctrl==null?'—':f0(ctrl*100)+'٪')+'</b>شکست‌های کنترل‌پذیر</div><div><b>'+(stab==null?'—':f0(stab*100)+'٪')+'</b>شکست‌های پایدار</div><div><b>'+(iuc==null?'—':f0(iuc*100)+'٪')+'</b>تلاش/راهبرد (هدف)</div><div><b>'+f0(isn)+'</b>باور استعداد ثابت</div></div>';
+    const msgs=[];
+    if(isn>=2||(f.length>=3&&isn/f.length>=.3))msgs.push(['#ef4444','الگوی «درونی-پایدار-کنترل‌ناپذیر» در شکست‌ها تکرار شده است؛ این الگو با درماندگی آموخته‌شده و افت انگیزه همراه است. بازآموزی اسنادی را شروع کن و در صورت ادامه با مشاور حرف بزن.']);
+    if(ctrl!=null&&f.length>=3&&ctrl<.4)msgs.push(['#f59e0b','کمتر از ۴۰٪ شکست‌هایت را کنترل‌پذیر می‌دانی؛ بخش‌های تغییرپذیر علل را بیشتر جست‌وجو کن.']);
+    if(intF!=null&&intS!=null&&f.length>=2&&s.length>=2){const g=intS-intF;msgs.push([Math.abs(g)>=.4?'#f59e0b':'#10b981',g>=.4?'سوگیری خودخدمت‌گزار: موفقیت‌ها را به خودت و شکست‌ها را به بیرون نسبت می‌دهی؛ برای یادگیری از شکست، سهم خودت را هم بررسی کن.':g<=-.4?'برعکس: موفقیت را به بیرون و شکست را به خودت نسبت می‌دهی؛ این الگو عزت‌نفس را پایین می‌آورد. سهم تلاش خودت در موفقیت را ثبت کن.':'تفاوت چشمگیری میان تفسیر موفقیت و شکست دیده نمی‌شود (متعادل).']);}
+    if(iuc!=null&&iuc>=.5)msgs.push(['#10b981','بیش از نیمی از شکست‌هایت را به تلاش/راهبرد کنترل‌پذیر نسبت می‌دهی؛ این الگوی سازگار است.']);
+    h+=msgs.map(m=>'<div class="ep-nt" style="--c:'+m[0]+'">'+m[1]+'</div>').join('')
+    +'<h3>توزیع الگوها</h3>'+Object.keys(LV).map(k=>'<div style="display:flex;gap:8px;align-items:center;margin:4px 0;font-size:12.5px"><span style="width:170px">'+X(LV[k].nm)+'</span><div class="ep-bar" style="flex:1"><i style="width:'+cnt[k]/mx*100+'%;background:'+LV[k].col+'"></i></div><b>'+f0(cnt[k])+'</b></div>').join('')
+    +'<h3>ثبت‌ها</h3><div style="overflow:auto"><table class="ep-t"><thead><tr><th>تاریخ</th><th>آزمون</th><th>نتیجه</th><th>الگو</th><th></th></tr></thead><tbody>'+lg.map(x=>'<tr><td>'+fdate(x.d)+'</td><td>'+X(x.ex)+'</td><td>'+(x.o==='f'?'ناخوشایند':'خوشایند')+'</td><td style="color:'+LV[x.k].col+'">'+X(LV[x.k].nm)+'</td><td><button class="ep-b" data-lg="'+X(x.id)+'">✕</button></td></tr>').join('')+'</tbody></table></div>';
+  }
+  h+='</section>';
+  if(H.length){const L=H.slice(0,8).reverse(),wr=L.map(r=>r.wrong/Math.max(1,r.total)),n=wr.length,sl=n>1?(wr[n-1]-wr[0])/(n-1):0,fx=L.map(r=>{const t=r.wrong||1;return (r.counts.calc+r.counts.careless+r.counts.time+r.counts.doubt)/t;}),tops=H.slice(0,3).map(r=>ranked(r.counts)[0].id),same=tops.every(x=>x===tops[0]);
+    h+='<section class="cd"><h2>روند بین‌آزمونی از تاریخچهٔ تحلیل‌ها</h2><div class="kpi"><div><b>'+f0(wr[n-1]*100)+'٪</b>نسبت غلط آزمون اخیر</div><div><b>'+(sl<-.005?'↘ بهبود':sl>.005?'↗ بدتر':'ثابت')+'</b>روند نسبت غلط</div><div><b>'+f0(fx[n-1]*100)+'٪</b>غلط‌های اصلاح‌پذیر با عادت</div><div><b>'+(H.length>=3?(same?'پایدار':'متغیر'):'—')+'</b>ریشهٔ اصلی در ۳ آزمون</div></div>'
+    +'<svg viewBox="0 0 560 120" style="width:100%;direction:ltr">'+wr.map((v,i)=>'<rect x="'+(20+i*(520/n))+'" y="'+(110-v*100)+'" width="'+Math.min(46,520/n-12)+'" height="'+v*100+'" fill="#6366f1"/><text x="'+(20+i*(520/n)+Math.min(46,520/n-12)/2)+'" y="'+(104-v*100)+'" font-size="10" text-anchor="middle" fill="#cbd5e1">'+f0(v*100)+'٪</text>').join('')+'</svg>'
+    +(H.length>=3&&same?'<div class="ep-nt" style="--c:#f59e0b">ریشهٔ اصلی خطا در سه آزمون اخیر یکی بوده ('+X(CATS.find(c=>c.id===tops[0]).n)+')؛ یعنی با هدف‌گذاری روی همان، بیشترین بازده را می‌گیری و در الگوریتم اسناد این را «پایدار» حساب کن.</div>':'')+'</section>';}
+  h+='<section class="cd noprint"><h3>داده‌های افزونه</h3><div class="row" style="flex-wrap:wrap"><button class="ep-b" data-dx="exp">⤓ خروجی JSON</button><button class="ep-b" data-dx="csv">⤓ CSV تاریخچه</button><button class="ep-b" data-dx="imp">⤒ ورود JSON</button><button class="ep-b" data-dx="clr">پاک‌کردن داده‌های افزونه</button><input type="file" id="epF" accept=".json" hidden></div></section>';
+  return h;
+};
+document.addEventListener('click',e=>{
+  if(typeof tab==='undefined'||tab!=='prof')return;const b=e.target.closest('[data-lg],[data-dx]');if(!b)return;
+  if(b.dataset.lg){P.log=P.log.filter(x=>x.id!==b.dataset.lg);sv();render();}
+  else if(b.dataset.dx==='exp'||b.dataset.dx==='csv'){const csv=b.dataset.dx==='csv',txt=csv?'\ufeffنام,درس,تاریخ,کل,غلط,'+CATS.map(c=>c.n).join(',')+'\n'+H.map(r=>[r.name,r.subject,r.date.slice(0,10),r.total,r.wrong].concat(CATS.map(c=>r.counts[c.id]||0)).map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'):JSON.stringify({plus:P,history:H},null,2),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:csv?'text/csv;charset=utf-8':'application/json'}));a.download=csv?'error-history.csv':'error-analyzer-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+  else if(b.dataset.dx==='imp')Q('#epF').click();
+  else if(b.dataset.dx==='clr'&&confirm('پروفایل اسنادی و دفتر خطا پاک شود؟ (تاریخچهٔ تحلیل‌ها حفظ می‌شود)')){P.log=[];P.nb=[];sv();render();}
+});
+document.addEventListener('change',e=>{if(e.target.id==='epF'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result),p=o.plus||o;if(Array.isArray(p.log))P.log=p.log.filter(x=>x&&LV[x.k]).map(x=>({id:String(x.id||Date.now()),d:+x.d||day(),ex:String(x.ex||''),o:x.o==='s'?'s':'f',k:x.k,cat:String(x.cat||'')}));if(Array.isArray(p.nb))P.nb=p.nb.filter(x=>x&&x.q).map(x=>({id:String(x.id||Math.random()),s:String(x.s||''),t:String(x.t||''),c:String(x.c||''),q:String(x.q),f:String(x.f||''),b:Math.min(4,Math.max(0,+x.b||0)),due:+x.due||day()}));sv();toast('وارد شد');render();}catch(x){toast('فایل معتبر نیست');}};r.readAsText(e.target.files[0]);}});
+
+/* ===== دفتر خطا با مرور فاصله‌دار (لایتنر) ===== */
+const INT=[1,3,7,14,30];
+let nbRev=null;
+MY.nb=function(){
+  const d=day(),due=P.nb.filter(x=>x.due<=d),done=P.nb.filter(x=>x.b>=4);
+  let h='<section class="cd"><h2>دفتر خطای هوشمند با مرور فاصله‌دار</h2><p class="hn">هر سؤال غلط را با «راه‌حل درست و دلیل خطا» ثبت کن. سؤال‌ها بر اساس جعبهٔ لایتنر در ۱، ۳، ۷، ۱۴ و ۳۰ روز بعد برای مرور برمی‌گردند؛ اگر به یاد نیاوردی، دوباره از روز بعد شروع می‌شود. بازیابی فعال (اول جواب را از ذهن بیاور، بعد راه‌حل را ببین) مؤثرترین شیوهٔ مرور است.</p><div class="kpi"><div><b>'+f0(P.nb.length)+'</b>سؤال ثبت‌شده</div><div><b>'+f0(due.length)+'</b>امروز برای مرور</div><div><b>'+f0(done.length)+'</b>تثبیت‌شده (جعبهٔ ۵)</div></div></section>';
+  if(due.length){const x=due[0];h+='<section class="cd" style="border-right:5px solid var(--ac,#f59e0b)"><h3>مرور امروز ('+f0(due.length)+' مورد)</h3><div class="ep-nt" style="--c:'+(CATS.find(c=>c.id===x.c)||{c:'#64748b'}).c+'"><b>'+X(x.s)+(x.t?' — '+X(x.t):'')+'</b><br>'+X(x.q)+'</div>'
+  +(nbRev===x.id?'<div class="ep-nt" style="--c:#10b981"><b>راه‌حل و دلیل خطا:</b> '+X(x.f||'—')+'</div><div class="row noprint"><button class="ep-b p" data-nb="ok" data-id="'+X(x.id)+'">✔ بلد بودم</button><button class="ep-b" data-nb="no" data-id="'+X(x.id)+'">✘ نه، دوباره</button></div>':'<p class="hn">اول جواب را در ذهنت بساز، بعد راه‌حل را ببین.</p><button class="ep-b p" data-nb="show" data-id="'+X(x.id)+'">نمایش راه‌حل</button>')+'</section>';}
+  else if(P.nb.length)h+='<section class="cd"><div class="ep-nt" style="--c:#10b981">امروز مرور باقی نمانده است. 👏 مورد بعدی: '+fdate(Math.min(...P.nb.map(x=>x.due)))+'</div></section>';
+  h+='<section class="cd noprint"><h3>ثبت سؤال غلط</h3><div class="ep-g"><div><label class="l">درس</label><input class="ep-in" id="nbS"></div><div><label class="l">مبحث</label><input class="ep-in" id="nbT"></div></div><label class="l" style="margin-top:8px;display:block">نوع خطا</label><select class="ep-in" id="nbC">'+CATS.map(c=>'<option value="'+c.id+'">'+c.i+' '+c.n+'</option>').join('')+'</select><label class="l" style="margin-top:8px;display:block">صورت سؤال یا خلاصه‌اش</label><textarea class="ep-in" id="nbQ" rows="2"></textarea><label class="l" style="margin-top:8px;display:block">راه‌حل درست و دلیل خطا</label><textarea class="ep-in" id="nbF" rows="3"></textarea><button class="ep-b p" data-nb="add" style="margin-top:8px">افزودن به دفتر</button></section>';
+  if(P.nb.length)h+='<section class="cd"><h3>همهٔ موارد</h3><div style="overflow:auto"><table class="ep-t"><thead><tr><th>درس/مبحث</th><th>خطا</th><th>جعبه</th><th>مرور بعدی</th><th></th></tr></thead><tbody>'+P.nb.map(x=>{const c=CATS.find(k=>k.id===x.c)||{n:'—',c:'#64748b'};return '<tr><td>'+X(x.s)+(x.t?' / '+X(x.t):'')+'</td><td style="color:'+c.c+'">'+X(c.n)+'</td><td>'+f0(x.b+1)+'</td><td>'+fdate(x.due)+'</td><td><button class="ep-b" data-nb="del" data-id="'+X(x.id)+'">✕</button></td></tr>';}).join('')+'</tbody></table></div></section>';
+  return h;
+};
+document.addEventListener('click',e=>{
+  if(typeof tab==='undefined'||tab!=='nb')return;const b=e.target.closest('[data-nb]');if(!b)return;const a=b.dataset.nb,it=P.nb.find(x=>x.id===b.dataset.id);
+  if(a==='show'){nbRev=b.dataset.id;render();return;}
+  if(a==='ok'&&it){it.b=Math.min(4,it.b+1);it.due=day()+INT[it.b];nbRev=null;}
+  else if(a==='no'&&it){it.b=0;it.due=day()+1;nbRev=null;}
+  else if(a==='del'){P.nb=P.nb.filter(x=>x.id!==b.dataset.id);}
+  else if(a==='add'){const q=Q('#nbQ').value.trim();if(!q){toast('صورت سؤال لازم است');return;}P.nb.unshift({id:Date.now().toString(36),s:Q('#nbS').value.trim(),t:Q('#nbT').value.trim(),c:Q('#nbC').value,q,f:Q('#nbF').value.trim(),b:0,due:day()+1});toast('ثبت شد؛ اولین مرور فردا');}
+  sv();render();
+});
+
+/* ================= اتصال به تب‌ها ================= */
+const NT=[['attr','⑤ اسناد علّی (بله/خیر)'],['prof','⑥ پروفایل اسنادی و روند'],['nb','⑦ دفتر خطا و مرور']];
+const tb=document.querySelector('.tabs');
+NT.forEach(t=>tb.insertAdjacentHTML('beforeend','<button role="tab" data-tab="'+t[0]+'">'+t[1]+'</button>'));
+const sects=()=>document.querySelectorAll('main > section.cd:not(#epHost)');
+const _r=window.render;
+window.render=function(){
+  _r();
+  const my=typeof tab!=='undefined'&&MY[tab];
+  document.querySelectorAll('main > section.cd').forEach(s=>{if(!s.closest('#app'))s.style.display=my?'none':'';});
+  if(my)Q('#app').innerHTML=MY[tab]();
+};
+render();
+})();
+
+</script>
 </body>
 </html>
