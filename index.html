@@ -630,6 +630,114 @@ img{max-width:100%;display:block}
 }
 @media(prefers-reduced-motion:reduce){.tracker-ring{transition:none}}
 
+
+/* ====== لایهٔ تجاری و هدایت مخاطب ====== */
+.commercial-entry{padding:58px 0 34px}
+.commercial-entry .sec-head{margin-bottom:24px}
+.commercial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.commercial-audience{
+  position:relative;overflow:hidden;min-width:0;padding:24px;border-radius:20px;
+  border:1px solid rgba(212,175,55,.22);
+  background:linear-gradient(145deg,rgba(24,31,43,.96),rgba(12,16,24,.98));
+  box-shadow:0 16px 38px rgba(0,0,0,.2)
+}
+.commercial-audience:after{
+  content:"";position:absolute;width:180px;height:180px;border-radius:50%;
+  left:-75px;top:-95px;background:rgba(212,175,55,.08);pointer-events:none
+}
+.commercial-audience .audience-icon{
+  width:46px;height:46px;display:grid;place-items:center;border-radius:14px;
+  color:var(--gold-light);background:rgba(212,175,55,.12);font-size:1.15rem;margin-bottom:14px
+}
+.commercial-audience h3{font-size:1.12rem;margin-bottom:8px}
+.commercial-audience p{font-size:.84rem;color:var(--muted);line-height:1.9;max-width:54ch}
+.commercial-audience ul{list-style:none;padding:0;margin:13px 0 18px;display:grid;gap:7px}
+.commercial-audience li{font-size:.79rem;color:var(--text-soft);display:flex;gap:8px;align-items:flex-start}
+.commercial-audience li i{color:var(--primary);margin-top:5px;font-size:.7rem}
+.commercial-audience .btn{position:relative;z-index:1}
+.commercial-funnel{
+  margin-top:18px;padding:20px;border:1px solid var(--line-soft);border-radius:20px;
+  background:linear-gradient(120deg,rgba(212,175,55,.07),rgba(255,255,255,.018))
+}
+.commercial-funnel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.commercial-funnel-head strong{font-size:.95rem}
+.commercial-funnel-head span{font-size:.73rem;color:var(--muted)}
+.commercial-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.commercial-step{
+  min-width:0;padding:13px 11px;border:1px solid var(--line-soft);border-radius:14px;
+  background:rgba(5,8,13,.34);display:flex;gap:9px;align-items:flex-start
+}
+.commercial-step .num{
+  width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:9px;
+  background:rgba(212,175,55,.13);color:var(--gold-light);font-size:.75rem;font-weight:900
+}
+.commercial-step b{display:block;font-size:.78rem;margin:1px 0 4px}
+.commercial-step small{display:block;color:var(--muted);font-size:.68rem;line-height:1.7}
+.commercial-note{font-size:.72rem;color:var(--muted);margin-top:11px}
+@media(max-width:760px){.commercial-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  .commercial-grid{grid-template-columns:1fr}
+  .commercial-audience{padding:19px}
+  .commercial-funnel{padding:15px}
+  .commercial-steps{gap:7px}
+  .commercial-step{padding:10px 8px;gap:7px}
+  .commercial-step small{font-size:.64rem}
+}
+
+
+/* ====== لایهٔ تجاری و هدایت مخاطب ====== */
+.commercial-entry{padding:58px 0 34px}
+.commercial-entry .sec-head{margin-bottom:24px}
+.commercial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.commercial-audience{
+  position:relative;overflow:hidden;min-width:0;padding:24px;border-radius:20px;
+  border:1px solid rgba(212,175,55,.22);
+  background:linear-gradient(145deg,rgba(24,31,43,.96),rgba(12,16,24,.98));
+  box-shadow:0 16px 38px rgba(0,0,0,.2)
+}
+.commercial-audience:after{
+  content:"";position:absolute;width:180px;height:180px;border-radius:50%;
+  left:-75px;top:-95px;background:rgba(212,175,55,.08);pointer-events:none
+}
+.commercial-audience .audience-icon{
+  width:46px;height:46px;display:grid;place-items:center;border-radius:14px;
+  color:var(--gold-light);background:rgba(212,175,55,.12);font-size:1.15rem;margin-bottom:14px
+}
+.commercial-audience h3{font-size:1.12rem;margin-bottom:8px}
+.commercial-audience p{font-size:.84rem;color:var(--muted);line-height:1.9;max-width:54ch}
+.commercial-audience ul{list-style:none;padding:0;margin:13px 0 18px;display:grid;gap:7px}
+.commercial-audience li{font-size:.79rem;color:var(--text-soft);display:flex;gap:8px;align-items:flex-start}
+.commercial-audience li i{color:var(--primary);margin-top:5px;font-size:.7rem}
+.commercial-audience .btn{position:relative;z-index:1}
+.commercial-funnel{
+  margin-top:18px;padding:20px;border:1px solid var(--line-soft);border-radius:20px;
+  background:linear-gradient(120deg,rgba(212,175,55,.07),rgba(255,255,255,.018))
+}
+.commercial-funnel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.commercial-funnel-head strong{font-size:.95rem}
+.commercial-funnel-head span{font-size:.73rem;color:var(--muted)}
+.commercial-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.commercial-step{
+  min-width:0;padding:13px 11px;border:1px solid var(--line-soft);border-radius:14px;
+  background:rgba(5,8,13,.34);display:flex;gap:9px;align-items:flex-start
+}
+.commercial-step .num{
+  width:27px;height:27px;flex:none;display:grid;place-items:center;border-radius:9px;
+  background:rgba(212,175,55,.13);color:var(--gold-light);font-size:.75rem;font-weight:900
+}
+.commercial-step b{display:block;font-size:.78rem;margin:1px 0 4px}
+.commercial-step small{display:block;color:var(--muted);font-size:.68rem;line-height:1.7}
+.commercial-note{font-size:.72rem;color:var(--muted);margin-top:11px}
+@media(max-width:760px){.commercial-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  .commercial-grid{grid-template-columns:1fr}
+  .commercial-audience{padding:19px}
+  .commercial-funnel{padding:15px}
+  .commercial-steps{gap:7px}
+  .commercial-step{padding:10px 8px;gap:7px}
+  .commercial-step small{font-size:.64rem}
+}
+
 </style>
 </head>
 <body>
@@ -694,7 +802,7 @@ img{max-width:100%;display:block}
         <div class="cta-row">
           <a class="btn btn-primary" href="#learning-tracker" data-tool="learning-tracker" data-kind="cta"><i class="fa-solid fa-route"></i> ساخت مسیر یادگیری من</a>
           <a class="btn btn-ghost" href="mission-today.html" data-tool="mission-today" data-kind="cta"><i class="fa-solid fa-stopwatch"></i> مأموریت امروز · ۷ دقیقه</a>
-          <a class="btn btn-ghost" href="#products"><i class="fa-solid fa-layer-group"></i> مقایسهٔ بسته‌ها</a>
+          <a class="btn btn-ghost" href="#products"><i class="fa-solid fa-layer-group"></i> انتخاب محصول متناسب با نیاز</a>
         </div>
         <div class="stats" id="stats" aria-label="آمار مجموعه"></div>
       </div>
@@ -724,6 +832,59 @@ img{max-width:100%;display:block}
     </div>
   </section>
 
+
+
+  <!-- ====== ورودی تجاری: تفکیک مخاطب و مسیر تبدیل ====== -->
+  <section class="sec main-sec commercial-entry" id="audience-paths" aria-labelledby="audiencePathsTitle">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kick"><i class="fa-solid fa-compass"></i> مسیر متناسب با نقش شما</span>
+        <h2 id="audiencePathsTitle">از نیاز واقعی خودت شروع کن؛ <em>نه از یک فهرست بلند ابزارها.</em></h2>
+        <div class="orn" aria-hidden="true"><i></i></div>
+        <p class="sub">مستر پلنر برای یادگیرنده و برای همراهان یادگیری طراحی شده است. مسیر مناسب را انتخاب کن و فقط سراغ منابعی برو که در این مرحله به کارت می‌آیند.</p>
+      </div>
+
+      <div class="commercial-grid">
+        <article class="commercial-audience reveal">
+          <div class="audience-icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></div>
+          <h3>دانش‌آموز و داوطلب آزمون</h3>
+          <p>اگر می‌خواهی مطالعه‌ات را منظم‌تر کنی، آزمون‌هایت را بهتر بفهمی و برای قدم بعدی تصمیم روشن‌تری بگیری، از این مسیر وارد شو.</p>
+          <ul>
+            <li><i class="fa-solid fa-check"></i><span>شروع با ابزارهای رایگان و مسیریابی نیاز</span></li>
+            <li><i class="fa-solid fa-check"></i><span>تمرین، تحلیل، برنامه‌ریزی و پیگیری پیشرفت</span></li>
+            <li><i class="fa-solid fa-check"></i><span>امکان انتخاب منبع یا بستهٔ متناسب با مرحلهٔ فعلی</span></li>
+          </ul>
+          <a class="btn btn-primary" href="#learning-tracker"><i class="fa-solid fa-route"></i> ساخت مسیر یادگیری</a>
+        </article>
+
+        <article class="commercial-audience reveal">
+          <div class="audience-icon"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></div>
+          <h3>معلم، مشاور و همراه آموزشی</h3>
+          <p>اگر برای هدایت یادگیری، شناخت بهتر نیاز دانش‌آموز یا استفاده از منابع آموزشی به ابزار و محتوای تخصصی نیاز داری، از مسیر حرفه‌ای وارد شو.</p>
+          <ul>
+            <li><i class="fa-solid fa-check"></i><span>آشنایی با دبیران و ظرفیت‌های همکاری آموزشی</span></li>
+            <li><i class="fa-solid fa-check"></i><span>دسترسی به راهنماها، مقالات و کتابخانهٔ یادگیری</span></li>
+            <li><i class="fa-solid fa-check"></i><span>ارتباط مستقیم برای پرسش و انتخاب منبع مناسب</span></li>
+          </ul>
+          <a class="btn btn-ghost" href="teachers.html"><i class="fa-solid fa-users"></i> ورود به مسیر دبیران</a>
+        </article>
+      </div>
+
+      <div class="commercial-funnel reveal" aria-label="مراحل استفاده از خدمات مستر پلنر">
+        <div class="commercial-funnel-head">
+          <strong><i class="fa-solid fa-arrow-trend-up" style="color:var(--primary)"></i> مسیر پیشنهادی از آشنایی تا نتیجه</strong>
+          <span>بدون اجبار به خرید؛ انتخاب بر اساس نیاز واقعی</span>
+        </div>
+        <div class="commercial-steps">
+          <div class="commercial-step"><span class="num">۱</span><div><b>کشف نیاز</b><small>با ابزار رایگان یا راهنمای شروع، مسئله را روشن کن.</small></div></div>
+          <div class="commercial-step"><span class="num">۲</span><div><b>تجربهٔ کاربردی</b><small>یک تمرین، مأموریت یا ابزار را در عمل امتحان کن.</small></div></div>
+          <div class="commercial-step"><span class="num">۳</span><div><b>انتخاب منبع مناسب</b><small>از منبع رایگان تا محصول تخصصی، متناسب با نیازت.</small></div></div>
+          <div class="commercial-step"><span class="num">۴</span><div><b>خرید و همراهی</b><small>جزئیات محصول را ببین و برای پرسش یا پشتیبانی ارتباط بگیر.</small></div></div>
+        </div>
+        <p class="commercial-note">پیشنهاد خرید، جایگزین تشخیص نیاز نیست؛ ابتدا ابزار و محتوای مناسب را بشناس، سپس دربارهٔ تهیهٔ محصول تصمیم بگیر.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- ====== برنامهٔ پیگیری یادگیری؛ تجربهٔ اصلی و درون‌صفحه‌ای ====== -->
   <section class="sec main-sec tracker-section" id="learning-tracker" aria-labelledby="trackerTitle">
@@ -989,6 +1150,13 @@ img{max-width:100%;display:block}
         <h2 id="prodTitle">محصولات و خدمات مستر پلنر</h2>
         <div class="orn" aria-hidden="true"><i></i></div>
         <p class="sub">سه راه برای جهش؛ بسته به اینکه الان کجای مسیر هستی. اگر مطمئن نیستی، از «ذهن سیستمی» شروع کن.</p>
+        <div class="product-ladder" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px">
+          <span style="font-size:.72rem;border:1px solid var(--line-soft);border-radius:999px;padding:7px 11px;color:var(--text-soft)"><i class="fa-solid fa-gift" style="color:var(--primary)"></i> شروع رایگان</span>
+          <span style="font-size:.72rem;border:1px solid var(--line-soft);border-radius:999px;padding:7px 11px;color:var(--text-soft)"><i class="fa-solid fa-seedling" style="color:var(--primary)"></i> محصول اقتصادی: فقط ۵ دقیقه</span>
+          <span style="font-size:.72rem;border:1px solid rgba(212,175,55,.35);border-radius:999px;padding:7px 11px;color:var(--gold-light)"><i class="fa-solid fa-brain"></i> محصول محوری: ذهن سیستمی</span>
+          <span style="font-size:.72rem;border:1px solid var(--line-soft);border-radius:999px;padding:7px 11px;color:var(--text-soft)"><i class="fa-solid fa-user-tie" style="color:var(--primary)"></i> همراهی تخصصی</span>
+        </div>
+        
       </div>
       <div class="ps-grid">
         <a class="card ps-card ps-main reveal" href="assets/sales/sales.html" data-tool="sales" data-kind="sales">
