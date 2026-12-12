@@ -1,130 +1,567 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>دایرکتوری معلمان خصوصی | مستر پلنر</title>
-<meta name="description" content="لیست معلمان متخصص برای دروس مختلف جهت تدریس خصوصی و آنلاین. ارتباط مستقیم با معلم.">
+<meta name="description" content="دایرکتوری معلمان خصوصی: جستجوی معلم و مبحث، دسته‌بندی بر اساس مباحث، لینک شبکه‌های اجتماعی و ویدیو (آپارات، یوتیوب، روبیکا)، امتیازدهی ۱۰ مؤلفه‌ای و نظرسنجی برای یافتن معلم مناسب.">
 <meta name="author" content="احسان روحانی راوری">
+<meta name="theme-color" content="#07080C">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "name": "دایرکتوری معلمان خصوصی مستر پلنر",
-  "description": "لیست معلمان متخصص برای دروس مختلف جهت تدریس خصوصی و آنلاین",
-  "itemListElement": [
-    {
-      "@type": "ListItem",
-      "position": 1,
-      "item": {
-        "@type": "Person",
-        "name": "مهندس احمدی",
-        "jobTitle": "معلم ریاضی",
-        "description": "۱۲ سال سابقه تدریس ریاضی کنکور، متخصص حسابان و هندسه."
-      }
-    },
-    {
-      "@type": "ListItem",
-      "position": 2,
-      "item": {
-        "@type": "Person",
-        "name": "دکتر رضایی",
-        "jobTitle": "معلم فیزیک",
-        "description": "مولف کتاب‌های کمک آموزشی، متخصص فیزیک پیشرفته و حل تست."
-      }
-    }
-  ]
-}
-</script>
-
+<script type="application/ld+json" id="ld">{"@context":"https://schema.org","@type":"ItemList","name":"دایرکتوری معلمان خصوصی مستر پلنر","itemListElement":[]}</script>
 <style>
-:root{--brand:#1f7a4d;--brand-dark:#0d3524;--brand-soft:#e8f4ec;--bg:#f2f6f3;--card:#fff;--ink:#16241d;--muted:#5d6f65;--line:#dfe9e2;--radius:16px;--shadow:0 10px 30px rgba(13,53,36,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,system-ui,Tahoma,sans-serif;font-size:16px;line-height:2}
-a{color:var(--brand);text-decoration:none}
-.site-header{background:linear-gradient(135deg,var(--brand-dark),var(--brand));color:#fff;padding:14px 18px;position:sticky;top:0;z-index:10}
-.bar{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;color:#fff}
-.brand-badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.15);font-weight:800;font-size:20px}
-main{max-width:900px;margin:26px auto 40px;padding:0 16px}
-.hero{background:linear-gradient(140deg,var(--brand-dark),var(--brand));color:#fff;border-radius:var(--radius);padding:28px 24px;box-shadow:var(--shadow);margin-bottom:24px;text-align:center}
-.hero h1{margin:0 0 10px;font-size:26px}
-.hero p{margin:0;opacity:.9;font-size:15px}
-.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;justify-content:center}
-.filter-btn{background:#fff;border:1px solid var(--line);padding:8px 16px;border-radius:99px;cursor:pointer;font-family:inherit;transition:0.2s;color:var(--ink)}
-.filter-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
-.card{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);border:1px solid var(--line);text-align:center;transition:0.3s}
-.card:hover{transform:translateY(-4px);border-color:var(--brand)}
-.avatar{width:80px;height:80px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:32px;margin:0 auto 16px}
-.card h3{margin:0 0 8px;font-size:18px;color:var(--brand-dark)}
-.card .subject{font-size:13px;background:var(--brand-soft);color:var(--brand);padding:4px 12px;border-radius:99px;display:inline-block;margin-bottom:12px}
-.card p{font-size:14px;color:var(--muted);margin-bottom:20px;text-align:justify;line-height:1.7}
-.contact-btn{display:inline-block;background:var(--brand);color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:14px;width:100%}
-.contact-btn:hover{background:var(--brand-dark);text-decoration:none}
+:root,[data-theme=dark]{--bg:#07080C;--bg2:#0d1017;--surface:rgba(20,24,34,.72);--surface2:#181d27;--card:rgba(24,29,41,.78);--primary:#D4AF37;--gold-l:#F3E5AB;--gold-d:#AA771C;--ink:#F5F7FA;--soft:#CBD3DE;--muted:#9AA4B2;--line:rgba(212,175,55,.22);--line2:rgba(255,255,255,.09);--ok:#34d399;--bad:#f87171;--blue:#60a5fa;--shadow:0 18px 44px rgba(0,0,0,.45);--r:16px;--rs:10px}
+[data-theme=light]{--bg:#f6f3ea;--bg2:#fffdf6;--surface:rgba(255,255,255,.82);--surface2:#fff;--card:rgba(255,255,255,.92);--primary:#9c7a12;--gold-l:#6b5209;--gold-d:#7a5a0b;--ink:#1d2430;--soft:#37414f;--muted:#6a7483;--line:rgba(156,122,18,.3);--line2:rgba(0,0,0,.09);--shadow:0 12px 30px rgba(60,45,5,.12)}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Vazirmatn,Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.9;color:var(--ink);background:var(--bg);min-height:100vh;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+ radial-gradient(900px 480px at 85% -80px,rgba(212,175,55,.16),transparent 62%),
+ radial-gradient(700px 520px at 0% 30%,rgba(96,165,250,.09),transparent 60%),
+ radial-gradient(800px 600px at 60% 110%,rgba(170,119,28,.13),transparent 60%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+ background-image:linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);background-size:46px 46px;
+ -webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 0,transparent 72%);mask-image:radial-gradient(ellipse at 50% 20%,#000 0,transparent 72%)}
+a{color:var(--gold-l);text-decoration:none}a:hover{text-decoration:underline}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;top:-60px;right:12px;background:var(--primary);color:#000;padding:8px 16px;border-radius:0 0 10px 10px;font-weight:800;z-index:99}.skip:focus{top:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:var(--primary);font-weight:800;font-size:1.05rem}
+.brand-badge{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--primary),var(--gold-d));color:#0b0b0b;font-weight:900}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(212,175,55,.08);color:var(--gold-l);padding:7px 14px;border-radius:var(--rs);cursor:pointer;font-size:.86rem;font-weight:700;transition:.2s}
+.btn:hover{background:rgba(212,175,55,.16);transform:translateY(-1px);text-decoration:none}
+.btn.pr{background:linear-gradient(135deg,var(--primary),var(--gold-d));color:#0b0b0b;border-color:transparent}
+.btn.pr:hover{filter:brightness(1.08)}
+.btn.sm{padding:4px 10px;font-size:.78rem}.btn.danger{border-color:rgba(248,113,113,.5);color:var(--bad);background:rgba(248,113,113,.08)}
+.hero{position:relative;margin:22px 0 18px;padding:34px 22px 26px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(150deg,rgba(212,175,55,.12),var(--surface));box-shadow:var(--shadow);text-align:center;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;filter:blur(60px);opacity:.35;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.hero::before{background:var(--primary);top:-120px;right:-60px}.hero::after{background:#3b82f6;bottom:-140px;left:-60px;animation-delay:-6s;opacity:.2}
+@keyframes drift{to{transform:translate(40px,30px) scale(1.15)}}
+.hero>*{position:relative;z-index:1}
+.kicker{color:var(--primary);letter-spacing:.2em;font-size:.74rem;font-weight:800}
+.hero h1{margin:.2rem 0;font-size:clamp(1.6rem,4.2vw,2.3rem);font-weight:800}
+.hero p{margin:0 auto;color:var(--muted);max-width:56ch}
+.searchbar{display:flex;gap:8px;max-width:640px;margin:18px auto 0}
+.searchbar input{flex:1}
+input,select,textarea{font-family:inherit;font-size:.92rem;color:var(--ink);background:var(--surface2);border:1px solid var(--line2);border-radius:var(--rs);padding:9px 12px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(212,175,55,.2)}
+textarea{resize:vertical;min-height:80px}
+label.f{display:block;font-size:.8rem;color:var(--muted);font-weight:700;margin:10px 0 4px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:99px;padding:3px 14px;font-size:.78rem;color:var(--soft)}.stat b{color:var(--primary)}
+.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 18px;flex-wrap:wrap}
+.tab{padding:9px 20px;border-radius:99px;border:1px solid var(--line2);background:var(--surface);cursor:pointer;font-weight:700;color:var(--soft)}
+.tab[aria-selected=true]{background:linear-gradient(135deg,var(--primary),var(--gold-d));color:#0b0b0b;border-color:transparent}
+.layout{display:grid;grid-template-columns:290px 1fr;gap:18px;align-items:start}
+.side{position:sticky;top:76px;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);padding:16px;backdrop-filter:blur(10px);max-height:calc(100vh - 96px);overflow:auto}
+.side h2,.sec-h{font-size:.92rem;margin:0 0 8px;color:var(--gold-l);font-weight:800}
+.side .grp{margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:99px;padding:3px 12px;font-size:.8rem;cursor:pointer;color:var(--soft);transition:.15s}
+.chip:hover{border-color:var(--line);color:var(--gold-l)}
+.chip[aria-pressed=true]{background:rgba(212,175,55,.2);border-color:var(--primary);color:var(--gold-l);font-weight:800}
+.chip .n{opacity:.65;font-size:.7rem;margin-inline-start:4px}
+.res-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:.85rem}
+.res-bar select{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:16px}
+.group-h{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:800;color:var(--gold-l);margin-top:8px}
+.group-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);transition:.25s;display:flex;flex-direction:column;gap:8px;position:relative;backdrop-filter:blur(8px)}
+.card:hover{transform:translateY(-4px);border-color:var(--line)}
+.card-top{display:flex;gap:12px;align-items:center}
+.avatar{width:68px;height:68px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:1.6rem;color:var(--primary);background:rgba(212,175,55,.12);border:2px solid var(--line);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.card h3{margin:0;font-size:1.02rem}
+.badge{display:inline-block;font-size:.68rem;font-weight:800;padding:0 8px;border-radius:99px;border:1px solid var(--line);color:var(--gold-l);background:rgba(212,175,55,.1);margin-inline-end:4px}
+.badge.sm{color:#fbbf24}.badge.loc{color:var(--blue);border-color:rgba(96,165,250,.4)}
+.meta{font-size:.78rem;color:var(--muted)}
+.bio{font-size:.86rem;color:var(--soft);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.75}
+.tags{display:flex;gap:5px;flex-wrap:wrap}.tag{font-size:.72rem;padding:0 9px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--soft);border:1px solid var(--line2)}.tag.subj{background:rgba(212,175,55,.14);color:var(--gold-l);border-color:var(--line)}
+.stars{color:#fbbf24;letter-spacing:1px;direction:ltr;display:inline-block;white-space:nowrap}
+.rate-line{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.card-act{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap}.card-act .btn{flex:1;justify-content:center}
+.soc{display:flex;gap:5px;flex-wrap:wrap}
+.soc a{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;padding:2px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--soft);background:rgba(255,255,255,.04)}
+.soc a:hover{border-color:var(--primary);color:var(--gold-l);text-decoration:none}
+.empty{grid-column:1/-1;text-align:center;padding:40px 10px;color:var(--muted)}
+.note{font-size:.8rem;color:var(--soft);background:rgba(255,255,255,.04);border:1px dashed var(--line);border-radius:var(--rs);padding:8px 12px;margin:8px 0}
+dialog{border:1px solid var(--line);border-radius:20px;background:var(--bg2);color:var(--ink);padding:0;width:min(760px,94vw);max-height:92vh;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2);position:sticky;top:0;background:var(--bg2);z-index:2}
+.dlg-h h2{margin:0;font-size:1.05rem;flex:1}
+.dlg-b{padding:16px 18px;overflow:auto;max-height:calc(92vh - 64px)}
+.x{background:none;border:1px solid var(--line2);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:1.1rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.crit{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)}
+.crit small{grid-column:1/-1;color:var(--muted);font-size:.74rem;margin-top:-4px}
+.star-in{display:inline-flex;direction:ltr;gap:2px}
+.star-in button{background:none;border:none;cursor:pointer;font-size:1.5rem;line-height:1;color:var(--line2);padding:0 1px;transition:.12s}
+.star-in button.on{color:#fbbf24}.star-in button:hover{transform:scale(1.15)}
+.bars{display:grid;gap:5px;margin-top:8px}.bar-row{display:grid;grid-template-columns:130px 1fr 34px;gap:8px;align-items:center;font-size:.78rem}
+.bar-row .tr{height:8px;border-radius:4px;background:var(--line2);overflow:hidden}.bar-row .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--primary));border-radius:4px}
+.vid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.vcard{border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--surface2)}
+.vcard .th{aspect-ratio:16/9;display:grid;place-items:center;background:linear-gradient(135deg,#1e293b,#0f172a);color:#fff;cursor:pointer;border:0;width:100%;font-size:2rem}
+.vcard .th img{width:100%;height:100%;object-fit:cover}
+.vcard iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.vcard .cap{padding:6px 10px;font-size:.78rem;color:var(--soft)}
+.radar{display:block;margin:6px auto;max-width:320px;width:100%}
+.wiz-q{font-weight:800;margin:14px 0 6px;color:var(--gold-l)}
+.match{display:grid;gap:12px}
+.match-card{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.pct{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#0b0b0b;background:conic-gradient(var(--primary) calc(var(--p)*1%),var(--line2) 0)}
+.pct span{width:50px;height:50px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;color:var(--primary);font-size:.95rem}
+.rep{list-style:none;margin:6px 0 0;padding:0;font-size:.8rem;color:var(--soft)}.rep li::before{content:"✓ ";color:var(--ok)}
+.rep-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;margin-bottom:6px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--surface2);border:1px solid var(--line);padding:9px 18px;border-radius:99px;opacity:0;transition:.3s;z-index:100;pointer-events:none;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.foot{margin:34px 0 20px;text-align:center;color:var(--muted);font-size:.78rem}
+.filt-toggle{display:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.side{position:static;max-height:none}.filt-toggle{display:inline-flex}.side.closed{display:none}.two{grid-template-columns:1fr}.bar-row{grid-template-columns:100px 1fr 30px}.match-card{grid-template-columns:auto 1fr}.match-card .btn{grid-column:1/-1}.rep-row{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.top,.side,.card-act,.tabs{display:none}}
 </style>
 </head>
 <body>
-<header class="site-header">
-  <div class="bar">
-    <a class="brand" href="index.html"><span class="brand-badge">م</span><strong>مستر پلنر</strong></a>
-  </div>
-</header>
-<main>
+<a class="skip" href="#main">پرش به فهرست</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><span class="brand-badge">م</span><span>مستر پلنر</span></a>
+  <span class="spacer"></span>
+  <button class="btn sm" id="addBtn" type="button">➕ افزودن معلم</button>
+  <button class="btn sm" id="dataBtn" type="button">🗂 داده و رأی‌ها</button>
+  <button class="btn sm" id="themeBtn" type="button" aria-label="تغییر پوسته">🌓</button>
+</div></header>
+<main class="wrap" id="main">
   <section class="hero">
+    <div class="kicker">TEACHER DIRECTORY</div>
     <h1>دایرکتوری معلمان خصوصی</h1>
-    <p>معلم متخصص برای هر درس پیدا کنید و مستقیم با آن‌ها در ارتباط باشید.</p>
+    <p>معلم مناسب مبحثت را پیدا کن؛ پروفایل، ویدیوی تدریس و شبکه‌های اجتماعی‌اش را ببین و با ۱۰ مؤلفه امتیاز بده.</p>
+    <form class="searchbar" id="heroSearch" role="search" onsubmit="return false">
+      <label class="vh" for="q">جستجوی معلم</label>
+      <input type="search" id="q" placeholder="جستجوی نام معلم، درس، مبحث یا شهر…" autocomplete="off">
+    </form>
+    <div class="stats" id="stats"></div>
   </section>
-  
-  <div class="filters" id="filters">
-    <button class="filter-btn active" onclick="filterTeachers('همه', this)">همه</button>
-    <button class="filter-btn" onclick="filterTeachers('ریاضی', this)">ریاضی</button>
-    <button class="filter-btn" onclick="filterTeachers('فیزیک', this)">فیزیک</button>
-    <button class="filter-btn" onclick="filterTeachers('شیمی', this)">شیمی</button>
-    <button class="filter-btn" onclick="filterTeachers('زیست', this)">زیست</button>
-    <button class="filter-btn" onclick="filterTeachers('ادبیات', this)">ادبیات</button>
-    <button class="filter-btn" onclick="filterTeachers('عربی', this)">عربی</button>
+  <div class="tabs" role="tablist" aria-label="بخش‌ها">
+    <button class="tab" role="tab" id="tabList" aria-selected="true" aria-controls="paneList" type="button">📚 فهرست و دسته‌بندی معلمان</button>
+    <button class="tab" role="tab" id="tabFind" aria-selected="false" aria-controls="paneFind" type="button">🎯 نظرسنجی: معلم مناسب من کیست؟</button>
   </div>
 
-  <div class="grid" id="teacher-grid"></div>
-</main>
+  <section id="paneList" role="tabpanel" aria-labelledby="tabList">
+    <div class="layout">
+      <aside class="side" id="side" aria-label="فیلترها">
+        <div class="grp"><h2>درس</h2><div class="chips" id="fSubj"></div></div>
+        <div class="grp"><h2>مبحث</h2>
+          <label class="vh" for="tq">جستجوی مبحث</label>
+          <input type="search" id="tq" placeholder="جستجوی مبحث… (مثلاً حسابان)" autocomplete="off">
+          <div class="chips" id="fTopic" style="margin-top:8px;max-height:230px;overflow:auto"></div></div>
+        <div class="grp"><h2>مقطع</h2><div class="chips" id="fLevel"></div></div>
+        <div class="grp"><h2>شیوهٔ تدریس</h2><div class="chips" id="fMode"></div></div>
+        <div class="grp"><label class="f" for="fCity">شهر</label><select id="fCity"><option value="">همه</option></select></div>
+        <button class="btn sm" id="clearF" type="button">پاک‌کردن فیلترها</button>
+      </aside>
+      <div>
+        <div class="res-bar">
+          <button class="btn sm filt-toggle" id="filtTog" type="button" aria-expanded="false">⚙ فیلترها</button>
+          <span id="count" aria-live="polite"></span><span class="spacer"></span>
+          <label for="sort" class="vh">مرتب‌سازی</label>
+          <select id="sort"><option value="rate">بیشترین امتیاز</option><option value="exp">بیشترین سابقه</option><option value="name">نام (الفبا)</option></select>
+          <label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="grpBy" style="width:auto"> دسته‌بندی بر اساس درس</label>
+        </div>
+        <div class="grid" id="grid" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
 
+  <section id="paneFind" role="tabpanel" aria-labelledby="tabFind" hidden>
+    <div class="side" style="position:static;max-height:none;max-width:780px;margin:0 auto" id="wiz"></div>
+    <div class="match" id="matches" style="max-width:780px;margin:16px auto 0" aria-live="polite"></div>
+  </section>
+  <noscript><p class="note">برای استفاده از دایرکتوری، جاوااسکریپت را فعال کنید.</p></noscript>
+  <p class="foot">رأی‌ها و معلمان افزوده‌شده در همین مرورگر ذخیره می‌شوند (سایت سرور ندارد). برای انتشار، از «داده و رأی‌ها» خروجی بگیرید. · <a href="index.html">همهٔ ابزارها</a></p>
+</main>
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dlg-h"><h2 id="dlgT">—</h2><button class="x" id="dlgX" type="button" aria-label="بستن">✕</button></div><div class="dlg-b" id="dlgB"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const teachers = [
-  { name: "مهندس احمدی", subject: "ریاضی", desc: "۱۲ سال سابقه تدریس ریاضی کنکور، متخصص حسابان و هندسه.", contact: "https://rubika.ir/teacher1" },
-  { name: "دکتر رضایی", subject: "فیزیک", desc: "مولف کتاب‌های کمک آموزشی، متخصص فیزیک پیشرفته و حل تست.", contact: "https://rubika.ir/teacher2" },
-  { name: "مهندس کریمی", subject: "شیمی", desc: "تدریس شیمی با روش‌های نوین حفظی و محاسباتی.", contact: "https://rubika.ir/teacher3" },
-  { name: "خانم موسوی", subject: "زیست", desc: "کارشناس ارشد زیست‌شناسی، تدریس مفهومی و ترکیبی.", contact: "https://rubika.ir/teacher4" }
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var KT='mestr.teachers.local.v1',KV='mestr.teachers.votes.v1',KTH='mestr.teachers.theme';
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('ذخیره‌سازی مرورگر در دسترس نیست یا پر است');return false}}
+function log(n,p){try{if(window.MP&&typeof window.MP.log==='function')window.MP.log(n,p||{})}catch(e){}}
+function el(tag,attrs,kids){var e=document.createElement(tag);if(attrs)for(var k in attrs){var v=attrs[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}(kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c)});return e}
+function fa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})}
+function norm(s){return String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u200c]/g,'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).toLowerCase().trim()}
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},2600)}
+
+/* ---------- constants ---------- */
+var CRIT=[
+ ['mastery','تسلط علمی','دقت و عمق دانش درس'],
+ ['clarity','شفافیت توضیح','ساده و قابل‌فهم گفتن مطالب'],
+ ['plan','نظم و برنامه‌ریزی','ساختار جلسات و پیشرفت منظم'],
+ ['respond','پاسخ‌گویی','سرعت و کیفیت پاسخ به سؤال‌ها'],
+ ['level','تناسب با سطح','هماهنگی با سطح و نیاز دانش‌آموز'],
+ ['practice','تمرین و تحلیل خطا','تمرین هدفمند و بررسی اشتباهات'],
+ ['motive','انگیزه‌بخشی','ایجاد اشتیاق و اعتمادبه‌نفس'],
+ ['punct','وقت‌شناسی','حضور و پایان‌دادن به‌موقع جلسه'],
+ ['respect','احترام و ارتباط','رفتار محترمانه و فضای امن'],
+ ['value','ارزش در برابر هزینه','تناسب کیفیت با هزینه']
+];
+var TOPICS={
+ 'ریاضی':['حسابان','هندسه','گسسته','آمار و احتمال','جبر و معادله','مثلثات','تابع','حد و مشتق','انتگرال','ریاضی پایه'],
+ 'فیزیک':['مکانیک','الکتریسیته','نوسان و موج','ترمودینامیک','فیزیک مدرن','نور','حرکت‌شناسی'],
+ 'شیمی':['استوکیومتری','ترمودینامیک شیمی','تعادل','شیمی آلی','الکتروشیمی','ساختار اتم'],
+ 'زیست':['ژنتیک','سلول','گیاهی','جانوری','تکامل','فیزیولوژی'],
+ 'ادبیات':['آرایه','قواعد','تاریخ ادبیات','معنی و مفهوم','نگارش'],
+ 'عربی':['ترجمه','قواعد','درک مطلب','اعراب و تحلیل صرفی'],
+ 'زبان انگلیسی':['گرامر','لغت','درک مطلب','مکالمه'],
+ 'علوم':['علوم تجربی','طبیعت و ساختار','انرژی'],
+ 'دیگر':[]
+};
+var SUBJECTS=Object.keys(TOPICS);
+var LEVELS=['ابتدایی','متوسطه اول','متوسطه دوم','کنکور','دانشگاه'];
+var LV_MAP={'متوسطه':'متوسطه دوم'};
+var MODES=['آنلاین','حضوری'];
+var STYLES=['ساختارمند','مفهومی','تستی و کنکوری','انگیزشی'];
+var SOC=[
+ [/(^|\.)instagram\.com$/,'اینستاگرام','fa-brands fa-instagram'],
+ [/(^|\.)(t\.me|telegram\.me|telegram\.org)$/,'تلگرام','fa-brands fa-telegram'],
+ [/(^|\.)(wa\.me|whatsapp\.com)$/,'واتساپ','fa-brands fa-whatsapp'],
+ [/(^|\.)(youtube\.com|youtu\.be)$/,'یوتیوب','fa-brands fa-youtube'],
+ [/(^|\.)aparat\.com$/,'آپارات','fa-solid fa-circle-play'],
+ [/(^|\.)rubika\.ir$/,'روبیکا','fa-solid fa-paper-plane'],
+ [/(^|\.)(eitaa\.com)$/,'ایتا','fa-solid fa-comment'],
+ [/(^|\.)(ble\.ir|bale\.ai)$/,'بله','fa-solid fa-message'],
+ [/(^|\.)(sapp\.ir|splus\.ir)$/,'سروش پلاس','fa-solid fa-comments'],
+ [/(^|\.)linkedin\.com$/,'لینکدین','fa-brands fa-linkedin'],
+ [/(^|\.)(x\.com|twitter\.com)$/,'ایکس','fa-brands fa-x-twitter'],
+ [/(^|\.)github\.com$/,'گیت‌هاب','fa-brands fa-github'],
+ [/(^|\.)(facebook\.com)$/,'فیس‌بوک','fa-brands fa-facebook'],
+ [/(^|\.)(tiktok\.com)$/,'تیک‌تاک','fa-brands fa-tiktok'],
+ [/(^|\.)(pinterest\.com)$/,'پینترست','fa-brands fa-pinterest']
 ];
 
-function renderTeachers(list) {
-  const grid = document.getElementById('teacher-grid');
-  grid.innerHTML = '';
-  if(list.length === 0) { grid.innerHTML = '<p style="text-align:center; width:100%;">معلمی با این فیلتر یافت نشد.</p>'; return; }
-  
-  list.forEach(t => {
-    grid.innerHTML += `
-      <div class="card">
-        <div class="avatar"><i class="fa-solid fa-user-tie"></i></div>
-        <h3>${t.name}</h3>
-        <div class="subject">${t.subject}</div>
-        <p>${t.desc}</p>
-        <a href="${t.contact}" target="_blank" class="contact-btn">ارتباط با معلم <i class="fa-solid fa-comments"></i></a>
-      </div>
-    `;
-  });
+/* ---------- URL helpers ---------- */
+function cleanUrl(u){
+  u=String(u||'').trim();if(!u)return null;
+  if(/^@?[A-Za-z0-9_.]+$/.test(u)&&u.charAt(0)==='@')return null;
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(u))u='https://'+u;
+  try{var x=new URL(u);if(x.protocol!=='https:'&&x.protocol!=='http:')return null;if(x.hostname.indexOf('.')<0)return null;return x.href}catch(e){return null}
+}
+function linkInfo(href){var h;try{h=new URL(href).hostname.replace(/^www\./,'')}catch(e){return null}
+  for(var i=0;i<SOC.length;i++)if(SOC[i][0].test(h))return {label:SOC[i][1],icon:SOC[i][2],host:h};
+  return {label:h,icon:'fa-solid fa-globe',host:h}}
+function videoInfo(href){
+  var x;try{x=new URL(href)}catch(e){return null}
+  var h=x.hostname.replace(/^www\./,''),m,id;
+  if(h==='youtu.be'){id=x.pathname.slice(1).split('/')[0]}
+  else if(/(^|\.)youtube\.com$/.test(h)){id=x.searchParams.get('v');if(!id&&(m=x.pathname.match(/^\/(shorts|embed|live)\/([\w-]{6,})/)))id=m[2]}
+  if(id&&/^[\w-]{6,20}$/.test(id))return {k:'youtube',name:'یوتیوب',embed:'https://www.youtube-nocookie.com/embed/'+id,thumb:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',href:href};
+  if(h==='aparat.com'&&(m=x.pathname.match(/\/v\/([A-Za-z0-9]+)/)))return {k:'aparat',name:'آپارات',embed:'https://www.aparat.com/video/video/embed/videohash/'+m[1]+'/vt/frame',thumb:'',href:href};
+  if(/(^|\.)rubika\.ir$/.test(h))return {k:'rubika',name:'روبیکا',embed:'',thumb:'',href:href};
+  if(/(^|\.)aparat\.com$/.test(h))return {k:'aparat',name:'آپارات',embed:'',thumb:'',href:href};
+  return {k:'other',name:h,embed:'',thumb:'',href:href}
 }
 
-function filterTeachers(subject, btn) {
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  if(subject === 'همه') renderTeachers(teachers);
-  else renderTeachers(teachers.filter(t => t.subject === subject));
+/* ---------- data ---------- */
+var BASE=[
+ {id:'b1',sample:true,name:'مهندس احمدی',subj:['ریاضی'],topics:['حسابان','هندسه'],lv:['کنکور'],mode:['آنلاین'],city:'',exp:12,style:'تستی و کنکوری',bio:'۱۲ سال سابقه تدریس ریاضی کنکور، متخصص حسابان و هندسه.',links:[{u:'https://rubika.ir/teacher1',l:'روبیکا'}],videos:[]},
+ {id:'b2',sample:true,name:'دکتر رضایی',subj:['فیزیک'],topics:['مکانیک','الکتریسیته','نوسان و موج'],lv:['کنکور'],mode:['آنلاین'],city:'',exp:0,style:'تستی و کنکوری',bio:'مولف کتاب‌های کمک آموزشی، متخصص فیزیک پیشرفته و حل تست.',links:[{u:'https://rubika.ir/teacher2',l:'روبیکا'}],videos:[]},
+ {id:'b3',sample:true,name:'مهندس کریمی',subj:['شیمی'],topics:['استوکیومتری','تعادل'],lv:['متوسطه دوم'],mode:['آنلاین'],city:'',exp:0,style:'ساختارمند',bio:'تدریس شیمی با روش‌های نوین حفظی و محاسباتی.',links:[{u:'https://rubika.ir/teacher3',l:'روبیکا'}],videos:[]},
+ {id:'b4',sample:true,name:'خانم موسوی',subj:['زیست'],topics:['ژنتیک','سلول'],lv:['متوسطه دوم','کنکور'],mode:['آنلاین'],city:'',exp:0,style:'مفهومی',bio:'کارشناس ارشد زیست‌شناسی، تدریس مفهومی و ترکیبی.',links:[{u:'https://rubika.ir/teacher4',l:'روبیکا'}],videos:[]}
+];
+function fromJson(j){
+  var lv=j.lv?[LV_MAP[j.lv]||j.lv]:[],links=[],c=j.contact||{};
+  if(c.rubika)links.push({u:/^https?:/.test(c.rubika)?c.rubika:'https://rubika.ir/'+String(c.rubika).replace(/^@/,''),l:'روبیکا'});
+  if(c.bale)links.push({u:/^https?:/.test(c.bale)?c.bale:'https://ble.ir/'+String(c.bale).replace(/^@/,''),l:'بله'});
+  if(c.telegram)links.push({u:/^https?:/.test(c.telegram)?c.telegram:'https://t.me/'+String(c.telegram).replace(/^@/,''),l:'تلگرام'});
+  var subj=(j.subj||[]).map(String);
+  return {id:'j-'+j.id,sample:!!j.sample,verified:!!j.verified,name:String(j.n||''),subj:subj,topics:j.topics||[],lv:lv,mode:j.mode||[],city:j.c||'',exp:+j.exp||0,style:j.st||'',bio:String(j.b||''),links:links,videos:j.video?[{u:j.video,t:''}]:[]}
+}
+var remote=[],local=lsGet(KT,[]),votes=lsGet(KV,{});
+if(!Array.isArray(local))local=[];if(!votes||typeof votes!=='object')votes={};
+function all(){return BASE.concat(remote,local.map(function(t){t.mine=true;return t}))}
+function byId(id){return all().filter(function(t){return t.id===id})[0]}
+
+/* ---------- rating ---------- */
+function myAvg(id){var v=votes[id];if(!v||!v.c)return 0;var s=0;v.c.forEach(function(x){s+=x});return s/v.c.length}
+function starsStr(a){var f=Math.round(a);return '★★★★★'.slice(0,f)+'☆☆☆☆☆'.slice(0,5-f)}
+function mkStars(a){var s=el('span',{class:'stars','aria-hidden':'true'});s.textContent=starsStr(a);return s}
+
+/* ---------- state / filters ---------- */
+var F={q:'',subj:'',topic:'',lv:'',mode:'',city:'',tq:''};
+function matchQ(t,q){if(!q)return true;var h=norm([t.name,t.subj.join(' '),(t.topics||[]).join(' '),t.city,t.bio,t.style,t.lv.join(' ')].join(' '));return q.split(/\s+/).every(function(w){return h.indexOf(norm(w))>=0})}
+function filtered(){return all().filter(function(t){
+  if(!matchQ(t,F.q))return false;
+  if(F.subj&&t.subj.indexOf(F.subj)<0)return false;
+  if(F.topic&&(t.topics||[]).indexOf(F.topic)<0)return false;
+  if(F.lv&&t.lv.indexOf(F.lv)<0)return false;
+  if(F.mode&&t.mode.indexOf(F.mode)<0)return false;
+  if(F.city&&t.city!==F.city)return false;return true})}
+function chip(label,pressed,fn,n){var b=el('button',{class:'chip',type:'button','aria-pressed':pressed?'true':'false',onclick:fn});b.appendChild(document.createTextNode(label));if(n!=null)b.appendChild(el('span',{class:'n',text:fa(n)}));return b}
+function toggle(key,val){F[key]=F[key]===val?'':val;if(key==='subj')F.topic='';render()}
+function countBy(list,fn){var m={};list.forEach(function(t){fn(t).forEach(function(v){if(v)m[v]=(m[v]||0)+1})});return m}
+
+function renderFilters(){
+  var L=all();
+  var cs=countBy(L,function(t){return t.subj});
+  var fs=$('#fSubj');fs.textContent='';
+  SUBJECTS.forEach(function(s){if(cs[s]||F.subj===s)fs.appendChild(chip(s,F.subj===s,function(){toggle('subj',s)},cs[s]||0))});
+  var ct=countBy(L.filter(function(t){return !F.subj||t.subj.indexOf(F.subj)>=0}),function(t){return t.topics||[]});
+  var pool={};if(F.subj){(TOPICS[F.subj]||[]).forEach(function(x){pool[x]=1})}else{SUBJECTS.forEach(function(s){TOPICS[s].forEach(function(x){pool[x]=1})})}
+  Object.keys(ct).forEach(function(x){pool[x]=1});
+  var tq=norm(F.tq),ft=$('#fTopic');ft.textContent='';var k=0;
+  Object.keys(pool).filter(function(x){return !tq||norm(x).indexOf(tq)>=0}).sort(function(a,b){return (ct[b]||0)-(ct[a]||0)||a.localeCompare(b,'fa')}).forEach(function(x){k++;ft.appendChild(chip(x,F.topic===x,function(){toggle('topic',x)},ct[x]||0))});
+  if(!k)ft.appendChild(el('span',{class:'meta',text:'مبحثی پیدا نشد.'}));
+  var fl=$('#fLevel');fl.textContent='';LEVELS.forEach(function(s){fl.appendChild(chip(s,F.lv===s,function(){toggle('lv',s)}))});
+  var fm=$('#fMode');fm.textContent='';MODES.forEach(function(s){fm.appendChild(chip(s,F.mode===s,function(){toggle('mode',s)}))});
+  var sel=$('#fCity'),cities={};L.forEach(function(t){if(t.city)cities[t.city]=1});
+  sel.textContent='';sel.appendChild(el('option',{value:'',text:'همه'}));Object.keys(cities).sort().forEach(function(c){var o=el('option',{value:c,text:c});if(F.city===c)o.selected=true;sel.appendChild(o)});
 }
 
-renderTeachers(teachers);
+/* ---------- cards ---------- */
+function avatar(t,size){var a=el('div',{class:'avatar','aria-hidden':'true'});
+  if(t.photo&&/^data:image\/(jpeg|png|webp);base64,/.test(t.photo)){a.appendChild(el('img',{src:t.photo,alt:'',loading:'lazy'}))}
+  else a.textContent=(t.name||'؟').replace(/^(مهندس|دکتر|خانم|آقای|استاد)\s+/,'').charAt(0)||'؟';
+  if(size){a.style.width=a.style.height=size+'px'}return a}
+function socials(t,max){var w=el('div',{class:'soc'});(t.links||[]).slice(0,max||99).forEach(function(l){var h=cleanUrl(l.u);if(!h)return;var i=linkInfo(h);var a=el('a',{href:h,target:'_blank',rel:'noopener noreferrer nofollow ugc','aria-label':(l.l||i.label)+' (در تب جدید)'},[el('i',{class:i.icon,'aria-hidden':'true'}),document.createTextNode(l.l||i.label)]);w.appendChild(a)});return w}
+function card(t){
+  var a=myAvg(t.id),c=el('article',{class:'card','data-id':t.id});
+  var bd=el('div',null);
+  [t.sample?el('span',{class:'badge sm',text:'نمونه'}):null,t.mine?el('span',{class:'badge',text:'افزودهٔ شما'}):null,t.verified?el('span',{class:'badge',text:'تأییدشده'}):null].concat(t.mode.map(function(m){return el('span',{class:'badge loc',text:m})})).forEach(function(b){if(b)bd.appendChild(b)});
+  var top=el('div',{class:'card-top'},[avatar(t),el('div',null,[el('h3',{text:t.name}),bd])]);
+  c.appendChild(top);
+  var meta=[];if(t.city)meta.push('📍 '+t.city);if(t.exp)meta.push('🎓 '+fa(t.exp)+' سال سابقه');if(t.lv.length)meta.push(t.lv.join('، '));
+  if(meta.length)c.appendChild(el('div',{class:'meta',text:meta.join(' · ')}));
+  var tg=el('div',{class:'tags'});t.subj.forEach(function(s){tg.appendChild(el('span',{class:'tag subj',text:s}))});(t.topics||[]).slice(0,5).forEach(function(s){tg.appendChild(el('span',{class:'tag',text:s}))});c.appendChild(tg);
+  if(t.bio)c.appendChild(el('p',{class:'bio',text:t.bio}));
+  var rl=el('div',{class:'rate-line'});
+  if(a){rl.appendChild(mkStars(a));rl.appendChild(el('span',{text:fa(a.toFixed(1))+' (امتیاز شما)'}))}else rl.appendChild(el('span',{text:'هنوز امتیازی ثبت نکرده‌اید'}));c.appendChild(rl);
+  if((t.links||[]).length)c.appendChild(socials(t,3));
+  var act=el('div',{class:'card-act'},[el('button',{class:'btn pr sm',type:'button',onclick:function(){openProfile(t.id)}},['پروفایل']),el('button',{class:'btn sm',type:'button',onclick:function(){openRate(t.id)}},['⭐ امتیاز'])]);
+  c.appendChild(act);return c}
+function sortList(l){var s=$('#sort').value;return l.slice().sort(function(a,b){if(s==='exp')return b.exp-a.exp;if(s==='name')return a.name.localeCompare(b.name,'fa');return myAvg(b.id)-myAvg(a.id)||b.exp-a.exp})}
+function render(){
+  renderFilters();var L=sortList(filtered()),g=$('#grid');g.textContent='';
+  $('#count').textContent=fa(L.length)+' معلم از '+fa(all().length);
+  if(!L.length){var e=el('div',{class:'empty'},[el('div',{text:'معلمی با این فیلترها پیدا نشد.',style:'font-size:1.1rem;margin-bottom:8px'}),el('button',{class:'btn',type:'button',onclick:clearF},['پاک‌کردن فیلترها']),document.createTextNode(' '),el('button',{class:'btn pr',type:'button',onclick:function(){showTab('find')}},['🎯 نظرسنجی یافتن معلم'])]);g.appendChild(e)}
+  else if($('#grpBy').checked){var seen={};SUBJECTS.forEach(function(s){var m=L.filter(function(t){return t.subj[0]===s||(t.subj.indexOf(s)>=0&&!seen[t.id]&&t.subj[0]===undefined)});m=L.filter(function(t){return (t.subj[0]||'دیگر')===s});if(m.length){g.appendChild(el('div',{class:'group-h',text:s+' · '+fa(m.length)}));m.forEach(function(t){g.appendChild(card(t))})}});
+    var rest=L.filter(function(t){return SUBJECTS.indexOf(t.subj[0]||'دیگر')<0});if(rest.length){g.appendChild(el('div',{class:'group-h',text:'سایر'}));rest.forEach(function(t){g.appendChild(card(t))})}}
+  else L.forEach(function(t){g.appendChild(card(t))});
+  var cs={};all().forEach(function(t){t.subj.forEach(function(s){cs[s]=1})});
+  $('#stats').textContent='';[[all().length,'معلم'],[Object.keys(cs).length,'درس'],[Object.keys(votes).length,'امتیاز شما']].forEach(function(x){var s=el('span',{class:'stat'});s.appendChild(el('b',{text:fa(x[0])}));s.appendChild(document.createTextNode(' '+x[1]));$('#stats').appendChild(s)});
+  ld();
+}
+function ld(){try{var items=all().map(function(t,i){return {'@type':'ListItem',position:i+1,name:t.name}});var d=JSON.parse($('#ld').textContent);d.itemListElement=items;$('#ld').textContent=JSON.stringify(d)}catch(e){}}
+function clearF(){F={q:'',subj:'',topic:'',lv:'',mode:'',city:'',tq:''};$('#q').value='';$('#tq').value='';render()}
+
+/* ---------- dialog ---------- */
+var dlg=$('#dlg');
+function openDlg(title,node){$('#dlgT').textContent=title;var b=$('#dlgB');b.textContent='';b.appendChild(node);if(dlg.showModal){if(!dlg.open)dlg.showModal()}else dlg.setAttribute('open','');b.scrollTop=0}
+function closeDlg(){if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
+$('#dlgX').addEventListener('click',closeDlg);dlg.addEventListener('click',function(e){if(e.target===dlg)closeDlg()});
+
+/* ---------- profile ---------- */
+function radar(vals){
+  var N=vals.length,S=300,c=S/2,R=100,ns='http://www.w3.org/2000/svg';
+  function e(t,a){var x=document.createElementNS(ns,t);for(var k in a)x.setAttribute(k,a[k]);return x}
+  var s=e('svg',{viewBox:'0 0 '+S+' '+S,class:'radar',role:'img','aria-label':'نمودار راداری امتیازها'});
+  function pt(i,r){var an=-Math.PI/2+2*Math.PI*i/N;return [c+r*Math.cos(an),c+r*Math.sin(an)]}
+  [1,2,3,4,5].forEach(function(k){s.appendChild(e('polygon',{points:vals.map(function(_,i){return pt(i,R*k/5).join(',')}).join(' '),fill:'none',stroke:'rgba(212,175,55,.25)'}))});
+  vals.forEach(function(_,i){var p=pt(i,R);s.appendChild(e('line',{x1:c,y1:c,x2:p[0],y2:p[1],stroke:'rgba(212,175,55,.2)'}))});
+  s.appendChild(e('polygon',{points:vals.map(function(v,i){return pt(i,R*v/5).join(',')}).join(' '),fill:'rgba(212,175,55,.35)',stroke:'#D4AF37','stroke-width':2}));
+  vals.forEach(function(_,i){var p=pt(i,R+22);var t=e('text',{x:p[0],y:p[1],'text-anchor':'middle','dominant-baseline':'middle','font-size':'10',fill:'currentColor'});t.textContent=CRIT[i][1];s.appendChild(t)});
+  return s}
+function barsFor(v){var w=el('div',{class:'bars'});CRIT.forEach(function(c,i){var r=el('div',{class:'bar-row'},[el('span',{text:c[1]}),el('div',{class:'tr'},[el('i',{style:'width:'+(v[i]*20)+'%'})]),el('span',{text:fa(v[i])})]);w.appendChild(r)});return w}
+function videoBlock(v){
+  var info=videoInfo(cleanUrl(v.u)||'');if(!info)return null;
+  var box=el('div',{class:'vcard'});
+  var cap=el('div',{class:'cap'},[el('i',{class:info.k==='youtube'?'fa-brands fa-youtube':'fa-solid fa-circle-play','aria-hidden':'true'}),document.createTextNode(' '+(v.t||info.name))]);
+  if(info.embed){
+    var th=el('button',{class:'th',type:'button','aria-label':'پخش ویدیو: '+(v.t||info.name)},[]);
+    if(info.thumb){var im=el('img',{src:info.thumb,alt:'',loading:'lazy',referrerpolicy:'no-referrer'});th.appendChild(im)}else th.textContent='▶';
+    th.addEventListener('click',function(){var f=el('iframe',{src:info.embed,title:v.t||info.name,allowfullscreen:'',loading:'lazy',referrerpolicy:'no-referrer',sandbox:'allow-scripts allow-same-origin allow-presentation allow-popups'});box.replaceChild(f,th)});
+    box.appendChild(th);box.appendChild(cap);box.appendChild(el('div',{class:'cap'},[el('a',{href:info.href,target:'_blank',rel:'noopener noreferrer'},['باز کردن در '+info.name])]));
+  }else{
+    box.appendChild(el('a',{class:'th',href:info.href,target:'_blank',rel:'noopener noreferrer','aria-label':'باز کردن ویدیو در '+info.name,style:'text-decoration:none'},['▶']));box.appendChild(cap);
+    box.appendChild(el('div',{class:'cap',text:info.k==='rubika'||info.k==='other'?'این پلتفرم پخش درون‌صفحه‌ای ندارد؛ در تب جدید باز می‌شود.':'پخش درون‌صفحه‌ای ممکن نشد؛ در تب جدید باز می‌شود.'}))}
+  return box}
+function openProfile(id){
+  var t=byId(id);if(!t)return;var w=el('div');
+  var head=el('div',{class:'card-top'},[avatar(t,90),el('div',null,[el('h3',{text:t.name,style:'font-size:1.2rem'}),el('div',{class:'meta',text:[t.city?'📍 '+t.city:'',t.exp?fa(t.exp)+' سال سابقه':'',t.style].filter(Boolean).join(' · ')}),el('div',{class:'tags',style:'margin-top:6px'},t.subj.map(function(s){return el('span',{class:'tag subj',text:s})}).concat(t.mode.map(function(s){return el('span',{class:'badge loc',text:s})})))])]);w.appendChild(head);
+  if(t.sample)w.appendChild(el('p',{class:'note',text:'این پروفایل نمونه است و معرف معلم واقعی نیست.'}));
+  if(t.bio)w.appendChild(el('p',{text:t.bio}));
+  if((t.topics||[]).length){w.appendChild(el('h4',{class:'sec-h',text:'مباحث تدریس'}));w.appendChild(el('div',{class:'tags'},t.topics.map(function(s){return el('span',{class:'tag',text:s})})))}
+  if(t.lv.length){w.appendChild(el('h4',{class:'sec-h',text:'مقطع',style:'margin-top:12px'}));w.appendChild(el('div',{class:'tags'},t.lv.map(function(s){return el('span',{class:'tag',text:s})})))}
+  if((t.links||[]).length){w.appendChild(el('h4',{class:'sec-h',text:'لینک‌ها و شبکه‌های اجتماعی',style:'margin-top:12px'}));w.appendChild(socials(t))}
+  var vids=(t.videos||[]).map(videoBlock).filter(Boolean);
+  if(vids.length){w.appendChild(el('h4',{class:'sec-h',text:'ویدیوهای تدریس',style:'margin-top:12px'}));w.appendChild(el('div',{class:'vid'},vids));w.appendChild(el('p',{class:'meta',text:'ویدیو فقط پس از کلیک بارگذاری می‌شود؛ تا آن زمان هیچ درخواستی به آپارات/یوتیوب ارسال نمی‌شود.'}))}
+  w.appendChild(el('h4',{class:'sec-h',text:'امتیاز شما (۱۰ مؤلفه)',style:'margin-top:14px'}));
+  var v=votes[id];
+  if(v&&v.c){w.appendChild(el('div',{class:'rate-line'},[mkStars(myAvg(id)),el('b',{text:fa(myAvg(id).toFixed(2))+' از ۵'})]));w.appendChild(radar(v.c));w.appendChild(barsFor(v.c));if(v.note)w.appendChild(el('p',{class:'note',text:'یادداشت شما: '+v.note}))}
+  else w.appendChild(el('p',{class:'meta',text:'هنوز امتیاز نداده‌اید.'}));
+  var act=el('div',{class:'card-act',style:'margin-top:12px'},[el('button',{class:'btn pr',type:'button',onclick:function(){openRate(id)}},[v?'ویرایش امتیاز':'⭐ امتیاز دادن'])]);
+  if(t.mine){act.appendChild(el('button',{class:'btn',type:'button',onclick:function(){openForm(id)}},['✏️ ویرایش']));act.appendChild(el('button',{class:'btn danger',type:'button',onclick:function(){if(confirm('این معلم و امتیازش از این مرورگر حذف شود؟')){local=local.filter(function(x){return x.id!==id});delete votes[id];lsSet(KT,local);lsSet(KV,votes);closeDlg();render();toast('حذف شد')}}},['حذف']))}
+  w.appendChild(act);log('teacher_profile',{});openDlg('پروفایل معلم',w)}
+
+/* ---------- rating form ---------- */
+function openRate(id){
+  var t=byId(id);if(!t)return;var cur=(votes[id]&&votes[id].c)?votes[id].c.slice():[0,0,0,0,0,0,0,0,0,0];
+  var w=el('div',null,[el('p',{class:'meta',text:'به «'+t.name+'» در هر مؤلفه از ۱ تا ۵ امتیاز بدهید. مؤلفه‌هایی را که نمی‌دانید خالی بگذارید؛ برای ثبت، همهٔ ۱۰ مؤلفه لازم است.'})]);
+  var live=el('div',{class:'rate-line',style:'position:sticky;top:0;background:var(--bg2);padding:6px 0;z-index:1'});
+  function upd(){var f=cur.filter(Boolean).length,s=cur.reduce(function(a,b){return a+b},0);live.textContent='';live.appendChild(el('span',{text:fa(f)+' از ۱۰ مؤلفه'}));if(f)live.appendChild(mkStars(s/Math.max(f,1)));if(f)live.appendChild(el('b',{text:fa((s/f).toFixed(2))}))}
+  w.appendChild(live);
+  CRIT.forEach(function(c,i){
+    var grp=el('div',{class:'star-in',role:'radiogroup','aria-label':c[1]}),btns=[];
+    function paint(){btns.forEach(function(b,k){b.classList.toggle('on',k<cur[i]);b.setAttribute('aria-checked',k+1===cur[i]?'true':'false')})}
+    for(var k=1;k<=5;k++)(function(k){var b=el('button',{type:'button',role:'radio','aria-checked':'false','aria-label':fa(k)+' از ۵',text:'★',onclick:function(){cur[i]=cur[i]===k?0:k;paint();upd()}});btns.push(b);grp.appendChild(b)})(k);
+    paint();w.appendChild(el('div',{class:'crit'},[el('strong',{text:fa(i+1)+'. '+c[1]}),grp,el('small',{text:c[2]})]))});
+  w.appendChild(el('label',{class:'f',for:'rNote',text:'یادداشت خصوصی (اختیاری، فقط در همین مرورگر)'}));
+  var note=el('textarea',{id:'rNote',maxlength:'400'});note.value=(votes[id]&&votes[id].note)||'';w.appendChild(note);
+  w.appendChild(el('p',{class:'note',text:'امتیازها فقط روی همین دستگاه ذخیره می‌شوند و برای دیگران دیده نمی‌شوند. برای نظرسنجی عمومی، خروجی رأی‌ها را به مدیر سایت بدهید.'}));
+  var act=el('div',{class:'card-act'},[el('button',{class:'btn pr',type:'button',onclick:function(){if(cur.some(function(x){return !x})){toast('همهٔ ۱۰ مؤلفه را امتیاز دهید');return}votes[id]={c:cur,ts:Date.now(),note:note.value.trim().slice(0,400)};lsSet(KV,votes);log('teacher_rated',{});toast('امتیاز ثبت شد');closeDlg();render()}},['ثبت امتیاز'])]);
+  if(votes[id])act.appendChild(el('button',{class:'btn danger',type:'button',onclick:function(){delete votes[id];lsSet(KV,votes);closeDlg();render();toast('امتیاز حذف شد')}},['حذف امتیاز']));
+  w.appendChild(act);upd();openDlg('امتیازدهی ۱۰ مؤلفه‌ای',w)}
+
+/* ---------- add / edit teacher ---------- */
+function resizeImage(file,cb){
+  if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){toast('فقط تصویر JPG/PNG/WebP');return cb(null)}
+  if(file.size>10*1024*1024){toast('حجم تصویر بیش از ۱۰ مگابایت است');return cb(null)}
+  var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var S=256,cv=document.createElement('canvas');cv.width=cv.height=S;var x=cv.getContext('2d'),m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;x.fillStyle='#fff';x.fillRect(0,0,S,S);x.drawImage(im,sx,sy,m,m,0,0,S,S);URL.revokeObjectURL(u);cb(cv.toDataURL('image/jpeg',.82))};
+  im.onerror=function(){URL.revokeObjectURL(u);toast('تصویر خوانده نشد');cb(null)};im.src=u}
+function openForm(id){
+  var ex=id?local.filter(function(t){return t.id===id})[0]:null;
+  var d=ex?JSON.parse(JSON.stringify(ex)):{name:'',subj:[],topics:[],lv:[],mode:[],city:'',exp:0,style:'',bio:'',links:[],videos:[]};
+  var w=el('form',{novalidate:''});w.addEventListener('submit',function(e){e.preventDefault()});
+  var photo=d.photo||'';
+  var pv=el('div',{class:'avatar',style:'width:84px;height:84px'});function pvu(){pv.textContent='';if(photo)pv.appendChild(el('img',{src:photo,alt:'پیش‌نمایش عکس'}));else pv.textContent='📷'}pvu();
+  var file=el('input',{type:'file',accept:'image/jpeg,image/png,image/webp',id:'tPhoto'});
+  file.addEventListener('change',function(){if(file.files[0])resizeImage(file.files[0],function(r){if(r){photo=r;pvu()}})});
+  w.appendChild(el('div',{class:'card-top'},[pv,el('div',{style:'flex:1'},[el('label',{class:'f',for:'tPhoto',text:'عکس پروفایل (روی همین دستگاه ذخیره و کوچک می‌شود)'}),file,el('button',{class:'btn sm',type:'button',style:'margin-top:6px',onclick:function(){photo='';file.value='';pvu()}},['حذف عکس'])])]));
+  function field(l,idn,v,ph,type){w.appendChild(el('label',{class:'f',for:idn,text:l}));var i=el('input',{id:idn,type:type||'text',placeholder:ph||'',maxlength:'120'});i.value=v||'';w.appendChild(i);return i}
+  var name=field('نام معلم *','tName',d.name,'مثلاً: خانم/آقای …');
+  function multi(l,opts,sel){w.appendChild(el('div',{class:'f',style:'margin-top:10px',text:l}));var box=el('div',{class:'chips'});opts.forEach(function(o){var b=chip(o,sel.indexOf(o)>=0,function(){var i=sel.indexOf(o);if(i>=0)sel.splice(i,1);else sel.push(o);b.setAttribute('aria-pressed',i>=0?'false':'true');if(sel===d.subj)tpUpd()});box.appendChild(b)});w.appendChild(box)}
+  multi('درس‌ها *',SUBJECTS,d.subj);
+  var tpBox=el('div',{class:'chips'});function tpUpd(){tpBox.textContent='';var pool={};d.subj.forEach(function(s){(TOPICS[s]||[]).forEach(function(x){pool[x]=1})});(d.topics||[]).forEach(function(x){pool[x]=1});Object.keys(pool).forEach(function(x){var b=chip(x,d.topics.indexOf(x)>=0,function(){var i=d.topics.indexOf(x);if(i>=0)d.topics.splice(i,1);else d.topics.push(x);b.setAttribute('aria-pressed',i>=0?'false':'true')});tpBox.appendChild(b)})}
+  w.appendChild(el('div',{class:'f',style:'margin-top:10px',text:'مباحث'}));w.appendChild(tpBox);
+  var ex2=field('مبحث دلخواه (با ویرگول جدا کنید)','tExtra','','مثلاً: حد و پیوستگی، دنباله');
+  tpUpd();
+  multi('مقطع',LEVELS,d.lv);multi('شیوهٔ حضور',MODES,d.mode);
+  var row=el('div',{class:'two'});w.appendChild(row);
+  w.appendChild(el('label',{class:'f',for:'tStyle',text:'سبک تدریس'}));var st=el('select',{id:'tStyle'});[''].concat(STYLES).forEach(function(s){var o=el('option',{value:s,text:s||'—'});if(d.style===s)o.selected=true;st.appendChild(o)});w.appendChild(st);
+  var city=field('شهر',"tCity",d.city);var exp=field('سابقهٔ تدریس (سال)','tExp',d.exp||'','','number');exp.min=0;exp.max=60;
+  w.appendChild(el('label',{class:'f',for:'tBio',text:'معرفی کوتاه'}));var bio=el('textarea',{id:'tBio',maxlength:'500'});bio.value=d.bio||'';w.appendChild(bio);
+  /* links */
+  w.appendChild(el('h4',{class:'sec-h',text:'لینک‌ها: وب‌سایت و شبکه‌های اجتماعی',style:'margin-top:14px'}));
+  w.appendChild(el('p',{class:'meta',text:'هر لینک http/https (سایت شخصی، اینستاگرام، تلگرام، واتساپ، ایتا، بله، روبیکا، لینکدین، …). نوع آن خودکار تشخیص داده می‌شود.'}));
+  var lbox=el('div');w.appendChild(lbox);
+  function rowFor(kind,o){var r=el('div',{class:'rep-row'});var u=el('input',{type:'url',placeholder:kind==='v'?'لینک آپارات / یوتیوب / روبیکا':'https://…',value:o.u||'','aria-label':'نشانی',dir:'ltr'});var l=el('input',{type:'text',placeholder:kind==='v'?'عنوان ویدیو':'برچسب (اختیاری)',value:(kind==='v'?o.t:o.l)||'','aria-label':'برچسب',maxlength:'60'});var m=el('span',{class:'meta',text:''});var x=el('button',{class:'btn sm danger',type:'button','aria-label':'حذف ردیف',onclick:function(){r.remove()}},['✕']);
+    u.addEventListener('input',function(){var h=cleanUrl(u.value);if(!u.value.trim()){m.textContent='';return}if(!h){m.textContent='نامعتبر';m.style.color='var(--bad)';return}var i=kind==='v'?videoInfo(h):linkInfo(h);m.textContent=kind==='v'?i.name:i.label;m.style.color='var(--ok)'});
+    r._get=function(){var h=cleanUrl(u.value);return h?(kind==='v'?{u:h,t:l.value.trim()}:{u:h,l:l.value.trim()}):null};r._raw=function(){return u.value.trim()};
+    [u,l,m,x].forEach(function(c){r.appendChild(c)});u.dispatchEvent(new Event('input'));return r}
+  (d.links.length?d.links:[{}]).forEach(function(o){lbox.appendChild(rowFor('l',o))});
+  w.appendChild(el('button',{class:'btn sm',type:'button',onclick:function(){lbox.appendChild(rowFor('l',{}))}},['➕ لینک دیگر']));
+  w.appendChild(el('h4',{class:'sec-h',text:'ویدیوها (آپارات، یوتیوب، روبیکا)',style:'margin-top:14px'}));
+  var vbox=el('div');w.appendChild(vbox);(d.videos.length?d.videos:[{}]).forEach(function(o){vbox.appendChild(rowFor('v',o))});
+  w.appendChild(el('button',{class:'btn sm',type:'button',onclick:function(){vbox.appendChild(rowFor('v',{}))}},['➕ ویدیوی دیگر']));
+  w.appendChild(el('p',{class:'note',style:'margin-top:14px',text:'معلم افزوده‌شده فقط در همین مرورگر دیده می‌شود. برای نمایش عمومی از «داده و رأی‌ها» خروجی بگیرید و به مدیر سایت بدهید.'}));
+  w.appendChild(el('div',{class:'card-act'},[el('button',{class:'btn pr',type:'button',onclick:function(){
+    var nm=name.value.trim();if(!nm){toast('نام معلم را وارد کنید');name.focus();return}
+    if(!d.subj.length){toast('حداقل یک درس انتخاب کنید');return}
+    var bad=0,links=[],vids=[];$$('.rep-row',lbox).forEach(function(r){var g=r._get();if(g)links.push(g);else if(r._raw())bad++});$$('.rep-row',vbox).forEach(function(r){var g=r._get();if(g)vids.push(g);else if(r._raw())bad++});
+    if(bad){toast('لینک نامعتبر دارید (فقط http/https)');return}
+    var topics=d.topics.slice();ex2.value.split(/[,،]/).forEach(function(x){x=x.trim();if(x&&topics.indexOf(x)<0)topics.push(x.slice(0,40))});
+    var rec={id:ex?ex.id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm,subj:d.subj,topics:topics,lv:d.lv,mode:d.mode,city:city.value.trim(),exp:Math.max(0,Math.min(60,+exp.value||0)),style:st.value,bio:bio.value.trim(),links:links,videos:vids,photo:photo||''};
+    if(ex)local=local.map(function(t){return t.id===ex.id?rec:t});else local.push(rec);
+    if(!lsSet(KT,local)){if(!ex)local.pop();return}
+    log('teacher_added',{});closeDlg();render();toast('ذخیره شد')}},['ذخیره']),el('button',{class:'btn',type:'button',onclick:closeDlg},['انصراف'])]));
+  openDlg(ex?'ویرایش معلم':'افزودن معلم',w)}
+
+/* ---------- data dialog ---------- */
+function download(name,text){var b=new Blob([text],{type:'application/json'}),a=el('a',{href:URL.createObjectURL(b),download:name});document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500)}
+function openData(){
+  var w=el('div');
+  w.appendChild(el('p',{class:'note',text:'سایت سرور ندارد؛ امتیازها، معلمان افزوده‌شده و عکس‌ها فقط در همین مرورگر می‌مانند و با پاک‌کردن داده‌های مرورگر از بین می‌روند. برای نگه‌داری یا انتشار، خروجی بگیرید.'}));
+  w.appendChild(el('div',{class:'card-act'},[
+    el('button',{class:'btn',type:'button',onclick:function(){download('teacher-votes.json',JSON.stringify({v:1,criteria:CRIT.map(function(c){return c[0]}),votes:votes},null,1));toast('خروجی رأی‌ها')}},['⬇ رأی‌ها (JSON)']),
+    el('button',{class:'btn',type:'button',onclick:function(){download('teachers-local.json',JSON.stringify({v:1,teachers:local,votes:votes},null,1));toast('خروجی کامل')}},['⬇ معلمان + رأی‌ها'])]));
+  w.appendChild(el('label',{class:'f',for:'imp',text:'بازگردانی از فایل خروجی'}));
+  var imp=el('input',{type:'file',id:'imp',accept:'application/json,.json'});
+  imp.addEventListener('change',function(){var f=imp.files[0];if(!f)return;if(f.size>8*1024*1024){toast('فایل بزرگ است');return}var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result),n=0;
+    var vs=j.votes||{};Object.keys(vs).forEach(function(k){var v=vs[k];if(v&&Array.isArray(v.c)&&v.c.length===10&&v.c.every(function(x){return x>=1&&x<=5&&x%1===0})){votes[k]={c:v.c,ts:+v.ts||0,note:String(v.note||'').slice(0,400)};n++}});
+    var m=0;(j.teachers||[]).forEach(function(t){if(!t||typeof t.name!=='string'||!Array.isArray(t.subj))return;var rec={id:'u'+String(t.id||Date.now()).replace(/[^\w-]/g,'').slice(0,20),name:t.name.slice(0,120),subj:t.subj.map(String).slice(0,10),topics:(t.topics||[]).map(String).slice(0,30),lv:(t.lv||[]).map(String),mode:(t.mode||[]).map(String),city:String(t.city||'').slice(0,60),exp:Math.max(0,Math.min(60,+t.exp||0)),style:String(t.style||''),bio:String(t.bio||'').slice(0,500),links:(t.links||[]).map(function(l){var h=cleanUrl(l.u);return h?{u:h,l:String(l.l||'').slice(0,60)}:null}).filter(Boolean),videos:(t.videos||[]).map(function(l){var h=cleanUrl(l.u);return h?{u:h,t:String(l.t||'').slice(0,60)}:null}).filter(Boolean),photo:/^data:image\/(jpeg|png|webp);base64,/.test(t.photo||'')?t.photo:''};local=local.filter(function(x){return x.id!==rec.id});local.push(rec);m++});
+    lsSet(KV,votes);lsSet(KT,local);render();toast(fa(n)+' رأی و '+fa(m)+' معلم بازگردانی شد')}catch(e){toast('فایل معتبر نیست')}};r.readAsText(f)});
+  w.appendChild(imp);
+  w.appendChild(el('div',{class:'card-act',style:'margin-top:14px'},[el('button',{class:'btn danger',type:'button',onclick:function(){if(confirm('همهٔ رأی‌ها و معلمان افزوده‌شده از این مرورگر پاک شود؟')){local=[];votes={};lsSet(KT,local);lsSet(KV,votes);closeDlg();render();toast('پاک شد')}}},['🗑 پاک‌کردن همهٔ داده‌ها'])]));
+  openDlg('داده و رأی‌ها',w)}
+
+/* ---------- matching survey ---------- */
+var W={grade:'',subj:'',topics:[],mode:'',style:'',pri:[],city:''};
+function renderWiz(){
+  var w=$('#wiz');w.textContent='';
+  w.appendChild(el('h2',{text:'نظرسنجی یافتن معلم مناسب'}));
+  w.appendChild(el('p',{class:'meta',text:'چند سؤال کوتاه؛ معلمان بر اساس تطابق با نیاز شما رتبه‌بندی می‌شوند. پاسخ‌ها جایی ارسال نمی‌شوند.'}));
+  function q(t,opts,get,set,multi){w.appendChild(el('div',{class:'wiz-q',text:t}));var b=el('div',{class:'chips'});opts.forEach(function(o){var on=multi?get().indexOf(o)>=0:get()===o;b.appendChild(chip(o,on,function(){if(multi){var a=get(),i=a.indexOf(o);if(i>=0)a.splice(i,1);else a.push(o)}else set(get()===o?'':o);renderWiz()}))});w.appendChild(b)}
+  q('۱. مقطع تحصیلی',LEVELS,function(){return W.grade},function(v){W.grade=v});
+  q('۲. کدام درس را نیاز دارید؟',SUBJECTS,function(){return W.subj},function(v){W.subj=v;W.topics=[]});
+  if(W.subj&&(TOPICS[W.subj]||[]).length)q('۳. کدام مباحث؟ (چندتایی)',TOPICS[W.subj],function(){return W.topics},null,true);
+  q('۴. شیوهٔ برگزاری',MODES,function(){return W.mode},function(v){W.mode=v});
+  var cities={};all().forEach(function(t){if(t.city)cities[t.city]=1});if(Object.keys(cities).length&&W.mode!=='آنلاین')q('۵. شهر (برای حضوری)',Object.keys(cities).sort(),function(){return W.city},function(v){W.city=v});
+  q('۶. سبک تدریس دلخواه',STYLES,function(){return W.style},function(v){W.style=v});
+  w.appendChild(el('div',{class:'wiz-q',text:'۷. مهم‌ترین مؤلفه‌ها برای شما (تا ۳ مورد)'}));
+  var b=el('div',{class:'chips'});CRIT.forEach(function(c){b.appendChild(chip(c[1],W.pri.indexOf(c[0])>=0,function(){var i=W.pri.indexOf(c[0]);if(i>=0)W.pri.splice(i,1);else if(W.pri.length<3)W.pri.push(c[0]);else toast('حداکثر ۳ مورد');renderWiz()}))});w.appendChild(b);
+  w.appendChild(el('div',{class:'card-act',style:'margin-top:16px'},[el('button',{class:'btn pr',type:'button',onclick:showMatches},['🎯 نمایش معلمان مناسب']),el('button',{class:'btn',type:'button',onclick:function(){W={grade:'',subj:'',topics:[],mode:'',style:'',pri:[],city:''};$('#matches').textContent='';renderWiz()}},['شروع دوباره'])]))}
+function scoreT(t){var s=0,max=0,why=[];
+  function add(p,ok,txt){max+=p;if(ok){s+=p;why.push(txt)}}
+  if(W.subj)add(40,t.subj.indexOf(W.subj)>=0,'درس «'+W.subj+'» را تدریس می‌کند');
+  if(W.topics.length){var k=W.topics.filter(function(x){return (t.topics||[]).indexOf(x)>=0}).length;max+=25;if(k){s+=25*k/W.topics.length;why.push(fa(k)+' از '+fa(W.topics.length)+' مبحث انتخابی را پوشش می‌دهد')}}
+  if(W.grade)add(12,t.lv.indexOf(W.grade)>=0,'برای مقطع «'+W.grade+'»');
+  if(W.mode)add(10,t.mode.indexOf(W.mode)>=0,W.mode+' تدریس می‌کند');
+  if(W.city&&W.mode!=='آنلاین')add(5,t.city===W.city,'در شهر '+W.city);
+  if(W.style)add(8,t.style===W.style,'سبک «'+W.style+'»');
+  var v=votes[t.id];
+  if(W.pri.length){max+=15;if(v&&v.c){var a=0;W.pri.forEach(function(p){var i=CRIT.map(function(c){return c[0]}).indexOf(p);a+=v.c[i]/5});s+=15*a/W.pri.length;why.push('امتیاز شما در مؤلفه‌های مهم‌تان: '+fa((100*a/W.pri.length).toFixed(0))+'٪')}}
+  return {s:max?Math.round(100*s/max):0,why:why,has:max>0}}
+function showMatches(){
+  var out=$('#matches');out.textContent='';
+  if(!W.subj&&!W.grade&&!W.mode&&!W.style){toast('حداقل یک سؤال را پاسخ دهید');return}
+  var R=all().map(function(t){var r=scoreT(t);r.t=t;return r}).filter(function(r){return r.s>0}).sort(function(a,b){return b.s-a.s||b.t.exp-a.t.exp}).slice(0,8);
+  log('teacher_survey',{});
+  if(!R.length){out.appendChild(el('div',{class:'empty',text:'معلم مطابقی پیدا نشد. معیارها را کمتر کنید یا خودتان معلم را اضافه کنید.'}));return}
+  out.appendChild(el('h3',{text:'معلمان پیشنهادی',class:'sec-h'}));
+  R.forEach(function(r){var t=r.t,why=el('ul',{class:'rep'},r.why.map(function(x){return el('li',{text:x})}));
+    var p=el('div',{class:'pct',style:'--p:'+r.s},[el('span',{text:fa(r.s)+'٪'})]);
+    out.appendChild(el('div',{class:'match-card'},[p,el('div',null,[el('strong',{text:t.name}),t.sample?el('span',{class:'badge sm',text:' نمونه',style:'margin-inline-start:6px'}):null,el('div',{class:'meta',text:t.subj.join('، ')}),why]),el('button',{class:'btn sm',type:'button',onclick:function(){openProfile(t.id)}},['پروفایل'])]))});
+  out.appendChild(el('p',{class:'note',text:'درصد فقط میزان تطابق اطلاعات پروفایل با پاسخ‌های شماست، نه سنجش کیفیت تدریس. پیش از شروع، یک جلسهٔ آزمایشی بگیرید.'}));
+  out.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+
+/* ---------- tabs / theme / events ---------- */
+function showTab(k){var f=k==='find';$('#tabList').setAttribute('aria-selected',f?'false':'true');$('#tabFind').setAttribute('aria-selected',f?'true':'false');$('#paneList').hidden=f;$('#paneFind').hidden=!f;if(f)renderWiz()}
+$('#tabList').addEventListener('click',function(){showTab('list')});$('#tabFind').addEventListener('click',function(){showTab('find')});
+$$('.tab').forEach(function(t){t.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){var f=t.id==='tabList';showTab(f?'find':'list');$(f?'#tabFind':'#tabList').focus()}})});
+$('#q').addEventListener('input',function(e){F.q=e.target.value;render()});
+$('#tq').addEventListener('input',function(e){F.tq=e.target.value;renderFilters()});
+$('#fCity').addEventListener('change',function(e){F.city=e.target.value;render()});
+$('#sort').addEventListener('change',render);$('#grpBy').addEventListener('change',render);
+$('#clearF').addEventListener('click',clearF);
+$('#addBtn').addEventListener('click',function(){openForm()});$('#dataBtn').addEventListener('click',openData);
+$('#filtTog').addEventListener('click',function(){var s=$('#side'),c=s.classList.toggle('closed');$('#filtTog').setAttribute('aria-expanded',c?'false':'true')});
+if(matchMedia('(max-width:860px)').matches)$('#side').classList.add('closed');
+function theme(t){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#07080C':'#f6f3ea'}
+try{var th=localStorage.getItem(KTH);if(th==='light'||th==='dark')theme(th)}catch(e){}
+$('#themeBtn').addEventListener('click',function(){var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';theme(n);try{localStorage.setItem(KTH,n)}catch(e){}});
+
+render();
+fetch('teachers.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!Array.isArray(j))return;remote=j.filter(function(x){return x&&x.n}).map(fromJson);render()}).catch(function(){});
+})();
 </script>
 </body>
 </html>
