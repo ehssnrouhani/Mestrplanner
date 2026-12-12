@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>شروع هوشمند | مستر پلنر — کدام ابزار برای من؟</title>
-  <meta name="description" content="با سه سؤال کوتاه در کمتر از ۹۰ ثانیه، بهترین نقطهٔ شروع را بین ابزارهای آموزشی مستر پلنر پیدا کنید؛ بدون ثبت‌نام." />
+  <meta name="description" content="با چند سؤال کوتاه در کمتر از ۹۰ ثانیه، بهترین نقطهٔ شروع را بین ابزارهای آموزشی مستر پلنر پیدا کنید؛ بدون ثبت‌نام." />
   <meta name="author" content="احسان روحانی راوری" />
   <meta name="theme-color" content="#07080C" />
 
@@ -318,6 +318,72 @@
       html { scroll-behavior: auto; }
       .goldline::after { display: none; }
     }
+  
+    /* ===== ارتقا: پرسش تکمیلی، مسیر چندمرحله‌ای، پروفایل قبلی ===== */
+    .q-title:focus { outline: none; }
+    .q-title:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+    .opt:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+    .skip-row { text-align: center; margin-top: 0.4rem; }
+    .linkbtn {
+      background: none; border: none; cursor: pointer; color: var(--muted);
+      font-size: 0.84rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; padding: 0.4rem 0.6rem;
+    }
+    .linkbtn:hover { color: var(--gold-light); }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; margin-top: 1.2rem; }
+    .actions-row .back-step { margin-top: 0; }
+
+    .recent {
+      display: none; margin-bottom: 1.4rem; padding: 1rem 1.1rem; border-radius: var(--radius);
+      border: 1px dashed rgba(212, 175, 55, 0.4); background: rgba(212, 175, 55, 0.05);
+    }
+    .recent.show { display: block; }
+    .recent h2 { font-size: 0.95rem; font-weight: 800; color: var(--gold-light); margin-bottom: 0.25rem; }
+    .recent p { font-size: 0.84rem; color: var(--text-soft); margin: 0 0 0.7rem; }
+    .recent .row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .btn-sm { padding: 0.5rem 1rem; font-size: 0.85rem; }
+
+    .sel-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; margin: 0 auto 1.2rem; }
+    .sel-chip {
+      font-size: 0.76rem; font-weight: 700; color: var(--text-soft); cursor: pointer;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line-soft);
+      border-radius: var(--pill); padding: 0.3rem 0.8rem; transition: var(--t);
+    }
+    .sel-chip:hover { border-color: rgba(212, 175, 55, 0.5); color: var(--gold-light); }
+    .sel-chip i { color: var(--primary); margin-inline-start: 0.3rem; font-size: 0.7rem; }
+
+    .route { margin: 1.5rem auto 0; max-width: 56ch; text-align: start; }
+    .route-title { font-size: 0.8rem; color: var(--muted); font-weight: 700; margin-bottom: 0.6rem; text-align: center; }
+    .route ol { list-style: none; counter-reset: st; display: grid; gap: 0.55rem; }
+    .route li {
+      counter-increment: st; position: relative; padding: 0.6rem 3rem 0.6rem 0.9rem;
+      border: 1px solid var(--line-soft); border-radius: var(--radius-sm); background: rgba(255, 255, 255, 0.03);
+      font-size: 0.86rem; color: var(--text-soft);
+    }
+    .route li::before {
+      content: counter(st, persian); position: absolute; right: 0.7rem; top: 50%; transform: translateY(-50%);
+      width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+      font-size: 0.8rem; font-weight: 800; color: #0B0B0B; background: linear-gradient(135deg, var(--primary), var(--gold-deep));
+    }
+    .route li.first { border-color: rgba(212, 175, 55, 0.5); }
+    .route li a { color: var(--gold-light); font-weight: 800; text-decoration: none; border-bottom: 1px dotted rgba(243, 229, 171, 0.5); }
+    .route li a:hover { color: var(--primary); }
+    .route li .opt-tag { font-size: 0.72rem; color: var(--muted); margin-inline-start: 0.3rem; }
+
+    .note-box {
+      margin: 1.2rem auto 0; max-width: 56ch; font-size: 0.8rem; color: var(--text-soft); text-align: start;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-soft);
+      border-radius: var(--radius-sm); padding: 0.65rem 0.9rem;
+    }
+    .note-box i { color: var(--primary); margin-inline-end: 0.35rem; }
+    .note-box[hidden], .recent[hidden] { display: none; }
+    .sim-last strong { color: var(--gold-light); }
+
+    @media (max-width: 520px) {
+      .actions-row { justify-content: center; }
+      .route li { padding-left: 0.7rem; }
+    }
+    @media (forced-colors: active) { .opt, .res, .route li, .sel-chip { border: 1px solid CanvasText; } }
+    .opt[aria-pressed="true"] { border-color: rgba(212, 175, 55, 0.65); box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.35); }
   </style>
 </head>
 <body>
@@ -349,13 +415,13 @@
   </div>
 </header>
 
-<main class="container">
+<main class="container" id="main">
 
   <!-- ====== هیروی سبک ====== -->
   <section class="hero-lite">
     <div class="kicker">شروع هوشمند</div>
     <h1>کدام ابزار، برای تو؟</h1>
-    <p class="sub">سه سؤال کوتاه، کمتر از ۹۰ ثانیه، بدون ثبت‌نام. نقطهٔ شروع درست، نصفِ راه است.</p>
+    <p class="sub">چند سؤال کوتاه، کمتر از ۹۰ ثانیه، بدون ثبت‌نام. نقطهٔ شروع درست، نصفِ راه است.</p>
     <div class="goldline" aria-hidden="true"></div>
     <div class="lastchip-row">
       <a href="#" class="lastchip" id="lastChip">
@@ -366,8 +432,8 @@
     </div>
   </section>
 
-  <!-- ====== مسیر ۳ گامی ====== -->
-  <section id="quiz">
+  <!-- ====== مسیر گام‌به‌گام ====== -->
+  <section id="quiz" aria-labelledby="progLbl">
     <div class="prog">
       <span class="lbl" id="progLbl" aria-live="polite">گام ۱ از ۳</span>
       <span class="seg on" id="seg1"></span>
@@ -375,42 +441,77 @@
       <span class="seg" id="seg3"></span>
     </div>
 
+    <!-- پروفایل/مسیر قبلی -->
+    <div class="recent" id="recent" role="region" aria-labelledby="recentTitle" hidden>
+      <h2 id="recentTitle">مسیر قبلی‌ات پیدا شد</h2>
+      <p id="recentText">—</p>
+      <div class="row">
+        <button type="button" class="btn-primary btn-sm" id="recentLoad"><i class="fa-solid fa-play"></i> ادامه از همان‌جا</button>
+        <button type="button" class="btn-secondary btn-sm" id="recentClear"><i class="fa-solid fa-trash-can"></i> پاک‌کردن مسیر ذخیره‌شده</button>
+      </div>
+    </div>
+
     <!-- گام ۱: پایه -->
     <div class="panel active" id="stepGrade">
-      <h2 class="q-title">کجای مسیر ایستادی؟</h2>
+      <h2 class="q-title" tabindex="-1">کجای مسیر ایستادی؟</h2>
       <p class="q-hint">مسیر تو با پایه‌ات فرق می‌کند؛ این را بدانم پیشنهاد دقیق‌تر می‌شود.</p>
       <div class="opts" id="optsGrade"></div>
     </div>
 
     <!-- گام ۲: نیاز -->
     <div class="panel" id="stepNeed">
-      <h2 class="q-title">الان بزرگ‌ترین نیازت چیست؟</h2>
+      <h2 class="q-title" tabindex="-1">الان بزرگ‌ترین نیازت چیست؟</h2>
       <p class="q-hint">یکی را انتخاب کن؛ همان که امروز بیشتر از همه ذهنت را مشغول کرده.</p>
       <div class="opts" id="optsNeed"></div>
       <button type="button" class="back-step" data-back="1"><i class="fa-solid fa-arrow-right"></i> گام قبل</button>
     </div>
 
+    <!-- گام ۲ (تکمیلی): فقط برای نیازهایی که پرسش دوم تصمیم را بهتر می‌کند -->
+    <div class="panel" id="stepSub">
+      <h2 class="q-title" id="subTitle" tabindex="-1">—</h2>
+      <p class="q-hint" id="subHint">—</p>
+      <div class="opts" id="optsSub"></div>
+      <div class="actions-row">
+        <button type="button" class="back-step" data-back="2"><i class="fa-solid fa-arrow-right"></i> گام قبل</button>
+        <button type="button" class="linkbtn" id="subSkip">رد کردن و دیدن پیشنهاد</button>
+      </div>
+    </div>
+
     <!-- گام ۳: سبک شروع -->
     <div class="panel" id="stepStyle">
-      <h2 class="q-title">از کدام مسیر شروع کنی راحت‌تری؟</h2>
+      <h2 class="q-title" tabindex="-1">از کدام مسیر شروع کنی راحت‌تری؟</h2>
       <p class="q-hint">سه راه برای رسیدن به یک مقصد؛ هر کس با یکی جورتر است.</p>
       <div class="opts" id="optsStyle"></div>
-      <button type="button" class="back-step" data-back="2"><i class="fa-solid fa-arrow-right"></i> گام قبل</button>
+      <div class="actions-row">
+        <button type="button" class="back-step" data-back="back3"><i class="fa-solid fa-arrow-right"></i> گام قبل</button>
+        <button type="button" class="linkbtn" id="styleSkip">رد کردن و دیدن پیشنهاد</button>
+      </div>
     </div>
 
     <!-- نتیجه -->
     <div class="panel" id="stepResult">
-      <div class="res">
+      <div class="res" id="resBox" aria-live="polite">
         <span class="res-badge">پیشنهاد ما</span>
+        <div class="sel-chips" id="selChips"></div>
         <div class="res-icon"><i class="fa-solid fa-compass" id="resIcon"></i></div>
-        <h2 id="resName">—</h2>
+        <h2 id="resName" tabindex="-1">—</h2>
         <p class="desc" id="resDesc">—</p>
         <p class="why" id="resWhy">—</p>
         <a href="#" class="btn-primary" id="resCta">
           <span id="resCtaText">ورود به ابزار</span>
           <i class="fa-solid fa-arrow-left"></i>
         </a>
-        <p class="alts-title">یا از این مسیرها شروع کن</p>
+
+        <div class="route" id="routeBox" hidden>
+          <p class="route-title" id="routeTitle">مسیر پیشنهادی گام‌به‌گام</p>
+          <ol id="routeList" aria-labelledby="routeTitle"></ol>
+        </div>
+
+        <div class="note-box sim-last" id="simLast" hidden><i class="fa-solid fa-circle-info"></i><span id="simLastText"></span></div>
+        <div class="note-box" id="dataNote" hidden><i class="fa-solid fa-circle-info"></i><span id="dataNoteText"></span></div>
+        <div class="note-box" id="testNote" hidden><i class="fa-solid fa-circle-info"></i>آزمون‌ها و پرسشنامه‌های پیشنهادی ماهیت خودارزیابی و آموزشی دارند؛ تشخیص پزشکی یا روان‌شناختی قطعی نیستند. اگر نگران سلامتت هستی، با مشاور یا متخصص صحبت کن.</div>
+
+        <p class="alts-title" id="altsTitle">یا از این مسیرها شروع کن</p>
         <div class="alts" id="resAlts"></div>
         <div class="res-actions">
           <button type="button" class="btn-secondary" id="resRestart">
@@ -420,19 +521,24 @@
             <i class="fa-solid fa-table-cells"></i> دیدن همهٔ ابزارها
           </a>
         </div>
-        <span class="save-note"><i class="fa-solid fa-lock"></i> انتخابت فقط در همین مرورگر ذخیره می‌شود؛ هیچ داده‌ای جایی نمی‌رود.</span>
+        <span class="save-note"><i class="fa-solid fa-lock"></i> انتخابت فقط در همین مرورگر ذخیره می‌شود؛ هیچ داده‌ای جایی نمی‌رود.
+          <button type="button" class="linkbtn" id="resClear">پاک‌کردن مسیر ذخیره‌شده</button></span>
       </div>
     </div>
   </section>
 
-  <p class="privacy"><i class="fa-solid fa-shield-halved"></i> این صفحه بدون سرور کار می‌کند؛ سریع، محلی و بدون ثبت‌نام.</p>
+  <p class="privacy"><i class="fa-solid fa-shield-halved"></i> این صفحه بدون سرور کار می‌کند؛ انتخاب‌هایت و ردّ مسیر فقط در حافظهٔ همین مرورگر می‌ماند (بدون متن آزاد) و هر زمان می‌توانی پاکش کنی.</p>
 
   <noscript>
     <div class="noscript-box">
       برای استفاده از «شروع هوشمند» جاوااسکریپت را فعال کن؛ یا مستقیم از این‌ها شروع کن:
-      <a href="planner.html">برنامه‌ریز چندبعدی</a> ·
-      <a href="practice.html">تمرین‌ساز آنلاین</a> ·
+      <a href="exam-simulator.html">شبیه‌ساز آزمون</a> ·
+      <a href="exam-analysis.html">میزکار تحلیل آزمون</a> ·
       <a href="error-analyzer.html">تحلیل‌گر الگوی خطا</a> ·
+      <a href="decision-maker.html">تسلط‌ساز</a> ·
+      <a href="planner.html">برنامه‌ریز چندبعدی</a> ·
+      <a href="study-strategies.html">میزکار راهبرد مطالعه</a> ·
+      <a href="practice.html">تمرین‌ساز آنلاین</a> ·
       <a href="index.html">همهٔ ابزارها</a>
     </div>
   </noscript>
@@ -448,24 +554,37 @@
 <script>
 (function () {
   'use strict';
+  if (window.__mpStartInit) { return; }          /* جلوگیری از ثبت دوبارهٔ listenerها */
+  window.__mpStartInit = true;
 
   /* ====================================================
      قرارداد دادهٔ مشترک مستر پلنر (MP)
-     - mestr.profile : {grade, need, style, result, ts}  ← پروفایل ورودی از start.html
-     - mestr.events  : [{t, tool, event, data}] (حداکثر ۵۰۰ رویداد) ← گزارش مشترک
-     ابزارهای دیگر می‌توانند با window.MP.log(tool, event, data) در همین گزارش بنویسند.
+     - mestr.profile  : {grade, need, style, result, ts}      ← قرارداد قبلی (بدون تغییر)
+     - mestr.start.v2 : {v:2, grade, need, sub, style, prim, ts} ← نسخهٔ جدید و مستقل (پرسش تکمیلی و مسیر)
+     - mestr.events   : [{t, tool, event, data}] (حداکثر ۵۰۰ رویداد)
+     هیچ متن آزادی ذخیره نمی‌شود؛ فقط کلیدهای ثابت گزینه‌ها.
      ==================================================== */
-  var EVKEY = 'mestr.events';
-  window.MP = {
-    log: function (tool, event, data) {
+  var EVKEY = 'mestr.events', PROFKEY = 'mestr.profile', V2KEY = 'mestr.start.v2';
+  var SIM_RESULT_KEY = 'mesterplanner:examResult'; /* فقط خواندنی: نتیجهٔ شبیه‌ساز آزمون */
+
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function lsDel(k) { try { window.localStorage.removeItem(k); } catch (e) { } }
+  function lsJSON(k) { try { var t = lsGet(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+
+  window.MP = window.MP || {};
+  if (typeof window.MP.log !== 'function') {
+    window.MP.log = function (tool, event, data) {
       try {
         var arr = JSON.parse(localStorage.getItem(EVKEY) || '[]');
+        if (!Array.isArray(arr)) arr = [];
         arr.push({ t: new Date().toISOString(), tool: tool, event: event, data: data || null });
         while (arr.length > 500) arr.shift();
         localStorage.setItem(EVKEY, JSON.stringify(arr));
       } catch (e) { /* حالت خصوصی مرورگر: بی‌صدا رد شو */ }
-    }
-  };
+    };
+  }
+  function log(event, data) { try { window.MP.log('start', event, data || null); } catch (e) { } }
 
   /* ===== دادهٔ گام‌ها ===== */
   var GRADES = [
@@ -477,12 +596,14 @@
   ];
 
   var NEEDS = [
-    { key: 'plan',   icon: 'fa-calendar-check',  label: 'می‌خواهم برنامهٔ درسی بچینم',            hint: 'نقشهٔ هفتگی و اولویت مباحث' },
-    { key: 'learn',  icon: 'fa-pen-to-square',   label: 'می‌خواهم بخوانم و تمرین کنم',            hint: 'تمرین، محاسبه و تسلط' },
-    { key: 'exam',   icon: 'fa-chart-pie',       label: 'آزمون داده‌ام و باید تحلیلش کنم',        hint: 'الگوی خطا و مدیریت زمان' },
-    { key: 'future', icon: 'fa-route',           label: 'برای انتخاب رشته و آینده‌ام گیر کرده‌ام', hint: 'مسیر تحصیلی' },
-    { key: 'start',  icon: 'fa-bolt',            label: 'می‌خواهم شروع کنم ولی شروع نمی‌شود',     hint: 'تمرکز و انگیزه' },
-    { key: 'memory', icon: 'fa-brain',           label: 'می‌خوانم ولی یادم نمی‌ماند',             hint: 'حافظه و تثبیت' }
+    { key: 'plan',     icon: 'fa-calendar-check',  label: 'می‌خواهم برنامهٔ درسی بچینم',            hint: 'نقشهٔ هفتگی و اولویت مباحث' },
+    { key: 'learn',    icon: 'fa-pen-to-square',   label: 'می‌خواهم بخوانم و تمرین کنم',            hint: 'تمرین، محاسبه و تسلط' },
+    { key: 'exam',     icon: 'fa-chart-pie',       label: 'آزمون می‌دهم یا نتیجهٔ آزمون را تحلیل می‌کنم', hint: 'شبیه‌سازی، تحلیل نتیجه و دلیل غلط‌ها' },
+    { key: 'master',   icon: 'fa-gauge-high',      label: 'می‌خواهم میزان تسلطم را بفهمم و هدف بگذارم', hint: 'فاصله تا تسلط و زمان لازم' },
+    { key: 'strategy', icon: 'fa-chess-knight',    label: 'می‌خواهم روش مطالعه‌ام را انتخاب یا اصلاح کنم', hint: 'راهبرد، نسخه و پایش' },
+    { key: 'future',   icon: 'fa-route',           label: 'برای انتخاب رشته و آینده‌ام گیر کرده‌ام', hint: 'مسیر تحصیلی' },
+    { key: 'start',    icon: 'fa-bolt',            label: 'می‌خواهم شروع کنم ولی شروع نمی‌شود',     hint: 'تمرکز و انگیزه' },
+    { key: 'memory',   icon: 'fa-brain',           label: 'می‌خوانم ولی یادم نمی‌ماند',             hint: 'حافظه و تثبیت' }
   ];
 
   var STYLES = [
@@ -491,7 +612,30 @@
     { key: 'read', icon: 'fa-book-open-reader',   label: 'اول یک متن کوتاه بخوانم',    hint: 'بعد عمل می‌کنم' }
   ];
 
-  /* ===== کتابخانهٔ مقصدها ===== */
+  /* پرسش‌های تکمیلی: فقط برای نیازهایی که پرسش دوم مقصد را واقعاً دقیق‌تر می‌کند */
+  var SUBS = {
+    exam: {
+      title: 'دقیقاً کدام حالت به تو نزدیک‌تر است؟',
+      hint: 'یک پرسش تکمیلی؛ فقط برای اینکه مقصد دقیق‌تر شود.',
+      def: 'fresh',
+      opts: [
+        { key: 'sim',   icon: 'fa-hourglass-half',       label: 'می‌خواهم آزمون را شبیه‌سازی کنم',                           hint: 'تمرین شرایط واقعی: تایمر و نمرهٔ منفی' },
+        { key: 'fresh', icon: 'fa-clipboard-check',      label: 'تازه آزمون داده‌ام و نتیجه/پاسخ‌برگ دارم',                  hint: 'ورود نتایج و تحلیل آزمون' },
+        { key: 'why',   icon: 'fa-magnifying-glass-chart', label: 'آزمون داده‌ام اما فقط می‌خواهم دلیل غلط‌هایم را پیدا کنم', hint: 'ثبت و دسته‌بندی نوع خطا' }
+      ]
+    },
+    plan: {
+      title: 'از روش مطالعه‌ات مطمئنی؟',
+      hint: 'اگر مطمئن نیستی، بعد از برنامه یک قدم اختیاری برای بررسی روش هم نشانت می‌دهم.',
+      def: 'sure',
+      opts: [
+        { key: 'sure',   icon: 'fa-circle-check',      label: 'بله، فقط می‌خواهم برنامه بچینم',        hint: 'مستقیم به برنامه‌ریز' },
+        { key: 'unsure', icon: 'fa-circle-question',   label: 'مطمئن نیستم روشم درست باشد',           hint: 'برنامه + بررسی اختیاری روش' }
+      ]
+    }
+  };
+
+  /* ===== کتابخانهٔ مقصدها (فقط فایل‌های واقعی مخزن) ===== */
   var TOOLS = {
     planner:   { href: 'planner.html',                  icon: 'fa-table-cells',            name: 'برنامه‌ریز چندبعدی',        desc: 'افق‌های زمانی و اولویت‌بندی مباحث؛ نقشهٔ هفتگی واقع‌بینانه.', kind: 'tool' },
     daily:     { href: 'daily-notebook.html',           icon: 'fa-book-open',              name: 'دفترچهٔ روزانه',            desc: 'کارهای امروز، پیشرفت و یادداشت — قلب حلقهٔ روزانه.', kind: 'tool' },
@@ -508,168 +652,467 @@
     actions:   { href: 'action-cards.html',             icon: 'fa-list-check',             name: 'کارت‌های اقدام',            desc: 'اقدام‌های کوچک برای وقتی که شروع نمی‌شود.', kind: 'tool' },
     mission:   { href: 'mission-today.html',            icon: 'fa-bolt',                   name: 'مأموریت امروز',            desc: '۷ دقیقه بازیابی فعال روی چیزی که در حال فراموشی است.', kind: 'tool' },
     concept:   { href: 'concept-maker.html',            icon: 'fa-diagram-project',        name: 'مفهوم‌ساز',                 desc: 'نقشهٔ مفهومی بساز تا مفهوم در ذهنت جای بیفتد.', kind: 'tool' },
-    observ:    { href: 'observation-log.html',          icon: 'fa-clipboard-user',         name: 'دفترچهٔ مشاهدات',           desc: 'ثبت جلسه و گزارش رشد — برای معلمان و والدین.', kind: 'tool' }
+    observ:    { href: 'observation-log.html',          icon: 'fa-clipboard-user',         name: 'دفترچهٔ مشاهدات',           desc: 'ثبت جلسه و گزارش رشد — برای معلمان و والدین.', kind: 'tool' },
+    /* مقصدهای تازه (هر سه فایل در مخزن موجود و بررسی‌شده‌اند) */
+    simulator: { href: 'exam-simulator.html',           icon: 'fa-hourglass-half',         name: 'شبیه‌ساز آزمون',            desc: 'تمرین شرایط واقعی آزمون: تایمر، نمرهٔ منفی، مرور پاسخ‌ها و تحلیل رفتار زمانی.', kind: 'tool' },
+    strategies:{ href: 'study-strategies.html',         icon: 'fa-chess-knight',           name: 'میزکار راهبرد مطالعه',      desc: 'سنجش ضعف‌های رایج مطالعه، نسخهٔ راهبرد شخصی و برنامهٔ هفتگی.', kind: 'tool' },
+    master:    { href: 'decision-maker.html',           icon: 'fa-gauge-high',             name: 'تسلط‌ساز',                  desc: 'فاصله تا تسلط را با مدل یادگیری و فراموشی برآورد کن؛ ساعت لازم تا مهلت آزمون و سناریوی خوش‌بینانه و بدبینانه.', kind: 'tool' }
   };
 
   var TESTS = {
-    plan:   { href: 'assets/files/test-strategy-selection.html',  icon: 'fa-chess',       name: 'آزمون راهبرد گزینی',     desc: 'چهار ستون سیستم مطالعه‌ات را ارزیابی کن.', kind: 'test' },
-    learn:  { href: 'assets/files/test-calculation-skills.html',  icon: 'fa-calculator',  name: 'آزمون مهارت محاسباتی',   desc: 'مشکل از مفهوم است، دقت، راهبرد یا استرس؟', kind: 'test' },
-    exam:   { href: 'assets/files/test-spielberger.html',         icon: 'fa-heart-pulse', name: 'اضطراب امتحان (TAI)',    desc: '۲۰ سؤال؛ سطح اضطراب و راهکارهای علمی.', kind: 'test' },
-    future: { href: 'assets/files/test-holland.html',             icon: 'fa-briefcase',   name: 'آزمون هالند (RIASEC)',   desc: 'کدهای شغلی تو و بهترین رشته‌ها برایت.', kind: 'test' },
-    start:  { href: 'assets/files/test-emotional.html',           icon: 'fa-heart-pulse', name: 'سنجش عاطفی آمادگی',      desc: 'سطح استرس تحصیلی و راهکارهای آن.', kind: 'test' },
-    memory: { href: 'assets/files/test-memorization-skills.html', icon: 'fa-book',        name: 'آزمون مهارت حفظی',       desc: 'چرا یادم نمی‌ماند؟ عمق پردازش یا بازیابی؟', kind: 'test' }
+    plan:     { href: 'assets/files/test-strategy-selection.html',  icon: 'fa-chess',       name: 'آزمون راهبرد گزینی',     desc: 'چهار ستون سیستم مطالعه‌ات را ارزیابی کن.', kind: 'test' },
+    learn:    { href: 'assets/files/test-calculation-skills.html',  icon: 'fa-calculator',  name: 'آزمون مهارت محاسباتی',   desc: 'مشکل از مفهوم است، دقت، راهبرد یا استرس؟', kind: 'test' },
+    exam:     { href: 'assets/files/test-spielberger.html',         icon: 'fa-heart-pulse', name: 'اضطراب امتحان (TAI)',    desc: '۲۰ سؤال؛ سطح اضطراب و راهکارهای علمی (خودارزیابی، نه تشخیص).', kind: 'test' },
+    future:   { href: 'assets/files/test-holland.html',             icon: 'fa-briefcase',   name: 'آزمون هالند (RIASEC)',   desc: 'کدهای شغلی تو و بهترین رشته‌ها برایت.', kind: 'test' },
+    start:    { href: 'assets/files/test-emotional.html',           icon: 'fa-heart-pulse', name: 'سنجش عاطفی آمادگی',      desc: 'سطح استرس تحصیلی و راهکارهای آن (خودارزیابی، نه تشخیص).', kind: 'test' },
+    memory:   { href: 'assets/files/test-memorization-skills.html', icon: 'fa-book',        name: 'آزمون مهارت حفظی',       desc: 'چرا یادم نمی‌ماند؟ عمق پردازش یا بازیابی؟', kind: 'test' }
   };
+  TESTS.strategy = TESTS.plan; /* همان آزمون راهبرد گزینی برای نیاز «روش مطالعه» */
 
   var READS = {
-    plan:   { href: 'assets/files/planning.html',                   icon: 'fa-calendar-check',    name: 'مقالهٔ برنامه‌ریزی مطالعه',  desc: 'از نقشهٔ راه تا اجرای روزانه؛ سه لایهٔ برنامه‌ریزی.', kind: 'read' },
-    learn:  { href: 'assets/files/study-methods.html',              icon: 'fa-book-open-reader',  name: 'روش مطالعهٔ درس‌به‌درس',     desc: 'راهبرد علمی برای هر درس، از ریاضی تا زیست.', kind: 'read' },
-    exam:   { href: 'assets/files/exam-review.html',                icon: 'fa-clipboard-check',   name: 'بررسی و تحلیل آزمون',        desc: 'هر آزمون را به نقشهٔ پیشرفت تبدیل کن.', kind: 'read' },
-    future: { href: 'assets/files/informed-hedayat-mafhum.html',    icon: 'fa-compass',           name: 'هدایت تحصیلی چیست؟',         desc: 'چهار عامل بنیادین و فرایند عملی تصمیم.', kind: 'read' },
-    start:  { href: 'assets/files/informed-engizeh-tahavol.html',   icon: 'fa-fire-flame-curved', name: 'هنوز دیر نشده',              desc: 'علم قدم‌های کوچک روزانه و شکست رو به جلو.', kind: 'read' },
-    memory: { href: 'assets/files/memory.html',                     icon: 'fa-brain',             name: 'حافظه و تثبیت اطلاعات',      desc: 'تکرار فاصله‌دار، بازیابی فعال، جعبهٔ لایتنر.', kind: 'read' }
+    plan:     { href: 'assets/files/planning.html',                   icon: 'fa-calendar-check',    name: 'مقالهٔ برنامه‌ریزی مطالعه',  desc: 'از نقشهٔ راه تا اجرای روزانه؛ سه لایهٔ برنامه‌ریزی.', kind: 'read' },
+    learn:    { href: 'assets/files/study-methods.html',              icon: 'fa-book-open-reader',  name: 'روش مطالعهٔ درس‌به‌درس',     desc: 'راهبرد علمی برای هر درس، از ریاضی تا زیست.', kind: 'read' },
+    exam:     { href: 'assets/files/exam-review.html',                icon: 'fa-clipboard-check',   name: 'بررسی و تحلیل آزمون',        desc: 'هر آزمون را به نقشهٔ پیشرفت تبدیل کن.', kind: 'read' },
+    future:   { href: 'assets/files/informed-hedayat-mafhum.html',    icon: 'fa-compass',           name: 'هدایت تحصیلی چیست؟',         desc: 'چهار عامل بنیادین و فرایند عملی تصمیم.', kind: 'read' },
+    start:    { href: 'assets/files/informed-engizeh-tahavol.html',   icon: 'fa-fire-flame-curved', name: 'هنوز دیر نشده',              desc: 'علم قدم‌های کوچک روزانه و شکست رو به جلو.', kind: 'read' },
+    memory:   { href: 'assets/files/memory.html',                     icon: 'fa-brain',             name: 'حافظه و تثبیت اطلاعات',      desc: 'تکرار فاصله‌دار، بازیابی فعال، جعبهٔ لایتنر.', kind: 'read' }
   };
+  READS.strategy = READS.learn; /* راهنمای روش مطالعهٔ درس‌به‌درس */
 
   /* ===== ماتریس پیشنهاد اصلی (نیاز × پایه) ===== */
   var PRIMARY = {
-    plan:   function () { return 'planner'; },
-    learn:  function (g) { if (g === '78' || g === '9') return 'placevalue'; if (g === 'pt') return 'mastery'; return 'practice'; },
-    exam:   function () { return 'error'; },
-    future: function (g) { if (g === '9') return 'guidance9'; if (g === '78') return 'quadrants'; if (g === 'pt') return 'atlas'; return 'major'; },
-    start:  function () { return 'actions'; },
-    memory: function () { return 'mission'; }
+    plan:     function () { return 'planner'; },
+    learn:    function (g) { if (g === '78' || g === '9') return 'placevalue'; if (g === 'pt') return 'mastery'; return 'practice'; },
+    exam:     function () { return 'error'; },
+    master:   function () { return 'master'; },
+    strategy: function () { return 'strategies'; },
+    future:   function (g) { if (g === '9') return 'guidance9'; if (g === '78') return 'quadrants'; if (g === 'pt') return 'atlas'; return 'major'; },
+    start:    function () { return 'actions'; },
+    memory:   function () { return 'mission'; }
   };
+
+  /* ===== مسیرهای چندمرحله‌ای: فقط وقتی نمایش داده می‌شوند که اولین گامشان همان پیشنهاد اصلی باشد ===== */
+  var EXAM_CFG = {
+    sim: {
+      prim: 'simulator', alts: ['examan', 'error'],
+      clause: 'می‌خواهی شرایط آزمون را تمرین کنی',
+      route: [
+        { links: ['simulator'], text: 'آزمون را با تایمر و شرایط واقعی بده.' },
+        { links: ['examan'], text: 'بعد از پایان آزمون، نتیجه را تحلیل کن.', then: 'نتیجهٔ آزمون را با میزکار تحلیل آزمون بررسی کنی' },
+        { links: ['error'], text: 'اگر الگوی خطا دیدی، دلیل غلط‌ها را ثبت کن.', opt: true },
+        { links: ['planner', 'strategies'], text: 'در پایان، اقدام مطالعاتی متناسب با مسئله:', opt: true }
+      ],
+      notes: ['sim', 'handoff']
+    },
+    fresh: {
+      prim: 'examan', alts: ['error', 'master'],
+      clause: 'تازه آزمون داده‌ای و نتیجه یا پاسخ‌برگ داری',
+      route: [
+        { links: ['examan'], text: 'نتیجهٔ آزمون را وارد و تحلیل کن.' },
+        { links: ['error'], text: 'اگر لازم داری، دلیل هر غلط را ثبت کن.', then: 'دلیل غلط‌هایت را ثبت کنی', opt: true },
+        { links: ['master'], text: 'میزان تسلط و هدف را برآورد کن.' },
+        { links: ['planner', 'strategies'], text: 'برنامه‌ریزی کن یا بسته به نتیجه، روش مطالعه را اصلاح کن:' }
+      ],
+      notes: ['sim', 'handoff']
+    },
+    why: {
+      prim: 'error', alts: ['examan', 'strategies'],
+      clause: 'آزمون داده‌ای و فقط دلیل غلط‌هایت را می‌خواهی',
+      route: [
+        { links: ['error'], text: 'غلط‌هایت را ثبت و دسته‌بندی کن.' },
+        { links: ['examan'], text: 'اگر داده یا پاسخ‌برگ داری، الگوی زمان و اطمینان را هم ببین.', then: 'اگر پاسخ‌برگ داری، آن را در میزکار تحلیل آزمون بررسی کنی', opt: true },
+        { links: ['strategies', 'planner'], text: 'بعد از شناخت الگو، روش را اصلاح کن یا برنامه بچین:' }
+      ],
+      notes: ['manual']
+    }
+  };
+  var ROUTES = {
+    'master': {
+      clause: 'می‌خواهی میزان تسلطت را بفهمی و هدف بگذاری',
+      alts: ['planner', 'examan'],
+      route: [
+        { links: ['master'], text: 'فاصله تا تسلط و ساعت لازم را برآورد کن.' },
+        { links: ['planner'], text: 'هدف را به برنامهٔ هفتگی تبدیل کن.', then: 'هدفت را در برنامه‌ریز به برنامهٔ هفتگی تبدیل کنی' }
+      ]
+    },
+    'plan:unsure': {
+      alts: ['strategies', 'stratTest'],
+      route: [
+        { links: ['planner'], text: 'برنامه‌ات را بچین.' },
+        { links: ['strategies', 'stratTest'], text: 'برای مطمئن‌شدن از روش مطالعه، یکی از این دو را امتحان کن:', then: 'روش مطالعه‌ات را (اختیاری) با میزکار راهبرد یا آزمون راهبرد گزینی بسنجی', opt: true }
+      ]
+    }
+  };
+  var CLAUSE = {
+    plan: 'می‌خواهی برنامهٔ درسی بچینی', learn: 'می‌خواهی بخوانی و تمرین کنی',
+    master: 'می‌خواهی میزان تسلطت را بفهمی و هدف بگذاری', strategy: 'می‌خواهی روش مطالعه‌ات را انتخاب یا اصلاح کنی',
+    future: 'در انتخاب رشته و آینده گیر کرده‌ای', start: 'می‌خواهی شروع کنی ولی شروع نمی‌شود', memory: 'می‌خوانی ولی یادت نمی‌ماند'
+  };
+  var EXTRA_ALTS = { master: ['planner', 'examan'], strategy: ['planner'] };
 
   var GRADE_LABEL = { '78': 'پایهٔ هفتم/هشتم', '9': 'پایهٔ نهم', '1011': 'دهم/یازدهم', '12': 'دوازدهم', 'pt': 'معلمان و والدین' };
-  var NEED_PHRASE = {
-    plan: 'می‌خواهد برنامهٔ درسی بچیند', learn: 'می‌خواهد بخواند و تمرین کند', exam: 'تازه آزمون داده',
-    future: 'سر مسیر آینده‌اش گیر کرده', start: 'می‌خواهد شروع کند ولی شروع نمی‌شود', memory: 'می‌خواند ولی یادش نمی‌ماند'
-  };
   var CTA_LABEL = { tool: 'ورود به ابزار', test: 'شروع آزمون', read: 'مطالعهٔ راهنما' };
 
+  /* نمایه‌ی یکتا برای همهٔ مقصدها */
+  var ITEM = {}, BY_HREF = {};
+  Object.keys(TOOLS).forEach(function (k) { ITEM[k] = TOOLS[k]; });
+  ITEM.stratTest = TESTS.plan;
+  [TOOLS, TESTS, READS].forEach(function (set) { Object.keys(set).forEach(function (k) { BY_HREF[set[k].href] = set[k]; }); });
+
+  function find(arr, key) { for (var i = 0; i < arr.length; i++) { if (arr[i].key === key) return arr[i]; } return null; }
+
   /* ===== وضعیت ===== */
-  var state = { grade: null, need: null, style: null };
+  var state = { grade: null, need: null, sub: null, style: null };
+  var lastResult = null;
+  var firstRender = true;
 
   /* ===== عناصر ===== */
-  var panels = {
-    1: document.getElementById('stepGrade'),
-    2: document.getElementById('stepNeed'),
-    3: document.getElementById('stepStyle'),
-    4: document.getElementById('stepResult')
-  };
-  var segs = [document.getElementById('seg1'), document.getElementById('seg2'), document.getElementById('seg3')];
-  var progLbl = document.getElementById('progLbl');
+  function $(id) { return document.getElementById(id); }
+  var panels = { grade: $('stepGrade'), need: $('stepNeed'), sub: $('stepSub'), style: $('stepStyle'), result: $('stepResult') };
+  var segs = [$('seg1'), $('seg2'), $('seg3')];
+  var progLbl = $('progLbl');
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
   }
+  function icon(cls) { var i = document.createElement('i'); i.className = 'fa-solid ' + cls; i.setAttribute('aria-hidden', 'true'); return i; }
 
-  function optHTML(item, group) {
-    return '<button type="button" class="opt" data-group="' + group + '" data-value="' + esc(item.key) + '">' +
-      '<span class="o-icon"><i class="fa-solid ' + esc(item.icon) + '"></i></span>' +
-      '<span><h3>' + esc(item.label) + '</h3><p>' + esc(item.hint) + '</p></span>' +
-      '<span class="go"><i class="fa-solid fa-arrow-left"></i></span>' +
-    '</button>';
+  function optButton(item, group) {
+    var b = el('button', 'opt');
+    b.type = 'button';
+    b.setAttribute('data-group', group);
+    b.setAttribute('data-value', item.key);
+    b.setAttribute('aria-pressed', 'false');
+    var ic = el('span', 'o-icon'); ic.appendChild(icon(item.icon));
+    var tx = el('span'); tx.appendChild(el('h3', null, item.label)); tx.appendChild(el('p', null, item.hint));
+    var go = el('span', 'go'); go.appendChild(icon('fa-arrow-left'));
+    b.appendChild(ic); b.appendChild(tx); b.appendChild(go);
+    return b;
   }
-
-  document.getElementById('optsGrade').innerHTML = GRADES.map(function (g) { return optHTML(g, 'grade'); }).join('');
-  document.getElementById('optsNeed').innerHTML  = NEEDS.map(function (n) { return optHTML(n, 'need'); }).join('');
-  document.getElementById('optsStyle').innerHTML = STYLES.map(function (s) { return optHTML(s, 'style'); }).join('');
-
-  function showStep(n) {
-    Object.keys(panels).forEach(function (k) {
-      panels[k].classList.toggle('active', Number(k) === n);
+  function fill(container, items, group) {
+    container.textContent = '';
+    items.forEach(function (it) { container.appendChild(optButton(it, group)); });
+  }
+  function markSelected(container, value) {
+    Array.prototype.forEach.call(container.querySelectorAll('.opt'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-value') === value ? 'true' : 'false');
     });
+  }
+
+  fill($('optsGrade'), GRADES, 'grade');
+  fill($('optsNeed'), NEEDS, 'need');
+  fill($('optsStyle'), STYLES, 'style');
+
+  function hasSub() { return !!(state.need && SUBS[state.need]); }
+
+  function showStep(name) {
+    Object.keys(panels).forEach(function (k) { panels[k].classList.toggle('active', k === name); });
+    var n = { grade: 1, need: 2, sub: 2, style: 3, result: 4 }[name];
     segs.forEach(function (s, i) {
       s.classList.toggle('done', i + 1 < n && n <= 4);
       s.classList.toggle('on', n <= 3 ? i + 1 === n : false);
     });
-    progLbl.textContent = n <= 3 ? 'گام ' + ['۱', '۲', '۳'][n - 1] + ' از ۳' : 'نتیجه';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    progLbl.textContent = n <= 3 ? 'گام ' + ['۱', '۲', '۳'][n - 1] + ' از ۳' + (name === 'sub' ? ' — پرسش تکمیلی' : '') : 'نتیجه';
+    $('recent').hidden = (name !== 'grade') || !$('recent').classList.contains('show');
+    if (!firstRender) {
+      var head = panels[name].querySelector('.q-title, h2[tabindex]');
+      if (head) { try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); } }
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    firstRender = false;
   }
 
-  /* کلیک گزینه‌ها */
-  document.getElementById('quiz').addEventListener('click', function (e) {
+  function prepSub() {
+    var cfg = SUBS[state.need];
+    $('subTitle').textContent = cfg.title;
+    $('subHint').textContent = cfg.hint;
+    fill($('optsSub'), cfg.opts, 'sub');
+    markSelected($('optsSub'), state.sub);
+  }
+
+  /* ===== کلیک‌ها (listener یکتا و تفویضی) ===== */
+  $('quiz').addEventListener('click', function (e) {
     var btn = e.target.closest('.opt');
     if (btn) {
-      var group = btn.getAttribute('data-group');
-      state[group] = btn.getAttribute('data-value');
-      showStep(group === 'grade' ? 2 : group === 'need' ? 3 : 4);
-      if (group === 'style') renderResult();
+      var group = btn.getAttribute('data-group'), val = btn.getAttribute('data-value');
+      if (group === 'grade') {
+        state.grade = val; log('grade', { grade: val });
+        markSelected($('optsNeed'), state.need);
+        showStep('need');
+      } else if (group === 'need') {
+        if (state.need !== val) state.sub = null;
+        state.need = val; log('need', { need: val });
+        markSelected($('optsNeed'), val);
+        if (SUBS[val]) { prepSub(); showStep('sub'); }
+        else { markSelected($('optsStyle'), state.style); showStep('style'); }
+      } else if (group === 'sub') {
+        state.sub = val; log('sub', { need: state.need, sub: val });
+        markSelected($('optsStyle'), state.style); showStep('style');
+      } else if (group === 'style') {
+        state.style = val; log('style', { style: val });
+        showStep('result'); renderResult();
+      }
       return;
     }
     var back = e.target.closest('[data-back]');
-    if (back) showStep(Number(back.getAttribute('data-back')));
+    if (back) {
+      var to = back.getAttribute('data-back');
+      var step = to === '1' ? 'grade' : to === '2' ? 'need' : (hasSub() ? 'sub' : 'need');
+      log('back', { to: step });
+      showStep(step);
+      return;
+    }
+    var edit = e.target.closest('[data-edit]');
+    if (edit) {
+      var w = edit.getAttribute('data-edit');
+      log('edit', { step: w });
+      if (w === 'grade') showStep('grade');
+      else if (w === 'need') { markSelected($('optsNeed'), state.need); showStep('need'); }
+      else if (w === 'sub' && hasSub()) { prepSub(); showStep('sub'); }
+      else { markSelected($('optsStyle'), state.style); showStep('style'); }
+    }
+  });
+
+  $('subSkip').addEventListener('click', function () {
+    state.sub = SUBS[state.need].def; log('skip', { step: 'sub' });
+    showStep('style');
+    markSelected($('optsStyle'), state.style);
+  });
+  $('styleSkip').addEventListener('click', function () {
+    state.style = state.style || 'tool'; log('skip', { step: 'style' });
+    showStep('result'); renderResult();
   });
 
   /* ===== محاسبهٔ نتیجه ===== */
-  function compute() {
-    var toolKey = PRIMARY[state.need](state.grade);
-    var candidates = [TOOLS[toolKey], TESTS[state.need], READS[state.need]];
-    var prim;
-    if (state.style === 'test') prim = TESTS[state.need];
-    else if (state.style === 'read') prim = READS[state.need];
-    else prim = TOOLS[toolKey];
-    var alts = candidates.filter(function (c) { return c && c.href !== prim.href; }).slice(0, 2);
-    return { prim: prim, alts: alts };
+  function uniq(list, primHref) {
+    var seen = {}, out = [];
+    list.forEach(function (c) { if (c && c.href !== primHref && !seen[c.href]) { seen[c.href] = 1; out.push(c); } });
+    return out;
   }
 
-  function whyText(prim) {
-    var g = GRADE_LABEL[state.grade] || '';
-    if (prim.kind === 'test') return 'چون خواستی اول خودت را بسنجی: این آزمون کوتاه، تصویر دقیق‌تری از نقطهٔ شروع می‌دهد.';
-    if (prim.kind === 'read') return 'چون خواستی اول بخوانی: این راهنما قبل از عمل، ذهنت را آماده می‌کند.';
-    return 'برای ' + g + ' که ' + NEED_PHRASE[state.need] + '، معمولاً مستقیم‌ترین راه همین است.';
+  function compute() {
+    var need = state.need, sub = state.sub || (SUBS[need] ? SUBS[need].def : null);
+    var prim, alts, route = null, clause = CLAUSE[need] || '', notes = [], styleNote = '';
+
+    if (need === 'exam') {
+      var c = EXAM_CFG[sub] || EXAM_CFG.fresh;
+      prim = ITEM[c.prim]; alts = c.alts.map(function (k) { return ITEM[k]; });
+      route = c.route; clause = c.clause; notes = c.notes || [];
+      /* سبک شروع در نیاز آزمون فقط جایگزین دوم را تعیین می‌کند؛ مقصد اصلی همان ابزار است */
+      if (state.style === 'test' && TESTS.exam) alts = [alts[0], TESTS.exam];
+      else if (state.style === 'read' && READS.exam) alts = [alts[0], READS.exam];
+    } else {
+      var toolKey = PRIMARY[need](state.grade);
+      var tool = TOOLS[toolKey];
+      var candidates = [tool, TESTS[need], READS[need]].filter(Boolean);
+      if (state.style === 'test' && TESTS[need]) { prim = TESTS[need]; styleNote = 'چون خواستی اول خودت را بسنجی: این آزمون کوتاه، تصویر دقیق‌تری از نقطهٔ شروع می‌دهد.'; }
+      else if (state.style === 'read' && READS[need]) { prim = READS[need]; styleNote = 'چون خواستی اول بخوانی: این راهنما قبل از عمل، ذهنت را آماده می‌کند.'; }
+      else prim = tool;
+      alts = candidates.filter(function (x) { return x.href !== prim.href; });
+      var rcfg = ROUTES[need + ':' + sub] || ROUTES[need] || null;
+      if (rcfg) {
+        route = rcfg.route;
+        if (rcfg.clause) clause = rcfg.clause;
+        if (rcfg.alts) alts = rcfg.alts.map(function (k) { return ITEM[k]; });
+      }
+      (EXTRA_ALTS[need] || []).forEach(function (k) { alts.push(ITEM[k]); });
+      if (need === 'plan' && sub === 'unsure') clause = 'می‌خواهی برنامه بچینی ولی از روش مطالعه‌ات مطمئن نیستی';
+    }
+    alts = uniq(alts, prim.href).slice(0, 2);
+
+    /* مسیر فقط وقتی نشان داده می‌شود که گام اولش همان پیشنهاد اصلی باشد و حداقل ۲ گام داشته باشد */
+    if (route && !(route.length >= 2 && ITEM[route[0].links[0]] && ITEM[route[0].links[0]].href === prim.href)) route = null;
+
+    var why = 'چون گفتی ' + clause + '، اول «' + prim.name + '» را پیشنهاد می‌کنیم';
+    if (route && route[1] && route[1].then) why += '؛ بعد از آن می‌توانی ' + route[1].then + '.';
+    else why += '.';
+    if (styleNote) why += ' ' + styleNote;
+
+    return { prim: prim, alts: alts, route: route, why: why, notes: notes, sub: sub };
+  }
+
+  function faDate(ts) {
+    try { return new Date(ts).toLocaleDateString('fa-IR'); } catch (e) { return ''; }
+  }
+
+  function simSummary() {
+    var r = lsJSON(SIM_RESULT_KEY);
+    if (!r || typeof r !== 'object' || !r.stats || typeof r.stats.percent !== 'number' || typeof r.finishedAt !== 'number') return null;
+    var title = typeof r.title === 'string' ? r.title.slice(0, 80) : 'آزمون';
+    return { title: title, percent: Math.round(r.stats.percent * 10) / 10, when: faDate(r.finishedAt) };
+  }
+
+  function fa(n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
+
+  function linkEl(item, logEvent, cls) {
+    var a = el('a', cls || null);
+    a.href = item.href;
+    a.setAttribute('data-log', logEvent);
+    a.setAttribute('data-tool', item.href);
+    return a;
   }
 
   function renderResult() {
-    var r = compute();
-    document.getElementById('resIcon').className = 'fa-solid ' + r.prim.icon;
-    document.getElementById('resName').textContent = r.prim.name;
-    document.getElementById('resDesc').textContent = r.prim.desc;
-    document.getElementById('resWhy').textContent = whyText(r.prim);
-    var cta = document.getElementById('resCta');
-    cta.href = r.prim.href;
-    document.getElementById('resCtaText').textContent = CTA_LABEL[r.prim.kind] || 'شروع';
-    document.getElementById('resAlts').innerHTML = r.alts.map(function (a) {
-      return '<a class="alt" href="' + esc(a.href) + '"><i class="fa-solid ' + esc(a.icon) + '"></i>' + esc(a.name) + '</a>';
-    }).join('');
+    var r = compute(); lastResult = r;
+    $('resIcon').className = 'fa-solid ' + r.prim.icon;
+    $('resName').textContent = r.prim.name;
+    $('resDesc').textContent = r.prim.desc;
+    $('resWhy').textContent = r.why;
 
-    /* ذخیرهٔ پروفایل + ثبت رویداد (قرارداد MP) */
-    try {
-      localStorage.setItem('mestr.profile', JSON.stringify({
-        grade: state.grade, need: state.need, style: state.style, result: r.prim.href, ts: Date.now()
-      }));
-    } catch (e) { }
-    MP.log('start', 'result', { grade: state.grade, need: state.need, style: state.style, tool: r.prim.href });
+    var cta = $('resCta');
+    cta.href = r.prim.href;
+    cta.setAttribute('data-log', 'cta'); cta.setAttribute('data-tool', r.prim.href);
+    $('resCtaText').textContent = CTA_LABEL[r.prim.kind] || 'شروع';
+
+    /* چیپ‌های انتخاب‌ها: برگشت و تغییر بدون پاک‌شدن داده */
+    var chips = $('selChips'); chips.textContent = '';
+    var g = find(GRADES, state.grade), nd = find(NEEDS, state.need), st = find(STYLES, state.style);
+    function chip(which, text) {
+      var b = el('button', 'sel-chip', text); b.type = 'button';
+      b.setAttribute('data-edit', which); b.setAttribute('aria-label', 'تغییر: ' + text);
+      b.appendChild(icon('fa-pen')); chips.appendChild(b);
+    }
+    if (g) chip('grade', GRADE_LABEL[g.key] || g.label);
+    if (nd) chip('need', nd.label);
+    if (hasSub() && state.sub) { var so = find(SUBS[state.need].opts, state.sub); if (so) chip('sub', so.label); }
+    if (st) chip('style', st.label);
+
+    /* مسیر گام‌به‌گام */
+    var rb = $('routeBox'), rl = $('routeList'); rl.textContent = '';
+    if (r.route) {
+      r.route.forEach(function (s, i) {
+        var li = el('li', i === 0 ? 'first' : null);
+        var anyLink = s.links.map(function (k) { return ITEM[k]; }).filter(Boolean);
+        li.appendChild(document.createTextNode(s.text + ' '));
+        anyLink.forEach(function (it, j) {
+          var a = linkEl(it, 'route'); a.textContent = it.name;
+          li.appendChild(a);
+          if (j < anyLink.length - 1) li.appendChild(document.createTextNode(' یا '));
+        });
+        if (s.opt) li.appendChild(el('span', 'opt-tag', '(اختیاری)'));
+        rl.appendChild(li);
+      });
+      rb.hidden = false;
+    } else rb.hidden = true;
+
+    /* یادداشت‌های صادقانهٔ داده */
+    var simBox = $('simLast'), dataBox = $('dataNote');
+    simBox.hidden = true; dataBox.hidden = true;
+    if (r.notes.indexOf('sim') >= 0) {
+      var s = simSummary();
+      if (s) {
+        $('simLastText').textContent = 'آخرین آزمونِ ثبت‌شده در شبیه‌ساز روی همین مرورگر: «' + s.title + '» — ' + fa(s.percent) + '٪ — ' + s.when + '.';
+        simBox.hidden = false;
+      }
+    }
+    if (r.notes.indexOf('handoff') >= 0) {
+      $('dataNoteText').textContent = 'انتقال خودکار نتیجه از شبیه‌ساز آزمون به میزکار تحلیل آزمون پشتیبانی نمی‌شود (قالب ذخیره‌سازی و ستون‌های CSV آن‌ها یکی نیست). اگر آزمون را در شبیه‌ساز داده‌ای، نتایج را در میزکار دستی یا با «ورود از CSV» وارد کن؛ الگوی CSV خود میزکار را از همان صفحه بگیر.';
+      dataBox.hidden = false;
+    } else if (r.notes.indexOf('manual') >= 0) {
+      $('dataNoteText').textContent = 'تحلیل‌گر الگوی خطا ورودی را خودت ثبت می‌کنی و داده‌ای از ابزارهای دیگر نمی‌خواند؛ صفحه را باز کن و غلط‌هایت را یکی‌یکی دسته‌بندی کن.';
+      dataBox.hidden = false;
+    }
+
+    /* جایگزین‌ها (حداکثر ۲) */
+    var al = $('resAlts'); al.textContent = '';
+    r.alts.forEach(function (a) {
+      var l = linkEl(a, 'alt', 'alt'); l.appendChild(icon(a.icon)); l.appendChild(document.createTextNode(a.name)); al.appendChild(l);
+    });
+    $('altsTitle').hidden = !r.alts.length;
+    var showTestNote = r.prim.kind === 'test' || r.alts.some(function (a) { return a.kind === 'test'; });
+    $('testNote').hidden = !showTestNote;
+
+    /* ذخیره: قرارداد قبلی بدون تغییر + کلید نسخه‌دار تازه */
+    var now = Date.now();
+    lsSet(PROFKEY, JSON.stringify({ grade: state.grade, need: state.need, style: state.style, result: r.prim.href, ts: now }));
+    lsSet(V2KEY, JSON.stringify({ v: 2, grade: state.grade, need: state.need, sub: state.sub || null, style: state.style, prim: r.prim.href, ts: now }));
+    log('result', { grade: state.grade, need: state.need, sub: state.sub || null, style: state.style, tool: r.prim.href });
+    refreshRecent();
+    try { $('resName').focus({ preventScroll: true }); } catch (e) { }
   }
 
-  /* شروع دوباره */
-  document.getElementById('resRestart').addEventListener('click', function () {
-    state = { grade: null, need: null, style: null };
-    showStep(1);
+  /* ===== کلیک روی مقصدها: ثبت رویداد (بدون جلوگیری از رفتن) ===== */
+  $('stepResult').addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-log]');
+    if (a) log(a.getAttribute('data-log'), { tool: a.getAttribute('data-tool') });
   });
 
-  /* ===== چیپ «پیشنهاد قبلی» ===== */
-  (function initLastChip() {
+  /* ===== شروع دوباره: فقط وضعیت صفحه؛ دادهٔ ذخیره‌شده دست‌نخورده می‌ماند ===== */
+  $('resRestart').addEventListener('click', function () {
+    state = { grade: null, need: null, sub: null, style: null };
+    ['optsGrade', 'optsNeed', 'optsStyle'].forEach(function (id) { markSelected($(id), null); });
+    log('restart', null);
+    showStep('grade');
+  });
+
+  /* ===== مسیر/پروفایل قبلی ===== */
+  function validStored() {
+    var p = lsJSON(V2KEY), ok = false;
+    if (p && p.v === 2 && find(GRADES, p.grade) && find(NEEDS, p.need)) ok = true;
+    if (!ok) {
+      p = lsJSON(PROFKEY);
+      if (!(p && find(GRADES, p.grade) && find(NEEDS, p.need))) return null;
+      var inf = null;
+      if (p.need === 'exam') { inf = p.result === 'exam-simulator.html' ? 'sim' : p.result === 'exam-analysis.html' ? 'fresh' : p.result === 'error-analyzer.html' ? 'why' : null; }
+      p = { grade: p.grade, need: p.need, sub: inf, style: p.style, ts: p.ts };
+    }
+    var style = find(STYLES, p.style) ? p.style : 'tool';
+    var sub = (SUBS[p.need] && find(SUBS[p.need].opts, p.sub)) ? p.sub : null;
+    return { grade: p.grade, need: p.need, sub: sub, style: style, ts: typeof p.ts === 'number' ? p.ts : null };
+  }
+
+  function refreshRecent() {
+    var box = $('recent'), v = validStored();
+    if (!v) { box.classList.remove('show'); box.hidden = true; var chip0 = $('lastChip'); chip0.classList.remove('show'); return; }
+    var nd = find(NEEDS, v.need);
+    $('recentText').textContent = 'پایه: ' + (GRADE_LABEL[v.grade] || '') + ' — نیاز: ' + nd.label + (v.ts ? ' — ' + faDate(v.ts) : '');
+    box.classList.add('show');
+    box.hidden = !panels.grade.classList.contains('active');
+  }
+
+  $('recentLoad').addEventListener('click', function () {
+    var v = validStored(); if (!v) { refreshRecent(); return; }
+    state = { grade: v.grade, need: v.need, sub: v.sub, style: v.style };
+    log('restore', { need: v.need });
+    markSelected($('optsNeed'), state.need); markSelected($('optsStyle'), state.style);
+    showStep('result'); renderResult();
+  });
+  function clearSaved() {
+    var ok = true;
+    try { ok = window.confirm('مسیر ذخیره‌شدهٔ «شروع هوشمند» از این مرورگر پاک شود؟ (رویدادها و دادهٔ سایر ابزارها دست نمی‌خورد.)'); } catch (e) { }
+    if (!ok) return;
+    lsDel(PROFKEY); lsDel(V2KEY);
+    log('clear', null);
+    refreshRecent(); initLastChip();
+    var chip = $('lastChip'); chip.classList.remove('show');
+  }
+  $('recentClear').addEventListener('click', clearSaved);
+  $('resClear').addEventListener('click', clearSaved);
+
+  /* ===== چیپ «پیشنهاد قبلی» (رفتار قبلی حفظ شده) ===== */
+  function initLastChip() {
     try {
-      var p = JSON.parse(localStorage.getItem('mestr.profile') || 'null');
+      var p = lsJSON(PROFKEY);
       if (!p || !p.result) return;
-      var all = {};
-      [TOOLS, TESTS, READS].forEach(function (set) {
-        Object.keys(set).forEach(function (k) { all[set[k].href] = set[k]; });
-      });
-      var hit = all[p.result];
+      var hit = BY_HREF[p.result];
       if (!hit) return;
-      var chip = document.getElementById('lastChip');
+      var chip = $('lastChip');
       chip.href = hit.href;
-      document.getElementById('lastChipText').textContent = 'پیشنهاد قبلی برایت: ' + hit.name;
+      $('lastChipText').textContent = 'پیشنهاد قبلی برایت: ' + hit.name;
       chip.classList.add('show');
     } catch (e) { }
-  })();
+  }
+  $('lastChip').addEventListener('click', function () { log('lastchip', { tool: $('lastChip').getAttribute('href') }); });
+
+  refreshRecent();
+  initLastChip();
 
   /* ===== ثبت ورود ===== */
-  MP.log('start', 'open', null);
+  log('open', null);
 })();
 </script>
 
