@@ -901,4 +901,257 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script>
+<script>
+/* vocab-vault — خزانهٔ واژگان و هم‌آیندها (IPA، معنای کاربردی، گروه‌های هم‌آیند، تمرین). داده‌ها فقط در localStorage مرورگر کاربر. */
+(function(){
+'use strict';
+const tabs=document.querySelector('.tabs'),about=document.getElementById('panel-about');
+if(!tabs||!about)return;
+const K='mestrplanner.vocab-vault.v1';
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const $=s=>document.querySelector(s);
+
+/* ---------- داده‌های آغازین: نوشتهٔ اصلی (نه کپی از هیچ کتابی) ----------
+   قالب: واژه|نوع|IPA|معنا|گروه:آیتم،آیتم;گروه:...|جملهٔ مثال */
+const SEED=`decision|n.|/dɪˈsɪʒn/|تصمیم، حکم|فعل+:make,take,reach,announce,reverse;صفت+:difficult,wise,final,unanimous;حرف اضافه:decision on,decision about|She made a difficult decision to move abroad.
+effort|n.|/ˈefət/|تلاش، کوشش|فعل+:make,put in,waste,require;صفت+:great,serious,joint,little;ساختار:effort to do|It took a lot of effort to finish the project on time.
+attention|n.|/əˈtenʃn/|توجه، دقت|فعل+:pay,draw,attract,catch,call;صفت+:close,special,undivided;حرف اضافه:attention to|Please pay attention to the instructions.
+risk|n.|/rɪsk/|ریسک، خطر|فعل+:take,run,pose,reduce;صفت+:serious,high,health;عبارت:at risk,risk of|Smoking increases the risk of heart disease.
+mistake|n.|/mɪˈsteɪk/|اشتباه، خطا|فعل+:make,correct,repeat;صفت+:big,common,serious,costly;عبارت:by mistake|I made a mistake in the last question.
+progress|n.|/ˈprəʊɡres/|پیشرفت|فعل+:make,show,monitor;صفت+:steady,rapid,slow;حرف اضافه:progress in,progress towards|The students are making steady progress.
+impression|n.|/ɪmˈpreʃn/|برداشت، تأثیر اولیه|فعل+:make,give,create;صفت+:good,lasting,false;حرف اضافه:impression of|He made a good impression on the interviewer.
+advice|n.|/ədˈvaɪs/|توصیه، مشورت|فعل+:give,take,ask for,follow;صفت+:sound,expert,legal;عبارت:a piece of advice|Take my advice and start revising early.
+chance|n.|/tʃɑːns/|فرصت، احتمال|فعل+:have,get,take,miss,stand;صفت+:slim,fair,last;عبارت:by chance|Don't miss the chance to practise speaking.
+difference|n.|/ˈdɪfrəns/|تفاوت|فعل+:make,see,tell,notice;صفت+:big,subtle,clear;حرف اضافه:difference between|It makes no difference to me.
+problem|n.|/ˈprɒbləm/|مشکل، مسئله|فعل+:have,cause,solve,face;صفت+:serious,major,minor;حرف اضافه:problem with|We solved the problem in ten minutes.
+plan|n.|/plæn/|برنامه، نقشه|فعل+:make,draw up,carry out,change;صفت+:detailed,rough,long-term;ساختار:plan to do|They drew up a detailed plan for the trip.
+opinion|n.|/əˈpɪnjən/|نظر، عقیده|فعل+:have,express,hold,form;صفت+:personal,public,strong;عبارت:in my opinion|In my opinion, the book is too long.
+habit|n.|/ˈhæbɪt/|عادت|فعل+:form,break,get into,have;صفت+:bad,good,daily;عبارت:out of habit|Reading before bed is a good habit.
+experience|n.|/ɪkˈspɪəriəns/|تجربه|فعل+:have,gain,share;صفت+:valuable,previous,personal,painful;حرف اضافه:experience in|She has a lot of experience in teaching.
+attempt|n.|/əˈtempt/|تلاش، اقدام|فعل+:make,fail in,abandon;صفت+:desperate,successful;ساختار:attempt to do|His attempt to fix the car failed.
+benefit|n.|/ˈbenɪfɪt/|سود، فایده|فعل+:gain,derive,offer,bring;صفت+:great,health,mutual;حرف اضافه:benefit from|Regular exercise has many health benefits.
+change|n.|/tʃeɪndʒ/|تغییر|فعل+:make,bring about,undergo;صفت+:dramatic,major,sudden,gradual;عبارت:a change of plan|The city has undergone dramatic change.
+criticism|n.|/ˈkrɪtɪsɪzəm/|انتقاد|فعل+:face,receive,draw,express;صفت+:harsh,severe,constructive;حرف اضافه:criticism of|The plan drew harsh criticism.
+danger|n.|/ˈdeɪndʒə(r)/|خطر|فعل+:be in,pose,face,warn of;صفت+:great,immediate,real;حرف اضافه:danger of|The children are in danger.
+deal|n.|/diːl/|معامله، توافق|فعل+:make,strike,close,seal;صفت+:good,big,business;عبارت:a great deal of|They struck a deal after long talks.
+goal|n.|/ɡəʊl/|هدف|فعل+:set,achieve,reach,pursue;صفت+:long-term,ultimate,main;ساختار:goal of doing|She set a goal of reading one book a week.
+harm|n.|/hɑːm/|آسیب|فعل+:do,cause,mean no;صفت+:serious,irreparable;عبارت:no harm done|The storm did serious harm to the crops.
+interest|n.|/ˈɪntrəst/|علاقه، بهره|فعل+:show,take,lose,have;صفت+:great,keen,genuine;حرف اضافه:interest in|He lost interest in the subject.
+memory|n.|/ˈmeməri/|حافظه، خاطره|فعل+:have,keep,lose,improve;صفت+:good,vivid,bad,fond,childhood;عبارت:from memory|She has a very good memory for names.
+noise|n.|/nɔɪz/|سروصدا|فعل+:make,hear,reduce;صفت+:loud,constant,background;عبارت:noise level|Please don't make so much noise.
+pressure|n.|/ˈpreʃə(r)/|فشار|فعل+:be under,put,face,ease;صفت+:great,constant,social,peer;حرف اضافه:pressure on|Students are under a lot of pressure before exams.
+reason|n.|/ˈriːzn/|دلیل|فعل+:give,have,find;صفت+:good,main,obvious;حرف اضافه:reason for|Give me one good reason to stay.
+rule|n.|/ruːl/|قانون، قاعده|فعل+:follow,obey,break,apply,make;صفت+:strict,basic,golden;عبارت:as a rule|You must follow the rules of the game.
+secret|n.|/ˈsiːkrət/|راز|فعل+:keep,tell,reveal,share;صفت+:dark,open,closely guarded;عبارت:in secret|Can you keep a secret?
+success|n.|/səkˈses/|موفقیت|فعل+:achieve,enjoy,meet with;صفت+:great,huge,instant;حرف اضافه:success in|Hard work is the key to success.
+task|n.|/tɑːsk/|وظیفه، کار|فعل+:do,carry out,complete,perform;صفت+:difficult,daunting,simple;ساختار:task of doing|The team completed the task ahead of schedule.
+theory|n.|/ˈθɪəri/|نظریه|فعل+:develop,test,prove,support;صفت+:scientific,popular;حرف اضافه:theory about,theory of|The theory was tested in several experiments.
+tradition|n.|/trəˈdɪʃn/|سنت|فعل+:follow,keep,break,maintain;صفت+:long-standing,family,old;عبارت:by tradition|They keep the tradition of eating together on Fridays.
+trouble|n.|/ˈtrʌbl/|دردسر، زحمت|فعل+:have,get into,cause,take;صفت+:serious,big;حرف اضافه:trouble with|I had trouble finding the address.
+view|n.|/vjuː/|دیدگاه، منظره|فعل+:express,hold,share;صفت+:different,general,personal;عبارت:point of view,in my view|We share the same view on this issue.`;
+const SEED2=`make|v.|/meɪk/|ساختن، انجام دادن|اسم:a decision,a mistake,progress,an effort,a plan,a difference;عبارت:make sense,make sure,make up your mind|It makes sense to start early.
+do|v.|/duː/|انجام دادن|اسم:homework,research,a favour,business,your best,damage;عبارت:do well,do harm|She did her best in the exam.
+take|v.|/teɪk/|گرفتن، بردن|اسم:a risk,a break,a photo,a chance,place,care,advantage;عبارت:take part in,take notes|Let's take a short break.
+have|v.|/hæv/|داشتن|اسم:a look,a try,a rest,a conversation,a bath,an argument,fun|We had a long conversation about it.
+give|v.|/ɡɪv/|دادن|اسم:advice,a speech,a talk,an example,permission,a chance;عبارت:give up,give way|He gave a speech at the ceremony.
+get|v.|/ɡet/|گرفتن، شدن|اسم:a job,a ticket,an idea,a chance;صفت:tired,ready,better,lost;عبارت:get along with,get over|It's getting dark.
+pay|v.|/peɪ/|پرداختن|اسم:attention,a visit,a compliment,the bill,a fine,tax;حرف اضافه:pay for|I'll pay for the tickets.
+catch|v.|/kætʃ/|گرفتن|اسم:a cold,a bus,the train,a ball,sight of,fire,your attention|I caught a cold last week.
+keep|v.|/kiːp/|نگه داشتن|اسم:a secret,a promise,a diary,the change,in touch,calm,quiet;ساختار:keep doing|Keep your promise.
+break|v.|/breɪk/|شکستن|اسم:a rule,a record,the law,a promise,the news,a habit,a silence|He broke the school record.
+run|v.|/rʌn/|دویدن، اداره کردن|اسم:a business,a risk,a test,an errand,late,out of time;قید:quickly,fast|She runs a small business.
+set|v.|/set/|گذاشتن، تعیین کردن|اسم:a goal,an example,the table,a record,an alarm,a deadline,a trap|Set a clear goal for each week.
+raise|v.|/reɪz/|بالا بردن|اسم:a question,money,awareness,a child,your voice,a point,concerns|He raised an interesting question.
+solve|v.|/sɒlv/|حل کردن|اسم:a problem,a puzzle,a crime,a mystery,an equation;قید:easily,quickly|We solved the puzzle together.
+achieve|v.|/əˈtʃiːv/|به دست آوردن|اسم:a goal,success,results,an aim,your ambition|She achieved her goal.
+gain|v.|/ɡeɪn/|به دست آوردن|اسم:experience,weight,confidence,access,knowledge,an advantage|He gained valuable experience abroad.
+improve|v.|/ɪmˈpruːv/|بهبود دادن|اسم:your skills,the quality,your English,your chances,health;قید:greatly,steadily,gradually|You can improve your writing by reading.
+reduce|v.|/rɪˈdjuːs/|کاهش دادن|اسم:costs,the risk,stress,pollution,the number of,waste;قید:greatly,significantly|Exercise helps reduce stress.
+increase|v.|/ɪnˈkriːs/|افزایش یافتن|اسم:prices,the risk,sales,in value;قید:sharply,steadily,slightly|Prices have increased sharply.
+develop|v.|/dɪˈveləp/|توسعه دادن|اسم:a skill,a plan,an idea,a habit,a theory,a relationship,a product|The team developed a new method.
+avoid|v.|/əˈvɔɪd/|پرهیز کردن|اسم:a mistake,trouble,danger,a question,a fine;ساختار:avoid doing|Try to avoid making the same mistake.
+receive|v.|/rɪˈsiːv/|دریافت کردن|اسم:a letter,a reply,an award,training,a message,support|She received a warm welcome.
+provide|v.|/prəˈvaɪd/|فراهم کردن|اسم:information,support,help,a service,evidence,an opportunity;حرف اضافه:provide for|The school provides free books.
+require|v.|/rɪˈkwaɪə(r)/|نیاز داشتن|اسم:attention,effort,skill,patience,permission,training|This job requires a lot of patience.
+suggest|v.|/səˈdʒest/|پیشنهاد دادن|اسم:an idea,a solution,a way;ساختار:suggest doing,suggest that;قید:strongly|I suggest leaving early.
+recommend|v.|/ˌrekəˈmend/|توصیه کردن|اسم:a book,a doctor,a restaurant;ساختار:recommend doing;قید:highly,strongly|I highly recommend this book.
+explain|v.|/ɪkˈspleɪn/|توضیح دادن|اسم:the rules,a problem,a reason,why;حرف اضافه:explain to|The teacher explained the rule clearly.
+describe|v.|/dɪˈskraɪb/|توصیف کردن|اسم:a person,a scene,a feeling,a process;قید:accurately,vividly,briefly|Describe your day in three sentences.
+consider|v.|/kənˈsɪdə(r)/|در نظر گرفتن|اسم:an offer,an option,the possibility,the facts;ساختار:consider doing;قید:carefully|Consider all the options carefully.
+deal|v.|/diːl/|سروکار داشتن|حرف اضافه:deal with;اسم:a problem,a situation,a customer,stress;قید:effectively|She dealt with the problem calmly.
+depend|v.|/dɪˈpend/|بستگی داشتن|حرف اضافه:depend on;قید:entirely,largely,heavily|It depends on the weather.
+apply|v.|/əˈplaɪ/|درخواست دادن، اعمال کردن|حرف اضافه:apply for,apply to;اسم:a rule,pressure,a method,a theory|She applied for a scholarship.
+involve|v.|/ɪnˈvɒlv/|شامل شدن|اسم:risk,effort,a lot of work,a change;حرف اضافه:involved in;قید:deeply|The job involves a lot of travel.
+replace|v.|/rɪˈpleɪs/|جایگزین کردن|اسم:a part,a worker,an old one;حرف اضافه:replace with,replace by|They replaced the old machine with a new one.
+protect|v.|/prəˈtekt/|محافظت کردن|اسم:the environment,children,your skin,your data;حرف اضافه:protect from,protect against|Sunscreen protects your skin from the sun.
+environment|n.|/ɪnˈvaɪrənmənt/|محیط، محیط‌زیست|صفت+:natural,working,safe,healthy;فعل+:protect,damage,pollute,improve|We must protect the environment.
+knowledge|n.|/ˈnɒlɪdʒ/|دانش|فعل+:gain,share,acquire,have,lack;صفت+:basic,general,specialist,detailed;حرف اضافه:knowledge of,knowledge about|He has a good knowledge of history.
+skill|n.|/skɪl/|مهارت|فعل+:develop,improve,learn,need,lack;صفت+:basic,practical,social,communication,language|Speaking is a skill that needs practice.
+research|n.|/rɪˈsɜːtʃ/ , /ˈriːsɜːtʃ/|پژوهش|فعل+:do,carry out,conduct,support;صفت+:recent,scientific,medical;حرف اضافه:research into,research on|Recent research shows that sleep improves memory.
+evidence|n.|/ˈevɪdəns/|شواهد، مدرک|فعل+:provide,find,show,collect,suggest;صفت+:clear,strong,scientific,little;حرف اضافه:evidence of,evidence for|There is strong evidence for this claim.
+solution|n.|/səˈluːʃn/|راه‌حل|فعل+:find,offer,suggest,need;صفت+:simple,easy,practical,permanent;حرف اضافه:solution to|We need a practical solution to the problem.
+opportunity|n.|/ˌɒpəˈtjuːnəti/|فرصت|فعل+:have,get,miss,create,take;صفت+:great,golden,rare,equal;ساختار:opportunity to do|It's a great opportunity to learn.
+situation|n.|/ˌsɪtʃuˈeɪʃn/|وضعیت|فعل+:handle,improve,face,explain;صفت+:difficult,serious,current,financial;عبارت:in this situation|She handled the situation well.
+relationship|n.|/rɪˈleɪʃnʃɪp/|رابطه|فعل+:have,build,develop,end,improve;صفت+:close,good,long-term,working;حرف اضافه:relationship with,relationship between|They have a close relationship.
+behaviour|n.|/bɪˈheɪvjə(r)/|رفتار|فعل+:change,explain,improve;صفت+:good,bad,strange,human;حرف اضافه:behaviour towards|His behaviour surprised everyone.
+influence|n.|/ˈɪnfluəns/|تأثیر|فعل+:have,exert,lose;صفت+:strong,positive,negative,great;حرف اضافه:influence on,influence over|Parents have a strong influence on children.
+effect|n.|/ɪˈfekt/|اثر|فعل+:have,produce,reduce;صفت+:positive,negative,harmful,lasting,side;حرف اضافه:effect on|The medicine has a side effect.
+impact|n.|/ˈɪmpækt/|تأثیر شدید|فعل+:have,make,reduce;صفت+:major,huge,positive,negative,environmental;حرف اضافه:impact on|Technology has had a huge impact on education.
+role|n.|/rəʊl/|نقش|فعل+:play,take on,have;صفت+:important,key,leading,major;عبارت:role model|Teachers play an important role.
+purpose|n.|/ˈpɜːpəs/|هدف، منظور|فعل+:serve,fulfil,have;صفت+:main,real,clear;عبارت:on purpose,for this purpose|What is the purpose of this meeting?
+process|n.|/ˈprəʊses/|فرایند|فعل+:start,speed up,complete,follow;صفت+:slow,long,natural,learning;حرف اضافه:process of|Learning a language is a slow process.
+method|n.|/ˈmeθəd/|روش|فعل+:use,apply,develop;صفت+:effective,traditional,modern,simple;حرف اضافه:method of,method for|This method works well for beginners.
+quality|n.|/ˈkwɒləti/|کیفیت|فعل+:improve,maintain,affect;صفت+:high,poor,good,excellent;عبارت:quality of life|The quality of the food was excellent.
+value|n.|/ˈvæljuː/|ارزش|فعل+:have,increase,lose,add;صفت+:great,real,high,little;عبارت:value for money|Good health is of great value.
+price|n.|/praɪs/|قیمت|فعل+:pay,raise,lower,rise;صفت+:high,low,fair,reasonable;عبارت:price rise|The price of oil has risen.
+cost|n.|/kɒst/|هزینه|فعل+:cut,reduce,cover,increase;صفت+:high,low,total,running;عبارت:at all costs|We need to cut the cost of production.
+income|n.|/ˈɪnkʌm/|درآمد|فعل+:earn,have,increase;صفت+:high,low,monthly,annual;عبارت:income tax|Her income has doubled this year.
+budget|n.|/ˈbʌdʒɪt/|بودجه|فعل+:set,balance,cut,exceed,stick to;صفت+:tight,limited,annual;عبارت:on a budget|We are on a tight budget.
+market|n.|/ˈmɑːkɪt/|بازار|فعل+:enter,dominate,reach;صفت+:global,local,job,black;عبارت:on the market|The company entered the global market.
+industry|n.|/ˈɪndəstri/|صنعت|فعل+:support,develop;صفت+:heavy,tourism,car,film;عبارت:in industry|The car industry employs thousands.
+population|n.|/ˌpɒpjuˈleɪʃn/|جمعیت|فعل+:grow,increase,reduce;صفت+:large,growing,ageing,world;عبارت:population growth|The city's population is growing fast.
+society|n.|/səˈsaɪəti/|جامعه|فعل+:benefit,change,serve;صفت+:modern,free,multicultural;عبارت:member of society|Modern society depends on technology.
+culture|n.|/ˈkʌltʃə(r)/|فرهنگ|فعل+:preserve,share,respect;صفت+:local,popular,rich,different;عبارت:culture shock|Travel helps you understand other cultures.
+education|n.|/ˌedʒuˈkeɪʃn/|آموزش|فعل+:receive,provide,improve;صفت+:primary,higher,free,formal;عبارت:system of education|Free education should be available to all.
+career|n.|/kəˈrɪə(r)/|شغل، مسیر حرفه‌ای|فعل+:start,pursue,build,change;صفت+:successful,long,medical,academic;عبارت:career path|She started her career as a nurse.
+health|n.|/helθ/|سلامت|فعل+:improve,damage,affect,protect;صفت+:good,poor,mental,public;عبارت:health care|Sleep is important for good health.
+weather|n.|/ˈweðə(r)/|هوا|فعل+:check,depend on;صفت+:bad,good,wet,hot,stormy;عبارت:weather forecast|The weather was terrible all week.
+journey|n.|/ˈdʒɜːni/|سفر|فعل+:make,go on,begin,complete;صفت+:long,safe,tiring,smooth;عبارت:have a good journey|It was a long and tiring journey.
+meeting|n.|/ˈmiːtɪŋ/|جلسه|فعل+:hold,attend,have,cancel,arrange;صفت+:important,regular,brief;عبارت:meeting room|The manager cancelled the meeting.
+appointment|n.|/əˈpɔɪntmənt/|وقت ملاقات|فعل+:make,have,keep,miss,cancel;صفت+:doctor's,dental;عبارت:by appointment|I have a dentist appointment on Monday.
+important|adj.|/ɪmˈpɔːtnt/|مهم|قید+:very,extremely,particularly,equally;اسم+:role,decision,point,issue;ساختار:important to do|It is important to drink enough water.
+difficult|adj.|/ˈdɪfɪkəlt/|دشوار|قید+:very,extremely,increasingly,particularly;اسم+:decision,task,question,time;ساختار:difficult to do|The test was extremely difficult.
+serious|adj.|/ˈsɪəriəs/|جدی|قید+:very,extremely,potentially;اسم+:problem,injury,mistake,illness;حرف اضافه:serious about|He has a serious illness.
+strong|adj.|/strɒŋ/|قوی|قید+:very,extremely,fairly;اسم+:wind,coffee,evidence,feeling,support;حرف اضافه:strong in|There is strong support for the plan.
+heavy|adj.|/ˈhevi/|سنگین|اسم+:rain,traffic,smoker,bag,fine,workload;قید+:very|The traffic was very heavy this morning.
+high|adj.|/haɪ/|بالا|اسم+:price,standard,risk,speed,level,temperature;قید+:very,extremely|The risk of failure is high.
+low|adj.|/ləʊ/|پایین|اسم+:price,level,income,quality,temperature;قید+:very,fairly|Prices are low at the moment.
+large|adj.|/lɑːdʒ/|بزرگ|اسم+:number,amount,quantity,family,scale;قید+:fairly,relatively|A large number of students passed.
+major|adj.|/ˈmeɪdʒə(r)/|عمده|اسم+:problem,change,role,issue,cause,city|Pollution is a major problem.
+main|adj.|/meɪn/|اصلی|اسم+:reason,road,idea,point,aim,course|The main reason is lack of time.
+common|adj.|/ˈkɒmən/|رایج|اسم+:mistake,cause,problem,language,sense;قید+:very,fairly,increasingly|This is a common mistake among learners.
+popular|adj.|/ˈpɒpjələ(r)/|محبوب|قید+:very,extremely,increasingly;اسم+:choice,belief,culture,song;حرف اضافه:popular with|English is popular with students.
+famous|adj.|/ˈfeɪməs/|مشهور|قید+:very,world,internationally;حرف اضافه:famous for,famous as|The city is famous for its bridges.
+available|adj.|/əˈveɪləbl/|در دسترس|قید+:freely,readily,widely,currently;حرف اضافه:available to,available for;ساختار:available to do|Tickets are readily available online.
+necessary|adj.|/ˈnesəsəri/|ضروری|قید+:absolutely,strictly;ساختار:necessary to do,necessary for;اسم+:steps,changes|It is not necessary to book in advance.
+possible|adj.|/ˈpɒsəbl/|ممکن|قید+:just,quite,entirely;ساختار:possible to do;عبارت:as soon as possible|It is possible to learn quickly.
+impossible|adj.|/ɪmˈpɒsəbl/|ناممکن|قید+:almost,virtually,nearly;ساختار:impossible to do;اسم+:task,situation|It's almost impossible to find a parking space.
+responsible|adj.|/rɪˈspɒnsəbl/|مسئول|قید+:fully,partly,directly;حرف اضافه:responsible for;اسم+:person,adult|He is responsible for the project.
+familiar|adj.|/fəˈmɪliə(r)/|آشنا|قید+:very,vaguely,fairly;حرف اضافه:familiar with,familiar to;اسم+:face,voice,sound|This word is familiar to me.
+aware|adj.|/əˈweə(r)/|آگاه|قید+:fully,well,acutely,painfully;حرف اضافه:aware of;ساختار:aware that|Are you aware of the risks?
+successful|adj.|/səkˈsesfl/|موفق|قید+:very,highly,hugely,extremely;حرف اضافه:successful in;اسم+:career,business,attempt|She is a highly successful lawyer.
+efficient|adj.|/ɪˈfɪʃnt/|کارآمد|قید+:very,highly,energy;اسم+:way,method,system;حرف اضافه:efficient at,efficient in|This is an efficient way to learn.
+reliable|adj.|/rɪˈlaɪəbl/|قابل اعتماد|قید+:very,highly,fairly;اسم+:source,information,service,friend|The internet is not always a reliable source.
+flexible|adj.|/ˈfleksəbl/|انعطاف‌پذیر|قید+:very,highly,fairly;اسم+:hours,approach,schedule,plan|The company offers flexible working hours.
+effective|adj.|/ɪˈfektɪv/|مؤثر|قید+:very,highly,most,cost;اسم+:method,treatment,way,solution;حرف اضافه:effective in,effective against|Regular revision is an effective strategy.
+essential|adj.|/ɪˈsenʃl/|ضروری، حیاتی|قید+:absolutely,really;حرف اضافه:essential for,essential to;ساختار:essential to do|Water is essential for life.
+obvious|adj.|/ˈɒbviəs/|آشکار|قید+:quite,fairly,perfectly,immediately;اسم+:reason,choice,answer,solution|The answer was perfectly obvious.
+recent|adj.|/ˈriːsnt/|اخیر|قید+:very,fairly;اسم+:years,research,study,events,changes|Recent studies show a link.
+various|adj.|/ˈveəriəs/|گوناگون|اسم+:ways,reasons,types,forms,sources|There are various ways to learn vocabulary.
+particular|adj.|/pəˈtɪkjələ(r)/|خاص|اسم+:reason,case,interest,attention;عبارت:in particular|He has a particular interest in music.`;
+const ALL=SEED+'\n'+SEED2;
+function parseLine(l){const p=l.split('|');if(p.length<5||!p[0].trim())return null;
+  return {w:p[0].trim(),pos:(p[1]||'').trim(),ipa:(p[2]||'').trim(),fa:(p[3]||'').trim(),
+    g:(p[4]||'').split(';').map(x=>{const i=x.indexOf(':');return i<0?null:{t:x.slice(0,i).trim(),c:x.slice(i+1).split(/[,،]/).map(s=>s.trim()).filter(Boolean)};}).filter(Boolean),ex:(p[5]||'').trim(),id:null};}
+let DB;
+try{DB=JSON.parse(localStorage.getItem(K));}catch(e){DB=null;}
+if(!DB||!Array.isArray(DB.items)){DB={items:ALL.split('\n').map(parseLine).filter(Boolean),fav:[],stat:{a:0,c:0}};}
+DB.items.forEach((x,i)=>{if(!x.id)x.id='v'+i+'_'+x.w.replace(/\W/g,'');});
+if(DB.sv!==2){const have=new Set(DB.items.map(x=>x.w.toLowerCase()+'|'+x.pos));ALL.split('\n').map(parseLine).filter(Boolean).forEach((x,i)=>{const k=x.w.toLowerCase()+'|'+x.pos;if(!have.has(k)){have.add(k);x.id='s2_'+i+'_'+x.w.replace(/\W/g,'');DB.items.push(x);}});DB.sv=2;try{localStorage.setItem(K,JSON.stringify(DB));}catch(e){}}
+DB.fav=DB.fav||[];DB.stat=DB.stat||{a:0,c:0};
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(DB));}catch(e){}};
+
+/* ---------- استایل ---------- */
+const st=document.createElement('style');
+st.textContent=`.vv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem;margin-top:.8rem}
+.vv-c{background:var(--s2,#181D27);border:1px solid var(--enb,rgba(167,139,250,.28));border-radius:14px;padding:.9rem 1rem}
+.vv-h{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}.vv-w{font-family:Outfit,sans-serif;font-size:1.25rem;font-weight:700;color:var(--gl,#F3E5AB);direction:ltr}
+.vv-ipa{font-family:'Segoe UI',Consolas,sans-serif;color:var(--enl,#A78BFA);direction:ltr;unicode-bidi:isolate;font-size:.9rem}.vv-pos{font-size:.74rem;color:var(--muted,#9AA4B2)}
+.vv-m{margin:.3rem 0;color:var(--soft,#CBD3DE)}.vv-row{margin:.25rem 0;font-size:.84rem}.vv-row b{color:var(--muted,#9AA4B2);font-weight:600;margin-inline-end:.3rem}
+.vv-col{display:inline-block;direction:ltr;font-family:Outfit,sans-serif;font-size:.82rem;margin:.1rem;padding:.05rem .55rem;border-radius:999px;background:var(--ens,rgba(139,92,246,.14));border:1px solid var(--enb,rgba(167,139,250,.28))}
+.vv-ex{direction:ltr;text-align:left;font-size:.86rem;color:var(--soft,#CBD3DE);border-inline-start:3px solid var(--primary,#D4AF37);padding-inline-start:.6rem;margin-top:.4rem}
+.vv-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.vv-bar input,.vv-bar select{width:auto;min-width:140px}
+.vv-opt{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.6rem 0}.vv-opt button{font:inherit;cursor:pointer;direction:ltr;padding:.55rem;border-radius:12px;border:1px solid var(--enb,#555);background:var(--ens,#222);color:var(--text,#fff)}
+.vv-opt button.ok{background:rgba(52,211,153,.2);border-color:var(--ok,#34D399)}.vv-opt button.no{background:rgba(248,113,113,.18);border-color:var(--err,#F87171)}
+.vv-star{border:0;background:transparent;cursor:pointer;font-size:1.1rem;color:var(--muted,#9AA4B2)}.vv-star.on{color:var(--primary,#D4AF37)}`;
+document.head.appendChild(st);
+
+/* ---------- تب و پنل ---------- */
+const tb=document.createElement('button');tb.className='tab';tb.dataset.panel='vault';tb.setAttribute('role','tab');tb.setAttribute('aria-selected','false');tb.innerHTML='<i class="fa-solid fa-book-bookmark"></i> خزانهٔ واژگان';
+const aboutTab=tabs.querySelector('[data-panel="about"]');tabs.insertBefore(tb,aboutTab||null);
+const pn=document.createElement('section');pn.className='panel';pn.id='panel-vault';
+pn.innerHTML='<h2>خزانهٔ واژگان و هم‌آیندها</h2><p>هر مدخل: تلفظ IPA، معنای کاربردی، گروه‌های هم‌آیند (فعل+، صفت+، حرف اضافه، عبارت) و جملهٔ مثال. جست‌وجو، ستاره‌دار کردن، افزودن و ویرایش، ورود/خروج داده و تمرین هم‌آیند.</p><div id="vv-body"></div>';
+about.parentNode.insertBefore(pn,about);
+tb.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>{const on=t===tb;t.classList.toggle('active',on);t.setAttribute('aria-selected',on);});document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p===pn));draw();});
+/* ---------- نمای اصلی ---------- */
+let q='',gf='',favOnly=false,view='list',edit=null,drill=null;
+function groupsOf(){const s=new Set();DB.items.forEach(x=>x.g.forEach(g=>s.add(g.t)));return[...s];}
+function card(x){return `<div class="vv-c"><div class="vv-h"><span class="vv-w">${E(x.w)}</span><span><span class="vv-pos">${E(x.pos)}</span> <button class="vv-star${DB.fav.includes(x.id)?' on':''}" data-fav="${E(x.id)}" aria-label="ستاره">★</button></span></div>
+ <div class="vv-ipa">${E(x.ipa)}</div><div class="vv-m">${E(x.fa)}</div>
+ ${x.g.map(g=>`<div class="vv-row"><b>${E(g.t)}</b>${g.c.map(c=>`<span class="vv-col">${E(c)}</span>`).join('')}</div>`).join('')}
+ ${x.ex?`<div class="vv-ex">${E(x.ex)}</div>`:''}
+ <div style="margin-top:.5rem;display:flex;gap:.4rem"><button class="btn sm" data-ed="${E(x.id)}">ویرایش</button><button class="btn sm" data-del="${E(x.id)}">حذف</button><button class="btn sm" data-say="${E(x.w)}"><i class="fa-solid fa-volume-high"></i> تلفظ</button></div></div>`;}
+function draw(){
+  const b=$('#vv-body');
+  let h=`<div class="chips"><button class="chip" data-v="list">فهرست</button><button class="chip" data-v="drill">تمرین هم‌آیند</button><button class="chip" data-v="add">+ مدخل جدید</button><button class="chip" data-v="io">ورود/خروج داده</button></div>`;
+  if(view==='list'){
+    const list=DB.items.filter(x=>(!favOnly||DB.fav.includes(x.id))&&(!gf||x.g.some(g=>g.t===gf))&&(!q||(x.w+' '+x.fa+' '+x.g.map(g=>g.c.join(' ')).join(' ')+' '+x.ex).toLowerCase().includes(q.toLowerCase())));
+    h+=`<div class="vv-bar"><input id="vv-q" class="en" dir="ltr" placeholder="جست‌وجوی واژه، معنا یا هم‌آیند…" value="${E(q)}"><select id="vv-gf"><option value="">همهٔ گروه‌ها</option>${groupsOf().map(g=>`<option${g===gf?' selected':''}>${E(g)}</option>`).join('')}</select><label class="f chk"><input type="checkbox" id="vv-fo"${favOnly?' checked':''}><span>فقط ستاره‌دارها</span></label><span class="muted">${fa(list.length)} از ${fa(DB.items.length)} مدخل</span></div><div class="vv-g">${list.map(card).join('')||'<div class="muted">موردی یافت نشد.</div>'}</div>`;
+  }else if(view==='add'){
+    const x=edit?DB.items.find(i=>i.id===edit):{w:'',pos:'n.',ipa:'',fa:'',g:[],ex:''};
+    h+=`<div class="form" style="max-width:640px;margin-top:.8rem"><label class="f"><span>واژه</span><input id="vf-w" class="en" dir="ltr" value="${E(x.w)}"></label><div class="row3"><label class="f"><span>نوع</span><input id="vf-pos" class="en" dir="ltr" value="${E(x.pos)}"></label><label class="f"><span>تلفظ IPA</span><input id="vf-ipa" class="en" dir="ltr" value="${E(x.ipa)}" placeholder="/ˈeksəmpl/"></label></div><label class="f"><span>معنای کاربردی (فارسی)</span><input id="vf-fa" value="${E(x.fa)}"></label>
+    <label class="f"><span>گروه‌های هم‌آیند؛ هر خط: گروه: آیتم، آیتم</span><textarea id="vf-g" class="en" dir="ltr" rows="5" placeholder="verb+: make, take&#10;adj+: big, small">${E(x.g.map(g=>g.t+': '+g.c.join(', ')).join('\n'))}</textarea></label><label class="f"><span>جملهٔ مثال</span><input id="vf-ex" class="en" dir="ltr" value="${E(x.ex)}"></label>
+    <div class="chips"><button class="btn" id="vf-save">ذخیره</button><button class="chip" data-v="list">انصراف</button></div></div>`;
+  }else if(view==='io'){
+    h+=`<p class="muted" style="margin-top:.8rem">قالب هر خط: <code>واژه|نوع|IPA|معنا|گروه:آیتم،آیتم;گروه:آیتم|جملهٔ مثال</code> یا آرایهٔ JSON. داده‌ها فقط در مرورگر شما ذخیره می‌شوند. فقط محتوایی را وارد کنید که حق استفاده از آن را دارید.</p><textarea id="vv-io" class="en" dir="ltr" rows="8" placeholder="paste lines or JSON here"></textarea><div class="chips"><button class="btn" id="vv-imp">افزودن به خزانه</button><button class="chip" id="vv-exj">خروجی JSON</button><button class="chip" id="vv-exl">خروجی متنی</button><button class="chip" id="vv-rst">بازنشانی به پیش‌فرض</button></div><div id="vv-msg" class="muted"></div>`;
+  }else{
+    h+=`<div id="vv-dr"></div>`;
+  }
+  b.innerHTML=h;
+  if(view==='drill')nextDrill();
+}
+/* ---------- تمرین هم‌آیند ---------- */
+function nextDrill(){
+  const pool=DB.items.filter(x=>x.g.some(g=>g.c.length>=2));if(pool.length<4){$('#vv-dr').innerHTML='<div class="muted">برای تمرین، دست‌کم ۴ مدخل با گروه هم‌آیند لازم است.</div>';return;}
+  const x=pool[Math.floor(Math.random()*pool.length)],gs=x.g.filter(g=>g.c.length>=2&&/\+/.test(g.t)),g=(gs.length?gs:x.g.filter(g=>g.c.length>=2))[Math.floor(Math.random()*Math.max(1,gs.length||x.g.length))]||x.g[0];
+  const right=g.c[Math.floor(Math.random()*g.c.length)];
+  const bad=[];DB.items.forEach(o=>{if(o!==x)o.g.forEach(h=>{if(h.t===g.t)h.c.forEach(c=>{if(!g.c.includes(c)&&!bad.includes(c)&&!/\s/.test(c)===!/\s/.test(right))bad.push(c);});});});
+  const opts=[right];while(opts.length<4&&bad.length){const i=Math.floor(Math.random()*bad.length);opts.push(bad.splice(i,1)[0]);}
+  if(opts.length<2){nextDrill();return;}
+  opts.sort(()=>Math.random()-.5);drill={x,g,right};
+  $('#vv-dr').innerHTML=`<div class="res"><div class="muted">دقت: ${fa(DB.stat.c)} از ${fa(DB.stat.a)}</div><p class="q">کدام گزینه با <b class="en" dir="ltr">${E(x.w)}</b> در گروه «${E(g.t)}» هم‌آیند طبیعی است؟</p><div class="vv-opt">${opts.map(o=>`<button data-o="${E(o)}">${E(o)}</button>`).join('')}</div><div id="vv-fb"></div></div>`;
+}
+/* ---------- رویدادها ---------- */
+pn.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-v]');if(!t)return;
+  if(t.dataset.v){view=t.dataset.v;edit=null;draw();return;}
+  if(t.dataset.fav){const i=DB.fav.indexOf(t.dataset.fav);if(i<0)DB.fav.push(t.dataset.fav);else DB.fav.splice(i,1);sv();draw();return;}
+  if(t.dataset.ed){edit=t.dataset.ed;view='add';draw();return;}
+  if(t.dataset.del){if(confirm('این مدخل حذف شود؟')){DB.items=DB.items.filter(x=>x.id!==t.dataset.del);sv();draw();}return;}
+  if(t.dataset.say){try{const u=new SpeechSynthesisUtterance(t.dataset.say);u.lang='en-GB';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(x){}return;}
+  if(t.dataset.o!==undefined&&drill){const ok=t.dataset.o===drill.right;DB.stat.a++;if(ok)DB.stat.c++;sv();pn.querySelectorAll('.vv-opt button').forEach(b=>{b.disabled=true;if(b.dataset.o===drill.right)b.classList.add('ok');else if(b===t)b.classList.add('no');});
+    $('#vv-fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'درست ✓':'نادرست ✗'}</b><div class="en" dir="ltr">${E(drill.g.c.join(', '))}</div>${drill.x.ex?`<div class="en" dir="ltr">${E(drill.x.ex)}</div>`:''}<button class="btn sm" data-v="drill" style="margin-top:.5rem">بعدی</button></div>`;return;}
+  if(t.id==='vf-save'){
+    const w=$('#vf-w').value.trim();if(!w){alert('واژه لازم است');return;}
+    const g=$('#vf-g').value.split('\n').map(l=>{const i=l.indexOf(':');return i<0?null:{t:l.slice(0,i).trim(),c:l.slice(i+1).split(/[,،]/).map(s=>s.trim()).filter(Boolean)};}).filter(Boolean);
+    const o={w,pos:$('#vf-pos').value.trim(),ipa:$('#vf-ipa').value.trim(),fa:$('#vf-fa').value.trim(),g,ex:$('#vf-ex').value.trim(),id:edit||('u'+Date.now())};
+    const i=DB.items.findIndex(x=>x.id===o.id);if(i>=0)DB.items[i]=o;else DB.items.unshift(o);sv();view='list';edit=null;draw();return;}
+  if(t.id==='vv-imp'){
+    const raw=$('#vv-io').value.trim();let add=[];
+    try{if(/^\s*\[/.test(raw))add=JSON.parse(raw).filter(x=>x&&x.w).map(x=>({w:String(x.w),pos:String(x.pos||''),ipa:String(x.ipa||''),fa:String(x.fa||''),g:(Array.isArray(x.g)?x.g:[]).map(h=>({t:String(h.t||''),c:(h.c||[]).map(String)})),ex:String(x.ex||''),id:null}));
+      else add=raw.split('\n').map(parseLine).filter(Boolean);}catch(x){add=[];}
+    const have=new Set(DB.items.map(x=>x.w.toLowerCase()+'|'+x.pos));let n=0;
+    add.forEach(x=>{const k=x.w.toLowerCase()+'|'+x.pos;if(have.has(k))return;have.add(k);x.id='i'+Date.now()+'_'+n++;DB.items.push(x);});
+    sv();$('#vv-msg').textContent=add.length?fa(n)+' مدخل جدید افزوده شد ('+fa(add.length-n)+' تکراری رد شد).':'مورد معتبری یافت نشد.';return;}
+  if(t.id==='vv-exj'||t.id==='vv-exl'){
+    const txt=t.id==='vv-exj'?JSON.stringify(DB.items,null,2):DB.items.map(x=>[x.w,x.pos,x.ipa,x.fa,x.g.map(g=>g.t+':'+g.c.join(',')).join(';'),x.ex].join('|')).join('\n');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download=t.id==='vv-exj'?'vocab-vault.json':'vocab-vault.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);return;}
+  if(t.id==='vv-rst'){if(confirm('همهٔ مدخل‌ها به نمونهٔ پیش‌فرض برگردد؟')){DB={items:ALL.split('\n').map(parseLine).filter(Boolean),fav:[],stat:{a:0,c:0},sv:2};DB.items.forEach((x,i)=>x.id='v'+i+'_'+x.w.replace(/\W/g,''));sv();view='list';draw();}return;}
+});
+pn.addEventListener('input',e=>{if(e.target.id==='vv-q'){q=e.target.value;const p=e.target.selectionStart;draw();const i=$('#vv-q');i.focus();i.setSelectionRange(p,p);}});
+pn.addEventListener('change',e=>{if(e.target.id==='vv-gf'){gf=e.target.value;draw();}if(e.target.id==='vv-fo'){favOnly=e.target.checked;draw();}});
+})();
+
+</script>
 </body></html>
