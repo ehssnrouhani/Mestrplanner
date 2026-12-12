@@ -545,6 +545,91 @@ img{max-width:100%;display:block}
 
 @media(max-width:1000px){.ps-grid{grid-template-columns:1fr 1fr}.ps-main{grid-column:1/-1}.foot-grid{grid-template-columns:1fr 1fr 1fr}}
 @media(max-width:760px){.ps-grid,.about-grid,.rev-grid,.contact-grid{grid-template-columns:1fr}.foot-grid{grid-template-columns:1fr 1fr}.nav a:not(.sales-link){display:none}}
+
+/* ====== برنامهٔ پیگیری یادگیری درون‌صفحه‌ای ====== */
+.tracker-section{padding-top:62px}
+.tracker-shell{
+  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:18px;
+  align-items:stretch;
+}
+.tracker-panel{
+  border:1px solid rgba(212,175,55,.28);border-radius:22px;padding:clamp(18px,3vw,28px);
+  background:
+    radial-gradient(460px 220px at 100% 0%,rgba(212,175,55,.12),transparent 68%),
+    linear-gradient(160deg,rgba(24,30,42,.96),rgba(12,15,23,.98));
+  box-shadow:0 20px 46px rgba(0,0,0,.32);min-width:0;
+}
+.tracker-panel h3{font-size:1.08rem;font-weight:900;margin-bottom:5px}
+.tracker-muted{color:var(--muted);font-size:.84rem}
+.tracker-form{display:grid;gap:13px;margin-top:18px}
+.tracker-field{display:grid;gap:6px;min-width:0}
+.tracker-field label{font-size:.82rem;font-weight:800;color:var(--text-soft)}
+.tracker-field input,.tracker-field select{
+  width:100%;min-width:0;min-height:47px;border:1px solid rgba(255,255,255,.13);
+  border-radius:12px;background:rgba(4,6,10,.72);color:var(--text);
+  padding:10px 13px;font:inherit;font-size:.88rem;outline:none;
+}
+.tracker-field input:focus,.tracker-field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(212,175,55,.12)}
+.tracker-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tracker-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:3px}
+.tracker-actions .btn{justify-content:center}
+.tracker-small-btn{border:1px solid var(--line);border-radius:999px;background:rgba(212,175,55,.06);color:var(--gold-light);padding:9px 14px;font:inherit;font-size:.8rem;font-weight:800}
+.tracker-small-btn:hover{background:rgba(212,175,55,.14)}
+.tracker-status{min-height:24px;color:var(--gold-light);font-size:.78rem;margin-top:5px}
+.tracker-status[data-state="error"]{color:#ffb4a9}
+.tracker-status[data-state="success"]{color:#b8e7c8}
+.tracker-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tracker-ring{
+  --progress:0deg;width:106px;height:106px;flex:none;border-radius:50%;
+  display:grid;place-items:center;
+  background:conic-gradient(var(--primary) var(--progress),rgba(255,255,255,.09) 0);
+  box-shadow:0 0 28px rgba(212,175,55,.12);
+}
+.tracker-ring-inner{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;text-align:center;background:#11151e;border:1px solid var(--line-soft)}
+.tracker-ring strong{display:block;color:var(--gold-light);font:900 1.25rem var(--font-en),var(--font-fa);line-height:1.1}
+.tracker-ring small{font-size:.63rem;color:var(--muted)}
+.tracker-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.tracker-stat{padding:12px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(255,255,255,.025)}
+.tracker-stat b{display:block;font-size:1.08rem;color:var(--gold-light)}
+.tracker-stat span{font-size:.72rem;color:var(--muted)}
+.tracker-week-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 0 10px}
+.tracker-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.tracker-day{
+  min-width:0;min-height:75px;border:1px solid var(--line-soft);border-radius:12px;
+  background:rgba(255,255,255,.025);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;padding:7px 2px;color:var(--text-soft);font:inherit;
+}
+.tracker-day span{font-size:.67rem;color:var(--muted)}
+.tracker-day b{font-size:.8rem}
+.tracker-day i{font-size:.76rem;color:var(--gold-light)}
+.tracker-day.is-done{background:rgba(212,175,55,.13);border-color:rgba(212,175,55,.48)}
+.tracker-day.is-today{outline:1px solid var(--primary);outline-offset:2px}
+.tracker-day:disabled{opacity:.42;cursor:not-allowed}
+.tracker-today{
+  margin-top:16px;padding:14px;border:1px solid rgba(212,175,55,.25);
+  border-radius:15px;background:rgba(212,175,55,.055);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.tracker-today p{font-size:.82rem;color:var(--text-soft);margin-top:3px}
+.tracker-today .btn{padding:.62rem 1rem;font-size:.8rem}
+.tracker-privacy{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:.72rem;margin-top:13px}
+.tracker-privacy i{color:var(--primary);margin-top:4px;flex:none}
+.tracker-empty{font-size:.82rem;color:var(--muted);padding:10px 0}
+.tracker-section .sec-head{margin-bottom:28px}
+.tracker-section .sec-head h2 em{font-style:normal;color:var(--gold-light);text-shadow:0 0 24px rgba(212,175,55,.2)}
+@media(max-width:850px){.tracker-shell{grid-template-columns:1fr}}
+@media(max-width:520px){
+  .tracker-form-grid{grid-template-columns:1fr}
+  .tracker-week{gap:4px}
+  .tracker-day{min-height:67px;padding:5px 1px}
+  .tracker-day span{font-size:.59rem}
+  .tracker-day b{font-size:.72rem}
+  .tracker-progress-head{align-items:flex-start}
+  .tracker-ring{width:88px;height:88px}
+  .tracker-ring-inner{width:70px;height:70px}
+}
+@media(prefers-reduced-motion:reduce){.tracker-ring{transition:none}}
+
 </style>
 </head>
 <body>
@@ -607,7 +692,7 @@ img{max-width:100%;display:block}
         <h1 id="heroTitle">از <em>ابزارهای رایگان</em> شروع کن؛ با <em>سیستم کامل</em> نتیجه بگیر</h1>
         <p class="lead">۲۵ ابزار تعاملی رایگان برای برنامه‌ریزی، تمرین، تحلیل آزمون و خودشناسی + ۳۹ مقاله و آزمونک تخصصی — طراحی‌شده بر پایهٔ ۲۵ سال تجربهٔ تدریس و مشاورهٔ <strong>احسان روحانی راوری</strong>.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="start.html" data-tool="start" data-kind="cta"><i class="fa-solid fa-compass"></i> نقطهٔ شروع: سه سؤال، ۹۰ ثانیه</a>
+          <a class="btn btn-primary" href="#learning-tracker" data-tool="learning-tracker" data-kind="cta"><i class="fa-solid fa-route"></i> ساخت مسیر یادگیری من</a>
           <a class="btn btn-ghost" href="mission-today.html" data-tool="mission-today" data-kind="cta"><i class="fa-solid fa-stopwatch"></i> مأموریت امروز · ۷ دقیقه</a>
           <a class="btn btn-ghost" href="#products"><i class="fa-solid fa-layer-group"></i> مقایسهٔ بسته‌ها</a>
         </div>
@@ -636,6 +721,108 @@ img{max-width:100%;display:block}
         </div>
         <p class="offer-mini">نیاز به راهنمایی قبل از خرید داری؟ <a href="https://rubika.ir/Alfanet2828" target="_blank" rel="noopener noreferrer" data-tool="rubika-support" data-kind="contact">پیام مستقیم در روبیکا</a></p>
       </aside>
+    </div>
+  </section>
+
+
+  <!-- ====== برنامهٔ پیگیری یادگیری؛ تجربهٔ اصلی و درون‌صفحه‌ای ====== -->
+  <section class="sec main-sec tracker-section" id="learning-tracker" aria-labelledby="trackerTitle">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kick"><i class="fa-solid fa-route"></i> مسیر یادگیری تو</span>
+        <h2 id="trackerTitle">یادگیری را فقط شروع نکن؛ <em>پیگیری‌اش کن.</em></h2>
+        <div class="orn" aria-hidden="true"><i></i></div>
+        <p class="sub">یک هدف روشن انتخاب کن، زمان واقع‌بینانه تعیین کن و هر روز پیشرفتت را ثبت کن. برنامه از همین صفحه همراهت می‌ماند.</p>
+      </div>
+
+      <div class="tracker-shell">
+        <section class="tracker-panel reveal" aria-labelledby="trackerFormTitle">
+          <span class="ladder-step"><i class="fa-solid fa-bullseye"></i> گام اول · طراحی مسیر</span>
+          <h3 id="trackerFormTitle" style="margin-top:12px">برای این هفته چه چیزی را می‌خواهی جلو ببری؟</h3>
+          <p class="tracker-muted">هدف را کوچک و مشخص بنویس؛ بعداً می‌توانی آن را تغییر بدهی.</p>
+
+          <form class="tracker-form" id="learningTrackerForm">
+            <div class="tracker-field">
+              <label for="trackerTopic">موضوع یا درس موردنظر</label>
+              <input id="trackerTopic" name="topic" type="text" maxlength="90"
+                     placeholder="مثلاً: فصل دوم زیست‌شناسی یا حل مسئله‌های ریاضی" required>
+            </div>
+            <div class="tracker-field">
+              <label for="trackerMode">نوع فعالیت اصلی</label>
+              <select id="trackerMode" name="mode">
+                <option value="concept">یادگیری و فهم مفهومی</option>
+                <option value="practice">تمرین و حل مسئله</option>
+                <option value="review">مرور و بازیابی فعال</option>
+                <option value="exam">آمادگی و جمع‌بندی آزمون</option>
+                <option value="reading">مطالعهٔ کتاب یا منبع آموزشی</option>
+              </select>
+            </div>
+            <div class="tracker-form-grid">
+              <div class="tracker-field">
+                <label for="trackerMinutes">زمان هر نوبت (دقیقه)</label>
+                <select id="trackerMinutes" name="minutes">
+                  <option value="15">۱۵ دقیقه</option>
+                  <option value="25">۲۵ دقیقه</option>
+                  <option value="30" selected>۳۰ دقیقه</option>
+                  <option value="45">۴۵ دقیقه</option>
+                  <option value="60">۶۰ دقیقه</option>
+                  <option value="90">۹۰ دقیقه</option>
+                </select>
+              </div>
+              <div class="tracker-field">
+                <label for="trackerDays">هدف هفتگی</label>
+                <select id="trackerDays" name="days">
+                  <option value="3">۳ روز در هفته</option>
+                  <option value="4">۴ روز در هفته</option>
+                  <option value="5" selected>۵ روز در هفته</option>
+                  <option value="6">۶ روز در هفته</option>
+                  <option value="7">هر ۷ روز</option>
+                </select>
+              </div>
+            </div>
+            <div class="tracker-actions">
+              <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> ذخیره و آغاز پیگیری</button>
+              <button class="tracker-small-btn" type="button" id="trackerClear" hidden>پاک‌کردن برنامه</button>
+            </div>
+            <p class="tracker-status" id="trackerStatus" role="status" aria-live="polite"></p>
+          </form>
+          <p class="tracker-privacy"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+            برنامه و ثبت روزها فقط در حافظهٔ مرورگر همین دستگاه ذخیره می‌شود؛ حساب کاربری یا سرور لازم نیست.</p>
+          <noscript><p class="tracker-empty">برای ثبت و پیگیری تعاملی، جاوااسکریپت را فعال کن. تا آن زمان می‌توانی از <a href="planner.html">برنامه‌ریز چندبعدی</a> استفاده کنی.</p></noscript>
+        </section>
+
+        <section class="tracker-panel reveal" aria-labelledby="trackerProgressTitle">
+          <div class="tracker-progress-head">
+            <div>
+              <span class="ladder-step">گام دوم · پیگیری پیشرفت</span>
+              <h3 id="trackerProgressTitle" style="margin-top:12px">هفتهٔ یادگیری تو</h3>
+              <p class="tracker-muted" id="trackerGoalLabel">بعد از ثبت هدف، مسیر هفتگی‌ات اینجا نمایش داده می‌شود.</p>
+            </div>
+            <div class="tracker-ring" id="trackerRing" role="img" aria-label="۰ درصد پیشرفت هفتگی">
+              <div class="tracker-ring-inner"><div><strong id="trackerPercent">۰٪</strong><small>پیشرفت</small></div></div>
+            </div>
+          </div>
+          <div class="tracker-summary">
+            <div class="tracker-stat"><b id="trackerDoneCount">۰</b><span>روز ثبت‌شده این هفته</span></div>
+            <div class="tracker-stat"><b id="trackerStreak">۰</b><span>روز پیاپی فعال</span></div>
+          </div>
+          <div class="tracker-week-title">
+            <strong style="font-size:.86rem">تقویم هفتگی</strong>
+            <span class="tracker-muted" id="trackerWeekRange"></span>
+          </div>
+          <div class="tracker-week" id="trackerWeek" aria-label="روزهای هفته"></div>
+          <div class="tracker-today">
+            <div>
+              <strong id="trackerTodayTitle" style="font-size:.87rem">مأموریت امروز</strong>
+              <p id="trackerTodayText">برای شروع، هدف یادگیری‌ات را در بخش طراحی مسیر ثبت کن.</p>
+            </div>
+            <button class="btn btn-primary" id="trackerTodayButton" type="button" disabled>
+              <i class="fa-solid fa-check"></i> ثبت انجام امروز
+            </button>
+          </div>
+          <p class="tracker-status" id="trackerProgressStatus" role="status" aria-live="polite"></p>
+        </section>
+      </div>
     </div>
   </section>
 
@@ -965,7 +1152,7 @@ img{max-width:100%;display:block}
 
 <!-- ====== نوار اقدام سریع موبایل ====== -->
 <div class="mobile-sticky-cta" aria-label="دسترسی سریع">
-  <a class="btn btn-ghost" href="start.html" data-tool="start" data-kind="cta"><i class="fa-solid fa-compass"></i> شروع رایگان</a>
+  <a class="btn btn-ghost" href="#learning-tracker" data-tool="learning-tracker" data-kind="cta"><i class="fa-solid fa-route"></i> پیگیری یادگیری</a>
   <a class="btn btn-primary" href="#products" data-tool="products" data-kind="sales"><i class="fa-solid fa-gem"></i> بسته‌های آموزشی</a>
 </div>
 
@@ -1051,7 +1238,6 @@ var TOOLS=[
   {cat:'drill',role:'student',roleLabel:'دانش‌آموز و کنکور',icon:'fa-hourglass-half',title:'شبیه‌ساز آزمون',desc:'مدیریت زمان واقعی با تایمر، ترتیب پاسخ‌گویی و ثبت فشار آزمون.',link:'exam-simulator.html'},
   {cat:'drill',role:'student',roleLabel:'متوسطه و کنکور',icon:'fa-calculator',title:'محاسبه‌گر تخصصی فیزیک و شیمی',desc:'فرمول‌های پرکاربرد فیزیک و شیمی با ورودی گام‌به‌گام و تحلیل واحد.',link:'calculator.html'},
   {cat:'drill',role:'teacher',roleLabel:'معلم و والد (ابتدایی)',icon:'fa-keyboard',title:'ماشین‌حساب ارزش مکانی',desc:'محاسبهٔ عددی ارزش مکانی برای پایه‌های اول؛ ابزار معلم و والد.',link:'place-value.html'},
-  {cat:'drill',role:'student',roleLabel:'دانش‌آموز و کنکور',icon:'fa-flask',title:'آزمایشگاه مهارت',desc:'چهار استودیوی آفلاین: طراحی سه‌بعدی/CAD/BIM، گرافیک، ویدیو و موشن، کد و داده؛ ۳۰ چالش با نشان.',link:'skill-lab.html'},
   /* تحلیل و راهبرد */
   {cat:'bench',role:'student',roleLabel:'دانش‌آموز و کنکور',icon:'fa-chart-line',title:'میزکار تحلیل آزمون',desc:'درصد، تراز و نقشهٔ خطا؛ هر آزمون به یک برنامهٔ اصلاحی تبدیل می‌شود.',link:'exam-analysis.html'},
   {cat:'bench',role:'student',roleLabel:'دانش‌آموز و کنکور',icon:'fa-bug',title:'تحلیل‌گر خطا',desc:'خطاها را دسته‌بندی کن: دانسته‌ای، دقت‌محور، زمانی؛ دفتر اشتباهات زنده.',link:'error-analyzer.html'},
@@ -1059,9 +1245,7 @@ var TOOLS=[
   {cat:'bench',role:'family',roleLabel:'کنکور و خانواده',icon:'fa-compass-drafting',title:'میزکار مهندسی انتخاب رشته',desc:'کد رشته‌ها، ضرایب، آخرین نفرات و سناریوهای انتخاب؛ تصمیم مهندسی‌شده.',link:'major-selection.html'},
   {cat:'bench',role:'family',roleLabel:'پایه نهم و خانواده',icon:'fa-signs-post',title:'میزکار هدایت تحصیلی پایه نهم',desc:'مسیر نهم به دهم: آزمون‌ها، شاخه‌ها و جلسات تصمیم با خانواده.',link:'guidance-9.html'},
   {cat:'bench',role:'family',roleLabel:'معلم و خانواده',icon:'fa-comments',title:'میزکار تحلیل ارتباطات',desc:'نقشهٔ روابط کلاس و خانه؛ جایی که انگیزه ساخته می‌شود یا می‌شکند.',link:'relations-workbench.html'},
-{cat:'bench',role:'student',roleLabel:'دانش‌آموز، معلم و خانواده',icon:'fa-heart-pulse',title:'برنامه‌ریز خودتنظیمی مدار بسته',desc:'چک‌این روزانه، تنظیم خودکار بار مطالعه بر اساس ظرفیت واقعی، عادت‌های زیستی، مدیریت فکر و هیجان، و مدیریت بحران؛ برای هر سن.',link:'self-regulation.html'},
-{cat:'bench',role:'family',roleLabel:'مهارت‌های ارتباطی',icon:'fa-layer-group',title:'کارت‌های اقدام انسانی',desc:'کارت‌های کوتاه اقدام برای مهارت‌های ارتباطی و رفتاری؛ قابل چاپ.',link:'action-cards.html'},
-
+  {cat:'bench',role:'family',roleLabel:'مهارت‌های ارتباطی',icon:'fa-layer-group',title:'کارت‌های اقدام انسانی',desc:'کارت‌های کوتاه اقدام برای مهارت‌های ارتباطی و رفتاری؛ قابل چاپ.',link:'action-cards.html'},
   /* یادگیری و آموزش */
   {cat:'self',role:'student',roleLabel:'دانش‌آموز',icon:'fa-language',title:'کتابخانهٔ ابزار دستور و ادب فارسی',desc:'دستور، املا و انشا به‌صورت تمرین تعاملی و بازخورد لحظه‌ای.',link:'persian-tutor.html'},
   {cat:'self',role:'student',roleLabel:'دانش‌آموز',icon:'fa-earth-asia',title:'کتابخانهٔ ابزار زبان انگلیسی',desc:'واژگان، گرامر و ریدینگ با تمرین‌های مرحله‌ای و مرور فاصله‌دار.',link:'english-tutor.html'},
@@ -1457,5 +1641,171 @@ syncDownloads();
 MP.log('index','view',{tools:TOOLS.length,lib:LIB.length,guides:GUIDES.length});
 })();
 </script>
+
+<script>
+/* ====== پیگیری یادگیری درون‌صفحه‌ای — نسخهٔ ۱ ====== */
+(function(){
+  'use strict';
+  var KEY='mp.learning-tracker.v1';
+  var state={schemaVersion:1,goal:null,records:{},updatedAt:null};
+  var storageAvailable=true;
+  var $=function(id){return document.getElementById(id)};
+  var form=$('learningTrackerForm');
+  if(!form)return;
+  var topic=$('trackerTopic'),mode=$('trackerMode'),minutes=$('trackerMinutes'),days=$('trackerDays');
+  var status=$('trackerStatus'),progressStatus=$('trackerProgressStatus');
+  var todayButton=$('trackerTodayButton'),clearButton=$('trackerClear');
+
+  function log(event,data){
+    try{if(window.MP&&typeof window.MP.log==='function')window.MP.log('learning-tracker',event,data||{});}catch(e){}
+  }
+  function fa(value){return String(value).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d];});}
+  function localDate(d){
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+    return y+'-'+m+'-'+day;
+  }
+  function parseDate(s){
+    var p=s.split('-').map(Number);
+    return new Date(p[0],p[1]-1,p[2],12,0,0,0);
+  }
+  function startOfWeek(d){
+    var x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0,0);
+    x.setDate(x.getDate()-((x.getDay()+6)%7));
+    return x;
+  }
+  function read(){
+    try{
+      var raw=window.localStorage.getItem(KEY);
+      if(!raw)return;
+      var parsed=JSON.parse(raw);
+      if(!parsed||parsed.schemaVersion!==1||typeof parsed.records!=='object'||parsed.records===null)throw new Error('invalid');
+      if(parsed.goal&&typeof parsed.goal.topic==='string'){
+        state.goal={
+          topic:parsed.goal.topic.slice(0,90),
+          mode:['concept','practice','review','exam','reading'].indexOf(parsed.goal.mode)>-1?parsed.goal.mode:'concept',
+          minutes:[15,25,30,45,60,90].indexOf(Number(parsed.goal.minutes))>-1?Number(parsed.goal.minutes):30,
+          days:Math.max(3,Math.min(7,Number(parsed.goal.days)||5))
+        };
+      }
+      state.records={};
+      Object.keys(parsed.records).forEach(function(k){
+        if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&parsed.records[k]===true)state.records[k]=true;
+      });
+      state.updatedAt=typeof parsed.updatedAt==='number'?parsed.updatedAt:null;
+    }catch(e){
+      try{window.localStorage.getItem(KEY);}catch(storageError){storageAvailable=false;}
+      if(storageAvailable)status.textContent='اطلاعات ذخیره‌شده قابل خواندن نبود؛ با ذخیرهٔ برنامهٔ تازه، فقط همین بخش به‌روزرسانی می‌شود.';
+      status.setAttribute('data-state','error');
+    }
+  }
+  function persist(){
+    state.schemaVersion=1;
+    state.updatedAt=Date.now();
+    var cutoff=new Date();cutoff.setDate(cutoff.getDate()-90);
+    var minDate=localDate(cutoff);
+    Object.keys(state.records).forEach(function(k){if(k<minDate)delete state.records[k];});
+    try{window.localStorage.setItem(KEY,JSON.stringify(state));storageAvailable=true;return true;}
+    catch(e){storageAvailable=false;return false;}
+  }
+  function modeLabel(v){
+    var labels={concept:'یادگیری و فهم مفهومی',practice:'تمرین و حل مسئله',review:'مرور و بازیابی فعال',exam:'آمادگی و جمع‌بندی آزمون',reading:'مطالعهٔ کتاب یا منبع آموزشی'};
+    return labels[v]||labels.concept;
+  }
+  function weekDates(){
+    var first=startOfWeek(new Date()),out=[];
+    for(var i=0;i<7;i++){var d=new Date(first);d.setDate(first.getDate()+i);out.push(d);}
+    return out;
+  }
+  function consecutive(){
+    var cursor=new Date();cursor.setHours(12,0,0,0);
+    var n=0;
+    if(!state.records[localDate(cursor)])cursor.setDate(cursor.getDate()-1);
+    while(state.records[localDate(cursor)]&&n<90){n++;cursor.setDate(cursor.getDate()-1);}
+    return n;
+  }
+  function render(){
+    var goal=state.goal,dates=weekDates(),today=localDate(new Date()),done=0,first=dates[0],last=dates[6];
+    dates.forEach(function(d){if(state.records[localDate(d)])done++;});
+    var pct=goal?Math.min(100,Math.round(done/goal.days*100)):0;
+    $('trackerPercent').textContent=fa(pct)+'٪';
+    $('trackerRing').style.setProperty('--progress',(pct*3.6)+'deg');
+    $('trackerRing').setAttribute('aria-label',fa(pct)+' درصد پیشرفت هفتگی');
+    $('trackerDoneCount').textContent=fa(done);
+    $('trackerStreak').textContent=fa(consecutive());
+    $('trackerWeekRange').textContent=fa(first.getDate()+'/'+(first.getMonth()+1))+' تا '+fa(last.getDate()+'/'+(last.getMonth()+1));
+    $('trackerGoalLabel').textContent=goal?goal.topic+' · '+modeLabel(goal.mode):'بعد از ثبت هدف، مسیر هفتگی‌ات اینجا نمایش داده می‌شود.';
+    $('trackerTodayTitle').textContent=goal?'مأموریت امروز · '+goal.topic:'مأموریت امروز';
+    $('trackerTodayText').textContent=goal?'یک نوبت '+fa(goal.minutes)+' دقیقه‌ای برای '+modeLabel(goal.mode)+' انجام بده. هدف هفتگی: '+fa(goal.days)+' روز.':'برای شروع، هدف یادگیری‌ات را در بخش طراحی مسیر ثبت کن.';
+    todayButton.disabled=!goal;
+    todayButton.innerHTML=state.records[today]?'<i class="fa-solid fa-rotate-left"></i> لغو ثبت امروز':'<i class="fa-solid fa-check"></i> ثبت انجام امروز';
+    clearButton.hidden=!goal;
+    var host=$('trackerWeek');host.textContent='';
+    var names=['دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه','یکشنبه'];
+    dates.forEach(function(d,i){
+      var key=localDate(d),isDone=!!state.records[key],isToday=key===today,isFuture=key>today;
+      var b=document.createElement('button');b.type='button';b.className='tracker-day'+(isDone?' is-done':'')+(isToday?' is-today':'');
+      b.disabled=!goal||isFuture;
+      b.setAttribute('aria-pressed',String(isDone));
+      b.setAttribute('aria-label',names[i]+' '+fa(d.getDate())+(isDone?'، انجام‌شده':'، ثبت‌نشده'));
+      var day=document.createElement('span');day.textContent=names[i];
+      var date=document.createElement('b');date.textContent=fa(d.getDate());
+      var icon=document.createElement('i');icon.className=isDone?'fa-solid fa-check':'fa-regular fa-circle';
+      icon.setAttribute('aria-hidden','true');
+      b.appendChild(day);b.appendChild(date);b.appendChild(icon);
+      b.addEventListener('click',function(){
+        if(!state.goal||key>today)return;
+        if(state.records[key])delete state.records[key];else state.records[key]=true;
+        var ok=persist();render();
+        progressStatus.textContent=ok?'ثبت روز به‌روزرسانی شد.':'ذخیره‌سازی در این مرورگر در دسترس نیست؛ تغییر فعلاً تا زمان بازبودن صفحه باقی می‌ماند.';
+        progressStatus.setAttribute('data-state',ok?'success':'error');
+        log('day_toggle',{completed:!!state.records[key]});
+      });
+      host.appendChild(b);
+    });
+  }
+
+  read();
+  if(state.goal){
+    topic.value=state.goal.topic;mode.value=state.goal.mode;minutes.value=String(state.goal.minutes);days.value=String(state.goal.days);
+  }
+  if(!storageAvailable){
+    status.textContent='ذخیره‌سازی مرورگر در دسترس نیست؛ می‌توانی از برنامه استفاده کنی، اما پس از بستن صفحه اطلاعات باقی نمی‌ماند.';
+    status.setAttribute('data-state','error');
+  }
+  render();
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var value=topic.value.trim();
+    if(!value){status.textContent='لطفاً موضوع یا درس را بنویس.';status.setAttribute('data-state','error');topic.focus();return;}
+    state.goal={topic:value.slice(0,90),mode:mode.value,minutes:Number(minutes.value),days:Number(days.value)};
+    var ok=persist();render();
+    status.textContent=ok?'برنامه‌ات ذخیره شد؛ از امروز ثبت روزانه را شروع کن.':'برنامه در همین صفحه فعال شد، اما مرورگر اجازهٔ ذخیره‌سازی پایدار نداد.';
+    status.setAttribute('data-state',ok?'success':'error');
+    progressStatus.textContent='';
+    log('goal_saved',{mode:state.goal.mode,minutes:state.goal.minutes,days:state.goal.days});
+  });
+  todayButton.addEventListener('click',function(){
+    if(!state.goal)return;
+    var key=localDate(new Date());
+    if(state.records[key])delete state.records[key];else state.records[key]=true;
+    var ok=persist();render();
+    progressStatus.textContent=ok?'آفرین؛ وضعیت امروز ثبت شد.':'ثبت امروز در حافظهٔ موقت صفحه انجام شد؛ ذخیره‌سازی مرورگر در دسترس نیست.';
+    progressStatus.setAttribute('data-state',ok?'success':'error');
+    log('today_toggle',{completed:!!state.records[key]});
+  });
+  clearButton.addEventListener('click',function(){
+    if(!window.confirm('برنامهٔ پیگیری و ثبت روزهای همین بخش پاک شود؟ سایر اطلاعات مستر پلنر تغییر نمی‌کند.'))return;
+    state={schemaVersion:1,goal:null,records:{},updatedAt:null};
+    try{window.localStorage.removeItem(KEY);storageAvailable=true;}catch(e){storageAvailable=false;}
+    form.reset();minutes.value='30';days.value='5';
+    status.textContent='برنامهٔ پیگیری این بخش پاک شد.';status.setAttribute('data-state','success');
+    progressStatus.textContent='برای ساخت مسیر تازه، هدف جدیدت را ثبت کن.';
+    render();log('tracker_cleared',{});
+  });
+  log('tracker_view',{hasSavedGoal:!!state.goal});
+})();
+</script>
+
 </body>
 </html>
