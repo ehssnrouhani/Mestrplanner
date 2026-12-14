@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آرِنای کلید و انتخاب — بازی جسارتِ فکری و حقیقتِ بدون نقاب</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-2: #16223b;
+      --card-3: #1e2d4d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --purple: #a855f7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --border: rgba(148, 163, 184, 0.16);
+      --radius: 20px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Vazirmatn, "Noto Naskh Arabic", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(850px 420px at 90% -5%, rgba(34, 211, 238, 0.16), transparent 60%),
+        radial-gradient(780px 400px at 8% 10%, rgba(168, 85, 247, 0.16), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    .app {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 22px 16px 64px;
+    }
+
+    /* هدر و هویت بازی */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(145deg, rgba(22, 34, 59, 0.94), rgba(15, 23, 42, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+      background: linear-gradient(90deg, #fff, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .session-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    .pill.arbiter {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+    .pill.temp {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
+
+    /* ناوبری اصلی */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      font-family: inherit;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: rgba(34, 211, 238, 0.45); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.22));
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 920px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .sub-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    h2 { margin: 0 0 8px; font-size: 1.25rem; }
+    h3 { margin: 0 0 10px; font-size: 1.04rem; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.92rem;
+      margin-bottom: 11px;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 8px;
+    }
+
+    button.btn {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--card-3);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    button.btn:hover { transform: translateY(-1px); border-color: rgba(34, 211, 238, 0.55); }
+    button.btn.primary {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #050a14;
+      border: none;
+      font-weight: 700;
+    }
+    button.btn.truth {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: #a5f3fc;
+    }
+    button.btn.dare {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.55);
+      color: #e9d5ff;
+    }
+    button.btn.amber {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    button.btn.emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+    }
+    button.btn.danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
+    /* کارت‌های بازیکن و ارز عینی (کلید اختیار) */
+    .player-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .player-card.active-turn {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .keys-display {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .key-token {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #fde68a;
+    }
+    .key-token.lens {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.38);
+      color: #a5f3fc;
+    }
+
+    /* کارت چالش وسط میدان */
+    .arena-card {
+      background: linear-gradient(155deg, #131f3a, #0c1324);
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      border-radius: 22px;
+      padding: 22px;
+      margin: 14px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-type-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .tag-truth { background: rgba(34, 211, 238, 0.18); color: var(--cyan); }
+    .tag-dare  { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    .tag-topic { background: rgba(16, 185, 129, 0.16); color: var(--emerald); margin-right: 6px; }
+
+    .challenge-prompt {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin: 6px 0 12px;
+      line-height: 1.65;
+    }
+
+    .arbiter-box {
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      font-size: 0.9rem;
+    }
+
+    /* کتابخانه بحث‌های داغ */
+    .topic-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .topic-item h4 { margin: 0 0 5px; font-size: 0.98rem; color: var(--cyan); }
+
+    /* تاریخچه و گزارش مشروح */
+    .log-item {
+      background: var(--card-2);
+      border-right: 4px solid var(--cyan);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 9px;
+      font-size: 0.88rem;
+    }
+    .log-item.dare-log { border-right-color: var(--purple); }
+    .log-item.economy-log { border-right-color: var(--amber); }
+
+    .rule-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .rule-card h3 { color: var(--cyan); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    @media (max-width: 760px) {
+      .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.3rem; font-weight: 800; color: var(--cyan); }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- نوار بالایی و اطلاعات نشست موقت -->
+    <header class="topbar">
+      <div class="brand">
+        <h1>آرِنای کلید و انتخاب (Key & Agency Arena)</h1>
+        <p>بازی حقیقتِ سختِ غیرحیثیتی و جرئتِ جسورانهِ غیرآسیب‌زا • بدون پول، بدون امتیاز، با «کلید اختیار»</p>
+      </div>
+      <div class="session-pill-group">
+        <span class="pill temp" id="sessionStatusPill">پروفایل موقت نشست (بدون ذخیره دائمی)</span>
+        <span class="pill arbiter" id="arbiterBadge">داور میدان: تعریف نشده</span>
+        <span class="pill" id="roundBadge">دور ۱</span>
+      </div>
+    </header>
+
+    <!-- تب‌های ناوبری -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-view="setup" onclick="switchView('setup')">۱. پروفایل موقت و داور</button>
+      <button class="tab-btn" data-view="arena" onclick="switchView('arena')">۲. میدان بازی (حقیقت / جرئت / کلید)</button>
+      <button class="tab-btn" data-view="library" onclick="switchView('library')">۳. کتابخانه ایده‌ها و بحث‌های داغ</button>
+      <button class="tab-btn" data-view="rules" onclick="switchView('rules')">۴. قوانین مشروح و فلسفه ارزش</button>
+      <button class="tab-btn" data-view="report" onclick="switchView('report')">۵. نتیجه مشروح و تحلیل نشست</button>
+    </nav>
+
+    <!-- نمای ۱: پروفایل موقت کاربر و داور -->
+    <section class="view active" id="view-setup">
+      <div class="grid-2">
+        <div class="box">
+          <h2>ساخت پروفایل موقت نشست (Session Profile)</h2>
+          <p class="muted">
+            اطلاعات این بخش فقط تا زمان باز بودن این تب در حافظه موقت مرورگر نگهداری می‌شود و به هیچ سروری ارسال نمی‌گردد.
+            هیچ شماره تماس، ایمیل یا اطلاعات شخصی ننویسید؛ فقط یک نام مستعار انتخاب کنید.
+          </p>
+
+          <label for="arbiterName">نام داور میدان (یا نام مستعار داور انسانی جمع):</label>
+          <input type="text" id="arbiterName" placeholder="مثلاً: آوا (داور جمع) یا داورِ آینه" />
+
+          <label for="arbiterStyle">سبک داوری و خط‌مشی اخلاقی:</label>
+          <select id="arbiterStyle">
+            <option value="strict-fair">سخت‌گیرِ منصف (ردِ بهانه‌تراشی و کلی‌گویی + حفظ کامل احترام)</option>
+            <option value="socratic">سقراطی (پرسشگر و دنبال کشفِ تناقض‌های پنهان)</option>
+            <option value="bold-arena">میدانِ جسارت (تشویقِ تغییر موضع علنی و ریسک فکری)</option>
+          </select>
+
+          <div class="grid-3" style="margin-top: 8px;">
+            <div class="sub-box">
+              <label for="p1Name">بازیکن اول (نام مستعار):</label>
+              <input type="text" id="p1Name" value="آرش" />
+              <label for="p1Role">تیپ فکری:</label>
+              <select id="p1Role">
+                <option value="شکاکِ دقیق">شکاکِ دقیق</option>
+                <option value="ایده‌پردازِ جسور">ایده‌پردازِ جسور</option>
+                <option value="تحلیل‌گرِ آرام">تحلیل‌گرِ آرام</option>
+              </select>
+            </div>
+
+            <div class="sub-box">
+              <label for="p2Name">بازیکن دوم (نام مستعار):</label>
+              <input type="text" id="p2Name" value="تارا" />
+              <label for="p2Role">تیپ فکری:</label>
+              <select id="p2Role">
+                <option value="ایده‌پردازِ جسور">ایده‌پردازِ جسور</option>
+                <option value="شکاکِ دقیق">شکاکِ دقیق</option>
+                <option value="مناظره‌گرِ سریع">مناظره‌گرِ سریع</option>
+              </select>
+            </div>
+
+            <div class="sub-box">
+              <label for="p3Name">بازیکن سوم (اختیاری):</label>
+              <input type="text" id="p3Name" placeholder="خالی بگذارید اگر ۲ نفره‌اید" />
+              <label for="p3Role">تیپ فکری:</label>
+              <select id="p3Role">
+                <option value="مناظره‌گرِ سریع">مناظره‌گرِ سریع</option>
+                <option value="تحلیل‌گرِ آرام">تحلیل‌گرِ آرام</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: 14px;">
+            <button class="btn primary" onclick="startSession()">شروع نشست و ورود به میدان بازی</button>
+            <button class="btn danger" onclick="wipeSession()">پاک‌سازی کامل پروفایل موقت</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <h2>چرا اینجا «پول» و «امتیاز» وجود ندارد؟</h2>
+          <p class="muted">
+            در اغلب بازی‌ها، پول یا امتیاز هدف نهایی می‌شود و آدم‌ها برای بردنِ عدد، طوطی‌وار حرف می‌زنند یا پنهان‌کاری می‌کنند.
+            در <strong>آرِنای کلید و انتخاب</strong>، جایگزین عینی پول <strong>«کلید اختیار (Key Token)»</strong> است:
+          </p>
+          <div class="sub-box" style="margin-bottom: 10px;">
+            <strong>۱. عینی و قابل‌شمردن است:</strong> هر بازیکن بازی را با <strong>۳ کلید اختیار</strong> و <strong>۱ لنزِ کشف</strong> شروع می‌کند.
+          </div>
+          <div class="sub-box" style="margin-bottom: 10px;">
+            <strong>۲. قدرت خریدِ واقعی در بازی دارد:</strong> با خرج کردن کلید می‌توانید کارت را عوض کنید، حق تغییر موضع بدون جریمه بخرید، یا یک چالشِ سطح بالا را باز کنید.
+          </div>
+          <div class="sub-box">
+            <strong>۳. قابل مبادله و قرض‌دادن است:</strong> می‌توانید یک کلید به بازیکن دیگر هدیه یا قرض دهید تا با هم از یک قفل فکری عبور کنید. ارزش در اینجا به معنای <strong>قدرت انتخاب و گشودن مسیر</strong> است، نه انباشتِ عدد!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- نمای ۲: میدان اصلی بازی -->
+    <section class="view" id="view-arena">
+      <!-- نوار وضعیت بازیکن‌ها و کلیدهای اختیار -->
+      <div class="grid-3" id="playersBoard" style="margin-bottom: 16px;"></div>
+
+      <div class="grid-2">
+        <div class="box">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+            <h2 id="turnTitle">نوبت بازیکن: —</h2>
+            <span class="pill" id="activeTopicBadge">موضوع: همه بحث‌های داغ</span>
+          </div>
+
+          <div class="btn-row" style="margin: 10px 0;">
+            <button class="btn truth" onclick="drawChallenge('truth')">انتخاب «حقیقتِ سخت» (بی‌نقاب)</button>
+            <button class="btn dare" onclick="drawChallenge('dare')">انتخاب «جرئتِ جسورانه» (سازنده)</button>
+            <button class="btn amber" onclick="spendKeyForSwap()">خرج ۱ کلید: تعویض چالش</button>
+            <button class="btn emerald" onclick="spendLensForHint()">خرج ۱ لنز: زاویه دید داور</button>
+          </div>
+
+          <!-- کارت چالش -->
+          <div class="arena-card" id="challengeCard">
+            <span class="card-type-tag tag-truth" id="cardTypeTag">آماده شروع دور</span>
+            <span class="card-type-tag tag-topic" id="cardTopicTag">موضوع عمومی</span>
+            <div class="challenge-prompt" id="challengePrompt">
+              روی «حقیقتِ سخت» یا «جرئتِ جسورانه» کلیک کنید تا کارتِ این نوبت رو شود.
+            </div>
+            <div class="muted" id="challengeConstraint">
+              خط‌مشی اخلاقی: تمرکز بر منطق، شجاعت فکری و صداقتِ بدون ورود به حریم شخصی.
+            </div>
+            <div class="arbiter-box" id="arbiterHintBox" style="display:none;"></div>
+          </div>
+
+          <!-- ورودی پاسخ کاربر -->
+          <label for="playerResponse">پاسخ، اعتراف فکری یا اجرای جرئتِ بازیکن:</label>
+          <textarea id="playerResponse" placeholder="پاسخ صریح و بدون کلی‌گویی خود را اینجا بنویسید یا پس از بیان شفاهی در جمع، خلاصه‌اش را ثبت کنید..."></textarea>
+
+          <div class="btn-row">
+            <button class="btn primary" onclick="submitRound('accepted')">تأیید داور: جسورانه و صادقانه بود (+۱ کلید اختیار)</button>
+            <button class="btn" onclick="submitRound('shift')">تغییر موضع علنی دادم! (+۱ کلید + ۱ لنز)</button>
+            <button class="btn danger" onclick="submitRound('evaded')">کلی‌گویی / فرار از پاسخ (بدون کلید)</button>
+          </div>
+        </div>
+
+        <!-- پنل مبادله کلید و گزارش زنده میدان -->
+        <div class="box">
+          <h3>مبادله و اقتصادِ غیرپولی (اختیار و همیاری)</h3>
+          <p class="muted">
+            کلیدهای اختیار برای انبار کردن نیستند؛ برای ایجاد تغییر یا حمایت از یک حرکتِ جسورانه خرج می‌شوند.
+          </p>
+          <div class="sub-box" style="margin-bottom: 14px;">
+            <label for="giftTarget">انتقال ۱ کلید اختیار به بازیکن دیگر (به نشانه تحسین یک استدلال یا کمک برای عبور از قفل):</label>
+            <div style="display:flex; gap:8px;">
+              <select id="giftTarget" style="margin-bottom:0;"></select>
+              <button class="btn amber" onclick="transferKey()">انتقال کلید</button>
+            </div>
+          </div>
+
+          <h3>وقایع زنده میدان و تصمیم‌های داور</h3>
+          <div id="liveLog" style="max-height: 360px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- نمای ۳: کتابخانه ایده‌ها و بحث‌های داغ -->
+    <section class="view" id="view-library">
+      <div class="grid-2">
+        <div class="box">
+          <h2>کتابخانه بحث‌های داغ و چالش‌های آماده</h2>
+          <p class="muted">
+            هر موضوعی را انتخاب کنید تا کارت‌های «حقیقت» و «جرئت» در میدان بازی دقیقاً روی همان بحثِ داغ تنظیم شوند.
+          </p>
+          <div id="topicsLibraryList"></div>
+        </div>
+
+        <div class="box">
+          <h2>افزودن بحث داغ یا کارت اختصاصیِ خودتان</h2>
+          <p class="muted">
+            موضوعی که الان در مدرسه، دانشگاه، جمع دوستان یا فضای مجازی داغ است را وارد کنید تا بلافاصله وارد چرخه بازی شود.
+          </p>
+
+          <label for="newTopicTitle">عنوان بحث داغ:</label>
+          <input type="text" id="newTopicTitle" placeholder="مثلاً: استفاده از هوش مصنوعی در تکالیف یا امتحانات" />
+
+          <label for="newTruthQ">سوال «حقیقتِ سخت» (غیرحیثیتی، روبه‌روکننده با خودفریبی ذهنی):</label>
+          <textarea id="newTruthQ" style="min-height: 75px;" placeholder="مثلاً: آخرین باری که خروجی یک ابزار هوشمند را بدون فهمیدن و فقط برای خلاص شدن تحویل دادی، دقیقاً از چه چیزی فرار می‌کردی؟"></textarea>
+
+          <label for="newDareQ">چالش «جرئتِ جسورانه» (سازنده و غیرآسیب‌زا):</label>
+          <textarea id="newDareQ" style="min-height: 75px;" placeholder="مثلاً: یک متن کوتاه بنویس و جلوی جمع نشان بده که چطور بدون کمک هیچ ابزاری، از صفر به یک ایده تازه می‌رسی."></textarea>
+
+          <button class="btn primary" onclick="addCustomTopic()">افزودن به کتابخانه و انتخاب برای بازی</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- نمای ۴: قوانین مشروح و خط‌مشی اخلاقی -->
+    <section class="view" id="view-rules">
+      <div class="box">
+        <h2>قوانین مشروح، خط‌مشی اخلاقی و منطق جایگزینی پول</h2>
+        <p class="muted">این بازی برای نسل Z و آلفا طراحی شده است؛ یعنی ساده، سریع، بدون وعظ، اما عمیق و چالش‌برانگیز.</p>
+
+        <div class="rule-card">
+          <h3>۱. قانون ارزِ عینی: «کلید اختیار» به‌جای پول و امتیاز</h3>
+          <p>
+            در این بازی هیچ‌کس با «امتیاز بالاتر» برنده نمی‌شود. هر بازیکن با <strong>۳ کلید اختیار</strong> و <strong>۱ لنز</strong> شروع می‌کند.
+            کلیدها ابزاری عینی هستند برای: (الف) تعویض یک چالش، (ب) باز کردن زاویه دید داور، و (ج) انتقال اختیار به بازیکن دیگر.
+            کلیشه‌ای که می‌خواهیم بشکنیم این است: <strong>«ارزش به معنای داشتنِ عددِ بیشتر نیست؛ به معنای داشتنِ قدرت انتخاب، گشودن بن‌بست و توانمند کردن دیگران است.»</strong>
+          </p>
+        </div>
+
+        <div class="rule-card">
+          <h3>۲. قانون «حقیقتِ سختِ غیرحیثیتی»</h3>
+          <p>
+            حقیقت باید گفتنش سخت باشد؛ اما سختیِ آن از جنسِ <strong>رویارویی با تنبلی ذهنی، سوگیری، خودنمایی یا ترس از اشتباه کردن</strong> است—نه افشای رازهای زندگی خصوصی، مسائل خانوادگی یا تخریب آبرو.
+            اگر سوالی وارد حریم خصوصی شود، داور یا هر بازیکن موظف است بدون جریمه آن را باطل کند.
+          </p>
+        </div>
+
+        <div class="rule-card">
+          <h3>۳. قانون «جرئتِ جسورانهِ غیرآسیب‌زا»</h3>
+          <p>
+            جرئت باید شهامت بخواهد؛ مثل <strong>اعتراف علنی به تغییر نظر پس از شنیدن دلیل بهتر</strong>، <strong>دفاع ۶۰ ثانیه‌ای از دیدگاه مخالف</strong>، یا <strong>ساده‌سازی بی‌نقاب یک مفهوم پیچیده بدون ژستِ تخصصی</strong>.
+            هیچ اقدام فیزیکی خطرناک، تحقیرآمیز یا نامتعارف در این بازی مجاز نیست.
+          </p>
+        </div>
+
+        <div class="rule-card">
+          <h3>۴. نقش داور و پروفایل موقت</h3>
+          <p>
+            داور (که می‌تواند یکی از اعضای جمع یا خودِ سیستم باشد) مراقب دو چیز است: اول اینکه کسی با کلی‌گویی و شعار از پاسخ فرار نکند، و دوم اینکه خط‌مشی اخلاقی و امنیت روانی همه حفظ شود. تمام نام‌ها موقت هستند و با بستن صفحه پاک می‌شوند.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- نمای ۵: نتیجه مشروح نشست -->
+    <section class="view" id="view-report">
+      <div class="box">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <h2>نتیجه مشروح و کارنامه شناختی نشست</h2>
+            <p class="muted" id="reportSubtitle">خلاصه تصمیم‌ها، صداقت‌های فکری، تغییر موضع‌ها و گردش کلیدهای اختیار</p>
+          </div>
+          <button class="btn primary" onclick="renderReport()">به‌روزرسانی تحلیل نشست</button>
+        </div>
+
+        <div class="stat-grid" id="reportStatsGrid"></div>
+
+        <div class="grid-2" style="margin-top: 14px;">
+          <div class="sub-box">
+            <h3>تحلیل سبک تصمیم‌گیری بازیکن‌ها</h3>
+            <div id="playersNarrativeReport"></div>
+          </div>
+          <div class="sub-box">
+            <h3>صورت‌جلسه کامل حرکت‌ها و قضاوت‌های داور</h3>
+            <div id="fullHistoryReport" style="max-height: 360px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /* ------------------ کتابخانه اولیه ایده‌ها و بحث‌های داغ ------------------ */
+    const DEFAULT_TOPICS = [
+      {
+        id: "ai-authenticity",
+        title: "هوش مصنوعی، اصالت و تقلبِ مدرن",
+        truth: "آخرین باری که یک متن، ایده یا پاسخ را بدون فهمیدنِ واقعی و فقط برای تمام کردنِ کار ارائه دادی، دقیقاً از چه چیزی فرار می‌کردی؟",
+        dare: "بدون استفاده از هیچ ابزار کمکی و بدون اصطلاحات دهان‌پرکن، در ۴۵ ثانیه یک ایده کاملاً خام اما واقعی از ذهن خودت درباره این موضوع بساز.",
+        arbiterTip: "داور بررسی کند که پاسخ به جای توجیه کردنِ همگانی، به یک تجربه واقعیِ فکری اشاره کند."
+      },
+      {
+        id: "social-validation",
+        title: "تأییدطلبی در شبکه‌های اجتماعی و ترس از قضاوت",
+        truth: "کدام نظر یا علاقه‌ی واقعیِ خودت را در جمع دوستان یا فضای مجازی پنهان می‌کنی، فقط چون می‌ترسی «عجیب» یا «عقب‌مانده» به نظر برسی؟",
+        dare: "همین الان یک نظرِ غیرمحبوب اما محترمانه‌ی خودت را با دلیل روشن بیان کن و از بقیه بخواه نقدش کنند.",
+        arbiterTip: "داور مراقب باشد نقدها فقط روی ایده باشد، نه شخصیت گوینده."
+      },
+      {
+        id: "money-vs-value",
+        title: "پول، موفقیت سریع و معنای ارزش زندگی",
+        truth: "اگر همین امروز مطمئن شوی هیچ‌کس قرار نیست از موفقیت یا درآمد تو باخبر شود و هیچ لایک و تشویقی در کار نیست، باز هم دنبال همین مسیر فعلی می‌رفتی؟ چرا؟",
+        dare: "یک معیارِ کاملاً عینی و غیرپولی پیشنهاد بده که نشان دهد یک انسان در طول یک ماه واقعاً رشد کرده است.",
+        arbiterTip: "پاسخ‌های شعاری مثل «خوشحالی مهم است» کافی نیست؛ معیار باید قابل مشاهده باشد."
+      },
+      {
+        id: "echo-chamber",
+        title: "تعصب فکری و تغییر نظر در بحث‌های داغ",
+        truth: "در کدام بحثِ داغِ اخیر، قبل از اینکه حتی حرف طرف مقابل را کامل بشنوی، در ذهنت حکم صادر کردی و فقط دنبال بهانه برای رد کردنش بودی؟",
+        dare: "نقش وکیل مدافعِ طرف مقابل را بگیر و به مدت ۱ دقیقه، قوی‌ترین و منصفانه‌ترین استدلالِ ممکن را برای دیدگاه مخالف بیان کن.",
+        arbiterTip: "اگر بازیکن توانست طوری از دیدگاه مخالف دفاع کند که خودِ مخالف هم تأیید کند، مستحق پاداش کامل است."
+      },
+      {
+        id: "education-future",
+        title: "مدرسه، نمره و یادگیریِ واقعی",
+        truth: "چند درصد از چیزهایی که برای امتحان یا آزمون حفظ کردی، یک ماه بعد واقعاً در حل یک مسئله واقعی به دردت خورد؟ کدام بخش فقط اتلاف انرژی بود؟",
+        dare: "یک قانون از نظام آموزشی را در دو جمله بازطراحی کن طوری که نمره حذف شود اما انگیزه و کیفیت یادگیری دو برابر گردد.",
+        arbiterTip: "بازطراحی باید عملی باشد، نه صرفاً آرزو."
+      }
+    ];
+
+    /* ------------------ وضعیت نشست موقت (sessionStorage) ------------------ */
+    const SESSION_KEY = "key_agency_arena_session_v1";
+
+    let state = {
+      arbiterName: "داورِ آینه",
+      arbiterStyle: "strict-fair",
+      players: [],
+      turnIndex: 0,
+      round: 1,
+      topics: [...DEFAULT_TOPICS],
+      selectedTopicId: "all",
+      currentCard: null,
+      logs: []
+    };
+
+    function saveState() {
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (raw) {
+          state = JSON.parse(raw);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    /* ------------------ ناوبری ------------------ */
+    function switchView(viewName) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === viewName);
+      });
+      document.querySelectorAll(".view").forEach(v => {
+        v.classList.toggle("active", v.id === `view-${viewName}`);
+      });
+      if (viewName === "arena") renderArena();
+      if (viewName === "library") renderLibrary();
+      if (viewName === "report") renderReport();
+    }
+
+    /* ------------------ شروع و مدیریت پروفایل موقت ------------------ */
+    function startSession() {
+      const arbiter = document.getElementById("arbiterName").value.trim() || "داورِ آینه";
+      const style = document.getElementById("arbiterStyle").value;
+      const p1 = document.getElementById("p1Name").value.trim() || "بازیکن ۱";
+      const p2 = document.getElementById("p2Name").value.trim() || "بازیکن ۲";
+      const p3 = document.getElementById("p3Name").value.trim();
+
+      const players = [
+        { name: p1, role: document.getElementById("p1Role").value, keys: 3, lenses: 1, truths: 0, dares: 0, shifts: 0, giftsGiven: 0 },
+        { name: p2, role: document.getElementById("p2Role").value, keys: 3, lenses: 1, truths: 0, dares: 0, shifts: 0, giftsGiven: 0 }
+      ];
+      if (p3) {
+        players.push({ name: p3, role: document.getElementById("p3Role").value, keys: 3, lenses: 1, truths: 0, dares: 0, shifts: 0, giftsGiven: 0 });
+      }
+
+      state.arbiterName = arbiter;
+      state.arbiterStyle = style;
+      state.players = players;
+      state.turnIndex = 0;
+      state.round = 1;
+      state.currentCard = null;
+      state.logs = [{
+        type: "economy",
+        text: `نشست موقت با داوری «${arbiter}» آغاز شد. به هر بازیکن ۳ کلید اختیار و ۱ لنز کشف داده شد.`
+      }];
+
+      saveState();
+      updateTopBadges();
+      switchView("arena");
+    }
+
+    function wipeSession() {
+      sessionStorage.removeItem(SESSION_KEY);
+      state.players = [];
+      state.logs = [];
+      state.currentCard = null;
+      document.getElementById("arbiterName").value = "";
+      document.getElementById("p1Name").value = "آرش";
+      document.getElementById("p2Name").value = "تارا";
+      document.getElementById("p3Name").value = "";
+      updateTopBadges();
+      alert("پروفایل موقت و تاریخچه این نشست به طور کامل پاک شد.");
+    }
+
+    function updateTopBadges() {
+      document.getElementById("arbiterBadge").textContent = `داور میدان: ${state.arbiterName}`;
+      document.getElementById("roundBadge").textContent = `دور ${state.round}`;
+    }
+
+    /* ------------------ رندر میدان بازی ------------------ */
+    function renderArena() {
+      if (!state.players.length) {
+        startSession();
+        return;
+      }
+      updateTopBadges();
+
+      const board = document.getElementById("playersBoard");
+      board.innerHTML = state.players.map((p, idx) => `
+        <div class="player-card ${idx === state.turnIndex ? "active-turn" : ""}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${escapeHtml(p.name)}</strong>
+            <span class="pill" style="font-size:0.72rem; padding:3px 9px;">${escapeHtml(p.role)}</span>
+          </div>
+          <div class="keys-display">
+            <span class="key-token">🔑 ${p.keys} کلید اختیار</span>
+            <span class="key-token lens">🔍 ${p.lenses} لنز کشف</span>
+          </div>
+          <div class="muted" style="font-size:0.8rem;">
+            حقیقت: ${p.truths} • جرئت: ${p.dares} • تغییر موضع: ${p.shifts}
+          </div>
+        </div>
+      `).join("");
+
+      const activePlayer = state.players[state.turnIndex];
+      document.getElementById("turnTitle").textContent = `نوبت بازیکن: ${activePlayer.name}`;
+
+      const selectedTopic = state.topics.find(t => t.id === state.selectedTopicId);
+      document.getElementById("activeTopicBadge").textContent =
+        selectedTopic ? `موضوع: ${selectedTopic.title}` : "موضوع: همه بحث‌های داغ";
+
+      const giftSelect = document.getElementById("giftTarget");
+      giftSelect.innerHTML = state.players
+        .map((p, idx) => idx !== state.turnIndex ? `<option value="${idx}">${escapeHtml(p.name)}</option>` : "")
+        .join("");
+
+      renderLogs();
+    }
+
+    function drawChallenge(mode) {
+      const pool = state.selectedTopicId === "all"
+        ? state.topics
+        : state.topics.filter(t => t.id === state.selectedTopicId);
+
+      const chosenTopic = pool[Math.floor(Math.random() * pool.length)] || state.topics[0];
+      const text = mode === "truth" ? chosenTopic.truth : chosenTopic.dare;
+
+      state.currentCard = {
+        mode,
+        topicTitle: chosenTopic.title,
+        text,
+        arbiterTip: chosenTopic.arbiterTip
+      };
+
+      const typeTag = document.getElementById("cardTypeTag");
+      typeTag.className = `card-type-tag ${mode === "truth" ? "tag-truth" : "tag-dare"}`;
+      typeTag.textContent = mode === "truth" ? "حقیقتِ سخت (بدون نقاب)" : "جرئتِ جسورانه (سازنده)";
+
+      document.getElementById("cardTopicTag").textContent = chosenTopic.title;
+      document.getElementById("challengePrompt").textContent = text;
+      document.getElementById("challengeConstraint").textContent =
+        mode === "truth"
+          ? "قانون داور: پاسخ نباید کلی‌گویی یا شعار باشد، و هرگز نباید وارد حریم خصوصی یا آبروی شخصی شود."
+          : "قانون داور: اجرای این جرئت نیازمند شهامت فکری و خروج از منطقه امن است، بدون هیچ اقدام آسیب‌زا.";
+
+      const hintBox = document.getElementById("arbiterHintBox");
+      hintBox.style.display = "none";
+      hintBox.innerHTML = "";
+      saveState();
+    }
+
+    function spendKeyForSwap() {
+      const p = state.players[state.turnIndex];
+      if (p.keys <= 0) {
+        alert("کلید اختیاری باقی نمانده است! می‌توانید از بازیکن دیگری کلید قرض/هدیه بگیرید یا این چالش را بپذیرید.");
+        return;
+      }
+      if (!state.currentCard) {
+        alert("ابتدا یک کارت حقیقت یا جرئت بکشید.");
+        return;
+      }
+      p.keys -= 1;
+      const mode = state.currentCard.mode;
+      state.logs.unshift({
+        type: "economy",
+        text: `🔑 ${p.name} یک «کلید اختیار» خرج کرد تا مسیر را عوض کند و چالش جدیدی بگیرد.`
+      });
+      drawChallenge(mode);
+      renderArena();
+    }
+
+    function spendLensForHint() {
+      const p = state.players[state.turnIndex];
+      if (!state.currentCard) {
+        alert("ابتدا یک کارت انتخاب کنید.");
+        return;
+      }
+      if (p.lenses <= 0) {
+        alert("لنز کشف ندارید! با تغییر موضع علنی یا تحلیل عمیق می‌توانید لنز به دست آورید.");
+        return;
+      }
+      p.lenses -= 1;
+      const hintBox = document.getElementById("arbiterHintBox");
+      hintBox.style.display = "block";
+      hintBox.innerHTML = `<strong>🔍 نگاهِ داور (${escapeHtml(state.arbiterName)}):</strong> ${escapeHtml(state.currentCard.arbiterTip)}`;
+      state.logs.unshift({
+        type: "economy",
+        text: `🔍 ${p.name} یک «لنز کشف» خرج کرد تا زاویه دید داور را ببیند.`
+      });
+      saveState();
+      renderArena();
+    }
+
+    function submitRound(outcome) {
+      if (!state.currentCard) {
+        alert("ابتدا یک کارت حقیقت یا جرئت انتخاب کنید.");
+        return;
+      }
+      const p = state.players[state.turnIndex];
+      const responseText = document.getElementById("playerResponse").value.trim() || "(اجرای شفاهی در جمع)";
+      const mode = state.currentCard.mode;
+
+      if (outcome === "accepted") {
+        p.keys += 1;
+        if (mode === "truth") p.truths += 1;
+        else p.dares += 1;
+
+        state.logs.unshift({
+          type: mode,
+          text: `✅ داور (${state.arbiterName}) حرکتِ ${p.name} را در «${mode === "truth" ? "حقیقت" : "جرئت"}» تأیید کرد (+۱ کلید اختیار). خلاصه: «${responseText}»`
+        });
+      } else if (outcome === "shift") {
+        p.keys += 1;
+        p.lenses += 1;
+        p.shifts += 1;
+        if (mode === "truth") p.truths += 1;
+        else p.dares += 1;
+
+        state.logs.unshift({
+          type: mode,
+          text: `🌟 شجاعتِ تغییر موضع! ${p.name} علناً زاویه دیدش را اصلاح کرد (+۱ کلید اختیار و +۱ لنز کشف). خلاصه: «${responseText}»`
+        });
+      } else {
+        state.logs.unshift({
+          type: "economy",
+          text: `⚠️ داور (${state.arbiterName}) پاسخ ${p.name} را کلی‌گویی تشخیص داد (بدون دریافت کلید).`
+        });
+      }
+
+      document.getElementById("playerResponse").value = "";
+      state.currentCard = null;
+      document.getElementById("challengePrompt").textContent = "نوبت بازیکن بعدی است؛ حقیقت یا جرئت را انتخاب کنید.";
+      document.getElementById("arbiterHintBox").style.display = "none";
+
+      state.turnIndex = (state.turnIndex + 1) % state.players.length;
+      if (state.turnIndex === 0) state.round += 1;
+
+      saveState();
+      renderArena();
+    }
+
+    function transferKey() {
+      const giver = state.players[state.turnIndex];
+      const targetIdx = Number(document.getElementById("giftTarget").value);
+      const receiver = state.players[targetIdx];
+      if (!receiver) return;
+
+      if (giver.keys <= 0) {
+        alert("شما کلید اختیاری برای انتقال ندارید.");
+        return;
+      }
+      giver.keys -= 1;
+      giver.giftsGiven += 1;
+      receiver.keys += 1;
+
+      state.logs.unshift({
+        type: "economy",
+        text: `🤝 ${giver.name} یک «کلید اختیار» به ${receiver.name} منتقل کرد تا مسیر انتخاب او بازتر شود.`
+      });
+      saveState();
+      renderArena();
+    }
+
+    function renderLogs() {
+      const container = document.getElementById("liveLog");
+      container.innerHTML = state.logs.map(item => `
+        <div class="log-item ${item.type === "dare" ? "dare-log" : item.type === "economy" ? "economy-log" : ""}">
+          ${escapeHtml(item.text)}
+        </div>
+      `).join("");
+    }
+
+    /* ------------------ کتابخانه ایده‌ها و بحث‌های داغ ------------------ */
+    function renderLibrary() {
+      const list = document.getElementById("topicsLibraryList");
+      const allBtn = `
+        <div class="topic-item" style="border-color: ${state.selectedTopicId === "all" ? "var(--cyan)" : "var(--border)"};">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h4>همه بحث‌های داغ (تصادفی از کل کتابخانه)</h4>
+            <button class="btn primary" onclick="selectTopic('all')">انتخاب برای میدان</button>
+          </div>
+          <div class="muted">ترکیب پویا از تمام چالش‌های فکری، اجتماعی و آموزشی.</div>
+        </div>
+      `;
+
+      const items = state.topics.map(t => `
+        <div class="topic-item" style="border-color: ${state.selectedTopicId === t.id ? "var(--cyan)" : "var(--border)"};">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h4>${escapeHtml(t.title)}</h4>
+            <button class="btn" onclick="selectTopic('${t.id}')">انتخاب این موضوع</button>
+          </div>
+          <div style="font-size:0.86rem; margin-top:6px;"><strong>حقیقت:</strong> ${escapeHtml(t.truth)}</div>
+          <div style="font-size:0.86rem; margin-top:4px; color:#e9d5ff;"><strong>جرئت:</strong> ${escapeHtml(t.dare)}</div>
+        </div>
+      `).join("");
+
+      list.innerHTML = allBtn + items;
+    }
+
+    function selectTopic(id) {
+      state.selectedTopicId = id;
+      saveState();
+      switchView("arena");
+    }
+
+    function addCustomTopic() {
+      const title = document.getElementById("newTopicTitle").value.trim();
+      const truth = document.getElementById("newTruthQ").value.trim();
+      const dare = document.getElementById("newDareQ").value.trim();
+      if (!title || !truth || !dare) {
+        alert("لطفاً عنوان بحث، سوال حقیقت و چالش جرئت را کامل وارد کنید.");
+        return;
+      }
+      const id = "custom-" + Date.now();
+      state.topics.unshift({
+        id,
+        title,
+        truth,
+        dare,
+        arbiterTip: "موضوع پیشنهادیِ خودِ جمع؛ داور دقت کند پاسخ صریح و بدون حاشیه باشد."
+      });
+      state.selectedTopicId = id;
+      document.getElementById("newTopicTitle").value = "";
+      document.getElementById("newTruthQ").value = "";
+      document.getElementById("newDareQ").value = "";
+      saveState();
+      switchView("arena");
+    }
+
+    /* ------------------ گزارش مشروح نشست ------------------ */
+    function renderReport() {
+      const totalTruths = state.players.reduce((a, p) => a + p.truths, 0);
+      const totalDares = state.players.reduce((a, p) => a + p.dares, 0);
+      const totalShifts = state.players.reduce((a, p) => a + p.shifts, 0);
+      const totalGifts = state.players.reduce((a, p) => a + p.giftsGiven, 0);
+
+      document.getElementById("reportStatsGrid").innerHTML = `
+        <div class="stat-box"><div class="stat-num">${totalTruths}</div><div class="stat-lbl">حقیقتِ بی‌نقاب</div></div>
+        <div class="stat-box"><div class="stat-num">${totalDares}</div><div class="stat-lbl">جرئتِ جسورانه</div></div>
+        <div class="stat-box"><div class="stat-num">${totalShifts}</div><div class="stat-lbl">تغییر موضع علنی</div></div>
+        <div class="stat-box"><div class="stat-num">${totalGifts}</div><div class="stat-lbl">انتقال کلید اختیار</div></div>
+      `;
+
+      document.getElementById("playersNarrativeReport").innerHTML = state.players.map(p => {
+        let styleDesc = "در حال کشف سبک فکری خود در میدان.";
+        if (p.shifts > 0) styleDesc = "شجاعت شناختی بالا: حاضر است در برابر دلیل قوی‌تر، موضع قبلی خود را علناً اصلاح کند.";
+        else if (p.dares > p.truths) styleDesc = "عمل‌گرا و جسور: به جای ماندن در تحلیل، وارد آزمون و دفاع فعال می‌شود.";
+        else if (p.truths > 0) styleDesc = "صادق و خودآگاه: نقاط ضعف استدلال خود را بدون پنهان‌کاری می‌بیند.";
+
+        return `
+          <div class="sub-box" style="margin-bottom:10px; background: var(--card);">
+            <strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.role)}) — کلیدهای فعلی: <strong>${p.keys}</strong>
+            <p class="muted" style="margin:4px 0 0;">${styleDesc}</p>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("fullHistoryReport").innerHTML = state.logs.map(l => `
+        <div class="log-item">${escapeHtml(l.text)}</div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* راه‌اندازی اولیه */
+    if (!loadState() || !state.players.length) {
+      startSession();
+      switchView("setup");
+    } else {
+      updateTopBadges();
+      renderArena();
+    }
+  </script>
+</body>
+</html>
