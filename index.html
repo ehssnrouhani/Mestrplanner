@@ -97,16 +97,26 @@
 </script>
 <style>
 /* ====================================================
-   مستر پلنر — «اُبسیدین و طلایی» (نسخهٔ لوکس + موشن + مشاور خودکار)
-   مفهوم: اتاق مطالعهٔ شبانه؛ نور طلایی روی سنگ اُبسیدین
+   مستر پلنر — «اُبسیدین و طلاییِ لوکس»
+   پس‌زمینهٔ تیرهٔ عمیق با هاله‌های طلایی نرم و بافت ظریف
    ==================================================== */
 
 :root{
-  --bg:#06070B; --surface:rgba(18,22,31,.82); --surface-solid:#11151E; --surface-2:#171C28;
-  --primary:#D4AF37; --gold-light:#F6E7B4; --gold-deep:#9E6F19;
-  --text:#F8FAFC; --text-soft:#D5DDE9; --muted:#9AA5B6;
-  --line:rgba(212,175,55,.28); --line-soft:rgba(255,255,255,.08);
-  --radius:20px; --radius-sm:13px; --pill:999px;
+  --bg:#07080C;
+  --surface:rgba(18,22,31,.82);
+  --surface-solid:#11151E;
+  --surface-2:#171C28;
+  --primary:#D4AF37;
+  --gold-light:#F6E7B4;
+  --gold-deep:#9E6F19;
+  --text:#F8FAFC;
+  --text-soft:#D5DDE9;
+  --muted:#9AA5B6;
+  --line:rgba(212,175,55,.28);
+  --line-soft:rgba(255,255,255,.08);
+  --radius:20px;
+  --radius-sm:13px;
+  --pill:999px;
   --shadow:0 24px 56px rgba(0,0,0,.62);
   --t:.36s cubic-bezier(.22,1,.36,1);
   --spring:.46s cubic-bezier(.34,1.35,.64,1);
@@ -117,14 +127,19 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  font-family:var(--font-fa);background:var(--bg);color:var(--text);line-height:1.9;min-height:100vh;
+  font-family:var(--font-fa);
+  background-color:#07080C;
+  color:var(--text);
+  line-height:1.9;
+  min-height:100vh;
   background-image:
-    radial-gradient(1250px 580px at 50% -140px,rgba(212,175,55,.17),transparent 65%),
-    radial-gradient(920px 620px at 96% 10%,rgba(212,175,55,.075),transparent 60%),
-    radial-gradient(950px 640px at 2% 42%,#111622 0%,transparent 62%),
-    linear-gradient(rgba(212,175,55,.024) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(212,175,55,.024) 1px,transparent 1px);
-  background-size:auto,auto,auto,48px 48px,48px 48px;
+    radial-gradient(ellipse 1200px 560px at 50% -110px,rgba(212,175,55,.16),rgba(158,111,25,.05) 45%,transparent 72%),
+    radial-gradient(circle 680px at 88% 14%,rgba(246,231,180,.065),transparent 65%),
+    radial-gradient(circle 760px at 10% 38%,rgba(212,175,55,.06),transparent 65%),
+    radial-gradient(ellipse 1100px 620px at 50% 78%,rgba(212,175,55,.045),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(212,175,55,.018) 0 1px,transparent 1px 64px),
+    repeating-linear-gradient(90deg,rgba(212,175,55,.018) 0 1px,transparent 1px 64px),
+    linear-gradient(180deg,#06070B 0%,#080A0F 48%,#06070B 100%);
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
@@ -186,7 +201,7 @@ img{max-width:100%;display:block}
 .top-ribbon .ribbon-inner{display:flex;align-items:center;justify-content:center;gap:10px 16px;flex-wrap:wrap}
 .top-ribbon a{
   display:inline-flex;align-items:center;gap:6px;
-  background:rgba(6,7,11,.78);border:1px solid var(--line);
+  background:rgba(7,8,12,.78);border:1px solid var(--line);
   padding:3px 14px;border-radius:var(--pill);font-weight:800;color:var(--primary);transition:var(--spring);
 }
 .top-ribbon a:hover{background:var(--primary);color:#0B0B0B;box-shadow:0 0 20px rgba(212,175,55,.45);transform:translateY(-1px) scale(1.02)}
@@ -194,7 +209,7 @@ img{max-width:100%;display:block}
 /* ====== HEADER + موشن لوگو ====== */
 .app-header{
   position:sticky;top:0;z-index:100;
-  background:rgba(6,7,11,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  background:rgba(7,8,12,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border-bottom:1px solid var(--line);box-shadow:0 8px 30px rgba(0,0,0,.35);
 }
 .header-inner{display:flex;align-items:center;gap:1rem;padding:.72rem 0}
@@ -239,7 +254,7 @@ img{max-width:100%;display:block}
 }
 
 /* ====== MEGA MENU / DRAWER ====== */
-.mega{position:absolute;inset-inline:0;top:100%;background:rgba(6,7,11,.98);backdrop-filter:blur(22px);border-bottom:1px solid var(--line);box-shadow:var(--shadow);animation:titleSlideUp .28s ease}
+.mega{position:absolute;inset-inline:0;top:100%;background:rgba(7,8,12,.98);backdrop-filter:blur(22px);border-bottom:1px solid var(--line);box-shadow:var(--shadow);animation:titleSlideUp .28s ease}
 .mega[hidden]{display:none}
 .mega-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:24px 0 22px}
 .mega h4{font-size:.84rem;color:var(--primary);margin-bottom:10px;display:flex;align-items:center;gap:8px;font-weight:800}
@@ -270,7 +285,7 @@ img{max-width:100%;display:block}
 .hero::before{content:"";position:absolute;top:0;right:6%;left:6%;height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,.72),transparent)}
 .hero-orb{
   position:absolute;width:540px;height:540px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,rgba(212,175,55,.16),transparent 68%);
+  background:radial-gradient(circle,rgba(212,175,55,.15),transparent 68%);
   top:-150px;left:-110px;filter:blur(28px);z-index:0;
   animation:logoFloat 9s ease-in-out infinite;
 }
@@ -360,7 +375,7 @@ img{max-width:100%;display:block}
 .offer-list i{color:var(--primary);margin-top:4px;flex:none}
 .offer-price-box{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:13px 15px;border-radius:14px;background:rgba(6,7,11,.72);border:1px solid rgba(212,175,55,.25);margin-bottom:15px;
+  padding:13px 15px;border-radius:14px;background:rgba(7,8,12,.72);border:1px solid rgba(212,175,55,.25);margin-bottom:15px;
 }
 .offer-price-box .lbl{font-size:.74rem;color:var(--muted);display:block}
 .offer-price-box .val{font-family:var(--font-en),var(--font-fa);font-size:1.25rem;font-weight:900;color:var(--gold-light)}
@@ -428,7 +443,7 @@ img{max-width:100%;display:block}
 .advisor-tabs{display:flex;gap:8px;flex-wrap:wrap}
 .advisor-tab{
   padding:8px 15px;border-radius:var(--pill);border:1px solid var(--line-soft);
-  background:rgba(6,7,11,.55);color:var(--muted);font-size:.82rem;font-weight:800;
+  background:rgba(7,8,12,.55);color:var(--muted);font-size:.82rem;font-weight:800;
   transition:var(--spring);display:inline-flex;align-items:center;gap:7px;
 }
 .advisor-tab:hover{color:var(--gold-light);border-color:var(--line);transform:translateY(-1px)}
@@ -443,12 +458,12 @@ img{max-width:100%;display:block}
 .adv-field label{font-size:.8rem;font-weight:800;color:var(--text-soft)}
 .adv-field input,.adv-field select{
   width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line-soft);
-  background:rgba(6,7,11,.75);color:var(--text);padding:8px 12px;font:inherit;font-size:.85rem;
+  background:rgba(7,8,12,.75);color:var(--text);padding:8px 12px;font:inherit;font-size:.85rem;
   transition:border-color var(--t),box-shadow var(--t);
 }
 .adv-field input:focus,.adv-field select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(212,175,55,.14)}
 
-.plan-table-wrap{overflow-x:auto;border-radius:14px;border:1px solid rgba(212,175,55,.24);background:rgba(6,7,11,.62)}
+.plan-table-wrap{overflow-x:auto;border-radius:14px;border:1px solid rgba(212,175,55,.24);background:rgba(7,8,12,.62)}
 .plan-table{width:100%;border-collapse:collapse;font-size:.81rem;text-align:right}
 .plan-table th,.plan-table td{padding:10px 12px;border-bottom:1px solid var(--line-soft)}
 .plan-table th{background:rgba(212,175,55,.12);color:var(--gold-light);font-weight:800}
@@ -457,7 +472,7 @@ img{max-width:100%;display:block}
 
 .method-box{
   padding:18px;border-radius:16px;
-  background:linear-gradient(145deg,rgba(212,175,55,.11),rgba(6,7,11,.72));
+  background:linear-gradient(145deg,rgba(212,175,55,.11),rgba(7,8,12,.72));
   border:1px solid rgba(212,175,55,.32);display:grid;gap:10px;
 }
 .method-steps{list-style:none;display:grid;gap:8px;font-size:.84rem;color:var(--text-soft)}
@@ -467,7 +482,7 @@ img{max-width:100%;display:block}
 .motive-card{flex-direction:column;align-items:stretch;gap:14px;padding:26px}
 .motive-quote{
   padding:20px;border-radius:16px;
-  background:radial-gradient(360px 150px at 80% 0%,rgba(212,175,55,.18),transparent 70%),rgba(6,7,11,.74);
+  background:radial-gradient(360px 150px at 80% 0%,rgba(212,175,55,.18),transparent 70%),rgba(7,8,12,.74);
   border:1px solid rgba(212,175,55,.34);
 }
 .motive-quote blockquote{font-size:.96rem;font-weight:700;color:var(--gold-light);line-height:1.95}
@@ -497,7 +512,7 @@ img{max-width:100%;display:block}
 }
 .pomo-clock{
   text-align:center;padding:16px;border-radius:16px;
-  background:rgba(6,7,11,.72);border:1px solid rgba(212,175,55,.24);
+  background:rgba(7,8,12,.72);border:1px solid rgba(212,175,55,.24);
 }
 .pomo-time{
   font-family:var(--font-en),var(--font-fa);font-size:2.35rem;font-weight:800;
@@ -511,7 +526,7 @@ img{max-width:100%;display:block}
 .todo-form{display:flex;gap:8px}
 .todo-form input{
   flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line-soft);
-  background:rgba(6,7,11,.72);color:var(--text);padding:8px 12px;font:inherit;font-size:.85rem;
+  background:rgba(7,8,12,.72);color:var(--text);padding:8px 12px;font:inherit;font-size:.85rem;
 }
 .todo-form input:focus{outline:none;border-color:var(--primary)}
 .todo-list{list-style:none;display:grid;gap:7px;max-height:175px;overflow-y:auto}
@@ -699,7 +714,7 @@ img{max-width:100%;display:block}
 .rev-reply b{color:var(--gold-light)}
 .rev-form{grid-column:1/-1;flex-direction:column;gap:10px;padding:24px}
 .rev-form h3{font-size:1.05rem;font-weight:800}.rev-form .hint{color:var(--muted);font-size:.84rem}
-.field{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line-soft);background:rgba(6,7,11,.62);color:var(--text);font:inherit;font-size:.9rem;transition:var(--t)}
+.field{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line-soft);background:rgba(7,8,12,.62);color:var(--text);font:inherit;font-size:.9rem;transition:var(--t)}
 .field:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(212,175,55,.1)}
 .rev-form .btn{align-self:flex-start;cursor:pointer}.form-note{font-size:.84rem;color:var(--gold-light);min-height:1.3em}
 
@@ -717,7 +732,7 @@ img{max-width:100%;display:block}
 .p-card span{font-size:.76rem;color:var(--muted);display:block}
 
 /* ====== FOOTER ====== */
-.foot{border-top:1px solid var(--line-soft);background:rgba(6,7,11,.88);padding:52px 0 0;margin-top:20px}
+.foot{border-top:1px solid var(--line-soft);background:rgba(7,8,12,.88);padding:52px 0 0;margin-top:20px}
 .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:28px;padding-bottom:38px}
 @media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:540px){.foot-grid{grid-template-columns:1fr}}
@@ -736,7 +751,7 @@ img{max-width:100%;display:block}
 /* ====== نوار اقدام سریع موبایل ====== */
 .mobile-sticky-cta{
   display:none;position:fixed;bottom:0;inset-inline:0;z-index:95;
-  background:rgba(6,7,11,.96);backdrop-filter:blur(16px);
+  background:rgba(7,8,12,.96);backdrop-filter:blur(16px);
   border-top:1px solid var(--line);padding:10px 14px;
   gap:10px;align-items:center;justify-content:space-between;
   box-shadow:0 -10px 30px rgba(0,0,0,.5);
@@ -1005,7 +1020,6 @@ img{max-width:100%;display:block}
       </div>
 
       <div class="advisor-shell">
-        <!-- ستون اصلی: جدول برنامه‌ریزی درسی + پیشنهاد روش مطالعه -->
         <div class="card advisor-panel reveal">
           <div class="advisor-tabs" role="tablist" aria-label="بخش‌های مشاور خودکار">
             <button type="button" class="advisor-tab active" data-adv-tab="schedule" role="tab" aria-selected="true">
@@ -1016,7 +1030,6 @@ img{max-width:100%;display:block}
             </button>
           </div>
 
-          <!-- تب ۱: جدول برنامه‌ریزی درسی خودکار -->
           <div id="advTabSchedule">
             <div class="advisor-grid-2">
               <div class="adv-field">
@@ -1045,7 +1058,6 @@ img{max-width:100%;display:block}
             <div class="plan-table-wrap" id="advScheduleTableWrap"></div>
           </div>
 
-          <!-- تب ۲: پیشنهاد روش مطالعه -->
           <div id="advTabMethod" hidden>
             <div class="advisor-grid-2" style="margin-bottom:14px;">
               <div class="adv-field">
@@ -1069,7 +1081,6 @@ img{max-width:100%;display:block}
           </div>
         </div>
 
-        <!-- ستون جانبی: پنل انگیزشی تعاملی -->
         <aside class="card motive-card reveal" aria-label="پنل انگیزشی مشاور خودکار">
           <div class="addon-top">
             <h3><i class="fa-solid fa-fire-flame-curved" style="color:var(--primary)"></i> پنل انگیزشی هوشمند</h3>
@@ -1117,7 +1128,6 @@ img{max-width:100%;display:block}
       </div>
 
       <div class="addon-grid">
-        <!-- افزونه ۱: تایمر تمرکز عمیق -->
         <div class="card addon-card reveal">
           <div class="addon-top">
             <h3><i class="fa-solid fa-hourglass-start" style="color:var(--primary)"></i> تایمر تمرکز عمیق</h3>
@@ -1135,7 +1145,6 @@ img{max-width:100%;display:block}
           </div>
         </div>
 
-        <!-- افزونه ۲: چک‌لیست اقدام سریع امروز -->
         <div class="card addon-card reveal">
           <div class="addon-top">
             <h3><i class="fa-solid fa-list-check" style="color:var(--primary)"></i> چک‌لیست اقدام سریع</h3>
@@ -1149,7 +1158,6 @@ img{max-width:100%;display:block}
           <ul class="todo-list" id="quickTodoList" aria-label="فهرست اقدام‌های سریع"></ul>
         </div>
 
-        <!-- افزونه ۳: پیشنهادگر هوشمند ابزار -->
         <div class="card addon-card reveal">
           <div class="addon-top">
             <h3><i class="fa-solid fa-wand-magic" style="color:var(--primary)"></i> پیشنهادگر سریع ابزار</h3>
