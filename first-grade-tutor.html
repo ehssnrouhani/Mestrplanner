@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معلم‌یار پایهٔ اول؛ آموزش الفبا و اعداد فارسی با الگوی رسم و تصویر | مستر پلنر</title>
+<script src="assets/gate/gate.js"></script>
+<meta name="description" content="معلم‌یار تعاملی پایهٔ اول ابتدایی: آموزش مرحله‌به‌مرحلهٔ ۳۲ حرف الفبای فارسی و اعداد ۰ تا ۹ با تصویر، الگوی رسم، نقطهٔ شروع و بوم مشق هوشمند.">
+<meta name="keywords" content="آموزش الفبای فارسی, آموزش اعداد فارسی, پایه اول ابتدایی, الگوی رسم حروف, معلم یار, بوم مشق, مستر پلنر">
+<meta name="author" content="احسان روحانی راوری">
+<link rel="icon" type="image/jpeg" href="assets/logo/logo.jpg">
+<link rel="canonical" href="https://ehssnrouhani.github.io/Mestrplanner/first-grade-tutor.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ehssnrouhani.github.io/Mestrplanner/first-grade-tutor.html">
+<meta property="og:title" content="معلم‌یار پایهٔ اول | مستر پلنر">
+<meta property="og:description" content="آموزش مرحله‌به‌مرحلهٔ الفبا و اعداد فارسی با تصویر و بوم مشق.">
+<meta property="og:image" content="https://ehssnrouhani.github.io/Mestrplanner/assets/og-image.jpg">
+<meta property="og:site_name" content="مستر پلنر">
+<meta property="og:locale" content="fa_IR">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tool-kit.css">
+<style>
+.tutor-grid{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.tutor-grid{grid-template-columns:1fr}}
+.item-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px}
+.pick-btn{border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:8px 4px;font-size:20px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.15s}
+.pick-btn span{font-size:10px;font-weight:500;color:var(--muted)}
+.pick-btn:hover{border-color:var(--gold);transform:translateY(-1px)}
+.pick-btn.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold2)}
+.hero-glyph{display:flex;align-items:center;justify-content:space-between;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px}
+.glyph-big{font-size:68px;font-weight:800;line-height:1.1;color:var(--gold2);min-width:86px;text-align:center}
+.pic-card{text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:118px}
+.pic-card .em{font-size:42px;line-height:1.2}
+.pic-card .wd{font-size:14px;font-weight:700;margin-top:4px}
+.step-list{display:grid;gap:8px;margin-top:12px}
+.step-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);cursor:pointer}
+.step-item.active{border-color:var(--gold);background:var(--gold-soft)}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#111;font-weight:800;display:grid;place-items:center;flex-shrink:0;font-size:13px}
+.mashq-wrap{border:1px solid var(--line2);border-radius:var(--radius);overflow:hidden;background:#fffef8}
+#mashqCanvas{display:block;width:100%;height:380px;touch-action:none;cursor:crosshair}
+.mashq-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.chips-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.quiz-box{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.quiz-opt{padding:10px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);font-size:22px;font-weight:800;cursor:pointer}
+.quiz-opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.quiz-opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+</style>
+</head>
+<body>
+<div id="kit-header"></div>
+<div class="wrap">
+  <div class="hero">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div>
+        <h1 style="margin:0;font-size:22px">معلم‌یار پایهٔ اول ابتدایی (الفبا و اعداد فارسی)</h1>
+        <p class="sub" style="margin:4px 0 0">یادگیری مرحله‌به‌مرحله با تصویر کلیدی، الگوی رسم، نقطهٔ شروع و بوم مشق هوشمند</p>
+      </div>
+      <div class="row">
+        <button class="btn sm gold" id="modeLetters">حروف الفبا (۳۲ حرف)</button>
+        <button class="btn sm" id="modeNumbers">اعداد فارسی (۰ تا ۹)</button>
+        <span class="chip" id="doneCount">مشق‌های ثبت‌شده: ۰</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tutor-grid">
+    <div>
+      <div class="card">
+        <h2 id="pickerTitle">انتخاب حرف الفبا</h2>
+        <p class="sub" id="pickerSub">روی هر حرف بزنید تا تصویر، الگوی رسم و مراحل نوشتن آن نمایش داده شود.</p>
+        <div class="item-picker" id="picker"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>تمرین سریع تشخیص</h2>
+        <p class="sub" id="quizPrompt">این تصویر به کدام حرف یا عدد مربوط است؟</p>
+        <div id="quizVisual" style="font-size:44px;text-align:center;margin:6px 0"></div>
+        <div class="quiz-box" id="quizOpts"></div>
+        <p class="muted" id="quizFeedback" style="margin-top:8px"></p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="hero-glyph" id="glyphCard"></div>
+        <div class="chips-row" id="variantsRow"></div>
+        <div class="step-list" id="stepsList"></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>بوم مشق و الگوی رسم</h2>
+        <p class="sub" id="activeStepHint">ابتدا روی الگوی کمرنگ تمرین کنید و سپس کنار آن مستقل بنویسید.</p>
+        <div class="mashq-bar">
+          <button class="btn sm gold" id="prevStepBtn">مرحلهٔ قبل</button>
+          <button class="btn sm gold" id="nextStepBtn">مرحلهٔ بعد</button>
+          <button class="btn sm" id="demoAnimBtn">▶ نمایش مسیر رسم</button>
+          <label class="muted">رنگ قلم: <input type="color" id="penCol" value="#1d4ed8" style="width:42px;padding:0;vertical-align:middle"></label>
+          <label class="muted">ضخامت: <input type="range" id="penSz" min="3" max="24" value="8" style="width:85px;vertical-align:middle"></label>
+          <button class="btn sm" id="toggleGuideBtn">الگوی راهنما: روشن</button>
+          <button class="btn sm" id="clearMashqBtn">پاک‌کردن مشق</button>
+          <button class="btn sm gold" id="saveMashqBtn">ثبت مشق و دانلود PNG</button>
+        </div>
+        <div class="mashq-wrap">
+          <canvas id="mashqCanvas" width="840" height="380"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">طراحی و مدیریت: احسان روحانی راوری — مستر پلنر</div>
+</div>
+
+<script src="tool-kit.js"></script>
+<script>
+const { $, fa, store, toast, esc } = Kit;
+const TKEY = 'first-grade-tutor-v1';
+
+const LETTERS = [
+  { g: 'ا', n: 'آ / ا', em: '🍇', w: 'انگور', ex: ['انار', 'ابر', 'اتوبوس'], vars: ['ا', 'آ', 'ـا'], steps: ['از بالا به پایین یک خط صاف و عمودی بکشید.', 'در صورت داشتن کلاه (آ)، کلاه را از راست به چپ روی سرِ الف بکشید.'] },
+  { g: 'ب', n: 'بـ / ب', em: '🪁', w: 'بادبادک', ex: ['بابا', 'باران', 'برگ'], vars: ['بـ', 'ـبـ', 'ب'], steps: ['یک خط خمیده از راست به چپ روی خط زمینه بکشید.', 'کمی بالا بیایید و یک سر کوتاه رو به بالا ایجاد کنید.', 'نقطه را دقیقاً زیرِ وسطِ حرف بگذارید.'] },
+  { g: 'پ', n: 'پـ / پ', em: '🦋', w: 'پروانه', ex: ['پدر', 'پاییز', 'پرنده'], vars: ['پـ', 'ـپـ', 'پ'], steps: ['مانند «ب» یک قوس افقی روی خط زمینه بکشید.', 'در دو طرف قوس، لبه‌های کوتاه رو به بالا بسازید.', 'سه نقطهٔ مثلثی زیرِ حرف قرار دهید.'] },
+  { g: 'ت', n: 'تـ / ت', em: '⚽', w: 'توپ', ex: ['توت', 'تلفن', 'ترازو'], vars: ['تـ', 'ـتـ', 'ت'], steps: ['قوس افقی را از راست به چپ روی خط زمینه رسم کنید.', 'دو سر کوتاه در ابتدا و انتها بکشید.', 'دو نقطه را کنار هم بالای حرف بگذارید.'] },
+  { g: 'ث', n: 'ثـ / ث', em: '🍉', w: 'ثمر / هندوانه', ex: ['مثلث', 'ثروت', 'ثابت'], vars: ['ثـ', 'ـثـ', 'ث'], steps: ['قوس افقی روی خط زمینه با دو لبهٔ کوتاه بکشید.', 'سه نقطه را به شکل مثلث بالای حرف بگذارید.'] },
+  { g: 'ج', n: 'جـ / ج', em: '🐓', w: 'جوجه', ex: ['جنگل', 'جعبه', 'جام'], vars: ['جـ', 'ـجـ', 'ج'], steps: ['یک خط کوتاه افقی به سمت چپ بکشید.', 'از همانجا یک شکمِ گرد به سمت پایین و چپ و بالا رسم کنید.', 'یک نقطه وسط شکمِ حرف قرار دهید.'] },
+  { g: 'چ', n: 'چـ / چ', em: '☔', w: 'چتر', ex: ['چشمه', 'چرخ', 'چوب'], vars: ['چـ', 'ـچـ', 'چ'], steps: ['مانند «ج» خط افقی و شکمِ گرد را بکشید.', 'سه نقطه را به صورت مثلث در وسط شکم بگذارید.'] },
+  { g: 'ح', n: 'حـ / ح', em: '🦢', w: 'قو / حوض', ex: ['حوض', 'حوله', 'حساب'], vars: ['حـ', 'ـحـ', 'ح'], steps: ['خط افقی کوتاه و سپس شکم گرد را رسم کنید.', 'این حرف نقطه‌ای ندارد.'] },
+  { g: 'خ', n: 'خـ / خ', em: '🐻', w: 'خرس', ex: ['خانه', 'خورشید', 'خربزه'], vars: ['خـ', 'ـخـ', 'خ'], steps: ['خط افقی کوتاه و شکم گرد را بکشید.', 'یک نقطه بالای حرف بگذارید.'] },
+  { g: 'د', n: 'د', em: '🚪', w: 'در', ex: ['دست', 'درخت', 'دود'], vars: ['د', 'ـد'], steps: ['از بالا به صورت مایل به پایین و چپ بیایید.', 'روی خط زمینه یک خط کوتاه به چپ بکشید (به حرف بعد نمی‌چسبد).'] },
+  { g: 'ذ', n: 'ذ', em: '🌽', w: 'ذرت', ex: ['ذره', 'لذت', 'گذشت'], vars: ['ذ', 'ـذ'], steps: ['مانند «د» از بالا به پایین و چپ بکشید.', 'یک نقطه بالای حرف بگذارید.'] },
+  { g: 'ر', n: 'ر', em: '🦊', w: 'روباه', ex: ['رنگین‌کمان', 'رود', 'راه'], vars: ['ر', 'ـر'], steps: ['از کمی بالاتر از خط زمینه شروع کنید.', 'یک قوسِ نرم به سمت پایین و چپ زیر خط زمینه بکشید.'] },
+  { g: 'ز', n: 'ز', em: '🦓', w: 'گورخر / زنگ', ex: ['زنگ', 'زمین', 'زرد'], vars: ['ز', 'ـز'], steps: ['مانند «ر» یک قوسِ نرم به پایین و چپ بکشید.', 'یک نقطه بالای حرف بگذارید.'] },
+  { g: 'ژ', n: 'ژ', em: '📸', w: 'ژست / ژاله', ex: ['ژاله', 'مژده', 'پژواک'], vars: ['ژ', 'ـژ'], steps: ['مانند «ر» یک قوس به پایین و چپ بکشید.', 'سه نقطهٔ مثلثی بالای حرف بگذارید.'] },
+  { g: 'س', n: 'سـ / س', em: '🍎', w: 'سیب', ex: ['ستاره', 'ساعت', 'سفر'], vars: ['سـ', 'ـسـ', 'س'], steps: ['دو دندانهٔ کوچک و منظم کنار هم بکشید.', 'در صورت آمدن در آخر، یک کاسهٔ گرد زیر خط زمینه اضافه کنید.'] },
+  { g: 'ش', n: 'شـ / ش', em: '🦁', w: 'شیر', ex: ['شانه', 'شب', 'شمع'], vars: ['شـ', 'ـشـ', 'ش'], steps: ['مانند «س» دو دندانه و کاسه را رسم کنید.', 'سه نقطهٔ مثلثی بالای دندانه‌ها بگذارید.'] },
+  { g: 'ص', n: 'صـ / ص', em: '🧼', w: 'صابون', ex: ['صدف', 'صبح', 'صندلی'], vars: ['صـ', 'ـصـ', 'ص'], steps: ['یک بیضیِ خوابیده روی خط زمینه بکشید.', 'یک دندانهٔ کوچک به آن وصل کنید و در صورت انتهایی بودن، کاسه بکشید.'] },
+  { g: 'ض', n: 'ضـ / ض', em: '🩺', w: 'نبض / ضامن', ex: ['وضو', 'قاضی', 'مریض'], vars: ['ضـ', 'ـضـ', 'ض'], steps: ['مانند «ص» بیضی خوابیده و کاسه را بکشید.', 'یک نقطه بالای بیضی بگذارید.'] },
+  { g: 'ط', n: 'طـ / ط', em: '🦚', w: 'طاووس', ex: ['طبل', 'طلا', 'قطار'], vars: ['طـ', 'ـطـ', 'ط'], steps: ['یک بیضی خوابیده روی خط زمینه رسم کنید.', 'از بالای آن یک خط صاف عمودی به پایین بکشید.'] },
+  { g: 'ظ', n: 'ظـ / ظ', em: '🕰️', w: 'ظرف / ظهر', ex: ['ظهر', 'ظرف', 'منظر'], vars: ['ظـ', 'ـظـ', 'ظ'], steps: ['مانند «ط» بیضی و خط عمودی را بکشید.', 'یک نقطه بالای حرف بگذارید.'] },
+  { g: 'ع', n: 'عـ / ع', em: '👓', w: 'عینک', ex: ['عسل', 'عروسک', 'علم'], vars: ['عـ', 'ـعـ', 'ـع', 'ع'], steps: ['در حالت آغازین، نیم‌دایرهٔ کوچک به راست و سپس قوس به چپ بکشید.', 'در حالت پایانی، سرِ کوچک و شکمِ بزرگِ باز را رسم کنید.'] },
+  { g: 'غ', n: 'غـ / غ', em: '🐸', w: 'غورباقه', ex: ['غذا', 'غروب', 'باغ'], vars: ['غـ', 'ـغـ', 'ـغ', 'غ'], steps: ['مانند «ع» شکلِ حرف را بکشید.', 'یک نقطه بالای آن قرار دهید.'] },
+  { g: 'ف', n: 'فـ / ف', em: '🐘', w: 'فیل', ex: ['فواره', 'فصل', 'کفش'], vars: ['فـ', 'ـفـ', 'ف'], steps: ['یک حلقهٔ گرد کوچک بالای خط زمینه بکشید.', 'گردنِ کوتاه و خط افقی را روی خط زمینه ادامه دهید؛ یک نقطه بگذارید.'] },
+  { g: 'ق', n: 'قـ / ق', em: '🥄', w: 'قاشق', ex: ['قلم', 'قایق', 'برق'], vars: ['قـ', 'ـقـ', 'ق'], steps: ['حلقهٔ گرد کوچک بکشید و در حالت انتهایی، کاسهٔ عمیق زیر خط بکشید.', 'دو نقطه بالای حرف بگذارید.'] },
+  { g: 'ک', n: 'کـ / ک', em: '🔑', w: 'کلید', ex: ['کتاب', 'کوه', 'کفش'], vars: ['کـ', 'ـکـ', 'ک'], steps: ['خط عمودی و خط افقی روی خط زمینه بکشید.', 'یک سرکشِ مایلِ کوچک بالای گوشهٔ سمت چپ رسم کنید.'] },
+  { g: 'گ', n: 'گـ / گ', em: '🌷', w: 'گل', ex: ['گربه', 'گندم', 'برگ'], vars: ['گـ', 'ـگـ', 'گ'], steps: ['مانند «ک» خط عمودی و افقی را بکشید.', 'دو سرکشِ مایل بالای گوشهٔ سمت چپ بگذارید.'] },
+  { g: 'ل', n: 'لـ / ل', em: '🍋', w: 'لیمو', ex: ['لباس', 'لامپ', 'بلبل'], vars: ['لـ', 'ـلـ', 'ل'], steps: ['از بالا یک خط صاف به پایین بیایید.', 'در حالت انتهایی، یک کاسهٔ گرد زیر خط زمینه بکشید.'] },
+  { g: 'م', n: 'مـ / م', em: '🌙', w: 'ماه', ex: ['مادر', 'مداد', 'ماهی'], vars: ['مـ', 'ـمـ', 'م'], steps: ['یک دایرهٔ کوچک و گرد رسم کنید.', 'در حالت انتهایی، یک خط عمودی به سمت پایین بکشید.'] },
+  { g: 'ن', n: 'نـ / ن', em: '🥖', w: 'نان', ex: ['نامه', 'نور', 'انار'], vars: ['نـ', 'ـنـ', 'ن'], steps: ['در حالت آغازین یا میانی، یک دندانهٔ کوتاه با یک نقطه بکشید.', 'در حالت پایانی، یک کاسهٔ گرد با یک نقطه در وسط آن رسم کنید.'] },
+  { g: 'و', n: 'و', em: '🌹', w: 'ورزش / گل', ex: ['ورزش', 'وطن', 'موج'], vars: ['و', 'ـو'], steps: ['یک حلقهٔ کوچک بالای خط زمینه بکشید.', 'از همانجا یک دنبالهٔ خمیده به سمت پایین و چپ بکشید.'] },
+  { g: 'ه', n: 'هـ / ـهـ / ـه', em: '🎁', w: 'هدیه', ex: ['هوا', 'هویج', 'ستاره'], vars: ['هـ', 'ـهـ', 'ـه', 'ه'], steps: ['در آغازین، دو حلقهٔ کوچک کنار هم بکشید.', 'در میانی، شکلِ «مچّی/پاپیونی» روی خط زمینه رسم کنید.'] },
+  { g: 'ی', n: 'یـ / ـیـ / ی', em: '🧊', w: 'یخ', ex: ['یخچال', 'یوگا', 'ماهی'], vars: ['یـ', 'ـیـ', 'ی'], steps: ['در آغازین، یک قوس با دو نقطه زیر آن بکشید.', 'در پایانی، یک قوس رو به چپ و سپس یک قوس بزرگ به راست و پایین رسم کنید.'] }
+];
+
+const NUMBERS = [
+  { g: '۰', n: 'صفر', em: '⚪', w: 'هیچ / نقطه', ex: ['۰', '۱۰', '۲۰'], vars: ['۰'], steps: ['یک نقطهٔ کوچک یا دایرهٔ بسیار ریز در وسط بکشید.'] },
+  { g: '۱', n: 'یک', em: '☝️', w: 'یک انگشت', ex: ['۱ سیب', '۱ خورشید'], vars: ['۱'], steps: ['از بالا به پایین یک خط صاف و راست بکشید.'] },
+  { g: '۲', n: 'دو', em: '✌️', w: 'دو انگشت', ex: ['۲ چشم', '۲ دست'], vars: ['۲'], steps: ['از پایین به سمت بالا و راست بروید و سپس یک خط رو به پایین بکشید.'] },
+  { g: '۳', n: 'سه', em: '🍀', w: 'شبدر سه‌برگ', ex: ['۳ گل', '۳ ستاره'], vars: ['۳'], steps: ['یک قوس به راست، یک قوس میانی و در نهایت یک خط رو به پایین بکشید.'] },
+  { g: '۴', n: 'چهار', em: '🍀', w: 'چهاربرگ', ex: ['۴ فصل', '۴ بادبادک'], vars: ['۴'], steps: ['مانند «س» یا دو قوس نرم بنویسید و در پایان به سمت پایین ادامه دهید.'] },
+  { g: '۵', n: 'پنج', em: '⭐', w: 'ستارهٔ پنج‌پر', ex: ['۵ انگشت', '۵ توپ'], vars: ['۵'], steps: ['یک دایرهٔ کوچک و گرد مانند یک توپ کوچک بکشید.'] },
+  { g: '۶', n: 'شش', em: '🎲', w: 'شش در تاس', ex: ['۶ کتاب', '۶ مداد'], vars: ['۶'], steps: ['از بالا به سمت چپ و پایین بیایید و یک قوس رو به پایین و راست بسازید.'] },
+  { g: '۷', n: 'هفت', em: '🌈', w: 'هفت‌رنگ', ex: ['۷ روز هفته'], vars: ['۷'], steps: ['از پایین به بالا و چپ بروید؛ نوکِ «۷» همیشه رو به بالا است.'] },
+  { g: '۸', n: 'هشت', em: '🕸️', w: 'هشت‌ضلعی', ex: ['۸ پا', '۸ بادکنک'], vars: ['۸'], steps: ['از پایین به بالا و راست بروید؛ نوکِ «۸» رو به پایین است.'] },
+  { g: '۹', n: 'نه', em: '🎈', w: 'نه بادکنک', ex: ['۹ سیب', '۹ مداد'], vars: ['۹'], steps: ['یک دایرهٔ کوچک بالا بکشید و سپس یک خط خمیده رو به پایین ادامه دهید.'] }
+];
+
+let mode = 'letters', idx = 0, stepIdx = 0, showGuide = true, drawing = false;
+let prog = store.get(TKEY, { done: 0 });
+const list = () => mode === 'letters' ? LETTERS : NUMBERS;
+const curItem = () => list()[idx] || list()[0];
+
+const cv = $('#mashqCanvas'), ctx = cv.getContext('2d');
+
+function drawMashqBoard() {
+  const w = cv.width, h = cv.height, item = curItem();
+  ctx.save();
+  ctx.fillStyle = '#fffef8';
+  ctx.fillRect(0, 0, w, h);
+
+  // خطوط دفتر مشق پایهٔ اول
+  const lines = [110, 175, 240, 305];
+  lines.forEach((y, i) => {
+    ctx.strokeStyle = i === 1 || i === 2 ? 'rgba(37,99,235,.32)' : 'rgba(148,163,184,.22)';
+    ctx.lineWidth = i === 2 ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(w - 24, y); ctx.stroke();
+  });
+
+  if (showGuide) {
+    // الگوی کمرنگ برای کپی‌کردن
+    ctx.fillStyle = 'rgba(217, 119, 6, 0.17)';
+    ctx.font = '800 150px Vazirmatn, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(item.g, w * 0.72, 225);
+    ctx.fillText(item.g, w * 0.48, 225);
+
+    // نقطهٔ شروع و شمارهٔ مرحله
+    const sx = w * 0.72 + 25, sy = 175 + stepIdx * 18;
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath(); ctx.arc(sx, sy, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Vazirmatn, sans-serif';
+    ctx.fillText(fa(stepIdx + 1), sx, sy + 1);
+  }
+  ctx.restore();
+}
+
+function renderAll() {
+  const items = list(), item = curItem();
+  $('#doneCount').textContent = 'مشق‌های ثبت‌شده: ' + fa(prog.done);
+  $('#pickerTitle').textContent = mode === 'letters' ? 'انتخاب حرف الفبا' : 'انتخاب عدد فارسی';
+  $('#picker').innerHTML = items.map((x, i) =>
+    `<button class="pick-btn ${i === idx ? 'on' : ''}" data-pick="${i}">${esc(x.g)}<span>${esc(x.n)}</span></button>`
+  ).join('');
+
+  $('#glyphCard').innerHTML = `
+    <div class="glyph-big">${esc(item.g)}</div>
+    <div style="flex:1">
+      <div style="font-size:20px;font-weight:800">${esc(item.n)}</div>
+      <div class="muted" style="margin-top:4px">نمونه‌ها: ${item.ex.map(esc).join('، ')}</div>
+    </div>
+    <div class="pic-card">
+      <div class="em">${item.em}</div>
+      <div class="wd">${esc(item.w)}</div>
+    </div>`;
+
+  $('#variantsRow').innerHTML = item.vars.map(v => `<span class="chip" style="font-size:16px;font-weight:700">${esc(v)}</span>`).join('');
+  if (stepIdx >= item.steps.length) stepIdx = 0;
+
+  $('#stepsList').innerHTML = item.steps.map((st, i) =>
+    `<div class="step-item ${i === stepIdx ? 'active' : ''}" data-st="${i}">
+      <div class="step-num">${fa(i + 1)}</div>
+      <div><b>مرحلهٔ ${fa(i + 1)}:</b> ${esc(st)}</div>
+    </div>`
+  ).join('');
+  $('#activeStepHint').textContent = `مرحلهٔ ${fa(stepIdx + 1)}: ${item.steps[stepIdx]}`;
+  drawMashqBoard();
+  buildQuiz();
+}
+
+function buildQuiz() {
+  const items = list(), target = curItem();
+  const pool = [target, ...items.filter(x => x.g !== target.g).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+  $('#quizVisual').innerHTML = `${target.em} <span class="muted" style="font-size:15px">(${esc(target.w)})</span>`;
+  $('#quizFeedback').textContent = '';
+  $('#quizOpts').innerHTML = pool.map(o => `<button class="quiz-opt" data-ans="${esc(o.g)}">${esc(o.g)}</button>`).join('');
+}
+
+$('#quizOpts').addEventListener('click', e => {
+  const btn = e.target.closest('[data-ans]'); if (!btn) return;
+  const right = btn.dataset.ans === curItem().g;
+  btn.classList.add(right ? 'ok' : 'bad');
+  $('#quizFeedback').textContent = right ? 'آفرین! پاسخ درست بود 🌟' : `این تصویر برای «${curItem().g}» (${curItem().w}) است.`;
+  if (right) { prog.done++; store.set(TKEY, prog); $('#doneCount').textContent = 'مشق‌های ثبت‌شده: ' + fa(prog.done); }
+});
+
+$('#picker').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  idx = +b.dataset.pick; stepIdx = 0; renderAll();
+});
+$('#stepsList').addEventListener('click', e => {
+  const s = e.target.closest('[data-st]'); if (!s) return;
+  stepIdx = +s.dataset.st; renderAll();
+});
+$('#prevStepBtn').onclick = () => { stepIdx = Math.max(0, stepIdx - 1); renderAll(); };
+$('#nextStepBtn').onclick = () => { stepIdx = Math.min(curItem().steps.length - 1, stepIdx + 1); renderAll(); };
+$('#demoAnimBtn').onclick = () => {
+  drawMashqBoard();
+  const item = curItem();
+  ctx.save(); ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 6; ctx.setLineDash([10, 8]);
+  ctx.beginPath(); ctx.moveTo(cv.width * 0.72 + 25, 175); ctx.lineTo(cv.width * 0.72 - 25, 275); ctx.stroke();
+  ctx.restore();
+  toast(`مسیر مرحلهٔ ${fa(stepIdx + 1)} (${item.g}) نمایش داده شد`);
+};
+$('#toggleGuideBtn').onclick = e => {
+  showGuide = !showGuide;
+  e.target.textContent = 'الگوی راهنما: ' + (showGuide ? 'روشن' : 'خاموش');
+  drawMashqBoard();
+};
+$('#clearMashqBtn').onclick = () => drawMashqBoard();
+$('#saveMashqBtn').onclick = () => {
+  prog.done++; store.set(TKEY, prog);
+  $('#doneCount').textContent = 'مشق‌های ثبت‌شده: ' + fa(prog.done);
+  cv.toBlob(b => { if (b) { Kit.download(`mashq-${curItem().g}.png`, b, 'image/png'); toast('مشق ثبت و دانلود شد'); } });
+};
+
+function mPos(ev) {
+  const r = cv.getBoundingClientRect();
+  return { x: (ev.clientX - r.left) * (cv.width / r.width), y: (ev.clientY - r.top) * (cv.height / r.height) };
+}
+cv.onpointerdown = ev => { drawing = true; const p = mPos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+cv.onpointermove = ev => {
+  if (!drawing) return; const p = mPos(ev);
+  ctx.save(); ctx.strokeStyle = $('#penCol').value; ctx.lineWidth = +$('#penSz').value;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.restore();
+};
+cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
+
+$('#modeLetters').onclick = () => {
+  mode = 'letters'; idx = 0; stepIdx = 0;
+  $('#modeLetters').classList.add('gold'); $('#modeNumbers').classList.remove('gold'); renderAll();
+};
+$('#modeNumbers').onclick = () => {
+  mode = 'numbers'; idx = 0; stepIdx = 0;
+  $('#modeNumbers').classList.add('gold'); $('#modeLetters').classList.remove('gold'); renderAll();
+};
+
+Kit.initTheme(); Kit.header('معلم‌یار پایهٔ اول'); renderAll();
+</script>
+</body>
+</html>
