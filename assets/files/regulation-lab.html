@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمایشگاه تنظیم هیجان، شناخت و رفتار | مستر پلنر</title>
+<meta name="description" content="کتابخانهٔ متون علمی تنظیم هیجانی، شناختی و رفتاری؛ سه طیف آستانه؛ و فضای تجسمی اثر متقابل آن‌ها.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#07080C;--bg2:#0d1017;--card:#141923;--card2:#1a2030;--line:#2a3142;--gold:#D4AF37;--gold-l:#F3E5AB;--gold-d:#AA771C;--ink:#F2F4F8;--muted:#9aa4b6;
+--E:#fb923c;--C:#60a5fa;--B:#34d399;--red:#f87171}
+html,body{margin:0;padding:0;max-width:100vw}
+body{font-family:"Vazirmatn",Tahoma,sans-serif;background:radial-gradient(1100px 500px at 85% -10%,#1b1609 0,transparent 60%),var(--bg);color:var(--ink);line-height:1.95;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;color:inherit}
+header{background:rgba(13,16,23,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hin{max-width:1180px;margin:0 auto;padding:10px 18px}
+.brand{display:flex;gap:12px;align-items:center}
+.mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--gold-l),var(--gold-d));color:#2a1d00;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center}
+.bt{font-weight:700;font-size:17px}.bs{font-size:12.5px;color:var(--muted)}
+nav{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:4px}
+nav button{white-space:nowrap;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 15px;font-size:13.5px;cursor:pointer}
+nav button.on{background:var(--gold);color:#2a1d00;border-color:var(--gold);font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-bottom:16px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+h1{font-size:21px;color:var(--gold-l);margin:0 0 6px}h2{font-size:17px;color:var(--gold);margin:14px 0 6px}h3{font-size:15px;color:var(--gold-l);margin:10px 0 4px}
+p{margin:6px 0;font-size:14.8px}.lead{color:#cfd6e4;font-size:15.2px}.hint{font-size:12.8px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mini{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 13px;font-size:14px}
+.mini b{color:var(--gold-l)}
+.tip{background:#0f2a22;border:1px solid #1f6b50;border-radius:14px;padding:10px 13px;margin:10px 0;font-size:14px}
+.warn{background:#2c1517;border:1px solid #7a2e33;border-radius:14px;padding:10px 13px;margin:10px 0;font-size:14px}
+.caveat{background:#2a2410;border:1px solid #5a4a14;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:13.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chip{border:1.5px solid var(--line);background:var(--card2);border-radius:99px;padding:3px 13px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--gold);color:#2a1d00;border-color:var(--gold);font-weight:700}
+.btn{border:none;border-radius:12px;padding:8px 16px;font-size:14px;cursor:pointer;background:var(--card2);border:1px solid var(--line)}
+.btn.p{background:linear-gradient(135deg,var(--gold-l),var(--gold));color:#2a1d00;font-weight:700;border:none}
+.search{width:100%;background:var(--bg2);border:1.5px solid var(--gold-d);border-radius:13px;padding:10px 14px;font-size:15px}
+.txt{background:var(--card2);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+.txt summary{cursor:pointer;padding:11px 14px;list-style:none;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.txt summary::-webkit-details-marker{display:none}
+.txt .tt{font-weight:700;color:var(--gold-l)}
+.txt .bd{padding:2px 14px 12px;font-size:14.3px}
+.pill{font-size:11.8px;border-radius:99px;padding:0 10px;border:1px solid var(--line);white-space:nowrap}
+.pill.h{color:var(--E);border-color:#7a4a1c}.pill.c{color:var(--C);border-color:#264d7a}.pill.b{color:var(--B);border-color:#1f6b50}
+.ref{font-size:12.3px;color:var(--muted);direction:ltr;text-align:left;unicode-bidi:plaintext}
+ul.pts,ol.pts{margin:6px 0;padding-right:20px;font-size:14.3px}
+/* spectrum */
+.spec{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:10px 0}
+.spec button{border:2px solid transparent;border-radius:10px;padding:8px 3px;cursor:pointer;font-size:12px;line-height:1.5;min-height:62px;color:#0a0a0a;font-weight:700}
+.spec button.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.meter{margin:5px 0;font-size:13px}.meter .tr{height:9px;background:#222a3a;border-radius:99px;overflow:hidden}.meter .fl{height:100%;border-radius:99px}
+.det{border:1.5px solid var(--gold-d);border-radius:16px;padding:14px;background:linear-gradient(180deg,#1b1608,#141923)}
+.det h2{margin:0 0 4px;font-size:19px}
+/* viz */
+.ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sl{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 13px}
+.sl label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700}
+.sl input[type=range]{width:100%;accent-color:var(--gold)}
+.sl .lv{font-size:12.5px;color:var(--muted)}
+.sl.drv{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.ctx{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+svg{max-width:100%;height:auto;display:block}
+.link{stroke-dasharray:6 8;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.orb{transform-box:fill-box;transform-origin:center;animation:pulse var(--d,2s) ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.gauge{margin:6px 0;font-size:13px}
+.banner{display:none;background:#3a1316;border:1.5px solid var(--red);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px}
+.banner.on{display:block}
+table.tb{width:100%;border-collapse:collapse;font-size:13px}table.tb th,table.tb td{border:1px solid var(--line);padding:5px 8px;text-align:right}table.tb th{background:#2a2410;color:var(--gold-l)}
+.foot{max-width:1180px;margin:0 auto;padding:4px 18px 30px;color:var(--muted);font-size:12.5px}
+.toast{position:fixed;bottom:20px;right:50%;transform:translateX(50%);background:var(--gold);color:#2a1d00;padding:8px 18px;border-radius:99px;font-size:14px;display:none;z-index:50}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:820px){.grid2,.grid3,.ctrl{grid-template-columns:1fr}.ctx{grid-template-columns:1fr 1fr}.spec{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-reduced-motion:reduce){.link,.orb{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+ <div class="brand"><div class="mark">ت</div><div><div class="bt">آزمایشگاه تنظیم هیجان، شناخت و رفتار</div><div class="bs">کتابخانهٔ علمی • سه طیف آستانه • فضای تجسمی اثر متقابل • مستر پلنر</div></div></div>
+ <nav id="nav" role="tablist"></nav>
+</div></header>
+<main id="main"></main>
+<div class="foot">این صفحه آموزشی است و جای ارزیابی، تشخیص یا درمان متخصص سلامت روان را نمی‌گیرد. «فضای تجسمی» مدلی مفهومی و ساده‌شده برای فهم ارتباط‌هاست، نه اندازه‌گیری یا پیش‌بینی وضعیت واقعی تو. ارجاع‌ها از دانش نویسنده آمده‌اند؛ پیش از استناد رسمی، از منبع اصلی بررسی کنید. در خطر فوری آسیب به خود یا دیگران: ۱۱۵ (اورژانس) یا ۱۲۳ (اورژانس اجتماعی) را بگیر یا به فرد مورد اعتماد نزدیک شو.</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const FAD='۰۱۲۳۴۵۶۷۸۹';const fa=n=>String(n).replace(/\d/g,d=>FAD[d]).replace('.','٫');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function norm(s){return String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌ً-ْ]/g,' ').replace(/\s+/g,' ').trim().toLowerCase()}
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2000)};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(t,x)=>{x=clamp(x,0,7);const i=Math.min(6,Math.floor(x));return t[i]+(t[i+1]-t[i])*(x-i)};
+
+/* ================= کتابخانه ================= */
+const CATS={h:'هیجانی',c:'شناختی',b:'رفتاری'};
+const LIB=[
+{id:'h1',c:'h',t:'مدل فرایندی گراس: پنج نقطهٔ تنظیم هیجان',g:'جیمز گراس تنظیم هیجان را در پنج نقطه از «زنجیرهٔ تولید هیجان» تقسیم می‌کند: انتخاب موقعیت، تغییر موقعیت، جهت‌دهی توجه، تغییر ارزیابی (ارزیابی مجدد) و تعدیل پاسخ. راهبردهای زودتر در زنجیره معمولاً ارزان‌ترند، چون هنوز هیجان کامل شکل نگرفته است.',p:['انتخاب موقعیت: از رفتن به موقعیتی که می‌دانی آتش‌زاست پرهیز یا آن را برنامه‌ریزی کن.','تغییر موقعیت: محیط را تغییر بده (سر و صدا، فاصله، زمان).','توجه: به چه چیزی نگاه می‌کنی (حواس‌پرتی، تمرکز، نشخوار).','ارزیابی: معنایی که به رویداد می‌دهی.','پاسخ: بروز یا مهار بیرونیِ هیجان پس از شکل‌گیری.'],x:['برای یک موقعیت پراسترس اخیر، برای هر پنج نقطه یک گزینهٔ ممکن بنویس.'],cv:'مدل مفهومی است؛ اثربخشی هر راهبرد به موقعیت و شدت بستگی دارد.',r:'Gross, J. J. (1998). The emerging field of emotion regulation: An integrative review. Review of General Psychology, 2(3), 271–299.'},
+{id:'h2',c:'h',t:'ارزیابی مجدد در برابر سرکوب',g:'در پژوهش‌های گراس و جان، افرادی که بیشتر از ارزیابی مجدد (تغییر معنای موقعیت) استفاده می‌کنند، معمولاً هیجان مثبت بیشتر، هیجان منفی کمتر و روابط بهتری گزارش می‌کنند؛ سرکوب (پنهان‌کردن بروز هیجان) با هزینهٔ فیزیولوژیک و شناختی بیشتر و صمیمیت کمتر همراه بوده است.',p:['ارزیابی مجدد = «این رویداد شاید معنای دیگری هم داشته باشد».','سرکوب = ظاهر را حفظ کردن بدون تغییر درون؛ در کوتاه‌مدت گاهی لازم، ولی اگر عادت شود پرهزینه است.'],x:['سه تفسیر جایگزین بنویس: یکی خنثی، یکی حمایتی، یکی از نگاه ناظر بی‌طرف.','بپرس: اگر دوستم این را می‌گفت چه می‌گفتم؟'],cv:'اغلب همبستگی‌اند؛ تأثیر به فرهنگ، میزان کنترل‌پذیری موقعیت و شدت هیجان بستگی دارد. ارزیابی مجدد در شدت‌های خیلی بالا دشوارتر است.',r:'Gross, J. J., & John, O. P. (2003). Individual differences in two emotion regulation processes. Journal of Personality and Social Psychology, 85(2), 348–362.'},
+{id:'h3',c:'h',t:'برچسب‌زنی هیجان (نام‌گذاری احساس)',g:'در یک پژوهش تصویربرداری مغزی، نام‌گذاری هیجان تصویر (مثلاً «ترس») با کاهش فعالیت آمیگدال و افزایش فعالیت بخش‌های پیش‌پیشانی همراه بود. این یافته پایهٔ تمرین‌های «اسم گذاشتن روی احساس» است.',p:['دقیق‌تر بنویس: «نگران»، «ناامید»، «خجالت‌زده» به‌جای «بد».','شدت را از ۱ تا ۱۰ درجه‌بندی کن.'],x:['جملهٔ ثابت: «دارم احساس … را با شدت … می‌کنم و بدنم … را نشان می‌دهد.»'],cv:'مطالعهٔ آزمایشگاهی با اندازهٔ نمونهٔ کوچک؛ تأثیر در زندگی واقعی معمولاً متوسط است و جایگزین درمان نیست.',r:'Lieberman, M. D., et al. (2007). Putting feelings into words: Affect labeling disrupts amygdala activity in response to affective stimuli. Psychological Science, 18(5), 421–428.'},
+{id:'h4',c:'h',t:'شدت هیجان و انتخاب راهبرد',g:'پژوهش‌های شپس و همکاران نشان می‌دهد وقتی شدت هیجان کم است افراد معمولاً ارزیابی مجدد را راحت‌تر به‌کار می‌برند، اما در شدت بالا بیشتر به سراغ حواس‌پرتی می‌روند؛ چون ذهن ظرفیت تحلیل ندارد.',p:['شدت بالا: اول «پایین‌آوردن بار» (تنفس، فاصله، تغییر مکان، حواس‌پرتی کوتاه).','شدت پایین تا متوسط: ارزیابی مجدد و حل مسئله.','حواس‌پرتی دائمی راه‌حل نیست؛ بعد از فروکش، سراغ مسئله برگرد.'],x:['برای خودت دو ستون بساز: «وقتی شدتم بیش از ۷ است، من… » و «وقتی کمتر از ۵ است، من…»'],cv:'نتایج عمدتاً آزمایشگاهی و بر نمونه‌های دانشجویی است.',r:'Sheppes, G., Scheibe, S., Suri, G., & Gross, J. J. (2011). Emotion-regulation choice. Psychological Science, 22(11), 1391–1396.'},
+{id:'h5',c:'h',t:'تنفس آهسته و تنظیم فیزیولوژیک',g:'مرور نظام‌مند زاکارو و همکاران نشان داد تنفس آهسته و کنترل‌شده (حدود ۶ دم‌وبازدم در دقیقه) با افزایش تغییرپذیری ضربان قلب، آرامش و راحتی همراه است؛ البته کیفیت شواهد متفاوت است.',p:['بازدم را بلندتر از دم کن.','کوتاه شروع کن (۲ تا ۵ دقیقه) و با بدن مهربان باش.'],x:['دم ۴ ثانیه، بازدم ۶ ثانیه، حدود ۳ دقیقه؛ اگر سرگیجه گرفتی عادی نفس بکش و توقف کن.'],cv:'درمان اختلال‌ها نیست؛ در بیماری‌های تنفسی یا قلبی با پزشک مشورت کن.',r:'Zaccaro, A., et al. (2018). How breath-control can change your life: A systematic review on psycho-physiological correlates of slow breathing. Frontiers in Human Neuroscience, 12, 353.'},
+{id:'h6',c:'h',t:'اضطراب سازگار، نگرانی و اضطراب فراگیر',g:'اضطراب پاسخ طبیعی و مفید به تهدید یا موقعیت مهم است. زمانی نگران‌کننده می‌شود که شدت یا مدتش بیش از موقعیت باشد و کارکرد (خواب، تمرکز، روابط، تحصیل) را مختل کند. در معیارهای رایج تشخیصی (DSM-5)، اضطراب فراگیر یعنی نگرانی مفرط و دشوار برای کنترل، بیشتر روزها، دست‌کم حدود ۶ ماه، همراه با نشانه‌هایی مثل بی‌قراری، خستگی، تمرکز ضعیف، تحریک‌پذیری، تنش عضلانی و اختلال خواب. تشخیص فقط با متخصص است.',p:['نگرانی‌های «قابل‌حل» (کاری که می‌شود کرد) را از «غیرقابل‌حل» (احتمال‌های دور) جدا کن.','برای قابل‌حل‌ها گام عملی کوچک تعیین کن.','برای بقیه «زمان نگرانی» ثابت و کوتاه بگذار و در بقیهٔ روز ارجاعشان بده.'],x:['هر روز ۱۵ دقیقه «زمان نگرانی» (نه نزدیک خواب): بنویس، دسته‌بندی کن، یک اقدام کوچک بنویس.'],cv:'تکنیک به‌تعویق انداختن نگرانی شواهد آزمایشی دارد ولی در اضطراب فراگیر مداوم، درمان تخصصی (مثل CBT) مناسب‌تر است.',r:'Borkovec, T. D., Wilkinson, L., Folensbee, R., & Lerman, C. (1983). Stimulus control applications to the treatment of worry. Behaviour Research and Therapy, 21(3), 247–251. • American Psychiatric Association (2013). DSM-5.'},
+{id:'h7',c:'h',t:'خشم و پرخاش: از ماجرا تا عمل',g:'خشم معمولاً با ارزیابی «عمدی بودن/بی‌عدالتی» شروع می‌شود، برانگیختگی بدنی بالا می‌برد و تکانهٔ عمل می‌سازد. باور رایج «خالی‌کردن خشم (مثلاً با کوبیدن یا فریاد) آرامم می‌کند» در پژوهش بوشمن تأیید نشد؛ در آن آزمایش‌ها، آن کار خشم و پرخاش بعدی را بیشتر کرد.',p:['به نشانه‌های اولیهٔ بدن توجه کن (فک، مشت، گرما).','قبل از اوج، وقتِ‌بیرون (time-out) بگیر و برگرد.','پیام درخواستی بساز: «وقتی … من … حس می‌کنم؛ می‌خواهم …»'],x:['قرارداد با خودت: وقتی بدنم نشانهٔ X را داد، ۲۰ دقیقه محل را ترک می‌کنم و بعد برمی‌گردم.'],cv:'پرخاش مکرر یا خشونت نیازمند کمک تخصصی است. در خطر فوری از محل دور شو و کمک بگیر.',r:'Bushman, B. J. (2002). Does venting anger feed or extinguish the flame? Personality and Social Psychology Bulletin, 28(6), 724–731.'},
+{id:'h8',c:'h',t:'پنجرهٔ تحمل',g:'دانیل سیگل «پنجرهٔ تحمل» را به‌عنوان بازهٔ برانگیختگی که در آن می‌توانیم هیجان را حس کنیم و هنوز فکر و رفتارمان منعطف بماند توصیف کرد. بالاتر از آن بیش‌برانگیختگی (اضطراب، خشم) و پایین‌تر کم‌برانگیختگی (کرختی، بی‌حسی) قرار دارد.',p:['هدف حذف هیجان نیست؛ بازگشت به پنجره است.','پنجره با خواب، حمایت اجتماعی و تمرین گسترده‌تر می‌شود.'],x:['به‌صورت روزانه حدس بزن الان داخل/بالا/پایین پنجره‌ای و یک اقدام کوچک برای برگشتن انتخاب کن.'],cv:'مفهومی بالینی-آموزشی است، نه مقیاس اندازه‌گیری دقیق و مدل عصب‌شناختی قطعی.',r:'Siegel, D. J. (1999). The Developing Mind. Guilford Press.'},
+{id:'h9',c:'h',t:'خواب و واکنش‌پذیری هیجانی',g:'در یک مطالعهٔ تصویربرداری، کم‌خوابی یک شبانه‌روز با واکنش بسیار بیشتر آمیگدال به تصاویر ناخوشایند و ضعیف‌شدن ارتباط پیش‌پیشانی–آمیگدال همراه بود؛ یعنی «ترمز» بالا کم‌اثرتر می‌شود.',p:['خواب منظم یکی از ارزان‌ترین ابزارهای تنظیم هیجان است.','تصمیم‌های مهم و گفتگوهای تنش‌زا را بعد از بی‌خوابی شدید به تأخیر بینداز.'],x:['ساعت بیداری ثابت؛ نور صبح؛ یک ساعت پیش از خواب بدون صفحه.'],cv:'نمونهٔ کوچک؛ اثر در زندگی واقعی به‌صورت تدریجی است.',r:'Yoo, S.-S., Gujar, N., Hu, P., Jolesz, F. A., & Walker, M. P. (2007). The human emotional brain without sleep: A prefrontal amygdala disconnect. Current Biology, 17(20), R877–R878.'},
+{id:'c1',c:'c',t:'برانگیختگی و عملکرد: قانون یرکز–دادسون',g:'رابطهٔ برانگیختگی و عملکرد اغلب به‌شکل U وارونه توصیف می‌شود: بسیار کم (خواب‌آلودگی) و بسیار زیاد (اضطراب شدید) عملکرد را کاهش می‌دهد و بهینه جایی در میانه است. نقطهٔ بهینه برای کار ساده بالاتر و برای کار دشوار پایین‌تر است.',p:['برای کار پیچیده، برانگیختگی متوسط‌تر بهتر است.','برای کار تکراری ساده، کمی انرژی بیشتر کمک می‌کند.'],x:['قبل از کار مهم بپرس: خواب‌آلودم یا بیش‌ازحد بالا؟ سپس بالا یا پایین ببر.'],cv:'«قانون» یک تعمیم تقریبی است؛ داده‌های اصلی دربارهٔ موش‌ها بود و شکل دقیق منحنی بسته به کار و فرد فرق می‌کند.',r:'Yerkes, R. M., & Dodson, J. D. (1908). The relation of strength of stimulus to rapidity of habit-formation. Journal of Comparative Neurology and Psychology, 18, 459–482.'},
+{id:'c2',c:'c',t:'استرس و قشر پیش‌پیشانی',g:'مرور آرنستن نشان می‌دهد استرس شدید (آزادشدن زیاد کاتکول‌آمین‌ها) کارکرد قشر پیش‌پیشانی را که پشتوانهٔ حافظهٔ کاری، برنامه‌ریزی و بازداری است مختل می‌کند و سامانه‌های سریع‌تر و عادتی/هیجانی (مثل آمیگدال) را تقویت می‌کند. به همین دلیل زیر فشار «ذهن قفل می‌کند» یا واکنشی می‌شود.',p:['زیر فشار، به حافظه تکیه نکن؛ فهرست و یادداشت بیرونی بساز.','پایین‌آوردن شدت (تنفس، توقف) به بازگشت تفکر کمک می‌کند.'],x:['«کارت اضطراری» بنویس: ۳ مرحلهٔ ساده که در لحظهٔ اوج بخوانی.'],cv:'بخش زیادی از شواهد حیوانی و سلولی است و به انسان با احتیاط تعمیم می‌یابد.',r:'Arnsten, A. F. T. (2009). Stress signalling pathways that impair prefrontal cortex structure and function. Nature Reviews Neuroscience, 10, 410–422.'},
+{id:'c3',c:'c',t:'بار شناختی و ظرفیت حافظهٔ کاری',g:'حافظهٔ کاری ظرفیت کوچکی دارد. طبق نظریهٔ بار شناختی سولر، مواد/محیطی که بار اضافی (حواس‌پرتی، سازمان‌دهی بد) ایجاد می‌کند ظرفیت لازم برای یادگیری و تفکر را می‌بلعد.',p:['یک کار در هر زمان؛ اعلان‌ها خاموش.','کار بزرگ را به گام‌های کوچک تقسیم کن و روی کاغذ بیاور.'],x:['«تخلیهٔ ذهن»: هر چه در سر داری ۵ دقیقه روی کاغذ بنویس، بعد فقط یک مورد را انتخاب کن.'],cv:'نظریه بیشتر در یادگیری آموزشی بررسی شده؛ ظرفیت دقیق افراد متفاوت است.',r:'Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. Cognitive Science, 12(2), 257–285.'},
+{id:'c4',c:'c',t:'شبکه‌های توجه: هشیاری، جهت‌یابی و کنترل اجرایی',g:'پوزنر و پترسن توجه را شامل سه شبکه می‌دانند: هشیاری/آمادگی (alerting)، جهت‌یابی (orienting) و کنترل اجرایی (executive). «هشیاری عادی» پایهٔ بیداری است؛ «هشیاری کانونی» جهت‌یابی به یک هدف؛ «تمرکز کامل» کنترل اجرایی پایدار.',p:['برای تمرکز، اول هشیاری (خواب، نور، حرکت) و بعد حذف مزاحم‌ها.','کنترل اجرایی با تمرین تقویت می‌شود، ولی با خستگی و استرس افت می‌کند.'],x:['بلوک‌های ۲۵ دقیقه‌ای تک‌کاره با ۵ دقیقه استراحت؛ حواس‌پرتی‌های لحظه‌ای را در برگه «پارکینگ» بنویس.'],cv:'مدل عصب‌شناختی ساده‌شده است؛ مرزهای شبکه‌ها در عمل هم‌پوشان‌اند.',r:'Posner, M. I., & Petersen, S. E. (1990). The attention system of the human brain. Annual Review of Neuroscience, 13, 25–42.'},
+{id:'c5',c:'c',t:'جریان (تمرکز کامل)',g:'چیکسنت‌میهالی «جریان» را جذب کامل در فعالیتی توصیف می‌کند که چالش و مهارت در تعادل‌اند، هدف روشن و بازخورد فوری دارد؛ احساس زمان تغییر می‌کند. اگر چالش بسیار بیشتر از مهارت باشد اضطراب و اگر کمتر باشد ملال پیش می‌آید.',p:['هدف خرد و روشن بساز.','دشواری را کمی بالاتر از توان فعلی تنظیم کن.','بازخورد سریع بگیر (شمارش، چک‌لیست).'],x:['برای یک کار مهم «هدف ۲۵ دقیقه‌ای» با معیار پایان مشخص بنویس.'],cv:'اندازه‌گیری جریان بیشتر خودگزارشی است و بر سر برخی ادعاها بحث وجود دارد.',r:'Csikszentmihalyi, M. (1990). Flow: The Psychology of Optimal Experience. Harper & Row.'},
+{id:'c6',c:'c',t:'نشخوار فکری و فاصله‌گیری از خود',g:'نشخوار (تکرار منفعل علل و پیامدهای ناراحتی) با افسردگی و اضطراب مرتبط است. فاصله‌گیری از خود (دیدن ماجرا از بیرون، گفتگو با خود در سوم‌شخص، پرسیدن «چطور» به جای «چرا») در پژوهش‌های کراس و آیداک به کاهش درگیری هیجانی کمک کرده است.',p:['به‌جای «چرا من؟» بپرس «قدم بعدی مفید چیست؟»','با اسم خودت با خودت صحبت کن: «احسان، الان چه می‌خواهی؟»'],x:['نشخوار را ۱۰ دقیقه محدود کن، بعد یک اقدام ۵ دقیقه‌ای فیزیکی یا اجتماعی بکن.'],cv:'در نشخوار شدید و طولانی یا افسردگی، کمک تخصصی لازم است.',r:'Nolen-Hoeksema, S. (2000). The role of rumination in depressive disorders and mixed anxiety/depressive symptoms. Journal of Abnormal Psychology, 109(3), 504–511. • Kross, E., & Ayduk, O. (2011). Making meaning out of negative experiences by self-distancing. Current Directions in Psychological Science, 20(3), 187–191.'},
+{id:'c7',c:'c',t:'هشیاری بیش‌ازحد و سوگیری توجه به تهدید',g:'در اضطراب، توجه تمایل دارد به نشانه‌های تهدید قفل شود و دید تونلی شود (آنچه بارلو «نگرانی توأم با درک تهدید» می‌نامد). این برای خطر واقعی مفید، اما در خطرهای مبهم یا خیالی هزینه‌بر است.',p:['آگاهانه نشانه‌های ایمنی و خنثی را هم پیدا کن.','پرسش واقعیت‌سنجی: «چه شواهدی؟ چقدر محتمل؟ بدترین، بهترین، محتمل‌ترین؟»'],x:['تمرین پایه‌گذاری رایج بالینی: ۵ چیز ببین، ۴ چیز لمس کن، ۳ صدا، ۲ بو، ۱ مزه.'],cv:'تمرین پنج‌حسی شواهد آزمایشی محدودی دارد و بیشتر یک تمرین بالینی رایج است.',r:'Barlow, D. H. (2002). Anxiety and Its Disorders (2nd ed.). Guilford Press.'},
+{id:'b1',c:'b',t:'نیت‌های اجرایی «اگر–آنگاه»',g:'گولویتسر نشان داد وقتی هدف را به شکل «اگر موقعیت X شد، آنگاه کار Y را می‌کنم» می‌نویسیم، احتمال اجرای هدف به‌طور معنی‌داری افزایش می‌یابد، چون پاسخ به نشانهٔ موقعیتی گره می‌خورد.',p:['موقعیت را مشخص بگو (کجا، کی، چه نشانه‌ای).','پاسخ را کوچک و قابل‌انجام بنویس.','برای مانع‌های محتمل هم «اگر–آنگاه» بنویس.'],x:['اگر عصبانی شدم و فکم سفت شد، آنگاه سه تنفس آهسته می‌کشم و می‌گویم «ده دقیقه بعد ادامه بدهیم».'],cv:'اثر متوسط تا خوب است ولی برای اهداف مبهم یا انگیزهٔ ضعیف کم می‌شود.',r:'Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. American Psychologist, 54(7), 493–503.'},
+{id:'b2',c:'b',t:'کنترل تکانه و تأخیر در ارضا',g:'مطالعات بلندمدت (مثلاً دونیدین) نشان داده کنترل خود در کودکی با سلامت، درآمد و رفتارهای ضداجتماعی در بزرگسالی رابطه دارد. «آزمون مارشمالو» در بازبینی‌های جدید اثر کوچک‌تر نشان داد و بخشی از رابطه به پیش‌زمینهٔ خانوادگی و محیط برمی‌گشت؛ پس کنترل خود صرفاً «ویژگی ثابت» نیست.',p:['فاصله بین انگیزه و عمل را عمداً زیاد کن.','محیط را طوری بچین که گزینهٔ تکانشی دورتر باشد.'],x:['قانون ۱۰ دقیقه: قبل از خرید/پیام/تصمیم تکانشی ۱۰ دقیقه صبر کن و دوباره تصمیم بگیر.'],cv:'رابطه‌های بلندمدت همبستگی‌اند و علیت قطعی نشان نمی‌دهند.',r:'Moffitt, T. E., et al. (2011). A gradient of childhood self-control predicts health, wealth, and public safety. PNAS, 108(7), 2693–2698. • Watts, T. W., Duncan, G. J., & Quan, H. (2018). Revisiting the marshmallow test. Psychological Science.'},
+{id:'b3',c:'b',t:'موج‌سواری میل (urge surfing)',g:'تکنیک مارلات برای مقابله با میل‌های وسوسه‌ای: میل مثل موجی بالا می‌رود، به اوج می‌رسد و معمولاً فروکش می‌کند. هدف مبارزه یا تسلیم نیست؛ مشاهده است.',p:['میل را در بدن پیدا کن (کجا؟ چه شکلی؟).','شدت را از ۱ تا ۱۰ هر دقیقه بسنج.','آرام تنفس کن و بنویس موج چه کرد.'],x:['۱۰ دقیقه تایمر؛ فقط نظاره‌گر میل باش و سپس انتخاب کن.'],cv:'برای وسوسه‌های رفتاری و مصرف مواد در درمان تخصصی نیز به‌کار می‌رود؛ اگر میل منجر به آسیب می‌شود از متخصص کمک بگیر.',r:'Marlatt, G. A., & Gordon, J. R. (1985). Relapse Prevention. Guilford Press.'},
+{id:'b4',c:'b',t:'مهارت‌های تحمل پریشانی (DBT)',g:'رفتاردرمانی دیالکتیکی (لاینهان) مهارت‌هایی برای لحظهٔ بحران دارد که هدفشان گذراندن اوج بدون بدترکردن اوضاع است: STOP (توقف، یک قدم عقب، مشاهده، ادامه با آگاهی)، تنفس آهسته، حرکت بدنی کوتاه و آرام‌سازی عضلانی.',p:['S: توقف کن؛ T: یک قدم عقب؛ O: مشاهده کن (فکر؟ بدن؟ موقعیت؟)؛ P: آگاهانه ادامه بده.','بعد از فروکش، سراغ حل مسئله برو.'],x:['STOP را روی یک کارت کوچک بنویس و در لحظهٔ اوج بخوان.'],cv:'ابزار کمکی است و درمان نیست؛ در تکانه‌های آسیب‌زننده یا افکار آسیب به خود فوراً از متخصص یا اورژانس کمک بگیر.',r:'Linehan, M. M. (2015). DBT Skills Training Manual (2nd ed.). Guilford Press.'},
+{id:'b5',c:'b',t:'تعلل و اجتناب: چرخهٔ تقویت منفی',g:'اجتناب از کار یا موقعیت ترسناک آرامش فوری می‌دهد، و همین آرامش رفتار اجتناب را تقویت می‌کند؛ ولی ترس و بدهی کار در بلندمدت بیشتر می‌شود. این چرخه در مدل‌های اضطراب (بارلو) مرکزی است.',p:['گام را آن‌قدر کوچک کن که مقاومت کم شود.','به‌تدریج و به ترتیب سختی، خودت را با موقعیت روبه‌رو کن.'],x:['قانون ۵ دقیقه: فقط ۵ دقیقه شروع کن؛ بعد خودت تصمیم بگیر ادامه دهی یا نه.'],cv:'در اجتناب شدید یا فوبیا، مواجهه‌درمانی با کمک متخصص مؤثرتر و ایمن‌تر است.',r:'Barlow, D. H. (2002). Anxiety and Its Disorders (2nd ed.). Guilford Press.'},
+{id:'b6',c:'b',t:'آیا نیروی اراده مثل باتری تمام می‌شود؟',g:'نظریهٔ «تحلیل منابع خود» می‌گفت کنترل خود منبع محدودی است. اما یک تکرار چندآزمایشگاهی پیش‌ثبت‌شده (هاگر و همکاران، ۲۰۱۶) اثر ناچیز یا نزدیک به صفر یافت. نتیجه: شاید دقیق‌تر باشد که بگوییم انگیزه، باور و خستگی بر کنترل اثر دارند، نه یک باتری ساده.',p:['به‌جای تکیه بر اراده، محیط و عادت را طراحی کن.','خستگی و خواب را جدی بگیر.'],x:['برای یک عادت، یک مانع کوچک برای رفتار بد و یک تسهیل برای رفتار خوب بچین.'],cv:'بحث علمی ادامه دارد؛ این متن عمداً دربارهٔ یک نظریهٔ مناقشه‌برانگیز هشدار می‌دهد.',r:'Hagger, M. S., et al. (2016). A multilab preregistered replication of the ego-depletion effect. Perspectives on Psychological Science, 11(4), 546–573. • Baumeister, R. F., Heatherton, T. F., & Tice, D. M. (1994). Losing Control. Academic Press.'},
+{id:'b7',c:'b',t:'عادت و طراحی محیط',g:'بخش بزرگی از رفتار روزمره عادتی و وابسته به نشانهٔ محیطی است. وود و نیل نشان می‌دهند که عادت‌ها با تکرار در یک زمینهٔ ثابت شکل می‌گیرند و می‌توان با تغییر نشانه‌ها (اصطکاک، دسترسی) آن‌ها را تغییر داد.',p:['رفتار مطلوب را آسان‌تر و رفتار نامطلوب را سخت‌تر کن.','عادت جدید را به یک نشانهٔ ثابت بچسبان.'],x:['گوشی را شب‌ها بیرون اتاق شارژ کن؛ کتاب را کنار تخت بگذار.'],cv:'عادت‌سازی زمان متغیر دارد و عدد ثابت «۲۱ روز» علمی نیست.',r:'Wood, W., & Neal, D. T. (2007). A new look at habits and the habit-goal interface. Psychological Review, 114(4), 843–863.'}
+];
+const LB=Object.fromEntries(LIB.map(x=>[x.id,x]));
+
+/* ================= طیف‌ها ================= */
+const COL=['#4ade80','#a3e635','#facc15','#fbbf24','#fb923c','#f97316','#ef4444','#b91c1c'];
+const MODS={
+E:{key:'E',n:'هیجانی',c:'var(--E)',cmp:['برانگیختگی','کنترل‌پذیری','تداوم','اختلال در عملکرد','تکانهٔ عمل'],good:[0,1,0,0,0],
+ intro:'طیفی از آرامش تا رفتار تکانشی آسیب‌زننده؛ مؤلفه‌ها نشان می‌دهند هر سطح در چه چیزهایی با سطوح دیگر فرق دارد. سطح بالاتر لزوماً «بیماری» نیست؛ بیشتر شدت، مدت و اختلال در عملکرد را نشان می‌دهد.',
+ L:[
+ ['آرامش و تعادل','پایهٔ سالم؛ هیجان هست ولی در محدودهٔ تحمل.','تنفس آرام، عضلات شل','افکار منعطف و واقع‌بینانه','انتخاب‌های سنجیده',[2,9,1,0,1],['h8','h9'],''],
+ ['نگرانی','فکر دربارهٔ احتمال یک مشکل؛ هنوز قابل مهار و گذراست.','کمی تنش یا بی‌قراری گذرا','«اگر … شود؟» گاه‌به‌گاه','بررسی و برنامه‌ریزی',[3,8,3,1,2],['h6','h3','h2'],''],
+ ['اضطراب محرک عادی','پاسخ سازگار به موقعیت واقعاً مهم (امتحان، مصاحبه)؛ می‌تواند آمادگی را تقویت کند.','ضربان کمی سریع‌تر، کف دست مرطوب','تمرکز بر کار پیش رو','مرور و آماده‌سازی',[5,7,3,1,3],['h1','h5','c1'],'در محدودهٔ مفید است و با گذشتن موقعیت فروکش می‌کند.'],
+ ['اضطراب نگران‌کننده','شدت یا مدت بیش از موقعیت؛ خواب، تمرکز یا روابط درگیر می‌شود.','تپش قلب، تنگی نفس، تنش، دل‌درد','پیش‌بینی بدترین حالت، سخت قطع‌شدن نگرانی','اجتناب، اطمینان‌خواهی مکرر',[7,4,6,5,5],['h6','h5','h3','h4'],'اگر چند هفته ادامه دارد یا زندگی روزمره را مختل می‌کند، با مشاور یا روان‌شناس صحبت کن.'],
+ ['اضطراب فراگیر','نگرانی گسترده دربارهٔ موضوعات متعدد، بیشتر روزها و طولانی (معیار رایج: دست‌کم حدود ۶ ماه) و دشوار برای مهار. توضیح آموزشی است؛ تشخیص با متخصص.','خستگی، تنش عضلانی، بی‌قراری، اختلال خواب','نگرانی مداوم و بی‌پایان','اطمینان‌خواهی، اجتناب، تعلل',[6,2,9,7,4],['h6','h2','h9'],'به متخصص سلامت روان مراجعه کن؛ درمان‌های مؤثر وجود دارد.'],
+ ['عصبانیت','هیجان ناشی از تهدید، بی‌عدالتی یا مانع؛ نیروی عمل می‌دهد ولی قضاوت را تنگ می‌کند.','گرمی صورت، فشردگی فک و مشت، ضربان تند','سرزنش، «عمداً کرد»، «حقم است»','لحن تند، آمادهٔ مقابله',[7,5,4,4,7],['h7','h3','b4'],'اگر مکرر است و روابط را خراب می‌کند، کمک بگیر.'],
+ ['پرخاش','خشم به گفتار یا رفتار تهاجمی بدل شده (فریاد، تهدید، تحقیر، خشونت).','برانگیختگی بسیار بالا، لرزش، فشار','دید سیاه‌وسفید، کاهش همدلی','تهاجم کلامی یا فیزیکی',[9,3,4,7,9],['h7','h4','b4','h5'],'پرخاش مکرر نیاز به کمک تخصصی دارد. در خطر فوری از محل دور شو و از فرد مورد اعتماد یا اورژانس کمک بگیر.'],
+ ['رفتار تکانشی آسیب‌زننده','عملی ناگهانی بدون سنجش پیامد که به خود، دیگران یا دارایی آسیب می‌زند.','برانگیختگی شدید، «خودکار» شدن عمل','تنگی ذهن، فقط «همین حالا»','عمل آسیب‌زننده',[10,1,5,10,10],['b4','h4','b3'],'این سطح نیاز به کمک فوری دارد. اگر خطر آسیب به خود یا دیگران هست، با ۱۱۵ (اورژانس) یا ۱۲۳ (اورژانس اجتماعی) تماس بگیر و نزد یک نفر مورد اعتماد برو.']]},
+B:{key:'B',n:'رفتاری',c:'var(--B)',cmp:['مهارگری','سطح فعالیت','برنامه‌ریزی','واکنشی بودن','ریسک آسیب'],good:[1,0,1,0,0],
+ intro:'طیف از رفتار هدفمند و مهارشده تا از دست رفتن مهار. دو انتهای «کم‌فعالی (تعلل/اجتناب)» و «پرفعالی تکانشی» هر دو شکل‌هایی از ضعف مهارگری‌اند.',
+ L:[
+ ['مهارگری هدفمند','توقف، سنجش و انتخاب آگاهانهٔ رفتار هماهنگ با هدف و ارزش‌ها.','بدن آرام، آمادهٔ عمل','«چه چیزی به هدفم کمک می‌کند؟»','انتخاب سنجیده و اجرای برنامه',[9,4,9,1,0],['b1','b7'],''],
+ ['برنامه‌ریزی و عادت‌های سالم','کارها از مسیر روال و برنامه با کمترین جدال درونی انجام می‌شود.','انرژی پایدار','قصدها روشن','روال ثابت، شروع و پایان مشخص',[8,5,8,2,0],['b7','b1'],''],
+ ['تعلل','به‌تأخیر انداختن کار مهم برای فرار از ناراحتی لحظه‌ای.','سنگینی، تنش خفیف','«بعداً»، «حالش را ندارم»','به‌تعویق انداختن، کار کم‌اهمیت‌تر',[5,3,5,4,1],['b5','b1','c3'],''],
+ ['اجتناب و کناره‌گیری','دوری از موقعیت‌ها، آدم‌ها یا وظایف ترسناک؛ آرامش کوتاه‌مدت و تقویت ترس در بلندمدت.','کرختی یا تنش هنگام فکر به موقعیت','«نمی‌توانم»، «بهتر است نروم»','فرار، لغو، سکوت',[4,2,4,5,2],['b5','h6'],'اگر اجتناب زندگی را محدود کرده، با مشاور صحبت کن.'],
+ ['بی‌قراری و شتاب‌زدگی','فعالیت زیاد و پراکنده، عجله، شروع چند کار نیمه‌کاره.','تپش، ناتوانی در نشستن','«باید همین الان!»','جابه‌جایی مدام، کار نیمه‌کاره',[4,8,3,6,3],['h5','b4','c3'],''],
+ ['رفتار واکنشی–عادتی','پاسخ خودکار به ناراحتی: اسکرول بی‌پایان، خرید یا مصرف واکنشی.','بی‌حوصلگی، کشش به نشانه‌ها','«فقط یک بار»','اسکرول، خرید/مصرف بی‌هدف',[3,6,2,7,4],['b3','b7','b6'],''],
+ ['واکنش تکانشی','تصمیم یا گفتار ناگهانی پیش از فکر (جدل، قطع رابطه، تصمیم مالی آنی).','برانگیختگی بالا و سریع','«همین حالا یا هیچ‌وقت»','گفتار/تصمیم پشیمان‌کننده',[2,8,1,9,7],['b3','b4','h4'],'اگر مکرراً پیامدهای جدی دارد، از متخصص کمک بگیر.'],
+ ['فروپاشی مهار و رفتار آسیب‌زننده','کنترل رفتار از دست رفته و پیامد آسیب جدی است.','برانگیختگی افراطی','ذهن قفل‌شده روی عمل','رفتار آسیب‌زننده به خود یا دیگری',[0,9,0,10,10],['b4','b3'],'اگر خطر آسیب به خود یا دیگران هست، همین حالا با ۱۱۵ یا ۱۲۳ تماس بگیر یا به فرد مورد اعتماد نزدیک شو.']]},
+C:{key:'C',n:'شناختی',c:'var(--C)',cmp:['کنترل توجه','ظرفیت حافظهٔ کاری','انعطاف ذهنی','وضوح فکر','سوگیری به تهدید'],good:[1,1,1,1,0],
+ intro:'طیف حالت‌های توجه و هشیاری: از خواب‌آلودگی تا تمرکز کامل و سپس بیش‌هشیاری، پراکندگی، نشخوار و یخ‌زدگی. بهینه در میانه است (نه در انتها).',
+ L:[
+ ['کم‌هشیاری / خواب‌آلودگی','سطح پایین هوشیاری؛ پردازش کند و خطا زیاد.','خواب‌آلودگی، سنگینی پلک','فکر کند و مبهم','کند، اشتباه‌های سهوی',[3,3,3,3,1],['h9','c1'],''],
+ ['هشیاری عادی','بیداری آرام با توجه گسترده و قابل‌جابه‌جایی.','آرام و هوشیار','افکار متنوع، قابل تغییر','کار روزمره',[6,6,7,7,2],['c4'],''],
+ ['هشیاری کانونی','توجه عمداً روی یک هدف؛ فیلتر مزاحم‌ها.','بدن آماده و آرام','«فقط همین»','اجرای هدفمند',[8,8,7,8,2],['c4','c5'],''],
+ ['تمرکز کامل (جریان)','جذب کامل در کار با چالش و مهارت متعادل؛ خودآگاهی کم و زمان گم می‌شود.','آسودگی و انرژی','وضوح و فرورفتگی','اجرای روان',[10,9,6,10,1],['c5','c3'],''],
+ ['هشیاری بیش‌ازحد','پویش دائمی برای تهدید؛ توجه تنگ و بدن پرتنش.','تنش، پرش با صدا','«چیزی غلط است»','چک‌کردن مکرر، آماده‌باش',[6,5,3,6,8],['c7','h5','h3'],''],
+ ['پراکندگی و پرش ذهن','توجه از هدف به هدف می‌پرد؛ افکار سریع و پراکنده.','بی‌قراری، خستگی ذهنی','پرش بین افکار','شروع چندکاره و ناتمام',[3,4,4,4,5],['c3','c4','b1'],'اگر پراکندگی دائمی است و تحصیل/کار را مختل می‌کند، ارزیابی تخصصی کمک می‌کند.'],
+ ['نشخوار و دید تونلی','گیرکردن روی چند فکر تکراری؛ دید به گزینه‌ها محدود.','سنگینی، انرژی کم','تکرار «چرا؟» و «اگر…»','بی‌عملی یا تکرار بی‌ثمر',[3,3,1,3,8],['c6','h3'],'اگر نشخوار هفته‌ها ادامه دارد یا با ناامیدی همراه است، با متخصص صحبت کن.'],
+ ['یخ‌زدگی / ذهن خالی','سرریز بار شناختی؛ ذهن قفل یا خالی می‌شود.','تپش، سردی دست، بی‌حرکتی','ذهن سفید','ایستایی، ناتوانی در انتخاب',[1,1,1,1,9],['c2','h5','c3'],'']]}
+};
+
+/* ================= رندر پایه ================= */
+const TABS=[['lib','کتابخانهٔ علمی'],['E','آستانهٔ هیجانی'],['B','آستانهٔ رفتاری'],['C','آستانهٔ شناختی'],['viz','فضای تجسمی'],['log','ثبت‌های من']];
+let tab='lib';let sel={E:0,B:0,C:1};let libCat='all',libQ='';
+try{const o=JSON.parse(localStorage.getItem('regLabSel')||'null');if(o)sel=Object.assign(sel,o)}catch(e){}
+function nav(){$('#nav').innerHTML=TABS.map(t=>`<button role="tab" data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}
+function show(t){tab=t;nav();({lib:rLib,E:()=>rMod('E'),B:()=>rMod('B'),C:()=>rMod('C'),viz:rViz,log:rLog})[t]();window.scrollTo({top:0})}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+
+/* ---- کتابخانه ---- */
+function libCards(){const q=norm(libQ);
+  const L=LIB.filter(x=>(libCat==='all'||x.c===libCat)&&(!q||norm([x.t,x.g,x.p.join(' '),x.x.join(' ')].join(' ')).includes(q)));
+  return L.length?L.map(x=>`<details class="txt" id="t_${x.id}"><summary><span class="tt">${esc(x.t)}</span><span class="pill ${x.c}">${CATS[x.c]}</span></summary><div class="bd"><p>${esc(x.g)}</p><h3>نکته‌ها</h3><ul class="pts">${x.p.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><h3>تمرین پیشنهادی</h3><ul class="pts">${x.x.map(i=>`<li>${esc(i)}</li>`).join('')}</ul><div class="caveat"><b>محدودیت و احتیاط:</b> ${esc(x.cv)}</div><div class="ref">${esc(x.r)}</div></div></details>`).join(''):'<div class="mini">موردی پیدا نشد.</div>'}
+function rLib(){
+ $('#main').innerHTML=`<div class="card"><h1>کتابخانهٔ متون علمی تنظیم</h1><p class="lead">${fa(LIB.length)} متن کوتاه دربارهٔ تنظیم هیجانی، شناختی و رفتاری؛ هرکدام با خلاصه، تمرین، محدودیت‌های شواهد و ارجاع.</p>
+ <div class="warn" style="margin-top:6px">این متون آموزشی‌اند. ارجاع‌ها را برای استناد رسمی از منبع اصلی بازبینی کن. برای رنج مداوم، آسیب به خود یا دیگران یا مشکل‌های جدی، به متخصص مراجعه کن.</div>
+ <input class="search" id="lq" placeholder="جستجو: خشم، تمرکز، تعلل، خواب…" value="${esc(libQ)}" aria-label="جستجوی متون">
+ <div class="row" id="lc">${[['all','همه'],['h','هیجانی'],['c','شناختی'],['b','رفتاری']].map(c=>`<button class="chip ${libCat===c[0]?'on':''}" data-c="${c[0]}">${c[1]}</button>`).join('')}</div></div><div id="lcards">${libCards()}</div>`;
+ $('#lq').addEventListener('input',e=>{libQ=e.target.value;$('#lcards').innerHTML=libCards()});
+ $('#lc').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;libCat=b.dataset.c;$$('#lc .chip').forEach(x=>x.classList.toggle('on',x===b));$('#lcards').innerHTML=libCards()})}
+function openText(id){libCat='all';libQ='';show('lib');const d=$('#t_'+id);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}
+
+/* ---- ماژول طیف ---- */
+function meterHTML(M,i,v){const bad=M.good[i]===0;const val=v/10;const c=bad?`hsl(${120-val*120},70%,48%)`:`hsl(${val*120},70%,48%)`;return `<div class="meter"><div style="display:flex;justify-content:space-between"><span>${M.cmp[i]}</span><b>${fa(v)} / ${fa(10)}</b></div><div class="tr"><div class="fl" style="width:${v*10}%;background:${c}"></div></div></div>`}
+function rMod(k){const M=MODS[k];const s=sel[k];const L=M.L[s];
+ $('#main').innerHTML=`<div class="card"><h1>ماژول آستانهٔ ${M.n}</h1><p class="lead">${M.intro}</p>
+ <div class="spec" id="spec">${M.L.map((l,i)=>`<button data-i="${i}" class="${i===s?'on':''}" style="background:${k==='C'?cogCol(i):COL[i]}">${esc(l[0])}</button>`).join('')}</div>
+ <div class="det"><div class="kick hint">سطح ${fa(s)} از ${fa(7)}</div><h2 style="color:${k==='C'?cogCol(s):COL[s]}">${esc(L[0])}</h2><p>${esc(L[1])}</p>
+ <div class="grid3"><div class="mini"><b>نشانه‌های بدنی</b><br>${esc(L[2])}</div><div class="mini"><b>الگوی فکر</b><br>${esc(L[3])}</div><div class="mini"><b>رفتار / تمایل عمل</b><br>${esc(L[4])}</div></div>
+ <h3>مؤلفه‌ها</h3><div class="grid2"><div>${L[5].slice(0,3).map((v,i)=>meterHTML(M,i,v)).join('')}</div><div>${L[5].slice(3).map((v,i)=>meterHTML(M,i+3,v)).join('')}</div></div>
+ <h3>متن‌های مرتبط در کتابخانه</h3><div class="row">${L[6].map(id=>`<button class="chip" data-lib="${id}">${esc(LB[id].t)}</button>`).join('')}</div>
+ ${L[7]?`<div class="${s>=6?'warn':'tip'}"><b>${s>=3?'چه زمانی کمک بگیریم؟':'توجه'}:</b> ${esc(L[7])}</div>`:''}
+ <div class="row"><button class="btn p" data-viz="${k}">ببین بالا رفتن این سطح چه تغییری در بقیه می‌دهد ←</button></div></div>
+ <div class="hint" style="margin-top:8px">این طیف مدلی آموزشی است؛ هیچ سطحی «تشخیص» نیست. ترتیب بر اساس شدت و اختلال در عملکرد است.</div></div>`;
+ $('#spec').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel[k]=+b.dataset.i;try{localStorage.setItem('regLabSel',JSON.stringify(sel))}catch(x){}rMod(k)});
+ }
+function modClick(e){const l=e.target.closest('[data-lib]');if(l){openText(l.dataset.lib);return}const v=e.target.closest('[data-viz]');if(v){vizDrv=v.dataset.viz;vz[vizDrv]=sel[vizDrv]+0;show('viz')}}
+function cogCol(i){const p=perf(i);return `hsl(${Math.round(8+112*p)},72%,52%)`}
+const perf=c=>Math.exp(-Math.pow((c-2.6)/1.7,2));
+
+/* ---- مدل تجسمی ---- */
+const T={E2C:[1,2,3,4,5,5.5,6.3,7],E2B:[0,1,1.5,3,3.5,5,6.3,7],C2E:[1,.4,.8,1,2.6,3.2,4.2,5],C2B:[1.5,.5,.4,.2,2.4,3.8,3.8,5.5],B2E:[.3,.4,1.2,2,2.4,3.2,4.8,6.2],B2C:[2.3,1.9,1.6,2.8,4.2,4.8,5.6,6.5]};
+let ctx={sl:0,st:0,su:0,r:0},vz={E:0.5,C:1.5,B:0.5},vizDrv=null;try{const o=JSON.parse(localStorage.getItem('regLabCtx')||'null');if(o)ctx=Object.assign(ctx,o)}catch(e){}
+function nextE(s,c){let e=.5*lerp(T.C2E,s.C)+.5*lerp(T.B2E,s.B);e=e*(1-.35*c.r)+2.2*c.st*(1-.5*c.su)+1.0*c.sl-.5*c.su*(e>1?1:0);return clamp(e,0,7)}
+function nextC(s,c){let v=.6*lerp(T.E2C,s.E)+.4*lerp(T.B2C,s.B);v-=c.r*.5*Math.max(0,v-3);v+=v<2?-1.2*c.sl:.6*c.sl;if(v>2)v+=.4*c.st;return clamp(v,0,7)}
+function nextB(s,c){let b=.6*lerp(T.E2B,s.E)+.4*lerp(T.C2B,s.C);b=b*(1-.5*c.r)+.6*c.sl+.4*c.st;return clamp(b,0,7)}
+function solve(drv,val,start){let s=Object.assign({},start||{E:.5,C:1.5,B:.5});if(drv)s[drv]=val;for(let i=0;i<120;i++){const n={E:nextE(s,ctx),C:nextC(s,ctx),B:nextB(s,ctx)};for(const k of['E','C','B']){if(k===drv)continue;s[k]+=(n[k]-s[k])*.35}}return s}
+function sim(S,r,boost){const base=solve(null,0);let s=Object.assign({},base),out=[];for(let t=0;t<=80;t++){const c=Object.assign({},ctx,{r:clamp(r+(boost&&t>=28?.4:0),0,1)});const shock=t>=10?S*Math.exp(-(t-10)/18):0;const n={E:clamp(nextE(s,c)+shock,0,7),C:nextC(s,c),B:nextB(s,c)};for(const k of['E','C','B'])s[k]+=(n[k]-s[k])*.3;out.push({E:s.E,C:s.C,B:s.B})}return out}
+const lvName=(k,v)=>MODS[k].L[clamp(Math.round(v),0,7)][0];
+const colE=v=>`hsl(${Math.round(125-v*17)},72%,48%)`;
+function scene(){const E=vz.E,C=vz.C,B=vz.B;const pos={E:[320,120],C:[120,310],B:[520,310]};
+ const nodes=[['E',E,colE(E)],['C',C,cogCol(C)],['B',B,colE(B)]];
+ const links=[['E','C',E],['C','E',C],['E','B',E],['B','E',B],['C','B',C],['B','C',B]];
+ const off={'E-C':-8,'C-E':8,'E-B':8,'B-E':-8,'C-B':-8,'B-C':8};
+ let g='';for(const [a,b,lv] of links){const [x1,y1]=pos[a],[x2,y2]=pos[b];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*off[a+'-'+b],ny=dx/L*off[a+'-'+b];const w=1+lv*.7;g+=`<line class="link" x1="${x1+nx+dx*.22}" y1="${y1+ny+dy*.22}" x2="${x2+nx-dx*.22}" y2="${y2+ny-dy*.22}" stroke="${a==='E'?'#fb923c':a==='C'?'#60a5fa':'#34d399'}" stroke-width="${w.toFixed(1)}" stroke-opacity="${(.25+lv/9).toFixed(2)}" marker-end="url(#ar${a})"/>`}
+ let n='';for(const [k,v,c] of nodes){const [x,y]=pos[k];const r=30+v*4.2;const d=Math.max(.55,2.4-v*.26).toFixed(2);n+=`<g><circle cx="${x}" cy="${y}" r="${r+14}" fill="${c}" opacity="${(.08+v*.025).toFixed(2)}"/><circle class="orb" style="--d:${d}s" cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="${c}" fill-opacity=".85" stroke="${vizDrv===k?'#fff':'#0008'}" stroke-width="${vizDrv===k?3:1.5}" ${vizDrv===k?'stroke-dasharray="6 4"':''}/><text x="${x}" y="${y-2}" text-anchor="middle" font-size="15" font-weight="700" fill="#0a0a0a">${MODS[k].n}</text><text x="${x}" y="${y+16}" text-anchor="middle" font-size="12" font-weight="700" fill="#0a0a0a">${fa(v.toFixed(1))}</text><text x="${x}" y="${k==='E'?y-r-10:y+r+24}" text-anchor="middle" font-size="13.5" fill="#F2F4F8">${esc(lvName(k,v))}</text></g>`}
+ const mk=['E','C','B'].map(a=>`<marker id="ar${a}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${a==='E'?'#fb923c':a==='C'?'#60a5fa':'#34d399'}"/></marker>`).join('');
+ return `<svg viewBox="0 0 640 420" role="img" aria-label="سه گره هیجان، شناخت و رفتار و پیوندهای متقابل"><defs>${mk}</defs>${g}${n}</svg>`}
+function chart(S,boost){const A=sim(S,ctx.r,boost),Z=sim(S,0,false);const W=640,H=220,px=36,py=14;const X=i=>px+i*(W-px-10)/80,Y=v=>H-py-v*(H-2*py)/7;
+ const pl=(arr,k)=>arr.map((p,i)=>`${X(i).toFixed(1)},${Y(p[k]).toFixed(1)}`).join(' ');
+ let ax='';for(let v=0;v<=7;v+=1)ax+=`<line x1="${px}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a3142" stroke-width=".7"/><text x="${px-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="#9aa4b6">${fa(v)}</text>`;
+ const lines=[['E','#fb923c'],['C','#60a5fa'],['B','#34d399']];
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="نمودار زمانی سه سطح">${ax}<line x1="${X(10)}" x2="${X(10)}" y1="${py}" y2="${H-py}" stroke="#f87171" stroke-dasharray="4 4"/><text x="${X(10)+4}" y="${py+10}" font-size="10" fill="#f87171">رویداد</text>${boost?`<line x1="${X(28)}" x2="${X(28)}" y1="${py}" y2="${H-py}" stroke="#D4AF37" stroke-dasharray="4 4"/><text x="${X(28)+4}" y="${py+10}" font-size="10" fill="#D4AF37">مهارت تنظیم</text>`:''}${['E','B'].map(k=>`<polyline points="${pl(Z,k)}" fill="none" stroke="${k==='E'?'#fb923c':'#34d399'}" stroke-width="1.4" stroke-dasharray="3 4" opacity=".6"/>`).join('')}${lines.map(([k,c])=>`<polyline points="${pl(A,k)}" fill="none" stroke="${c}" stroke-width="2.4"/>`).join('')}</svg>`}
+let shock=2.5,boost=false;
+function updViz(){
+ ['E','C','B'].forEach(k=>{$('#r_'+k).value=vz[k];$('#v_'+k).textContent=`${fa(vz[k].toFixed(1))} — ${lvName(k,vz[k])}`;$('#sl_'+k).classList.toggle('drv',vizDrv===k)});
+ $('#scene').innerHTML=scene();
+ const p=perf(vz.C),risk=clamp((.45*vz.B+.35*vz.E+.2*(vz.C>5?vz.C:0))/7,0,1);
+ $('#gauges').innerHTML=`<div class="gauge">کارایی ذهنی (مفهومی، U وارونه): <b>${fa(Math.round(p*100))}٪</b><div class="meter"><div class="tr"><div class="fl" style="width:${p*100}%;background:hsl(${p*120},70%,48%)"></div></div></div></div><div class="gauge">فشار ریسک رفتاری (مفهومی): <b>${fa(Math.round(risk*100))}٪</b><div class="meter"><div class="tr"><div class="fl" style="width:${risk*100}%;background:hsl(${120-risk*120},70%,48%)"></div></div></div></div>`;
+ $('#chart').innerHTML=chart(shock,boost);
+ $('#banner').classList.toggle('on',vz.E>=5.5||vz.B>=5.5);
+ const top=['E','B','C'].map(k=>[k,vz[k]]).sort((a,b)=>b[1]-a[1]);const ids=[];top.slice(0,2).forEach(([k,v])=>MODS[k].L[clamp(Math.round(v),0,7)][6].slice(0,3).forEach(i=>{if(!ids.includes(i))ids.push(i)}));
+ $('#sugg').innerHTML=ids.slice(0,5).map(i=>`<button class="chip" data-lib="${i}">${esc(LB[i].t)}</button>`).join('');
+}
+function rViz(){
+ $('#main').innerHTML=`<div class="card"><h1>فضای تجسمی: اثر متقابل سه ماژول</h1><p class="lead">هر سه لغزنده را می‌توان حرکت داد. لغزنده‌ای که تو می‌کشی «محرک» می‌شود و دو لغزندهٔ دیگر خودکار واکنش نشان می‌دهند. پیکان‌ها قوت اثر هر گره بر دو گرهٔ دیگر را نشان می‌دهند.</p>
+ <div class="caveat"><b>مدل ساده‌شده:</b> این یک شبیه‌سازی مفهومی بر پایهٔ اصل‌های کلی (U وارونهٔ یرکز–دادسون، اثر استرس بر پیش‌پیشانی، چرخهٔ اجتناب، اثر خواب) است؛ عددهایش از آزمایش به‌دست نیامده و برای فهم الگوها طراحی شده است، نه برای اندازه‌گیری یا پیش‌بینی وضعیت تو.</div>
+ <div class="banner" id="banner"><b>توجه:</b> سطح‌های بالا (پرخاش، رفتار تکانشی آسیب‌زننده) در دنیای واقعی یعنی زمان کمک گرفتن. اگر خطر آسیب به خود یا دیگران هست، با ۱۱۵ یا ۱۲۳ تماس بگیر یا به فرد مورد اعتماد نزدیک شو.</div>
+ <div class="ctrl">${['E','C','B'].map(k=>`<div class="sl" id="sl_${k}"><label for="r_${k}"><span style="color:${MODS[k].c}">${MODS[k].n}</span><span id="v_${k}"></span></label><input type="range" id="r_${k}" min="0" max="7" step="0.05" data-k="${k}"></div>`).join('')}</div>
+ <h2>زمینه‌ها (متغیرهای محیطی)</h2><div class="ctx">${[['sl','کم‌خوابی'],['st','فشار و استرس موقعیت'],['su','حمایت اجتماعی'],['r','مهارت تنظیم (تمرین)']].map(([k,n])=>`<div class="sl"><label for="c_${k}"><span>${n}</span><span id="cv_${k}">${fa(Math.round(ctx[k]*100))}٪</span></label><input type="range" id="c_${k}" min="0" max="1" step="0.05" value="${ctx[k]}" data-c="${k}"></div>`).join('')}</div></div>
+ <div class="grid2"><div class="card"><div id="scene"></div><div id="gauges"></div></div>
+ <div class="card"><h2>چه کمکی در این وضعیت مفید است؟</h2><p class="hint">متن‌های کتابخانه که با بالاترین سطح‌ها مرتبط‌اند:</p><div class="row" id="sugg"></div><div class="tip">هر ماژول مسیرهای ورود متفاوت دارد: برای هیجان تنفس و برچسب‌زنی، برای شناخت کاهش بار و فاصله‌گیری، برای رفتار نیت‌های «اگر–آنگاه» و تأخیر.</div>
+ <div class="row"><button class="btn p" id="saveBtn">ثبت این وضعیت در دفتر من</button><button class="btn" id="resetViz">بازنشانی</button></div></div></div>
+ <div class="card"><h2>شبیه‌سازی یک رویداد: بالا رفتن و پایین آمدن</h2><p class="lead">در لحظهٔ ۱۰ یک رویداد تنش‌زا اتفاق می‌افتد. خط‌های پررنگ با مهارت تنظیم فعلی‌اند؛ خط‌چین‌های کم‌رنگ (هیجان و رفتار) بدون مهارت.</p>
+ <div class="ctx"><div class="sl"><label for="shk"><span>شدت رویداد</span><span id="shkv"></span></label><input type="range" id="shk" min="0" max="4" step="0.1" value="${shock}"></div><div class="sl"><label><span>مهارت تنظیم در لحظهٔ اوج</span><input type="checkbox" id="bst" ${boost?'checked':''}></label><div class="hint">در لحظهٔ ۲۸ (مثلاً تنفس آهسته/برچسب‌زنی) اثر مهارت موقتاً بیشتر می‌شود.</div></div></div>
+ <div id="chart"></div><div class="row"><span class="pill h">هیجانی</span><span class="pill c">شناختی</span><span class="pill b">رفتاری</span></div></div>
+ <div class="card"><h2>چرخه‌های اصلی مدل</h2><ul class="pts"><li><b>هیجان ← شناخت:</b> نقطهٔ بهینهٔ تمرکز در برانگیختگی متوسط است؛ بالاتر از آن توجه تنگ یا پراکنده یا قفل می‌شود.</li><li><b>هیجان ← رفتار:</b> هرچه برانگیختگی بالاتر، مهار رفتار دشوارتر می‌شود؛ خواب کم و استرس این ارتباط را قوی‌تر و مهارت تنظیم آن را ضعیف‌تر می‌کند.</li><li><b>شناخت ← هیجان:</b> نشخوار و هشیاری بیش‌ازحد هیجان را بالا نگه می‌دارند.</li><li><b>رفتار ← هیجان:</b> اجتناب آرامش کوتاه و اضطراب بلندمدت می‌دهد؛ رفتار تکانشی پشیمانی و خشم بعدی می‌آورد.</li><li><b>شناخت ↔ رفتار:</b> پراکندگی تعلل و واکنشی‌بودن می‌آورد و برعکس، رفتار بی‌قرار توجه را تکه‌تکه می‌کند.</li></ul></div>`;
+ const main=$('#main');
+ $$('.ctrl input').forEach(i=>i.addEventListener('input',e=>{const k=e.target.dataset.k;vizDrv=k;const v=+e.target.value;const s=solve(k,v,vz);vz.E=s.E;vz.C=s.C;vz.B=s.B;vz[k]=v;updViz()}));
+ $$('[data-c]').forEach(i=>i.addEventListener('input',e=>{const k=e.target.dataset.c;ctx[k]=+e.target.value;$('#cv_'+k).textContent=fa(Math.round(ctx[k]*100))+'٪';try{localStorage.setItem('regLabCtx',JSON.stringify(ctx))}catch(x){}const s=solve(vizDrv,vizDrv?vz[vizDrv]:0,vz);vz.E=s.E;vz.C=s.C;vz.B=s.B;updViz()}));
+ $('#shk').addEventListener('input',e=>{shock=+e.target.value;$('#shkv').textContent=fa(shock.toFixed(1));updViz()});$('#shkv').textContent=fa(shock.toFixed(1));
+ $('#bst').addEventListener('change',e=>{boost=e.target.checked;updViz()});
+ $('#resetViz').onclick=()=>{vizDrv=null;ctx={sl:0,st:0,su:0,r:0};const s=solve(null,0);vz.E=s.E;vz.C=s.C;vz.B=s.B;rViz()};
+ $('#saveBtn').onclick=()=>{const o=getLog();o.push({t:Date.now(),E:+vz.E.toFixed(2),C:+vz.C.toFixed(2),B:+vz.B.toFixed(2)});try{localStorage.setItem('regLabLog',JSON.stringify(o.slice(-200)));toast('ثبت شد (فقط روی همین دستگاه)')}catch(e){toast('ذخیره ممکن نشد')}};
+ if(vizDrv===null&&!rViz.init){const s=solve(null,0);vz.E=s.E;vz.C=s.C;vz.B=s.B;rViz.init=1}
+ updViz()}
+const getLog=()=>{try{const o=JSON.parse(localStorage.getItem('regLabLog')||'[]');return Array.isArray(o)?o:[]}catch(e){return[]}};
+function rLog(){const L=getLog();
+ $('#main').innerHTML=`<div class="card"><h1>ثبت‌های من</h1><p class="lead">حالت‌هایی که از «فضای تجسمی» ثبت کرده‌ای، فقط در همین مرورگر ذخیره می‌شوند.</p>${L.length?`<div id="lchart"></div><div class="scroll" style="overflow-x:auto"><table class="tb"><tr><th>زمان</th><th>هیجانی</th><th>شناختی</th><th>رفتاری</th></tr>${L.slice(-15).reverse().map(x=>`<tr><td>${new Date(x.t).toLocaleString('fa-IR')}</td><td>${esc(lvName('E',x.E))}</td><td>${esc(lvName('C',x.C))}</td><td>${esc(lvName('B',x.B))}</td></tr>`).join('')}</table></div><div class="row"><button class="btn" id="exp">خروجی JSON</button><button class="btn" id="clr">پاک‌کردن همه</button></div>`:'<div class="mini">هنوز چیزی ثبت نکرده‌ای. از «فضای تجسمی» دکمهٔ «ثبت این وضعیت» را بزن.</div>'}</div>`;
+ if(L.length){const D=L.slice(-30),W=640,H=180,px=30,py=12;const X=i=>px+(D.length>1?i*(W-px-10)/(D.length-1):0),Y=v=>H-py-v*(H-2*py)/7;
+  $('#lchart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${[0,2,4,6].map(v=>`<line x1="${px}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2a3142"/><text x="${px-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="#9aa4b6">${fa(v)}</text>`).join('')}${[['E','#fb923c'],['C','#60a5fa'],['B','#34d399']].map(([k,c])=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${D.map((p,i)=>X(i)+','+Y(p[k])).join(' ')}"/>`).join('')}</svg>`;
+  $('#exp').onclick=()=>{const b=new Blob([JSON.stringify(L,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='regulation-log.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  $('#clr').onclick=()=>{if(confirm('همهٔ ثبت‌ها پاک شود؟')){try{localStorage.removeItem('regLabLog')}catch(e){}rLog()}}}}
+$('#main').addEventListener('click',modClick);
+show('lib');
+</script>
+</body>
+</html>
