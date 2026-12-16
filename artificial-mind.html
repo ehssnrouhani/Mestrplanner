@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ذهن مصنوعی پیشرفته | مستر پلنر</title>
+<meta name="description" content="اتاق گرد سه‌بعدی ۳۶۰ درجه برای دیدن ذهن: پنج قلمرو، ۵۹ کارکرد، چرخه‌های گویه، ماتریس تصمیم دوسویه، تصمیم رفتاری کاربر، موتور حکم با دو لیست اولویت‌دار و تنظیمات اپلیکیشن.">
+<style>
+:root{
+  --gold:#D4AF37;--gold-l:#F3E5AB;--bg:#07080C;--bg2:#0f1117;--bg3:#161924;
+  --tx:#ECE8DA;--mu:#9a9788;--ln:#2a2d3a;--g:#3fcf6e;--r:#ff4d5e;--b:#4aa3ff;--y:#ffd23f
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.75;font-size:15px}
+a{color:var(--gold-l)}
+header{padding:14px 16px 8px;max-width:1540px;margin:auto}
+h1{margin:0;font-size:1.5rem;color:var(--gold)}
+header p{margin:3px 0;color:var(--mu);font-size:.88rem}
+.wrap{max-width:1540px;margin:auto;padding:8px 12px 44px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg2);border:1px solid var(--ln);border-radius:14px}
+#stage{position:relative;overflow:hidden}
+#cv{display:block;width:100%;height:62vh;min-height:360px;max-height:700px;touch-action:none;cursor:grab;border-radius:14px;background:#05060a;outline:none}
+#cv:focus-visible{outline:2px solid var(--gold)}
+#cv:active{cursor:grabbing}
+#hud{position:absolute;top:8px;right:8px;left:8px;display:flex;gap:8px;align-items:center;background:rgba(7,8,12,.86);border:1px solid var(--ln);border-radius:12px;padding:7px 10px;pointer-events:none;font-size:.85rem}
+#hud .chip{flex:none;min-width:56px;text-align:center;border-radius:8px;padding:2px 8px;font-weight:700;color:#000}
+#hud .msg{color:var(--tx);overflow:hidden}
+#hud small{display:block;color:var(--mu)}
+.blink{animation:bl .8s infinite}@keyframes bl{50%{opacity:.35}}
+#tb{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+button,select,input,textarea{font-family:inherit;font-size:.85rem}
+button{background:var(--bg3);color:var(--tx);border:1px solid var(--ln);border-radius:9px;padding:6px 10px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--gold)}
+button.on{background:var(--gold);color:#000;border-color:var(--gold);font-weight:700}
+button.pri{border-color:var(--gold);color:var(--gold-l)}
+select,input[type=text],textarea{background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;max-width:100%}
+textarea{width:100%;resize:vertical}
+#banner{display:none;margin:8px;padding:10px 12px;border:2px solid var(--r);border-radius:12px;background:#2a0a10;color:#ffd9dd}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;flex-wrap:wrap}
+.tabs button{border-radius:9px 9px 0 0}
+.pane{padding:12px;display:none}.pane.on{display:block}
+.concept-box{background:var(--bg3);border:1px solid var(--ln);border-right:4px solid var(--gold);border-radius:11px;padding:10px 12px;margin-bottom:10px;font-size:.84rem}
+.concept-box b{color:var(--gold-l);display:block;margin-bottom:3px}
+.concept-box .ex{color:#cfcbb9;margin-top:4px;font-size:.8rem}
+.realmtabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.realmtabs button{border-width:2px}
+.fn{border:1px solid var(--ln);border-radius:10px;padding:7px 9px;margin-bottom:7px;background:var(--bg3)}
+.fn.sel{border-color:var(--gold)}
+.fn .t{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.fn input[type=range]{width:100%;accent-color:var(--gold)}
+.fn .info{display:none;font-size:.82rem;color:#cfcbb9;border-top:1px dashed var(--ln);margin-top:5px;padding-top:5px}
+.fn.open .info{display:block}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row label{color:var(--mu);font-size:.8rem}
+h3{margin:12px 0 6px;font-size:1rem;color:var(--gold-l)}
+.small{font-size:.8rem;color:var(--mu)}
+#svgwrap{background:#05060a;border:1px solid var(--ln);border-radius:12px;margin-top:6px}
+svg{display:block;width:100%;height:auto}
+.edge{fill:none;stroke-linecap:round;stroke-dasharray:10 7;animation:fl linear infinite}
+@keyframes fl{to{stroke-dashoffset:-34}}
+.mx{display:grid;grid-template-columns:auto repeat(3,1fr);gap:4px;font-size:.76rem;text-align:center}
+.mx button{padding:7px 4px;min-height:42px}
+.mx .h{color:var(--mu);align-self:center}
+.mx button.on{background:var(--gold);color:#000;font-weight:700}
+ul.l{margin:6px 0;padding:0;list-style:none}
+ul.l li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;border-bottom:1px solid var(--ln);padding:6px 4px;font-size:.83rem}
+.bar{height:9px;border-radius:5px;background:#1d2030;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%}
+.rep .j{border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid var(--ln);background:var(--bg3)}
+.dual-lists{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media(max-width:720px){.dual-lists{grid-template-columns:1fr}}
+.prio-col{background:var(--bg3);border:1px solid var(--ln);border-radius:11px;padding:10px}
+.prio-col h4{margin:0 0 8px;font-size:.9rem;color:var(--gold)}
+.act-item{border:1px solid var(--ln);border-radius:9px;padding:8px;margin-bottom:7px;background:var(--bg2);font-size:.82rem}
+.tag-mode{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:99px;background:rgba(212,175,55,.16);color:var(--gold-l);margin-left:6px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.78rem;color:var(--mu);padding:0 10px 8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px;background:var(--c)}
+.note{border:1px solid var(--ln);border-radius:10px;padding:9px 11px;color:var(--mu);font-size:.82rem;margin-top:8px}
+.app-settings-box{background:var(--bg3);border:1px solid var(--ln);border-radius:11px;padding:10px 12px;margin-top:10px}
+.app-settings-box h4{margin:0 0 8px;font-size:.92rem;color:var(--gold)}
+.app-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:680px){.app-grid{grid-template-columns:1fr}}
+.app-opt{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--ln);border-radius:9px;padding:7px 9px;font-size:.82rem}
+.app-status{font-size:.78rem;color:var(--mu);margin-top:8px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="appMainTitle">ذهن مصنوعی — موتور تنظیم دوسویه، ماتریس تصمیم و حکم هوشمند</h1>
+  <p>در مرکز یک اتاق گرد ایستاده‌ای؛ دور تا دورت پنج قلمرو ذهن، زیر پایت ماتریس تصمیم، و بالای سرت حکم موتور. تنظیم هر بخش به صورت خودکار و دوسویه بقیه را تنظیم می‌کند.</p>
+  <p>ابزار آموزشی و تمثیلی است؛ تشخیص یا درمان بالینی نیست.</p>
+</header>
+
+<div class="wrap">
+  <section class="card" id="stage" aria-label="اتاق سه‌بعدی">
+    <div id="hud" aria-live="polite"><span class="chip" id="hchip">—</span><span class="msg" id="hmsg"></span></div>
+    <canvas id="cv" tabindex="0" role="img" aria-label="اتاق گرد ذهن"></canvas>
+    <div class="legend">
+      <span style="--c:#ff7a59">هیجانات</span><span style="--c:#4fb3ff">قطعی-عینی</span><span style="--c:#b78cff">مفهومی-انتزاعی</span>
+      <span style="--c:#4fd1a5">منطقی-بینشی</span><span style="--c:#e9c46a">کمال-رضایت</span><span style="--c:#3fcf6e">پل مستقیم</span><span style="--c:#ff4d5e">پل معکوس</span>
+    </div>
+    <div id="tb">
+      <button id="bMid">نگاه به دیوار</button>
+      <button id="bFloor">نگاه به کف (ماتریس)</button>
+      <button id="bCeil">نگاه به سقف</button>
+      <button id="bAuto" aria-pressed="false">چرخش خودکار</button>
+      <button id="bProp" class="on" aria-pressed="true">زنجیرهٔ خودکار دوسویه: روشن</button>
+    </div>
+    <div id="banner" role="alert"></div>
+  </section>
+
+  <section class="card">
+    <div class="tabs" role="tablist">
+      <button data-t="p1" class="on" role="tab">قلمروها و کارکردها</button>
+      <button data-t="p2" role="tab">چرخه‌ها و ماتریس تصمیم</button>
+      <button data-t="p3" role="tab">حکم، ماتریس و لیست اقدام</button>
+      <button data-t="p4" role="tab">مفاهیم، اپ و ذخیره</button>
+    </div>
+    <div class="pane on" id="p1"></div>
+    <div class="pane" id="p2"></div>
+    <div class="pane" id="p3"></div>
+    <div class="pane" id="p4"></div>
+  </section>
+</div>
+<script>
+const FD = {
+  realms: [
+    "قلمرو هیجانات",
+    "قلمرو گزاره قطعی-عینی",
+    "قلمرو گزاره مفهومی-انتزاعی",
+    "قلمرو گزاره منطقی-بینشی",
+    "قلمرو گزاره کمال-رضایت"
+  ],
+  realmGuides: [
+    { name: "قلمرو هیجانات", desc: "محل تولد حال، هیجان، اضطراب، انگیزش و واکنش‌های بدنی به اتفاقات.", ex: "مصداق: تپش قلب پیش از ارائه یا آرامش بعد از یک گفت‌وگوی صمیمی." },
+    { name: "قلمرو گزاره قطعی-عینی", desc: "محل ثبت واقعیت‌های قابل مشاهده، سند، آمار و سوگیری‌های دیداری یا انکار واقعیت.", ex: "مصداق: نگاه کردن به کارنامه یا صورتحساب واقعی به جای حدس و گمان." },
+    { name: "قلمرو گزاره مفهومی-انتزاعی", desc: "محل ساخت معنا، استعاره، الگو، تعمیم و تحمل ابهام یا شتاب برای نتیجه گرفتن.", ex: "مصداق: تبدیل چند تجربهٔ سخت به مفهوم «درس زندگی» یا برچسب «من همیشه شکست می‌خورم»." },
+    { name: "قلمرو گزاره منطقی-بینشی", desc: "محل استدلال، کشف تناقض، حل مسئله، مغالطه و انعطاف فکری در برابر شواهد.", ex: "مصداق: بررسی اینکه آیا تصمیمم با هدفم سازگار است یا دچار مغالطهٔ عجله شده‌ام." },
+    { name: "قلمرو گزاره کمال-رضایت", desc: "محل سنجش خود، کمال‌گرایی سالم یا ناسالم، شکرگزاری، خوددلسوزی و رضایت درونی.", ex: "مصداق: اینکه با وجود یک خطای جزئی، تلاش خود را ببینم یا خودم را بی‌رحمانه سرزنش کنم." }
+  ],
+  fs: [
+    {"r":0,"n":"شادی سرمستی","e":"Euphoria","d":"بالاترین سطح عاطفهٔ مثبت با فعال‌سازی بالا؛ حس اینکه همه‌چیز ممکن است و هیچ مانعی جلویم را نمی‌گیرد.","x":"مصداق: شنیدن یک خبر بزرگ یا شروع شورانگیز یک پروژه که خواب را کم می‌کند.","rel":[[2,1],[4,-1],[10,1]]},
+    {"r":0,"n":"سرخوشی","e":"Cheerfulness","d":"شادمانی سبک و پایدار با حفظ کنترل و آگاهی از گذرا بودن لحظه‌ها.","x":"مصداق: یک عصر دلپذیر با دوستان پس از انجام کارهای روزانه.","rel":[[2,1]]},
+    {"r":0,"n":"خوشحالی","e":"Happiness","d":"حالت مثبت متعادل و رضایت درونی از مسیر و تجربهٔ زندگی.","x":"مصداق: رضایت آرام بعد از یک هفته مطالعهٔ منظم.","rel":[[50,1],[6,-1],[4,1]]},
+    {"r":0,"n":"خوش‌بینی","e":"Optimism","d":"انتظار واقع‌بینانهٔ نتیجه‌های خوب و باور به توانایی خود در مواجهه با چالش‌ها.","x":"مصداق: «این مسیر سخت است، اما با تمرین از پس آن برمی‌آیم».","rel":[[6,-1],[9,-1],[2,1]]},
+    {"r":0,"n":"متعادل","e":"Neutrality / Equanimity","d":"حالت میانه و پایدار ذهن؛ حضور هیجان بدون غرق شدن در افراط یا تفریط.","x":"مصداق: حفظ آرامش نسبی در یک روز پرکار و معمولی.","rel":[[8,-1],[10,-1],[9,-1]]},
+    {"r":0,"n":"استرس محرک انگیزش","e":"Motivating stress","d":"سطح بهینهٔ برانگیختگی که تمرکز و اقدام سازنده را فعال می‌کند.","x":"مصداق: کمی هیجان سازنده پیش از یک مسابقه یا ارائه که باعث آمادگی بیشتر می‌شود.","rel":[[6,1],[4,1]]},
+    {"r":0,"n":"نگرانی","e":"Worry","d":"فکر مکرر دربارهٔ احتمال تهدید در آینده که اگر از حد بگذرد تمرکز را می‌گیرد.","x":"مصداق: «نکند فردا سر جلسه مطلبی را فراموش کنم؟».","rel":[[7,1],[3,-1],[4,-1]]},
+    {"r":0,"n":"نگرانی شدید","e":"Severe worry","d":"فکر مزاحم و سنگین دربارهٔ تهدیدها که خواب و تمرکز روزانه را مختل می‌کند.","x":"مصداق: درگیر بودن مداوم ذهن با احتمال شکست حتی در زمان استراحت.","rel":[[6,1],[9,1],[8,1],[13,1]]},
+    {"r":0,"n":"تنش","e":"Tension","d":"انقباض و آمادگی عضلانی-بدنی ناشی از فشار یا انتظار.","x":"مصداق: سفت شدن شانه‌ها و فک هنگام یک گفت‌وگوی چالش‌برانگیز.","rel":[[9,1],[11,1],[4,-1]]},
+    {"r":0,"n":"اضطراب فراگیر","e":"Generalized Anxiety","d":"نگرانی گسترده و پایدار دربارهٔ حوزه‌های مختلف زندگی همراه با بی‌قراری.","x":"مصداق: احساس ناامنی و نگرانی پراکنده در بیشتر روزها بدون یک علت واحد.","rel":[[7,1],[14,1],[4,-1],[8,1]]},
+    {"r":0,"n":"رفتار تکانشی","e":"Impulsivity","d":"اقدام یا سخن گفتن سریع و بدون سنجش پیامدهای بعدی.","x":"مصداق: ارسال پیام تند یا خرید عجولانه در اوج هیجان.","rel":[[11,1],[4,-1],[0,1]]},
+    {"r":0,"n":"پرخاشگری حاد","e":"Acute Aggression","d":"خشم شدید و مهارنشده با احتمال آسیب کلامی یا رفتاری.","x":"مصداق: بالا رفتن ناگهانی صدا یا واکنش تند و آسیب‌زننده در لحظهٔ خشم.","rel":[[10,1],[12,1],[8,1],[4,-1]]},
+    {"r":0,"n":"ستیز و گریز","e":"Fight-or-Flight","d":"حالت دفاعی اضطراری بدن برای مقابله یا فرار در برابر خطر فوری.","x":"مصداق: واکنش سریع بدن هنگام ترمز ناگهانی یا خطر غیرمنتظره.","rel":[[11,1],[16,1],[4,-1]]},
+    {"r":0,"n":"افسردگی موقت","e":"Temporary Depression","d":"افت خلق گذرا در پی یک ناکامی یا خستگی که به‌تدریج فروکش می‌کند.","x":"مصداق: دلگیری چندروزه پس از یک نتیجهٔ نامطلوب در کار یا درس.","rel":[[9,1],[14,1],[2,-1]]},
+    {"r":0,"n":"افسردگی مزمن","e":"Chronic Depression","d":"افت خلق طولانی‌مدت و کم‌رمقی پایدار که لذت عادی را کم می‌کند.","x":"مصداق: بی‌حوصلگی و سنگینی ذهنی که هفته‌ها یا ماه‌ها ادامه دارد.","rel":[[13,1],[15,1],[9,1],[2,-1]]},
+    {"r":0,"n":"افسردگی حاد","e":"Severe Depression","d":"افت شدید خلق و توان کنش که انجام کارهای سادهٔ روزانه را دشوار می‌کند.","x":"مصداق: ناتوانی شدید در شروع فعالیت‌های روزانه و احساس درماندگی عمیق.","rel":[[14,1],[16,1]]},
+    {"r":0,"n":"خودآسیب‌رسانی","e":"Self-harm","d":"هرگونه آسیب زدن عمدی به خود؛ نیازمند توجه فوری و حمایت ایمن.","x":"مصداق: تلاش برای تخلیهٔ درد روانی از طریق آسیب به جسم.","rel":[[15,1],[12,1],[14,1]]},
+    {"r":1,"n":"ادراک حسی","e":"Sensory Perception","d":"دریافت خام اطلاعات از طریق بینایی، شنوایی، لامسه و سایر حواس.","x":"مصداق: دیدن عدد واقعی روی صفحه یا شنیدن دقیق کلام طرف مقابل.","rel":[[18,1],[23,1]]},
+    {"r":1,"n":"شواهد تجربی","e":"Empirical Evidence","d":"مشاهده‌ها و داده‌های قابل آزمون و تکرار در دنیای واقعی.","x":"مصداق: بررسی نتیجهٔ واقعی یک روش پس از چند بار امتحان کردن.","rel":[[17,1],[20,1],[24,-1]]},
+    {"r":1,"n":"سند و مدرک","e":"Documentation","d":"ثبت مکتوب، عددی یا تصویریِ وقایع برای مرجع و راستی‌آزمایی.","x":"مصداق: یادداشت تاریخ، رقم و جزئیات توافق به‌جای تکیه بر حافظهٔ مبهم.","rel":[[21,1],[26,-1]]},
+    {"r":1,"n":"تکرارپذیری","e":"Reproducibility","d":"امکان به دست آمدن نتیجهٔ مشابه در تکرار شرایط مشابه.","x":"مصداق: این‌که یک برنامهٔ منظم در هفته‌های مختلف نتیجهٔ قابل اتکایی بدهد.","rel":[[18,1],[25,-1]]},
+    {"r":1,"n":"تأیید مستقل","e":"Independent Verification","d":"بررسی و تأیید یک ادعا از منبعی جداگانه و بی‌طرف.","x":"مصداق: مشورت با یک فرد آگاه و بی‌طرف دربارهٔ یک تصمیم مهم.","rel":[[19,1],[24,-1],[26,-1]]},
+    {"r":1,"n":"قطعیت آماری","e":"Statistical Certainty","d":"درجه‌ای از اطمینان عددی و داده‌ای دربارهٔ احتمال وقوع یک نتیجه.","x":"مصداق: دیدن نرخ موفقیت واقعی یک مسیر به‌جای حدس صرف.","rel":[[21,1],[25,-1]]},
+    {"r":1,"n":"جزئی‌نگری","e":"Detail-focus","d":"تمرکز شدید روی جزئیات که ممکن است تصویر کلی را پنهان کند.","x":"مصداق: ساعت‌ها درگیر رنگِ یک کلمه ماندن و فراموش کردن هدف اصلی متن.","rel":[[17,1],[27,-1]]},
+    {"r":1,"n":"سوگیری تأییدی","e":"Confirmation Bias","d":"گرایش به دیدن شواهد موافق نظر خود و نادیده گرفتن شواهد مخالف.","x":"مصداق: جمع کردن فقط دلایلی که تصمیم قبلی‌ام را درست نشان می‌دهند.","rel":[[21,-1],[25,1]]},
+    {"r":1,"n":"قطعیت‌گرایی","e":"Dogmatism","d":"چسبیدن سخت‌گیرانه به نظر خود و مقاومت در برابر بازبینی.","x":"مصداق: «من همین‌طور فکر می‌کنم و هیچ دلیلی عوضش نمی‌کند».","rel":[[24,1],[20,-1],[46,-1]]},
+    {"r":1,"n":"انکار واقعیت","e":"Reality Denial","d":"نادیده گرفتن یک واقعیت روشن و ملموس به دلیل ناخوشایند بودن آن.","x":"مصداق: نادیده گرفتن هشدارهای جسمی یا مالی با وجود نشانه‌های آشکار.","rel":[[25,1],[21,-1],[19,-1]]},
+    {"r":2,"n":"انتزاع‌سازی","e":"Abstraction","d":"استخراج مفهوم و اصل کلی از نمونه‌های متعدد جزئی.","x":"مصداق: رسیدن به اصل «پیوستگی بهتر از شدت است» از تجربهٔ چند کار.","rel":[[30,1],[23,-1],[17,-1]]},
+    {"r":2,"n":"استعاره‌پردازی","e":"Metaphor","d":"فهم یک موضوع پیچیده از طریق تشبیه به یک تصویر یا تجربهٔ آشنا.","x":"مصداق: دیدن مسیر یادگیری مثل ساختن یک پل آجر به آجر.","rel":[[35,1],[32,1]]},
+    {"r":2,"n":"الگویابی","e":"Pattern Recognition","d":"تشخیص نظم و تکرار پنهان در میان رویدادها یا تصمیم‌ها.","x":"مصداق: پی بردن به اینکه هر وقت دیر می‌خوابم، فردایش کم‌حوصله‌ترم.","rel":[[27,1],[31,1]]},
+    {"r":2,"n":"تعمیم‌سازی","e":"Generalization","d":"بسط دادن یک مشاهدهٔ محدود به کل یک گروه یا آینده.","x":"مصداق: گفتن «همیشه همین‌طور می‌شود» بعد از یک یا دو تجربه.","rel":[[27,1],[38,1]]},
+    {"r":2,"n":"شهود اولیه","e":"Intuition","d":"دریافت سریع و ناخودآگاه از یک موقعیت پیش از تحلیل مرحله‌به‌مرحله.","x":"مصداق: حس درونیِ سریع دربارهٔ مناسب بودن یا نبودن یک پیشنهاد.","rel":[[37,-1],[29,1]]},
+    {"r":2,"n":"نظریه‌پردازی","e":"Theorizing","d":"ساختن یک مدل توضیحی برای فهم چرایی کارکرد یک پدیده.","x":"مصداق: تدوین یک فرضیه‌ٔ روشن دربارهٔ علت افت تمرکز در ساعات عصر.","rel":[[35,1],[42,1]]},
+    {"r":2,"n":"چندمعنایی","e":"Polysemy","d":"دیدن چند برداشت معتبر و هم‌زمان برای یک سخن یا رخداد.","x":"مصداق: درک اینکه سکوت یک نفر می‌تواند هم به معنی فکر کردن باشد هم خستگی.","rel":[[34,1],[36,-1]]},
+    {"r":2,"n":"ابهام‌پذیری","e":"Tolerance of Ambiguity","d":"توان ماندن در موقعیتِ هنوز نامشخص بدون عجله برای قضاوت زودهنگام.","x":"مصداق: صبر کردن برای روشن شدن اطلاعات پیش از تصمیم نهایی.","rel":[[33,1],[36,-1],[45,1]]},
+    {"r":2,"n":"پیوند مفاهیم","e":"Concept Linking","d":"اتصال خلاقانهٔ ایده‌ها و مفاهیمِ به‌ظاهر جدا از هم.","x":"مصداق: الهام گرفتن از نظم یک تیم ورزشی برای مدیریت یک پروژهٔ گروهی.","rel":[[28,1],[32,1]]},
+    {"r":2,"n":"ابهام‌گریزی","e":"Intolerance of Ambiguity","d":"ناراحتی شدید از ندانستن و شتاب برای بستن سریع حکم یا تصمیم.","x":"مصداق: تصمیم عجولانه فقط برای اینکه «از بلاتکلیفی خلاص شوم».","rel":[[34,-1],[25,1]]},
+    {"r":3,"n":"استدلال قیاسی","e":"Deduction","d":"رسیدن به نتیجهٔ منطقی از یک قاعدهٔ کلی و مقدمات روشن.","x":"مصداق: اگر شرط الف برقرار باشد و این حالت همان شرط باشد، پس نتیجهٔ الف رخ می‌دهد.","rel":[[42,1],[31,-1]]},
+    {"r":3,"n":"استدلال استقرایی","e":"Induction","d":"رسیدن به نتیجهٔ محتمل بر پایهٔ جمع‌آوری نمونه‌های مشاهده‌شده.","x":"مصداق: جمع‌بندی وضعیت پس از بررسی چند مورد واقعی و مشابه.","rel":[[30,1],[18,1]]},
+    {"r":3,"n":"استدلال ابداکتیو","e":"Abduction","d":"یافتن محتمل‌ترین و ساده‌ترین توضیح برای یک نشانه یا نتیجهٔ مشاهده‌شده.","x":"مصداق: حدس زدن علت خیس بودن زمین یا تغییر ناگهانی برنامه بر اساس شواهد.","rel":[[31,1],[40,1]]},
+    {"r":3,"n":"بینش ناگهانی","e":"Insight","d":"درک ناگهانیِ راه‌حل یا گرهٔ اصلی مسئله پس از درگیری ذهنی.","x":"مصداق: لحظه‌ای که ناگهان متوجه می‌شوی اصل مشکل کجاست.","rel":[[39,1],[46,1]]},
+    {"r":3,"n":"کشف تناقض","e":"Contradiction Detection","d":"تشخیص ناهماهنگی میان حرف، باور، هدف یا عمل.","x":"مصداق: توجه به اینکه هدفم آرامش است اما برنامهٔ روزانه‌ام پر از تنش‌های غیرضروری است.","rel":[[42,1],[37,1]]},
+    {"r":3,"n":"انسجام منطقی","e":"Coherence","d":"هم‌راستایی و سازگاری درونی میان مقدمات، تصمیم‌ها و رفتار.","x":"مصداق: هماهنگ بودن رفتار روزانه با ارزش‌ها و اولویت‌های اعلام‌شده.","rel":[[37,1],[41,1]]},
+    {"r":3,"n":"نتیجه‌گیری","e":"Conclusion Drawing","d":"جمع‌بندی منظم شواهد و مقدمات برای رسیدن به یک حکم یا انتخاب.","x":"مصداق: انتخاب مسیر مناسب پس از مقایسهٔ مزایا، معایب و توان واقعی.","rel":[[37,1],[42,1]]},
+    {"r":3,"n":"خطای منطقی","e":"Fallacy","d":"استفاده از استدلال ظاهراً درست اما از نظر منطقی معیوب.","x":"مصداق: رد کردن یک ایده به دلیل اینکه گوینده‌اش را دوست نداریم.","rel":[[42,-1],[37,-1]]},
+    {"r":3,"n":"شکاکیت","e":"Skepticism","d":"پرسش‌گری سنجیده و تعلیق قضاوت تا زمان وجود دلیل کافی.","x":"مصداق: «پیش از پذیرفتن یا رد کردن، کمی بیشتر بررسی کنم».","rel":[[34,1],[43,-1]]},
+    {"r":3,"n":"انعطاف استدلالی","e":"Flexibility","d":"توان تغییر دیدگاه یا اصلاح نقشه هنگام دریافت دادهٔ جدید و بهتر.","x":"مصداق: عوض کردن روش کار وقتی داده نشان می‌دهد روش قبلی کارآمد نیست.","rel":[[40,1]]},
+    {"r":4,"n":"استاندارد کمال‌گرا","e":"Perfectionistic Standards","d":"تعیین معیارهای بسیار بالا برای کیفیت و عملکرد.","x":"مصداق: تلاش برای ارائهٔ کاری دقیق و منظم در سطحی بالاتر از حد معمول.","rel":[[49,1],[50,-1]]},
+    {"r":4,"n":"کمال‌گرایی سالم","e":"Healthy Perfectionism","d":"تلاش برای تعالی و کیفیت بالا همراه با پذیرش محدودیت‌ها و خطاهای انسانی.","x":"مصداق: هدف‌گذاری بلندپروازانه بدون تحقیر خود در صورت بروز خطا.","rel":[[55,1],[49,-1],[51,1]]},
+    {"r":4,"n":"کمال‌گرایی ناسالم","e":"Unhealthy Perfectionism","d":"نگرانی مفرط از اشتباه و قضاوت سخت‌گیرانهٔ خود که مانع رضایت می‌شود.","x":"مصداق: نادیده گرفتن کل موفقیت‌ها به دلیل یک نقص کوچک.","rel":[[47,1],[51,-1],[56,1],[9,1]]},
+    {"r":4,"n":"رضایت درونی","e":"Inner Satisfaction","d":"حس خرسندی و آرامش درونی از وضعیت و تلاش خود فارغ از هیاهوی بیرونی.","x":"مصداق: احساس رضایت واقعی از انجام درست سهم خود در یک روز.","rel":[[55,1],[53,-1],[2,1]]},
+    {"r":4,"n":"پذیرش نقص","e":"Acceptance of Imperfection","d":"پذیرفتن اینکه انسان و شرایط همیشه بی‌نقص نیستند و خطا بخشی از رشد است.","x":"مصداق: درس گرفتن از یک اشتباه بدون اتلاف انرژی در سرزنش بی‌حاصل.","rel":[[58,1],[49,-1],[47,-1]]},
+    {"r":4,"n":"خودارزیابی","e":"Self-assessment","d":"بررسی صادقانه و منظم عملکرد، نقاط قوت و نیاز به اصلاحِ خود.","x":"مصداق: ارزیابی شبانهٔ اینکه چه کاری به هدفم کمک کرد و چه کاری خیر.","rel":[[47,1],[50,1]]},
+    {"r":4,"n":"فشار انتظار بیرونی","e":"External Expectation Pressure","d":"حس اجبار برای برآورده کردن خواسته‌ها یا انتظاراتِ دیگران.","x":"مصداق: انتخاب یا انجام کاری صرفاً برای راضی نگه داشتن اطرافیان.","rel":[[50,-1],[49,1],[9,1]]},
+    {"r":4,"n":"تعادل خواسته-واقعیت","e":"Desire-Reality Balance","d":"هم‌راستا کردن آرزوها و برنامه‌ها با واقعیت زمان، توان و امکانات فعلی.","x":"مصداق: تنظیم برنامهٔ روزانه متناسب با انرژی و ساعت‌های واقعی در دسترس.","rel":[[55,1],[56,-1],[47,-1]]},
+    {"r":4,"n":"رضایت پایدار","e":"Sustainable Satisfaction","d":"رضایت عمیق و ماندگاری که در گذر زمان و تغییر شرایط حفظ می‌شود.","x":"مصداق: احساس معنا و رضایت از مسیر زندگی در بلندمدت.","rel":[[50,1],[56,-1],[2,1]]},
+    {"r":4,"n":"نارضایتی مزمن","e":"Chronic Dissatisfaction","d":"احساس مداوم کمبود و نارضایتی حتی هنگام وجود شرایط مناسب.","x":"مصداق: ندیدن داشته‌ها و تمرکز دائمی بر آنچه هنوز به دست نیامده است.","rel":[[49,1],[55,-1],[2,-1]]},
+    {"r":4,"n":"شکرگزاری","e":"Gratitude","d":"توجه آگاهانه و قدرشناسانه به نعمت‌ها، فرصت‌ها و حمایت‌های موجود.","x":"مصداق: شمارش چند نکتهٔ مثبت و ارزشمند در پایان روز.","rel":[[55,1],[56,-1],[2,1]]},
+    {"r":4,"n":"خود-دلسوزی","e":"Self-Compassion","d":"برخورد مهربانانه، واقع‌بینانه و حمایتی با خود در لحظه‌های سختی یا خطا.","x":"مصداق: صحبت کردن با خود در زمان دشواری به همان لحنی که با یک دوست عزیز حرف می‌زنیم.","rel":[[51,1],[49,-1],[50,1]]}
+  ]
+};
+
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const RN = FD.realms;
+const RC = ['#ff7a59','#4fb3ff','#b78cff','#4fd1a5','#e9c46a'];
+const F = FD.fs, N = F.length;
+const EC = {
+  g:{c:'#3fcf6e',n:'سبز',m:'تقویت سازنده',s:1},
+  r:{c:'#ff4d5e',n:'قرمز',m:'تقویت مخرب',s:-1},
+  b:{c:'#4aa3ff',n:'آبی',m:'تضعیف سازنده',s:1},
+  y:{c:'#ffd23f',n:'زرد',m:'تضعیف مخرب',s:-1}
+};
+const COLN = ['من','دیگران','همه'], ROWN = ['عاطفی','منطقی','عاطفی و منطقی'], COLC = ['#c0702d','#2aa198','#b08be0'];
+const cellName = c => COLN[c%3] + '-' + ROWN[Math.floor(c/3)];
+const H = (t,a,...k)=>{const e=document.createElement(t);for(const x in a||{}){if(x==='class')e.className=a[x];else if(x.startsWith('on'))e.addEventListener(x.slice(2),a[x]);else e.setAttribute(x,a[x])}k.flat().forEach(c=>e.append(c==null?'':c));return e};
+const SV = (t,a,...k)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const x in a||{})e.setAttribute(x,a[x]);k.flat().forEach(c=>{if(c!=null)e.append(c)});return e};
+const clamp = (x,a,b)=>Math.max(a,Math.min(b,x));
+
+const adj = F.map(()=>[]);
+F.forEach((f,i)=>f.rel.forEach(([j,s])=>{
+  if(j===i)return;
+  if(!adj[i].some(z=>z[0]===j))adj[i].push([j,s]);
+  if(!adj[j].some(z=>z[0]===i))adj[j].push([i,s]);
+}));
+const fidx = k => F.findIndex(f=>f.n.includes(k));
+const CRIT = [fidx('افسردگی مزمن'),fidx('افسردگی حاد'),fidx('خودآسیب‌رسانی'),fidx('پرخاشگری حاد')];
+const CRS3 = [fidx('افسردگی حاد'),fidx('خودآسیب‌رسانی'),fidx('پرخاشگری حاد')];
+const realmFns = r => F.map((f,i)=>i).filter(i=>F[i].r===r);
+const bridge = [];
+for(let r=0;r<5;r++){
+  const q=(r+1)%5;let s=0;
+  F.forEach((f,i)=>{if(f.r!==r)return;adj[i].forEach(([j,sg])=>{if(F[j].r===q)s+=sg})});
+  bridge.push(s>=0?1:-1);
+}
+
+const KEY = 'mestr.mind.v2';
+function fresh(){
+  const v=F.map(()=>30);v[fidx('متعادل')]=60;
+  return {v,cycles:[],fn:0,cur:null,decision:{text:'',commitment:'متوسط',mode:'متعادل (عاطفی + منطقی)',appliedAt:''}};
+}
+let uid=1;const nid=()=>'n'+(uid++);
+function ex1(){
+  const a=nid(),b=nid(),c=nid();
+  return {title:'ترس از امتحان',fn:fidx('نگرانی'),origin:{type:'threat',text:'ترس از امتحان'},
+    nodes:[
+      {id:a,name:'انتظار سنگین',desc:'فشار برای نتیجهٔ بی‌نقص',shape:'circle',color:'white',angle:90},
+      {id:b,name:'مرور ناقص',desc:'پراکندگی در مطالعه',shape:'square',color:'black',angle:180},
+      {id:c,name:'فکر فاجعه‌ساز',desc:'بزرگ‌نمایی پیامد خطا',shape:'square',color:'black',angle:270}
+    ],
+    edges:[{f:'O',t:a,c:'r',w:7},{f:a,t:b,c:'r',w:5},{f:b,t:c,c:'r',w:6},{f:c,t:'D',c:'r',w:4}],dest:0};
+}
+function ex2(){
+  const a=nid(),b=nid();
+  return {title:'دوراهی تصمیم‌گیری',fn:fidx('انعطاف استدلالی'),origin:{type:'opp',text:'انتخاب مسیر جدید'},
+    nodes:[{id:a,name:'هم‌سویی با علاقه',desc:'',shape:'circle',color:'white',angle:100},{id:b,name:'فشار زمان',desc:'',shape:'square',color:'white',angle:250}],
+    edges:[{f:'O',t:a,c:'g',w:6},{f:a,t:'D',c:'g',w:6},{f:O,t:b,c:'r',w:6},{f:b,t:'D',c:'r',w:6}],dest:3};
+}
+function ex3(){
+  const a=nid(),b=nid();
+  return {title:'ساختار رشد منظم',fn:fidx('کمال‌گرایی سالم'),origin:{type:'opp',text:'آغاز عادت پایدار'},
+    nodes:[{id:a,name:'مرور روزانه',desc:'',shape:'circle',color:'white',angle:110},{id:b,name:'همراهی سازنده',desc:'',shape:'circle',color:'white',angle:230}],
+    edges:[{f:'O',t:a,c:'g',w:7},{f:a,t:b,c:'g',w:6},{f:b,t:'D',c:'b',w:5}],dest:8};
+}
+
+function sanit(j){
+  if(!j||!Array.isArray(j.v)||j.v.length!==N)throw 0;
+  const t=(x,n)=>String(x==null?'':x).slice(0,n), s=fresh();
+  s.v=j.v.map(x=>clamp(+x||0,0,100)); s.fn=clamp(+j.fn||0,0,N-1);
+  s.cycles=(Array.isArray(j.cycles)?j.cycles:[]).slice(0,40).map(c=>{
+    const nodes=(c.nodes||[]).slice(0,30).map(n=>({id:t(n.id,12).replace(/[^\w]/g,'')||nid(),name:t(n.name,40),desc:t(n.desc,300),shape:n.shape==='square'?'square':'circle',color:n.color==='black'?'black':'white',angle:clamp(+n.angle||0,0,360)}));
+    const ids=new Set(['O','D',...nodes.map(n=>n.id)]);
+    return {title:t(c.title,60),fn:clamp(+c.fn||0,0,N-1),origin:{type:c.origin&&c.origin.type==='opp'?'opp':'threat',text:t(c.origin&&c.origin.text,200)},nodes,edges:(c.edges||[]).slice(0,80).filter(e=>ids.has(e.f)&&ids.has(e.t)&&EC[e.c]).map(e=>({f:e.f,t:e.t,c:e.c,w:clamp(Math.round(+e.w||1),1,10)})),dest:c.dest==null||c.dest===''?null:clamp(+c.dest|0,0,8)};
+  });
+  s.cur=s.cycles.length?0:null;
+  if(j.decision)s.decision={text:t(j.decision.text,1000),commitment:t(j.decision.commitment||'متوسط',20),mode:t(j.decision.mode||'متعادل (عاطفی + منطقی)',40),appliedAt:t(j.decision.appliedAt||'',40)};
+  return s;
+}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j)return sanit(j)}catch(e){}return null}
+let S = load() || (()=>{const s=fresh();s.cycles=[ex1()];s.cur=0;return s})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify({v:S.v.map(x=>Math.round(x*10)/10),fn:S.fn,cycles:S.cycles,decision:S.decision}))}catch(e){}}
+
+let PROP = true, lockCascade = false;
+
+function propagateFromFn(i, val, visited = new Set()){
+  val = clamp(val,0,100);
+  const d = val - S.v[i];
+  S.v[i] = val;
+  if(!PROP || !d || visited.has(i)) return;
+  visited.add(i);
+  let fr = [i];
+  [.4,.18].forEach(k=>{
+    const nx = [];
+    fr.forEach(a=>adj[a].forEach(([j,sg])=>{
+      if(visited.has(j)) return;
+      visited.add(j);
+      S.v[j] = clamp(S.v[j] + sg * d * k, 0, 100);
+      nx.push(j);
+    }));
+    fr = nx;
+  });
+}
+
+function cascadeFromCycle(cy){
+  if(!PROP || lockCascade || !cy) return;
+  lockCascade = true;
+  const net = cy.edges.reduce((acc,e)=>acc + EC[e.c].s * e.w, 0);
+  const delta = clamp(net * 1.4, -18, 18);
+  propagateFromFn(cy.fn, S.v[cy.fn] + delta, new Set());
+  if(cy.dest != null){
+    const row = Math.floor(cy.dest / 3), col = cy.dest % 3;
+    const targetRealm = row === 0 ? 0 : row === 1 ? 3 : 4;
+    const fns = realmFns(targetRealm);
+    if(fns.length) propagateFromFn(fns[0], S.v[fns[0]] + (col === 0 ? 4 : col === 2 ? 2 : -2), new Set());
+  }
+  lockCascade = false;
+}
+
+function cascadeFromRealm(r, targetAvg){
+  const fns = realmFns(r);
+  if(!fns.length) return;
+  const curAvg = fns.reduce((a,i)=>a+S.v[i],0)/fns.length;
+  const shift = clamp(targetAvg,0,100) - curAvg;
+  lockCascade = true;
+  fns.forEach(i=>propagateFromFn(i, S.v[i] + shift, new Set()));
+  lockCascade = false;
+}
+
+function cascadeFromMatrixCell(cellIdx){
+  if(cellIdx == null) return;
+  const row = Math.floor(cellIdx / 3), col = cellIdx % 3;
+  const cy = S.cycles[S.cur];
+  if(cy) cy.dest = cellIdx;
+  if(PROP && !lockCascade){
+    lockCascade = true;
+    const rRealm = row === 0 ? 0 : row === 1 ? 3 : 4;
+    const fns = realmFns(rRealm);
+    const boost = col === 0 ? 8 : col === 2 ? 6 : 4;
+    if(fns.length) propagateFromFn(fns[0], S.v[fns[0]] + boost, new Set());
+    if(row === 0 && fidx('نگرانی')>=0) propagateFromFn(fidx('نگرانی'), S.v[fidx('نگرانی')] - 4, new Set());
+    if(row === 1 && fidx('انسجام منطقی')>=0) propagateFromFn(fidx('انسجام منطقی'), S.v[fidx('انسجام منطقی')] + 5, new Set());
+    if(row === 2 && fidx('رضایت پایدار')>=0) propagateFromFn(fidx('رضایت پایدار'), S.v[fidx('رضایت پایدار')] + 5, new Set());
+    lockCascade = false;
+  }
+}
+
+function applyUserDecisionToBehavior(){
+  const txt = (S.decision.text || '').trim();
+  if(!txt) return false;
+  const cMap = { 'کم': 5, 'متوسط': 10, 'قوی': 16 };
+  const amp = cMap[S.decision.commitment] || 10;
+  lockCascade = true;
+  if(fidx('انسجام منطقی')>=0) propagateFromFn(fidx('انسجام منطقی'), S.v[fidx('انسجام منطقی')] + amp, new Set());
+  if(fidx('انعطاف استدلالی')>=0) propagateFromFn(fidx('انعطاف استدلالی'), S.v[fidx('انعطاف استدلالی')] + Math.round(amp*0.8), new Set());
+  if(fidx('نگرانی شدید')>=0) propagateFromFn(fidx('نگرانی شدید'), S.v[fidx('نگرانی شدید')] - Math.round(amp*0.6), new Set());
+  if(S.decision.mode.includes('عاطفی') && fidx('خود-دلسوزی')>=0){
+    propagateFromFn(fidx('خود-دلسوزی'), S.v[fidx('خود-دلسوزی')] + Math.round(amp*0.7), new Set());
+  }
+  if(S.decision.mode.includes('منطقی') && fidx('نتیجه‌گیری')>=0){
+    propagateFromFn(fidx('نتیجه‌گیری'), S.v[fidx('نتیجه‌گیری')] + Math.round(amp*0.7), new Set());
+  }
+  const cy = S.cycles[S.cur];
+  if(cy && !cy.edges.some(e=>e.f==='O'&&e.t==='D'&&e.c==='g')){
+    cy.edges.push({f:'O',t:'D',c:'g',w:clamp(Math.round(amp/2),2,9)});
+  }
+  lockCascade = false;
+  S.decision.appliedAt = new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+  return true;
+}
+
+const J = {
+  CS:{n:'تقویت‌کنندهٔ سازنده',c:'#3fcf6e',
+    m:'ساختار چرخه‌ها و کارکردها به شکلی تنظیم شده که مسیرهای سازنده را تقویت می‌کند.',
+    reason:'وزن یال‌های سبز (تقویت سازنده) در چرخه‌ها بالا است و نشان می‌دهد روند فعلی به نفع رشد، وضوح و پایداری رفتار حرکت می‌کند؛ به شرط آن‌که تعادل بین احساس و منطق حفظ شود.'},
+  CW:{n:'تضعیف‌کنندهٔ سازنده',c:'#4aa3ff',
+    m:'ساختار ذهن در حال تضعیف و پاک‌سازی الگوهای ناسالم یا بازدارنده است.',
+    reason:'یال‌های آبی و روند اصلاحی کارکردها نشان می‌دهند که فشارِ الگوهای منفی یا شتاب‌زده در حال کاهش است و فضا برای تصمیم‌های سنجیده‌تر باز می‌شود.'},
+  DS:{n:'تقویت‌کنندهٔ مخرب',c:'#ff4d5e',
+    m:'چرخهٔ فعلی در حال تقویت الگوها یا هیجان‌های فرساینده و مخرب است.',
+    reason:'وزن یال‌های قرمز بالاست؛ اگر این مسیر ادامه یابد، احتمال خطای قضاوت، تنش یا اتلاف انرژی بالا می‌رود و نیاز به توقف آگاهانه و بازطراحی مسیر وجود دارد.'},
+  DW:{n:'تضعیف‌کنندهٔ مخرب',c:'#ffd23f',
+    m:'نیروهای حمایتی و سازنده در ساختار فعلی دچار افت یا تضعیف شده‌اند.',
+    reason:'یال‌های زرد نشان می‌دهند که برخی کارکردهای مثبت یا حامی کم‌رمق شده‌اند؛ بازگرداندن یک لنگر حمایتی کوچک جلوی افت بیشتر را می‌گیرد.'},
+  MX:{n:'مختلط',c:'#f4f4f4',
+    m:'چهار نوع اثرِ چرخه‌ها تقریباً در هم تداخل دارند و برآیند یک‌دست نیست.',
+    reason:'هم‌زمانی نیروهای تقویت‌کننده و تضعیف‌کننده باعث شده ذهن در حالت چندصدایی قرار بگیرد؛ تفکیک یک مسئلهٔ مشخص از بقیه، وضوح را برمی‌گرداند.'},
+  BK:{n:'ناکافی (دوراهی)',c:'#111',
+    m:'در چرخه‌ها دو یا چند مسیر هم‌وزن یا متعارض دیده می‌شود و تصمیم نهایی هنوز قفل است.',
+    reason:'وقتی مسیرها وزنی نزدیک به هم دارند، موتور ذهن حکمِ قطعیِ یک‌مسیره صادر نمی‌کند تا کاربر با بررسی دقیق‌تر یا ثبت تصمیم روشن، گره را باز کند.'},
+  SLF:{n:'منفعت‌محور',c:'#a06be0',
+    m:'ماتریس مقصد نشان می‌دهد مرکز ثقل انتخاب‌ها روی «من» متمرکز است.',
+    reason:'تمرکز بر «من» برای حفظ استقلال و مرزبندی سالم ضروری است، به شرطی که به قیمت نادیده گرفتن پیامدهای جمعی یا رابطه تمام نشود.'},
+  COL:{n:'جمع‌محور',c:'#4aa3ff',
+    m:'ماتریس مقصد روی نفع «همه» و هماهنگی کل سیستم متمرکز است.',
+    reason:'نگاه جمعی به تصمیم‌ها هم‌افزایی و اعتماد می‌سازد، به شرط آن‌که نیازهای اساسی خودِ فرد در میانه فراموش نشود.'},
+  OTH:{n:'دگرمحور',c:'#ff9a3c',
+    m:'ماتریس مقصد بیشتر به سمت نفع «دیگران» متمایل است.',
+    reason:'توجه به دیگران ارزشمند است، اما اگر بیش از توان واقعی باشد، می‌تواند به خستگی، نارضایتی پنهان یا فشار انتظار بیرونی بینجامد.'},
+  CRS:{n:'بحران',c:'#ff1f3a',
+    m:'شدت برخی کارکردهای حساس به سطح بحران رسیده است.',
+    reason:'در این وضعیت، تحلیل پیچیده اولویت ندارد و اولویت مطلق، ایمنی، آرام‌سازی فوری و کمک گرفتن از حمایت انسانی یا متخصص است.'},
+  REF:{n:'ارجاع به متخصص',c:'#ff6a3a',
+    m:'برخی کارکردهای حساس بالا هستند؛ قضاوت خودکار به حالت احتیاط و ارجاع تغییر کرده است.',
+    reason:'وقتی شاخص‌های حساس بالاتر از آستانهٔ عادی قرار می‌گیرند، تکیه صرف بر ابزارهای خودکار کافی نیست و گفت‌وگو با مشاور یا متخصص توصیه می‌شود.'},
+  NA:{n:'منتظر داده',c:'#8a8778',
+    m:'هنوز چرخه‌ای با پیکان فعال یا مقصد ثبت‌شده وجود ندارد.',
+    reason:'با ساخت یک چرخه یا تنظیم قلمروها و ماتریس تصمیم، موتور ذهن می‌تواند الگوی رفتاری را تحلیل و حکم متناسب صادر کند.'}
+};
+
+function paths(c){
+  const out=[], E=c.edges; let cnt=0;
+  (function dfs(n,seen,w){
+    if(cnt>500)return;
+    if(n==='D'){out.push(w);cnt++;return}
+    E.filter(e=>e.f===n&&!seen.has(e.t)).forEach(e=>{seen.add(e.t);dfs(e.t,seen,w+e.w);seen.delete(e.t)});
+  })('O',new Set(['O']),0);
+  return out.sort((a,b)=>b-a);
+}
+function forkOf(c){
+  const tot=c.edges.reduce((a,e)=>a+e.w,0); if(!tot)return false;
+  const ps=paths(c); if(ps.length<2)return false;
+  const net=c.edges.reduce((a,e)=>a+EC[e.c].s*e.w,0)/tot;
+  const sig=ps.filter(p=>p>=.2*tot).length;
+  return (sig>1&&Math.abs(net)<=.15)||(ps[0]-ps[1]<.15*tot);
+}
+
+function analyze(){
+  const A={W:{g:0,r:0,b:0,y:0},tot:0,realm:RN.map((_,r)=>{const f=realmFns(r);return f.reduce((a,i)=>a+S.v[i],0)/f.length}),dest:Array(9).fill(0),forks:[]};
+  S.cycles.forEach(c=>{
+    c.edges.forEach(e=>{A.W[e.c]+=e.w;A.tot+=e.w});
+    if(c.dest!=null&&c.edges.length)A.dest[c.dest]++;
+    if(forkOf(c))A.forks.push(c.title||'بی‌نام');
+  });
+  const nd=A.dest.reduce((a,b)=>a+b,0);
+  A.pct={}; for(const k in A.W)A.pct[k]=A.tot?A.W[k]/A.tot*100:0;
+  A.topc=Object.keys(A.W).sort((a,b)=>A.W[b]-A.W[a])[0];
+  A.dcell=-1; if(nd){const m=Math.max(...A.dest);A.dcell=A.dest.indexOf(m);A.ddom=m/nd>.4}
+  const mx=CRIT.filter(i=>i>=0).map(i=>S.v[i]);
+  A.sens=mx.some(x=>x>=40); A.crisis=CRS3.some(i=>i>=0&&S.v[i]>=50);
+  let code='NA';
+  if(A.crisis)code='CRS';
+  else if(A.sens)code='REF';
+  else if(A.forks.length)code='BK';
+  else if(A.tot){
+    const p=A.pct;
+    if(p.r>40)code='DS';
+    else if(p.y>40)code='DW';
+    else if(p.g<=40&&p.b<=40&&p.r>10&&p.y>10&&p.g>10&&p.b>10)code='MX';
+    else if(p.g>40&&p.g>=p.b)code='CS';
+    else if(p.b>40)code='CW';
+    else if(A.dcell>=0&&A.ddom)code=['SLF','OTH','COL'][A.dcell%3];
+  } else if(A.dcell>=0&&A.ddom)code=['SLF','OTH','COL'][A.dcell%3];
+  A.code=code;
+  A.second=(A.ddom&&!['SLF','OTH','COL','CRS','REF','BK'].includes(code))?['SLF','OTH','COL'][A.dcell%3]:null;
+  return A;
+}
+let A = analyze();
+
+function processJudgmentActionLists(analysisObj, userDecisionObj){
+  const code = analysisObj.code;
+  const decText = (userDecisionObj && userDecisionObj.text || '').trim();
+  const baseTag = decText ? `متصل به تصمیم: «${decText.slice(0,36)}${decText.length>36?'…':''}»` : 'بر پایهٔ وضعیت فعلی موتور';
+
+  const spectrumByCode = {
+    DS: [
+      { mode:'عاطفی', title:'تخلیهٔ ایمن هیجان و تنفس آرام', why:'کاهش فوری برانگیختگی عاطفی پیش از قضاوت یا واکنش.' },
+      { mode:'عاطفی-بدنی', title:'فاصله گرفتن کوتاه از محرک پرتنش', why:'جلوگیری از رشد سریع یال قرمز در چرخهٔ فعلی.' },
+      { mode:'میانه', title:'نام‌گذاری دقیق یک گرهٔ سیاه در چرخه', why:'تبدیل اضطراب یا خشم مبهم به یک عامل قابل مشاهده.' },
+      { mode:'هوشمندانه', title:'طراحی یک مسیر جایگزین کم‌ریسک و قابل آزمون', why:'جایگزین کردن واکنش واکنشی با انتخاب حساب‌شده.' }
+    ],
+    BK: [
+      { mode:'عاطفی', title:'پذیرش مکث کوتاه بدون سرزنش بابت بلاتکلیفی', why:'کاهش فشارِ «باید همین الان قطعی شود».' },
+      { mode:'میانه', title:'بررسی احساس واقعی نسبت به هر دو گزینه', why:'تشخیص تفاوت میان ترس از انتخاب و نامناسب بودن گزینه.' },
+      { mode:'هوشمندانه', title:'سنجش معیار و پیامد دو مسیر در ماتریس ۳×۳', why:'مقایسهٔ اثر واقعی هر مسیر بر «من، دیگران و همه».' },
+      { mode:'هوشمندانه', title:'تعیین یک قدم آزمایشی کوچک برای شکستن بن‌بست', why:'به دست آوردن دادهٔ واقعی به‌جای ماندن در ذهن.' }
+    ],
+    CS: [
+      { mode:'عاطفی', title:'قدردانی از حال خوب و انگیزهٔ شکل‌گرفته', why:'تثبیت احساس مثبت بدون غرق شدن در شتاب افراطی.' },
+      { mode:'میانه', title:'حفظ تعادل میان شوق اقدام و استراحت لازم', why:'جلوگیری از فرسودگی در اوج انگیزه.' },
+      { mode:'هوشمندانه', title:'ثبت قاعدهٔ تکرارپذیر برای حفظ این روند', why:'تبدیل یک موفقیت مقطعی به عادت پایدار.' },
+      { mode:'هوشمندانه', title:'هم‌راستا کردن این رشد با هدف بلندمدت', why:'اطمینان از اینکه مسیر فعلی در خدمت مقصد اصلی است.' }
+    ],
+    CW: [
+      { mode:'عاطفی', title:'آرامش بابت کمرنگ شدنِ فشارِ الگوی پیشین', why:'تقویت حس امنیت و اعتماد به توان ترمیم.' },
+      { mode:'میانه', title:'حمایت از کارکردهای متعادل و کمال‌گرایی سالم', why:'حفظ اعتدال در مسیر اصلاح.' },
+      { mode:'هوشمندانه', title:'ثبت شواهدی که نشان می‌دهند مسیر در حال بهبود است', why:'تقویت ادراک عینی از پیشرفت.' }
+    ],
+    DW: [
+      { mode:'عاطفی', title:'مهربانی با خود بابت افت انرژی یا انگیزه', why:'جلوگیری از خودانتقادی مضاعف در روزهای کم‌رمق.' },
+      { mode:'عاطفی-بدنی', title:'فعال کردن یک منبع سادهٔ آرامش یا نشاط', why:'تغذیهٔ قلمرو هیجانات و رضایت درونی.' },
+      { mode:'هوشمندانه', title:'شناسایی کارکردی که بیشترین افت را داشته است', why:'هدف‌گیری دقیق به‌جای تلاش پراکنده.' }
+    ],
+    MX: [
+      { mode:'عاطفی', title:'آرام‌سازی ذهن در برابر چندگانگی پیام‌ها', why:'کاهش سردرگمی ناشی از هم‌پوشانی نیروها.' },
+      { mode:'هوشمندانه', title:'جداسازی مسائل به بخش‌های مستقل و کوچک', why:'کاهش تداخل میان چرخه‌ها و کارکردها.' },
+      { mode:'هوشمندانه', title:'انتخاب یک معیار اصلی برای تصمیم امروز', why:'ایجاد قطب‌نما در میان گزینه‌های متعدد.' }
+    ],
+    CRS: [
+      { mode:'عاطفی-فوری', title:'تماس فوری با ۱۱۵، ۱۲۳ یا ۱۴۸۰ یا فرد مورد اعتماد', why:'اولویت اول در وضعیت بحران، حفظ سلامت و امنیت است.' },
+      { mode:'عاطفی', title:'قرار گرفتن در محیط امن و آرام در کنار همراه مطمئن', why:'کاهش انزوا و شدت فشار لحظه‌ای.' }
+    ],
+    REF: [
+      { mode:'عاطفی', title:'گفت‌وگو با یک مشاور، روان‌شناس یا فرد متخصص', why:'دریافت همراهی حرفه‌ای وقتی شدت علائم بالاست.' },
+      { mode:'هوشمندانه', title:'یادداشت خلاصهٔ وضعیت و دغدغه‌ها پیش از جلسه', why:'کمک به گفت‌وگوی شفاف و دقیق با متخصص.' }
+    ]
+  };
+
+  const defaultSpec = [
+    { mode:'عاطفی', title:'توجه به حال درونی و سطح آرامش فعلی', why:'آغاز تصمیم‌گیری از یک نقطهٔ شفاف‌تر.' },
+    { mode:'میانه', title:'بررسی رابطهٔ میان احساس، واقعیت و ارزش‌ها', why:'ایجاد هماهنگی میان قلمروهای ذهن.' },
+    { mode:'هوشمندانه', title:'انتخاب یک اقدام کوچک و مشخص برای امروز', why:'تبدیل تحلیل ذهنی به عمل سازنده.' }
+  ];
+
+  const items = (spectrumByCode[code] || defaultSpec).map((it, idx) => ({
+    rank: idx + 1,
+    mode: it.mode,
+    title: it.title,
+    why: it.why,
+    tag: baseTag
+  }));
+
+  const half = Math.ceil(items.length / 2);
+  return {
+    code,
+    priorityList1: items.slice(0, half),
+    priorityList2: items.slice(half)
+  };
+}
+</script>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const R = 10, FL = -1.6, TOP = 3.6;
+const cam = {yaw:0, pitch:.05, fov:70*Math.PI/180};
+let W=800, Hh=500, DPR=1, fpx=500, auto=false, drag=null;
+
+function resize(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  const r=cv.getBoundingClientRect();
+  W=Math.max(200,r.width); Hh=Math.max(200,r.height);
+  cv.width=W*DPR; cv.height=Hh*DPR;
+  fpx=(Hh/2)/Math.tan(cam.fov/2);
+}
+new ResizeObserver(resize).observe(cv);
+
+function tr(p){
+  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  const x1=p[0]*cy-p[2]*sy,z1=p[0]*sy+p[2]*cy;
+  return [x1,p[1]*cp-z1*sp,p[1]*sp+z1*cp];
+}
+function proj(q){return [W/2+q[0]*fpx/q[2],Hh/2-q[1]*fpx/q[2]]}
+function clipNear(P){
+  const o=[],n=.15;
+  for(let i=0;i<P.length;i++){
+    const a=P[i],b=P[(i+1)%P.length],ia=a[2]>=n,ib=b[2]>=n;
+    if(ia)o.push(a);
+    if(ia!==ib){const t=(n-a[2])/(b[2]-a[2]);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,n])}
+  }
+  return o;
+}
+let items;
+function poly(pts,fill,stroke,lw,zb){
+  const q=clipNear(pts.map(tr)); if(q.length<3)return;
+  let z=0; q.forEach(a=>z+=a[2]);
+  items.push({z:z/q.length+(zb||0),q,fill,stroke,lw});
+}
+const pol = (a,rad,y)=>[rad*Math.sin(a),y,rad*Math.cos(a)];
+function sectors(){
+  const base=18, tot=A.realm.reduce((a,b)=>a+b+base,0);
+  let a=0;
+  return A.realm.map(x=>{const w=(x+base)/tot*2*Math.PI,s={a0:a,a1:a+w};a+=w;return s});
+}
+let SEC = sectors();
+function hexA(h,al){const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${al})`}
+function label(txt,pos,sz,col,al){
+  const q=tr(pos); if(q[2]<.5)return;
+  const p=proj(q), s=clamp(sz*fpx/q[2],8,34);
+  ctx.font=`600 ${s}px Vazirmatn,Tahoma,sans-serif`; ctx.fillStyle=col;
+  ctx.globalAlpha=al==null?1:al; ctx.fillText(txt,p[0],p[1]); ctx.globalAlpha=1;
+}
+
+let T0 = performance.now();
+function frame(){
+  const t=(performance.now()-T0)/1000;
+  if(auto&&!drag)cam.yaw+=.003;
+  ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,W,Hh);
+  const g=ctx.createLinearGradient(0,0,0,Hh);
+  g.addColorStop(0,'#0a0b12'); g.addColorStop(1,'#07080c');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,Hh);
+
+  items=[]; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.direction='rtl';
+  const fl=[]; for(let i=0;i<48;i++)fl.push(pol(i/48*2*Math.PI,R,FL));
+  poly(fl,'#0c0e15',null,0,5);
+
+  SEC.forEach((s,r)=>{
+    const fs=realmFns(r), n=fs.length, w=(s.a1-s.a0)/n;
+    const nb=Math.max(3,Math.round((s.a1-s.a0)/(Math.PI/30)));
+    for(let k=0;k<nb;k++){
+      const a0=s.a0+(s.a1-s.a0)*k/nb,a1=s.a0+(s.a1-s.a0)*(k+1)/nb;
+      poly([pol(a0,R+.05,FL),pol(a1,R+.05,FL),pol(a1,R+.05,TOP),pol(a0,R+.05,TOP)],hexA(RC[r],.07),null,0,.6);
+    }
+    fs.forEach((i,k)=>{
+      const a0=s.a0+w*k+w*.08,a1=s.a0+w*(k+1)-w*.08,v=S.v[i],ht=FL+.35+v/100*(TOP-FL-.4),sel=i===S.fn;
+      const m=w>.14?2:1;
+      for(let u=0;u<m;u++){
+        const b0=a0+(a1-a0)*u/m,b1=a0+(a1-a0)*(u+1)/m;
+        poly([pol(b0,R,FL),pol(b1,R,FL),pol(b1,R,ht),pol(b0,R,ht)],hexA(RC[r],.3+v*.0055),sel?'#fff':hexA(RC[r],.9),sel?2:.6,0);
+      }
+      if(sel){const am=(a0+a1)/2;items.push({z:0,lbl:()=>label(F[i].n+' : '+fa(Math.round(v)),pol(am,R-.3,ht+.7),.3,'#fff')})}
+    });
+  });
+
+  for(let r=0;r<5;r++){
+    const q=(r+1)%5, b=SEC[r].a1, em=r===0||q===0?A.realm[0]:30;
+    const thick=.35*(1-clamp(em,0,100)/130)+.08, col=bridge[r]>0?'#3fcf6e':'#ff4d5e';
+    const yc=FL+(TOP-FL)*.45, dA=.07, seg=8;
+    for(let k=0;k<seg;k++){
+      const u0=k/seg,u1=(k+1)/seg,aa=b-dA+2*dA*u0,ab=b-dA+2*dA*u1,arch=v=>Math.sin(v*Math.PI)*.5;
+      poly([pol(aa,R-.35,yc+arch(u0)),pol(ab,R-.35,yc+arch(u1)),pol(ab,R-.35,yc+arch(u1)+thick),pol(aa,R-.35,yc+arch(u0)+thick)],hexA(col,.85),null,0,-.3);
+    }
+  }
+
+  const jc=J[A.code].c, blink=A.code==='CRS'?(Math.sin(t*7)>0?.7:.2):.38;
+  for(let k=0;k<60;k++){
+    const a0=k/60*2*Math.PI,a1=(k+1)/60*2*Math.PI;
+    poly([pol(a0,R+.08,TOP+.15),pol(a1,R+.08,TOP+.15),pol(a1,R+.08,TOP+.9),pol(a0,R+.08,TOP+.9)],hexA(A.code==='BK'?'#444444':jc,blink),A.code==='BK'?'rgba(255,255,255,.6)':null,.6,-.5);
+  }
+
+  items.sort((a,b)=>b.z-a.z);
+  const lbls=[];
+  for(const it of items){
+    if(it.q){
+      ctx.beginPath(); it.q.forEach((a,i)=>{const p=proj(a);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});
+      ctx.closePath(); ctx.fillStyle=it.fill; ctx.fill();
+      if(it.stroke){ctx.strokeStyle=it.stroke;ctx.lineWidth=it.lw;ctx.stroke()}
+    } else if(it.lbl) lbls.push(it.lbl);
+  }
+
+  drawMatrix();
+  lbls.forEach(f=>f());
+  SEC.forEach((s,r)=>{const am=(s.a0+s.a1)/2;label(RN[r]+' : '+fa(Math.round(A.realm[r])),pol(am,R-.1,TOP-.05),.32,RC[r],.95)});
+  const jt=(A.code==='CRS'?'⚠ ':'')+J[A.code].n;
+  for(let k=0;k<6;k++)label(jt,pol(k*Math.PI/3,R,TOP+.52),.4,'#fff',A.code==='CRS'?(Math.sin(t*7)>0?1:.4):.95);
+  requestAnimationFrame(frame);
+}
+
+function drawMatrix(){
+  const cs=1.3, dcell=new Set();
+  S.cycles.forEach(c=>{if(c.dest!=null)dcell.add(c.dest)});
+  for(let c=0;c<9;c++){
+    const col=c%3, row=Math.floor(c/3), cx=(1-col)*cs, cz=(1-row)*cs, h=cs/2-.05;
+    const pts=[[cx-h,FL+.01,cz-h],[cx+h,FL+.01,cz-h],[cx+h,FL+.01,cz+h],[cx-h,FL+.01,cz+h]];
+    const cl=clipNear(pts.map(tr)); if(cl.length<3)continue;
+    ctx.beginPath(); cl.forEach((a,i)=>{const p=proj(a);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])});
+    ctx.closePath(); const dom=c===A.dcell;
+    ctx.fillStyle=hexA(COLC[col],dom?.55:dcell.has(c)?.38:.18); ctx.fill();
+    ctx.strokeStyle=dom?'#fff':hexA(COLC[col],.8); ctx.lineWidth=dom?2.5:1; ctx.stroke();
+    label(fa(c+1),[cx,FL,cz],.22,'#fff',.85);
+  }
+  COLN.forEach((n,c)=>label(n,[(1-c)*cs,FL,cs*2.05],.26,COLC[c]));
+  ROWN.forEach((n,r)=>label(n,[cs*2.35,FL,(1-r)*cs],.2,'#cfcbb9'));
+}
+requestAnimationFrame(frame);
+
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,moved:0}});
+cv.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);
+  cam.yaw-=dx*.005;cam.pitch=clamp(cam.pitch+dy*.004,-1.45,1.2);
+});
+cv.addEventListener('pointerup',e=>{const m=drag&&drag.moved;drag=null;if(m<6)pick(e)});
+cv.addEventListener('pointercancel',()=>{drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.fov=clamp(cam.fov*(1+e.deltaY*.001),.7,1.7);fpx=(Hh/2)/Math.tan(cam.fov/2)},{passive:false});
+
+function pick(e){
+  const r=cv.getBoundingClientRect(), x=(e.clientX-r.left-W/2)/fpx, y=-(e.clientY-r.top-Hh/2)/fpx;
+  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);
+  let y1=y*cp+sp*1,z1=-y*sp+cp*1,x1=x,dx=x1*cy+z1*sy,dz=-x1*sy+z1*cy,dy=y1;
+  if(dy<-.05){
+    const t=FL/dy,px=dx*t,pz=dz*t;
+    if(Math.hypot(px,pz)<R){
+      const cs=1.3,col=1-Math.round(px/cs),row=1-Math.round(pz/cs);
+      if(col>=0&&col<3&&row>=0&&row<3&&Math.abs(px-(1-col)*cs)<.65&&Math.abs(pz-(1-row)*cs)<.65){
+        cascadeFromMatrixCell(row*3+col);
+        afterChange(); tab('p2'); return;
+      }
+    }
+  }
+  let a=Math.atan2(dx,dz); if(a<0)a+=2*Math.PI;
+  for(let r=0;r<5;r++){
+    const s=SEC[r];
+    if(a>=s.a0&&a<s.a1){
+      const fs=realmFns(r),k=Math.min(fs.length-1,Math.floor((a-s.a0)/(s.a1-s.a0)*fs.length));
+      selectFn(fs[k],true); return;
+    }
+  }
+}
+
+function tab(id){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===id));
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.t)));
+
+let curRealm = 0; const rows = [];
+function buildP1(){
+  const p = document.getElementById('p1'); p.textContent = '';
+  p.append(H('div',{class:'concept-box'},
+    H('b',{},'قلمرو و کارکرد یعنی چه و کجا دیده می‌شود؟'),
+    '«قلمرو» یک حوزهٔ کلان ذهن است و «کارکرد» یک توانایی یا الگوی رفتاری در آن قلمرو است. تنظیم هر کارکرد یا قلمرو به‌صورت خودکار و دوسویه بقیه را نیز جابه‌جا می‌کند.',
+    H('div',{class:'ex'},'مثال: بالا رفتن «نگرانی» می‌تواند «تنش» را در قلمرو هیجانات بیشتر و «انسجام منطقی» را در قلمرو منطقی کم‌تر کند.')
+  ));
+
+  const rt = H('div',{class:'realmtabs'});
+  RN.forEach((n,r)=>rt.append(H('button',{style:`border-color:${RC[r]}`,'data-r':r,onclick:()=>{curRealm=r;showRealm()}},n+' ('+fa(realmFns(r).length)+')')));
+
+  const realmSetter = H('div',{class:'row'},
+    H('label',{},'تنظیم مستقیم میانگین قلمرو:'),
+    H('input',{type:'range',min:0,max:100,step:1,id:'realmRange',oninput:e=>{cascadeFromRealm(curRealm,+e.target.value);afterChange()}}),
+    H('span',{class:'small',id:'realmVal'},'')
+  );
+
+  p.append(rt, H('div',{class:'concept-box',id:'rguide'}), realmSetter, H('div',{id:'fl'}));
+  const fl = p.querySelector('#fl');
+  F.forEach((f,i)=>{
+    const out = H('b',{},'');
+    const inp = H('input',{type:'range',min:0,max:100,step:1,'aria-label':'وسعت '+f.n});
+    inp.addEventListener('input',()=>{S.fn=i;propagateFromFn(i,+inp.value,new Set());afterChange()});
+    const ib = H('button',{onclick:()=>row.classList.toggle('open')},'شرح و مصداق');
+    const cb = H('button',{class:'pri',onclick:()=>{newCycle(i);tab('p2')}},'چرخه+');
+    const row = H('div',{class:'fn'},
+      H('div',{class:'t'},H('span',{},H('b',{},f.n),' ',H('i',{},f.e)),H('span',{},out,' ',ib,' ',cb)),
+      inp,
+      H('div',{class:'info'},H('div',{},f.d),H('div',{class:'small'},f.x),H('div',{class:'small'},'روابط: '+f.rel.map(([j,s])=>(s>0?'+':'−')+F[j].n).join('، ')))
+    );
+    fl.append(row); rows[i]={row,inp,out};
+  });
+  showRealm();
+}
+
+function showRealm(){
+  document.querySelectorAll('.realmtabs button').forEach(b=>b.classList.toggle('on',+b.dataset.r===curRealm));
+  rows.forEach((o,i)=>o.row.style.display=F[i].r===curRealm?'':'none');
+  const g = FD.realmGuides[curRealm];
+  const rg = document.getElementById('rguide');
+  if(rg){rg.textContent='';rg.append(H('b',{},g.name),g.desc,H('div',{class:'ex'},g.ex))}
+  const avgR = Math.round(A.realm[curRealm]);
+  const rr = document.getElementById('realmRange'), rv = document.getElementById('realmVal');
+  if(rr)rr.value=avgR; if(rv)rv.textContent='میانگین قلمرو: '+fa(avgR);
+}
+
+function selectFn(i,jump){
+  S.fn=i;
+  if(jump){curRealm=F[i].r;showRealm();tab('p1');rows[i].row.scrollIntoView({block:'nearest'})}
+  refreshRows();
+}
+function refreshRows(){
+  rows.forEach((o,i)=>{
+    const v=Math.round(S.v[i]);
+    if(+o.inp.value!==v)o.inp.value=v;
+    o.out.textContent=fa(v);
+    o.row.classList.toggle('sel',i===S.fn);
+  });
+  showRealm();
+}
+function afterChange(){A=analyze();SEC=sectors();save();refreshRows();buildP3();hud();banner()}
+
+function newCycle(fn){
+  const c={title:'چرخهٔ '+fa(S.cycles.length+1),fn:fn==null?S.fn:fn,origin:{type:'threat',text:''},nodes:[],edges:[],dest:null};
+  S.cycles.push(c);S.cur=S.cycles.length-1;cascadeFromCycle(c);save();refreshAll();
+}
+const cur = ()=>S.cycles[S.cur];
+
+function buildP2(){
+  const p = document.getElementById('p2'); p.textContent = '';
+  p.append(H('div',{class:'concept-box'},
+    H('b',{},'چرخه، ماتریس تصمیم و تنظیم رفتاری یعنی چه؟'),
+    '«چرخه» نشان می‌دهد مبدأ (تهدید یا فرصت) از میان گویه‌ها و پیکان‌ها به «مقصد» (در ماتریس ۳×۳: به نفع من/دیگران/همه در برابر عاطفی/منطقی/ترکیبی) می‌رسد. با تغییر هر کدام، سایر لایه‌ها و حکم موتور به‌طور خودکار تنظیم می‌شوند.',
+    H('div',{class:'ex'},'مصداق: اگر چرخه به سمت «من — عاطفی» برود و تصمیم رفتاریِ شفاف ثبت شود، موتور هم‌زمان هم ساختار را تحلیل می‌کند و هم فهرست اقدام را می‌چیند.')
+  ));
+
+  p.append(H('h3',{},'تصمیم ورودی کاربر برای تنظیم رفتار'));
+  const dTxt = H('textarea',{rows:3,maxlength:1000,placeholder:'تصمیم رفتاری خود را به‌طور کامل بنویسید (چه رفتاری را انتخاب می‌کنید، در چه موقعیتی و چگونه اجرا می‌شود؟)…','aria-label':'متن کامل تصمیم رفتاری کاربر'});
+  dTxt.value = S.decision.text || '';
+  const dCom = H('select',{'aria-label':'شدت تعهد به تصمیم'});
+  ['کم','متوسط','قوی'].forEach(x=>dCom.append(H('option',{value:x},'تعهد '+x)));
+  dCom.value = S.decision.commitment || 'متوسط';
+  const dMode = H('select',{'aria-label':'شیوهٔ تنظیم رفتار'});
+  ['عاطفی','منطقی','متعادل (عاطفی + منطقی)'].forEach(x=>dMode.append(H('option',{value:x},x)));
+  dMode.value = S.decision.mode || 'متعادل (عاطفی + منطقی)';
+
+  p.append(
+    dTxt,
+    H('div',{class:'row'},
+      H('label',{},'سطح تعهد:'),dCom,
+      H('label',{},'رویکرد تنظیم:'),dMode,
+      H('button',{class:'pri',onclick:()=>{
+        S.decision.text = dTxt.value;
+        S.decision.commitment = dCom.value;
+        S.decision.mode = dMode.value;
+        const okApp = applyUserDecisionToBehavior();
+        save(); afterChange(); buildP2();
+        alert(okApp?'تصمیم رفتاری ثبت شد و کارکردها، چرخه و لیست اقدام تنظیم شدند.':'لطفاً متن تصمیم خود را در کادر بنویسید.');
+      }},'ثبت تصمیم و تنظیم رفتار')
+    ),
+    S.decision.appliedAt ? H('div',{class:'small'},'آخرین اعمال تصمیم رفتار: '+fa(S.decision.appliedAt)) : null
+  );
+
+  p.append(H('h3',{},'مدیریت و تنظیم نتیجهٔ چرخه‌ها'));
+  const sel = H('select',{'aria-label':'انتخاب چرخه',onchange:e=>{S.cur=+e.target.value;refreshAll()}});
+  S.cycles.forEach((c,i)=>sel.append(H('option',{value:i},c.title||'بی‌نام')));
+  sel.value = S.cur==null?'':S.cur;
+  p.append(H('div',{class:'row'},sel,
+    H('button',{class:'pri',onclick:()=>newCycle()},'چرخهٔ تازه'),
+    H('button',{onclick:()=>{if(cur()&&confirm('این چرخه حذف شود؟')){S.cycles.splice(S.cur,1);S.cur=S.cycles.length?0:null;save();refreshAll()}}},'حذف چرخه')
+  ));
+
+  const c = cur(); if(!c) return;
+  const ti = H('input',{type:'text',value:c.title,maxlength:60,oninput:e=>{c.title=e.target.value;cascadeFromCycle(c);save();afterChange()}});
+  const ot = H('select',{},H('option',{value:'threat'},'▲ تهدید'),H('option',{value:'opp'},'▲ فرصت')); ot.value=c.origin.type;
+  ot.onchange=()=>{c.origin.type=ot.value;cascadeFromCycle(c);save();afterChange();drawSvg()};
+  const otx = H('input',{type:'text',value:c.origin.text,placeholder:'مبدأ چرخه',oninput:e=>{c.origin.text=e.target.value;save();drawSvg()}});
+  p.append(H('div',{class:'row'},H('label',{},'عنوان'),ti,ot,otx),H('div',{id:'svgwrap'}));
+  drawSvg();
+
+  const nn=H('input',{type:'text',placeholder:'نام گویه'}), ns=H('select',{},H('option',{value:'circle'},'● دایره (انسانی)'),H('option',{value:'square'},'■ مربع (غیرانسانی)'));
+  const nc=H('select',{},H('option',{value:'white'},'سفید (هموارکننده)'),H('option',{value:'black'},'سیاه (مسدودکننده)'));
+  p.append(H('h3',{},'افزودن گویه و پیکان'),H('div',{class:'row'},nn,ns,nc,H('button',{class:'pri',onclick:()=>{
+    if(!nn.value.trim())return;
+    c.nodes.push({id:nid(),name:nn.value.trim(),desc:'',shape:ns.value,color:nc.value,angle:(c.nodes.length*75+60)%360});
+    cascadeFromCycle(c);save();refreshAll();
+  }},'افزودن گویه')));
+
+  const opts=()=>[['O','مبدأ ▲'],...c.nodes.map(x=>[x.id,x.name]),['D','مقصد ◆']];
+  const ef=H('select'),et=H('select'); opts().forEach(([v,l])=>{ef.append(H('option',{value:v},l));et.append(H('option',{value:v},l))});
+  if(c.nodes.length)et.selectedIndex=1;
+  const ec=H('select'); Object.keys(EC).forEach(k=>ec.append(H('option',{value:k},EC[k].n+' — '+EC[k].m)));
+  const ew=H('input',{type:'range',min:1,max:10,value:5});
+  p.append(H('div',{class:'row'},H('label',{},'از'),ef,H('label',{},'به'),et,ec,ew,H('button',{class:'pri',onclick:()=>{
+    if(ef.value===et.value||ef.value==='D'||et.value==='O')return;
+    c.edges.push({f:ef.value,t:et.value,c:ec.value,w:+ew.value});
+    cascadeFromCycle(c);save();refreshAll();
+  }},'افزودن پیکان')));
+
+  p.append(H('h3',{},'ماتریس تصمیم ۳×۳ (تنظیم دوسویه با قلمرو، چرخه و حکم)'));
+  const mx=H('div',{class:'mx'}); mx.append(H('span'));
+  COLN.forEach(x=>mx.append(H('span',{class:'h'},'به نفع '+x)));
+  ROWN.forEach((rn,r)=>{
+    mx.append(H('span',{class:'h'},rn));
+    for(let k=0;k<3;k++){
+      const cc=r*3+k;
+      mx.append(H('button',{class:c.dest===cc?'on':'',style:`border-color:${COLC[k]}`,onclick:()=>{
+        c.dest = c.dest===cc ? null : cc;
+        if(c.dest!=null) cascadeFromMatrixCell(c.dest);
+        save(); afterChange(); buildP2();
+      }},'◆ '+fa(cc+1)));
+    }
+  });
+  p.append(mx);
+}
+
+function drawSvg(){
+  const w=document.getElementById('svgwrap'); if(!w)return; w.textContent='';
+  const c=cur(); if(!c)return;
+  const cx=200,cy=185,RR=130, s=SV('svg',{viewBox:'0 0 400 370'});
+  const defs=SV('defs');
+  Object.keys(EC).forEach(k=>defs.append(SV('marker',{id:'ar'+k,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},SV('path',{d:'M0 0L10 5L0 10z',fill:EC[k].c}))));
+  s.append(defs);
+  const pos=id=>{if(id==='O')return[cx,cy-RR];if(id==='D')return[cx,cy];const n=c.nodes.find(x=>x.id===id);if(!n)return[cx,cy];const a=(-90+n.angle)*Math.PI/180;return[cx+RR*Math.cos(a),cy+RR*Math.sin(a)]};
+  s.append(SV('circle',{cx,cy,r:RR,fill:'none',stroke:'#2a2d3a','stroke-dasharray':'3 5'}));
+  c.edges.forEach(e=>{
+    const a=pos(e.f),b=pos(e.t),mxp=(a[0]+b[0])/2,myp=(a[1]+b[1])/2;
+    const q=(e.f==='D'||e.t==='D')?[mxp,myp]:[mxp+(cx-mxp)*.35,myp+(cy-myp)*.35];
+    s.append(SV('path',{d:`M${a[0]} ${a[1]}Q${q[0]} ${q[1]} ${b[0]} ${b[1]}`,class:'edge',stroke:EC[e.c].c,'stroke-width':1+e.w*.6,'marker-end':`url(#ar${e.c})`,style:`animation-duration:${(2.6-e.w*.2).toFixed(2)}s`}));
+  });
+  const o=pos('O');
+  s.append(SV('polygon',{points:`${o[0]},${o[1]-20} ${o[0]-18},${o[1]+14} ${o[0]+18},${o[1]+14}`,fill:c.origin.type==='threat'?'#ff4d5e':'#3fcf6e',stroke:'#fff'}));
+  const dcol=c.dest==null?'#555':COLC[c.dest%3];
+  s.append(SV('polygon',{points:`${cx},${cy-20} ${cx+20},${cy} ${cx},${cy+20} ${cx-20},${cy}`,fill:dcol,stroke:'#fff'}));
+  c.nodes.forEach(n=>{
+    const p=pos(n.id),fill=n.color==='white'?'#f4f4f4':'#0b0b0b';
+    s.append(n.shape==='circle'?SV('circle',{cx:p[0],cy:p[1],r:18,fill,stroke:'#D4AF37','stroke-width':2}):SV('rect',{x:p[0]-16,y:p[1]-16,width:32,height:32,fill,stroke:'#D4AF37','stroke-width':2}));
+    const tx=SV('text',{x:p[0],y:p[1]+30,'text-anchor':'middle',fill:'#ECE8DA','font-size':11});tx.textContent=n.name.slice(0,18);s.append(tx);
+  });
+  w.append(s);
+}
+
+function buildP3(){
+  const p = document.getElementById('p3'); p.textContent = '';
+  const a = A, j = J[a.code];
+
+  p.append(H('div',{class:'concept-box'},
+    H('b',{},'حکم قضاوت خودکار و ماتریس تصمیم یعنی چه؟'),
+    '«ماتریس تصمیم» جایگاه اثرگذاری تصمیم را بر اساس جهتِ بهره‌مندی (من/دیگران/همه) و نوع رویکرد (عاطفی/منطقی/ترکیبی) نشان می‌دهد. «حکم» جمع‌بندی تحلیلیِ موتور ذهن مصنوعی از کل ساختار است و به دو لیست اولویت‌دار متصل است.',
+    H('div',{class:'ex'},'مصداق: وقتی ساختار روی یک مسیر معین متمرکز است، موتور حکم متناسب را صادر می‌کند و گام‌های عاطفی تا هوشمندانه را در دو اولویت می‌چیند.')
+  ));
+
+  const box = H('div',{class:'j',style:`border-color:${j.c}`},
+    H('b',{style:`color:${j.c}`},'حکم قضاوت خودکار: '+(a.code==='NA'?'':a.code+' · ')+j.n),
+    H('div',{style:'margin-top:4px'},j.m),
+    H('div',{class:'small',style:'margin-top:6px;color:#dcd7c6'},'توضیح تحلیلی حکم: '+j.reason),
+    S.decision.text ? H('div',{class:'small',style:'margin-top:6px;color:var(--gold-l)'},'تصمیم ثبت‌شدهٔ کاربر: '+S.decision.text) : null
+  );
+  p.append(H('div',{class:'rep'},box));
+
+  const lists = processJudgmentActionLists(a, S.decision);
+  p.append(H('h3',{},'موتور پردازشگر مجزا — دو لیست اولویت‌دار (طیف از عاطفی تا هوشمندانه)'));
+  const dual = H('div',{class:'dual-lists'});
+  const col1 = H('div',{class:'prio-col'},H('h4',{},'لیست اولویت اول (اقدام فوری و بنیادین)'));
+  const col2 = H('div',{class:'prio-col'},H('h4',{},'لیست اولویت دوم (اقدام تکمیلی و پایدارکننده)'));
+
+  const renderActCard = it => H('div',{class:'act-item'},
+    H('div',{},H('b',{},'اولویت '+fa(it.rank)+' · '),H('span',{class:'tag-mode'},it.mode),H('b',{},it.title)),
+    H('div',{class:'small',style:'margin-top:3px'},it.why),
+    H('div',{class:'small',style:'margin-top:2px;color:var(--gold-l)'},it.tag)
+  );
+  lists.priorityList1.forEach(x=>col1.append(renderActCard(x)));
+  lists.priorityList2.forEach(x=>col2.append(renderActCard(x)));
+  dual.append(col1, col2);
+  p.append(dual);
+
+  p.append(H('h3',{},'میانگین پنج قلمرو'));
+  a.realm.forEach((x,r)=>p.append(H('div',{class:'small'},RN[r]+' · '+fa(Math.round(x))+'٪',H('div',{class:'bar'},H('i',{style:`width:${x}%;background:${RC[r]}`})))));
+}
+
+function buildP4(){
+  const p = document.getElementById('p4'); p.textContent = '';
+  p.append(
+    H('div',{class:'concept-box'},H('b',{},'اتاق سه‌بعدی و زنجیرهٔ دوسویه'),
+      'دیوارها پنج قلمرو و ستون‌ها کارکردها هستند. کف اتاق ماتریس تصمیم ۳×۳ و سقف نمایشگر حکم موتور است. با روشن بودن زنجیرهٔ خودکار دوسویه، تغییر در هر بخش سایر بخش‌ها را هم‌تراز می‌کند.',
+      H('div',{class:'ex'},'مصداق: می‌توانید از چرخه شروع کنید تا کارکردها و قلمروها تنظیم شوند، یا از ماتریس و قلمرو شروع کنید تا چرخه و حکم به‌روز شوند.')
+    ),
+    H('h3',{},'نمونه‌های آماده و مدیریت داده'),
+    H('div',{class:'row'},
+      H('button',{onclick:()=>{S.cycles=[ex1()];S.cur=0;cascadeFromCycle(cur());save();refreshAll()}},'نمونهٔ ترس از امتحان'),
+      H('button',{onclick:()=>{S.cycles=[ex2()];S.cur=0;cascadeFromCycle(cur());save();refreshAll()}},'نمونهٔ دوراهی'),
+      H('button',{onclick:()=>{S.cycles=[ex3()];S.cur=0;cascadeFromCycle(cur());save();refreshAll()}},'نمونهٔ ساختار رشد'),
+      H('button',{onclick:()=>{if(confirm('همه چیز به حالت اولیه برگردد؟')){S=fresh();save();refreshAll()}}},'بازنشانی کامل')
+    )
+  );
+}
+
+function hud(){
+  const j=J[A.code], chip=document.getElementById('hchip');
+  chip.textContent=A.code==='NA'?'—':A.code;
+  chip.style.background=j.c;
+  chip.style.color=['BK','CRS'].includes(A.code)?'#fff':'#000';
+  chip.classList.toggle('blink',A.code==='CRS');
+  const m=document.getElementById('hmsg'); m.textContent='';
+  m.append(H('b',{},j.n),H('small',{},j.m));
+}
+function banner(){
+  const b=document.getElementById('banner');
+  if(A.sens||A.crisis){
+    b.style.display='block';
+    b.textContent='هشدار کارکردهای حساس: در صورت بروز فشار شدید یا بحران واقعی، با ۱۱۵، ۱۲۳ یا ۱۴۸۰ تماس بگیرید یا با فرد مورد اعتماد و متخصص صحبت کنید.';
+  } else b.style.display='none';
+}
+function refreshAll(){A=analyze();SEC=sectors();buildP2();buildP3();refreshRows();hud();banner()}
+
+const $id = id=>document.getElementById(id);
+$id('bMid').onclick=()=>{cam.pitch=.05};
+$id('bFloor').onclick=()=>{cam.pitch=-1.2};
+$id('bCeil').onclick=()=>{cam.pitch=.75};
+$id('bAuto').onclick=e=>{auto=!auto;e.target.classList.toggle('on',auto);e.target.setAttribute('aria-pressed',auto)};
+$id('bProp').onclick=e=>{PROP=!PROP;e.target.classList.toggle('on',PROP);e.target.setAttribute('aria-pressed',PROP);e.target.textContent='زنجیرهٔ خودکار دوسویه: '+(PROP?'روشن':'خاموش')};
+
+buildP1(); buildP4(); refreshAll(); resize();
+</script>
+</body>
+</html>
