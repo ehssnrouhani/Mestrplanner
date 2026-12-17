@@ -760,5 +760,583 @@ function renderPanel(focus){pan.textContent='';const n=selN&&byId(selN),a=selA&&
 renderPanel();
 window.__NT={get:()=>({NT,AR}),addNote,mkArrow,undo,redo,setTool,sel:()=>[selN,selA],rects:()=>RCT,clear:()=>{NT=[];AR=[];persist()}};
 })();
+<script>
+/* ====================================================================
+   افزونهٔ «گزارش مشروح مقاله‌گونه» (Append-only — بدون تغییر کد قبلی)
+   این بلوک در ادامهٔ اسکریپت افزونهٔ کادرها و فلش‌ها قرار می‌گیرد.
+   ==================================================================== */
+(function(){
+'use strict';
+if(!window.__AM) return;
+
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;')
+  .replace(/</g,'&lt;')
+  .replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;');
+
+const faNum = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const pct = x => faNum(Math.round(x)) + '٪';
+
+const REALM_NAMES = ['قلمرو هیجانات','قلمرو گزاره قطعی-عینی','قلمرو گزاره مفهومی-انتزاعی','قلمرو گزاره منطقی-بینشی','قلمرو گزاره کمال-رضایت'];
+const REALM_DESC = [
+  'حال‌وهوای عاطفی لحظه: از شادی و آرامش تا نگرانی، اضطراب، خشم و افسردگی.',
+  'آنچه با حواس، شواهد و سند قابل سنجش و تکرار است و نیز لغزش‌هایش (سوگیری، انکار).',
+  'دنیای مفهوم، استعاره، الگو و نظریه، و تحمل ابهام در برابر گریز از آن.',
+  'استدلال، کشف تناقض، بینش ناگهانی و انعطاف در نتیجه‌گیری.',
+  'استاندارد، کمال‌گرایی، رضایت، پذیرش نقص و دلسوزی به خود.'
+];
+const REALM_COLS = ['#ff7a59','#4fb3ff','#b78cff','#4fd1a5','#e9c46a'];
+
+const EDGE_META = {
+  g: { c:'#3fcf6e', n:'سبز', m:'تقویت سازنده', s:1 },
+  r: { c:'#ff4d5e', n:'قرمز', m:'تقویت مخرب', s:-1 },
+  b: { c:'#4aa3ff', n:'آبی', m:'تضعیف سازنده', s:1 },
+  y: { c:'#ffd23f', n:'زرد', m:'تضعیف مخرب', s:-1 }
+};
+
+const JUDGMENTS = {
+  CS: { n:'تقویت‌کنندهٔ سازنده', c:'#3fcf6e', m:'این ساختار، فکر سازنده را تقویت می‌کند و به نفع انتخاب‌های تو است.' },
+  CW: { n:'تضعیف‌کنندهٔ سازنده', c:'#4aa3ff', m:'این ساختار، فکر ناسالم را ضعیف می‌کند. مسیر پاک‌سازی فعال است.' },
+  DS: { n:'تقویت‌کنندهٔ مخرب', c:'#ff4d5e', m:'این ساختار، فکر مخرب را تقویت می‌کند. مراقب باش؛ چرخهٔ منفی در جریان است.' },
+  DW: { n:'تضعیف‌کنندهٔ مخرب', c:'#ffd23f', m:'این ساختار، فکر مثبت را تضعیف می‌کند و نتیجه‌اش مخرب است.' },
+  MX: { n:'مختلط', c:'#888888', m:'چهار نیرو تقریباً هم‌وزن‌اند. تصویر روشن نیست.' },
+  BK: { n:'ناکافی (دوراهی)', c:'#222222', m:'اطلاعات کافی نیست — بین چند مسیر متعارض گیر کرده‌ای. یک مسیر را انتخاب یا داده اضافه کن.' },
+  SLF:{ n:'منفعت‌محور', c:'#a06be0', m:'ساختار تو حول منفعت شخصی می‌چرخد.' },
+  COL:{ n:'جمع‌محور', c:'#4aa3ff', m:'ساختار تو به سمت منفعت جمعی می‌رود.' },
+  OTH:{ n:'دگرمحور', c:'#ff9a3c', m:'ساختار تو حول منفعت دیگران است — مراقب باش خودت را فراموش نکنی.' },
+  CRS:{ n:'بحران', c:'#ff1f3a', m:'سطح بحران. همین حالا با ۱۱۵، ۱۲۳ یا ۱۴۸۰ تماس بگیر یا با یک فرد مورد اعتماد صحبت کن.' },
+  REF:{ n:'ارجاع به متخصص', c:'#ff6a3a', m:'برخی کارکردهای حساس بالا هستند؛ حکم خودکار غیرفعال است. با یک مشاور یا متخصص صحبت کن (۱۱۵ / ۱۲۳ / ۱۴۸۰).' },
+  NA: { n:'منتظر داده', c:'#8a8778', m:'هنوز پیکانی در چرخه‌ها نیست؛ یک چرخه بساز.' }
+};
+
+const INTERP_MAP = {
+  g: 'بیشترِ مسیرها یک باور یا رفتار سازنده را قوی‌تر می‌کنند',
+  r: 'بیشترِ مسیرها یک باور یا هیجان آسیب‌زا را قوی‌تر می‌کنند',
+  b: 'بیشترِ مسیرها یک الگوی ناسالم را ضعیف می‌کنند',
+  y: 'بیشترِ مسیرها یک نیروی مفید را ضعیف می‌کنند'
+};
+
+const ACTION_MAP = {
+  g: 'یک قدم کوچک از مسیر سبز را عملی کنید و آن را در برنامهٔ روزانه تثبیت نمایید.',
+  r: 'روی یکی از گره‌های سیاه (مسدودکننده) تمرکز کنید و یک جایگزین سفید (هموارکننده) برای آن تعریف نمایید.',
+  b: 'همین روند تضعیف الگوی ناسالم را با یک عادت کوچک و مستمر تثبیت کنید.',
+  y: 'یکی از گره‌های سفیدِ حامی را دوباره فعال کنید تا مسیر سازنده تقویت شود.'
+};
+
+const COL_NAMES = ['من','دیگران','همه'];
+const ROW_NAMES = ['عاطفی','منطقی','عاطفی و منطقی'];
+const COL_COLS  = ['#c0702d','#2aa198','#b08be0'];
+const cellTitle = idx => COL_NAMES[idx % 3] + ' — ' + ROW_NAMES[Math.floor(idx / 3)];
+
+const NOTE_PAL = ['تیره','طلایی','سبز','قرمز','آبی','زرد','بنفش','سفید'];
+const ARROW_PAL = ['طلایی','سبز','قرمز','آبی','زرد','بنفش','سفید'];
+const SHAPE_NAMES = { rect:'مستطیل', ellipse:'بیضی', diamond:'لوزی', sticky:'یادداشت', text:'متن آزاد' };
+
+/* تولید خروجی برداری (SVG) دقیق از شکل هر چرخه */
+function renderCycleSVG(c, F_list){
+  const W = 680, H = 400, cx = W / 2, cy = H / 2;
+  const pts = {
+    O: [cx, 54],
+    D: [cx, H - 56]
+  };
+  const nodes = c.nodes || [];
+  nodes.forEach((n, idx) => {
+    const ang = ((n.angle != null ? n.angle : (idx * 72 + 45)) - 90) * Math.PI / 180;
+    const rx = 215, ry = 115;
+    pts[n.id] = [
+      Math.round(cx + rx * Math.cos(ang)),
+      Math.round(cy + ry * Math.sin(ang))
+    ];
+  });
+
+  let defs = `<defs>`;
+  Object.keys(EDGE_META).forEach(k => {
+    defs += `<marker id="mk_${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,1 L10,5 L0,9 z" fill="${EDGE_META[k].c}"/>
+    </marker>`;
+  });
+  defs += `</defs>`;
+
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:680px;height:auto;background:#0b0d14;border:1px solid #2a2d3a;border-radius:14px;display:block;margin:12px auto;">
+    ${defs}
+    <ellipse cx="${cx}" cy="${cy}" rx="235" ry="130" fill="none" stroke="rgba(212,175,55,0.22)" stroke-dasharray="5 5"/>
+    <text x="${W - 16}" y="24" fill="#9a9788" font-size="11" font-family="Tahoma,sans-serif" text-anchor="start">کارکرد میزبان: ${esc(F_list[c.fn]?.n || '—')}</text>`;
+
+  // رسم پیکان‌ها
+  (c.edges || []).forEach((e, i) => {
+    const p1 = pts[e.f], p2 = pts[e.t];
+    if(!p1 || !p2) return;
+    const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+    const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const nx = -dy / len, ny = dx / len;
+    const bend = (i % 2 === 0 ? 18 : -18);
+    const qx = Math.round(mx + nx * bend), qy = Math.round(my + ny * bend);
+    const meta = EDGE_META[e.c] || EDGE_META.g;
+    const sw = (1.5 + e.w * 0.45).toFixed(1);
+
+    svg += `<path d="M ${p1[0]} ${p1[1]} Q ${qx} ${qy} ${p2[0]} ${p2[1]}" fill="none" stroke="${meta.c}" stroke-width="${sw}" stroke-opacity="0.9" marker-end="url(#mk_${e.c})"/>`;
+    svg += `<rect x="${qx - 14}" y="${qy - 9}" width="28" height="18" rx="6" fill="#0b0d14" stroke="${meta.c}" stroke-width="1"/>`;
+    svg += `<text x="${qx}" y="${qy + 4}" fill="${meta.c}" font-size="10" font-weight="bold" font-family="Tahoma,sans-serif" text-anchor="middle">${faNum(e.w)}</text>`;
+  });
+
+  // رسم مبدأ (هرم / مثلث)
+  const oCol = c.origin?.type === 'opp' ? '#3fcf6e' : '#ff4d5e';
+  const oTitle = (c.origin?.type === 'opp' ? '▲ فرصت: ' : '▲ تهدید: ') + (c.origin?.text || 'بدون عنوان');
+  svg += `<polygon points="${cx},32 ${cx - 22},68 ${cx + 22},68" fill="${oCol}" stroke="#ffffff" stroke-width="1.5"/>`;
+  svg += `<text x="${cx}" y="22" fill="${oCol}" font-size="12" font-weight="bold" font-family="Tahoma,sans-serif" text-anchor="middle">${esc(oTitle.slice(0, 42))}</text>`;
+
+  // رسم مقصد (لوزی)
+  const dCol = c.dest == null ? '#777777' : COL_COLS[c.dest % 3];
+  const dTitle = c.dest == null ? '◆ مقصد تعیین نشده' : `◆ مقصد (${faNum(c.dest + 1)}): ${cellTitle(c.dest)}`;
+  svg += `<polygon points="${cx},${H - 78} ${cx + 22},${H - 56} ${cx},${H - 34} ${cx - 22},${H - 56}" fill="${dCol}" stroke="#ffffff" stroke-width="1.5"/>`;
+  svg += `<text x="${cx}" y="${H - 16}" fill="${dCol === '#777777' ? '#cccccc' : dCol}" font-size="12" font-weight="bold" font-family="Tahoma,sans-serif" text-anchor="middle">${esc(dTitle)}</text>`;
+
+  // رسم گره‌ها (گویه‌ها)
+  nodes.forEach(n => {
+    const p = pts[n.id];
+    if(!p) return;
+    const isWhite = n.color !== 'black';
+    const fill = isWhite ? '#f5f5f7' : '#14161f';
+    const stroke = '#D4AF37';
+    if(n.shape === 'square'){
+      svg += `<rect x="${p[0] - 18}" y="${p[1] - 18}" width="36" height="36" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>`;
+    } else {
+      svg += `<circle cx="${p[0]}" cy="${p[1]}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>`;
+    }
+    svg += `<text x="${p[0]}" y="${p[1] + 34}" fill="#ECE8DA" font-size="11.5" font-weight="bold" font-family="Tahoma,sans-serif" text-anchor="middle">${esc(n.name)}</text>`;
+    svg += `<text x="${p[0]}" y="${p[1] + 48}" fill="#9a9788" font-size="9.5" font-family="Tahoma,sans-serif" text-anchor="middle">(${n.shape === 'square' ? 'غیرانسانی' : 'انسانی'} · ${isWhite ? 'سفید' : 'سیاه'})</text>`;
+  });
+
+  svg += `</svg>`;
+  return svg;
+}
+
+function generateDetailedArticleHTML(){
+  const S = window.__AM.S();
+  const A = window.__AM.A();
+  const F = window.__AM.F;
+  const notesData = window.__NT ? window.__NT.get() : { NT: [], AR: [] };
+  const NT = notesData.NT || [];
+  const AR = notesData.AR || [];
+
+  const mainJ = JUDGMENTS[A.code] || JUDGMENTS.NA;
+  const secJ  = A.second ? JUDGMENTS[A.second] : null;
+  const nowStr = new Date().toLocaleDateString('fa-IR', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
+
+  // آمار قلمروها
+  const realmStats = REALM_NAMES.map((name, r) => {
+    const fns = F.map((f, idx) => ({ ...f, idx, val: S.v[idx] })).filter(x => x.r === r);
+    const avg = A.realm[r];
+    const sorted = [...fns].sort((a, b) => b.val - a.val);
+    return {
+      r, name, avg,
+      desc: REALM_DESC[r],
+      color: REALM_COLS[r],
+      count: fns.length,
+      fns,
+      top: sorted[0],
+      low: sorted[sorted.length - 1]
+    };
+  });
+
+  const rankedRealms = [...realmStats].sort((a, b) => b.avg - a.avg);
+  const rankMap = {};
+  rankedRealms.forEach((item, idx) => { rankMap[item.r] = idx + 1; });
+
+  // تمامی چرخه‌ها
+  let cyclesSection = '';
+  if(!S.cycles.length){
+    cyclesSection = `<p class="muted">در حال حاضر هیچ چرخه‌ای در سیستم ثبت نشده است.</p>`;
+  } else {
+    S.cycles.forEach((c, idx) => {
+      const hostFn = F[c.fn] || { n: 'نامشخص', r: 0 };
+      const totW = (c.edges || []).reduce((acc, e) => acc + e.w, 0);
+      const nodeName = id => id === 'O' ? 'مبدأ (هرم)' : id === 'D' ? 'مقصد (لوزی)' : ((c.nodes || []).find(n => n.id === id)?.name || 'نامشخص');
+
+      const nodesRows = (c.nodes || []).map((n, ni) => `
+        <tr>
+          <td>${faNum(ni + 1)}</td>
+          <td><strong>${esc(n.name)}</strong></td>
+          <td>${n.shape === 'square' ? '■ مکعب (علت غیرانسانی)' : '● کره (علت انسانی)'}</td>
+          <td>${n.color === 'black' ? 'سیاه (مسدودکننده)' : 'سفید (هموارکننده)'}</td>
+          <td>${esc(n.desc || '—')}</td>
+        </tr>`).join('') || `<tr><td colspan="5" class="muted">گره‌ای برای این چرخه تعریف نشده است.</td></tr>`;
+
+      const edgesRows = (c.edges || []).map((e, ei) => {
+        const em = EDGE_META[e.c] || EDGE_META.g;
+        return `
+        <tr>
+          <td>${faNum(ei + 1)}</td>
+          <td>${esc(nodeName(e.f))}</td>
+          <td>${esc(nodeName(e.t))}</td>
+          <td><span class="badge" style="background:${em.c};color:#000">${em.n} — ${em.m}</span></td>
+          <td>${faNum(e.w)} از ۱۰</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="5" class="muted">پیکانی در این چرخه ثبت نشده است.</td></tr>`;
+
+      cyclesSection += `
+      <div class="card cycle-block">
+        <h3>چرخهٔ شماره ${faNum(idx + 1)}: ${esc(c.title || 'بدون عنوان')}</h3>
+        <div class="meta-grid">
+          <div><strong>کارکرد میزبان:</strong> ${esc(hostFn.n)} (${REALM_NAMES[hostFn.r]}) — وسعت: ${faNum(Math.round(S.v[c.fn]))}٪</div>
+          <div><strong>مبدأ چرخه:</strong> ${c.origin?.type === 'opp' ? '▲ فرصت سازنده' : '▲ تهدید'} — «${esc(c.origin?.text || 'ثبت نشده')}»</div>
+          <div><strong>مقصد چرخه:</strong> ${c.dest != null ? `◆ خانهٔ ${faNum(c.dest + 1)} (${cellTitle(c.dest)})` : 'تعیین نشده'}</div>
+          <div><strong>مجموع وزن پیکان‌ها:</strong> ${faNum(Math.round(totW * 10) / 10)}</div>
+        </div>
+
+        <div class="svg-box">
+          <div class="caption">شکل شماتیک چرخهٔ «${esc(c.title || 'بدون عنوان')}»</div>
+          ${renderCycleSVG(c, F)}
+        </div>
+
+        <h4>الف) گویه‌ها (علل و عوامل) و توضیحات آن‌ها</h4>
+        <table>
+          <thead><tr><th>#</th><th>نام گویه</th><th>نوع عامل (شکل)</th><th>نقش در مسیر (رنگ)</th><th>توضیحات ثبت‌شده</th></tr></thead>
+          <tbody>${nodesRows}</tbody>
+        </table>
+
+        <h4>ب) بردارها و پیکان‌های جریان</h4>
+        <table>
+          <thead><tr><th>#</th><th>از مبدأ</th><th>به مقصد</th><th>نوع اثر (رنگ پیکان)</th><th>شدت (وزن)</th></tr></thead>
+          <tbody>${edgesRows}</tbody>
+        </table>
+      </div>`;
+    });
+  }
+
+  // تمامی تصمیم‌ها و ماتریس ۳×۳
+  const matrixCellsHTML = Array.from({ length: 9 }, (_, k) => {
+    const linkedCycles = S.cycles.filter(c => c.dest === k).map(c => c.title || 'چرخهٔ بی‌نام');
+    const isDom = A.dcell === k;
+    return `
+      <div class="mx-cell ${isDom ? 'dom' : ''}" style="border-top:4px solid ${COL_COLS[k % 3]}">
+        <div class="mx-num">خانهٔ ${faNum(k + 1)} ${isDom ? '★ (غالب)' : ''}</div>
+        <div class="mx-title">${cellTitle(k)}</div>
+        <div class="mx-list">${linkedCycles.length ? 'چرخه‌های متصل: ' + esc(linkedCycles.join('، ')) : '<span class="muted">بدون چرخهٔ متصل</span>'}</div>
+      </div>`;
+  }).join('');
+
+  // تمامی توضیحات و کادرها و فلش‌های دستی افزونه
+  const notesRows = NT.map((n, idx) => `
+    <tr>
+      <td>${faNum(idx + 1)}</td>
+      <td>${SHAPE_NAMES[n.shape] || n.shape}</td>
+      <td>${NOTE_PAL[n.col] || 'پیش‌فرض'}</td>
+      <td>${esc(n.text || '—')}</td>
+      <td dir="ltr" style="text-align:center">(${n.x.toFixed(1)}, ${n.y.toFixed(1)}, ${n.z.toFixed(1)})</td>
+    </tr>`).join('') || `<tr><td colspan="5" class="muted">یادداشت یا کادر دستی در فضا ثبت نشده است.</td></tr>`;
+
+  const noteNameById = id => {
+    const found = NT.find(x => x.id === id);
+    return found ? (found.text ? found.text.slice(0, 30) : `کادر (${SHAPE_NAMES[found.shape] || ''})`) : 'نقطهٔ آزاد در فضا';
+  };
+
+  const arrowsRows = AR.map((a, idx) => `
+    <tr>
+      <td>${faNum(idx + 1)}</td>
+      <td>${esc(a.a?.n ? noteNameById(a.a.n) : 'نقطهٔ آزاد')}</td>
+      <td>${esc(a.b?.n ? noteNameById(a.b.n) : 'نقطهٔ آزاد')}</td>
+      <td>${esc(a.label || '—')}</td>
+      <td>${ARROW_PAL[a.col] || 'طلایی'} (ضخامت ${faNum(a.w)})</td>
+    </tr>`).join('') || `<tr><td colspan="5" class="muted">فلش دستی در فضا رسم نشده است.</td></tr>`;
+
+  // جدول مقایسه قلمروها
+  const realmCompareRows = realmStats.map(st => `
+    <tr>
+      <td><span class="dot" style="background:${st.color}"></span><strong>${st.name}</strong></td>
+      <td>${faNum(st.count)} کارکرد</td>
+      <td><strong>${faNum(Math.round(st.avg))}٪</strong></td>
+      <td>رتبهٔ ${faNum(rankMap[st.r])} از ۵</td>
+      <td>${esc(st.top.n)} (${faNum(Math.round(st.top.val))}٪)</td>
+      <td>${esc(st.low.n)} (${faNum(Math.round(st.low.val))}٪)</td>
+      <td>${esc(st.desc)}</td>
+    </tr>`).join('');
+
+  // جدول جامع همه کارکردها
+  const allFunctionsRows = F.map((f, idx) => {
+    const val = Math.round(S.v[idx]);
+    const rAvg = Math.round(A.realm[f.r]);
+    const diff = val - rAvg;
+    const diffStr = diff === 0 ? 'هم‌سطح قلمرو' : (diff > 0 ? `+${faNum(diff)}٪ بالاتر از میانگین قلمرو` : `${faNum(Math.abs(diff))}٪ پایین‌تر از میانگین قلمرو`);
+    const relatedNames = (f.rel || []).map(([j, s]) => `${s > 0 ? '(+)' : '(−)'} ${F[j]?.n || ''}`).join('، ');
+    return `
+      <tr>
+        <td>${faNum(idx + 1)}</td>
+        <td><strong>${esc(f.n)}</strong><br><span class="en">${esc(f.e)}</span></td>
+        <td><span style="color:${REALM_COLS[f.r]};font-weight:bold">${REALM_NAMES[f.r]}</span></td>
+        <td><strong>${faNum(val)}٪</strong><br><span class="small">${diffStr}</span></td>
+        <td>${esc(f.d)}</td>
+        <td>${esc(f.x || '—')}<br><span class="small">هم‌پیوندی‌ها: ${esc(relatedNames || '—')}</span></td>
+      </tr>`;
+  }).join('');
+
+  // ساخت پیشنهادات و جمع‌بندی تحلیلی
+  const recommendations = [];
+  if(A.crisis){
+    recommendations.push('سطح کارکردهای بحرانی از آستانهٔ ایمن بالاتر رفته است. توصیهٔ فوری: توقف تحلیل فردی و تماس با اورژانس اجتماعی (۱۲۳)، مشاورهٔ بهزیستی (۱۴۸۰) یا اورژانس (۱۱۵) و گفت‌وگو با یک متخصص یا فرد مورد اعتماد.');
+  } else if(A.sens){
+    recommendations.push('برخی کارکردهای حساس بالاتر از ۴۰٪ قرار دارند؛ بنابراین حکم خودکار به ارجاع تخصصی تغییر یافته است. گفت‌وگو با مشاور یا روان‌شناس برای بررسی دقیق‌تر توصیه می‌شود.');
+  }
+  if(A.forks.length){
+    recommendations.push(`در چرخه‌های «${esc(A.forks.join('، '))}» تعارض و دوراهی (Fork) شناسایی شده است. برای خروج از بن‌بست، وزن یکی از مسیرها را با شواهد عینی بازنگری کنید یا یک گرهٔ واسط شفاف اضافه نمایید.`);
+  }
+  if(A.tot > 0 && ACTION_MAP[A.topc]){
+    recommendations.push(`با توجه به غلبهٔ پیکان‌های ${EDGE_META[A.topc].n} (${EDGE_META[A.topc].m}) با سهم ${pct(A.pct[A.topc])}، پیشنهاد عملی موتور این است: ${ACTION_MAP[A.topc]}`);
+  }
+  const lowestRealm = rankedRealms[rankedRealms.length - 1];
+  const highestRealm = rankedRealms[0];
+  recommendations.push(`در مقایسهٔ قلمروها، «${highestRealm.name}» با میانگین ${faNum(Math.round(highestRealm.avg))}٪ بیشترین فعال‌سازی و «${lowestRealm.name}» با میانگین ${faNum(Math.round(lowestRealm.avg))}٪ کمترین فعال‌سازی را دارد. ایجاد تعادل میان این دو قلمرو به پایداری تصمیم کمک می‌کند.`);
+
+  return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مقاله و گزارش مشروح ذهن مصنوعی | مستر پلنر</title>
+<style>
+  @page { size: A4; margin: 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+    background: #f4f3ef;
+    color: #1c1e26;
+    line-height: 1.85;
+    margin: 0;
+    padding: 0;
+    font-size: 13.5px;
+  }
+  .toolbar {
+    position: sticky; top: 0; z-index: 10;
+    background: #0f1117; color: #ECE8DA;
+    padding: 10px 20px; display: flex; gap: 10px; align-items: center;
+    border-bottom: 2px solid #D4AF37;
+  }
+  .toolbar button {
+    background: #D4AF37; color: #000; border: none; border-radius: 8px;
+    padding: 7px 14px; font-family: inherit; font-weight: bold; cursor: pointer;
+  }
+  .toolbar span { font-size: 12px; color: #b9b5a6; margin-inline-start: auto; }
+  .article {
+    max-width: 960px; margin: 24px auto; background: #ffffff;
+    padding: 36px 42px; border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.08);
+  }
+  header.doc-head {
+    border-bottom: 3px double #D4AF37; padding-bottom: 18px; margin-bottom: 24px;
+    text-align: center;
+  }
+  header.doc-head h1 { margin: 0 0 6px; font-size: 23px; color: #11131a; }
+  header.doc-head .subtitle { color: #5b5e6b; font-size: 13px; }
+  .abstract {
+    background: #faf8f2; border-right: 4px solid #D4AF37;
+    padding: 14px 18px; border-radius: 8px; margin-bottom: 26px;
+  }
+  h2 {
+    color: #141722; font-size: 18px; margin-top: 32px; margin-bottom: 12px;
+    padding-bottom: 6px; border-bottom: 1.5px solid #e2dfd5;
+  }
+  h3 { color: #262b3d; font-size: 15.5px; margin-top: 20px; margin-bottom: 10px; }
+  h4 { color: #3d4359; font-size: 14px; margin: 14px 0 8px; }
+  .card {
+    border: 1px solid #e3e0d6; border-radius: 12px; padding: 16px 18px;
+    margin-bottom: 20px; background: #fcfcfa;
+  }
+  .judgment-banner {
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;
+    background: #121520; color: #f5f2e8; border-right: 6px solid ${mainJ.c};
+  }
+  .judgment-banner .j-title { font-size: 17px; font-weight: bold; color: ${mainJ.c}; }
+  .meta-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px; background: #f3f1ea; padding: 10px 14px; border-radius: 8px;
+    margin-bottom: 12px; font-size: 12.5px;
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 12.5px;
+  }
+  th, td {
+    border: 1px solid #dcd8cc; padding: 8px 10px; text-align: right; vertical-align: top;
+  }
+  th { background: #181b26; color: #F3E5AB; font-weight: 600; }
+  tr:nth-child(even) td { background: #f9f8f4; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: bold; font-size: 11.5px;
+  }
+  .dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 6px;
+  }
+  .mx-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0;
+  }
+  .mx-cell {
+    border: 1px solid #d8d4c8; border-radius: 10px; padding: 10px 12px; background: #fff;
+  }
+  .mx-cell.dom { background: #fdf9ec; box-shadow: 0 0 0 2px #D4AF37; }
+  .mx-num { font-size: 11px; color: #6c6f7d; }
+  .mx-title { font-weight: bold; margin: 3px 0; color: #191c26; }
+  .mx-list { font-size: 12px; }
+  .svg-box { text-align: center; margin: 14px 0; }
+  .svg-box .caption { font-size: 12px; color: #5b5e6b; margin-bottom: 4px; }
+  .small { font-size: 11.5px; color: #5f6372; }
+  .en { font-size: 11px; color: #6d7180; direction: ltr; display: inline-block; }
+  .muted { color: #7c808f; font-style: italic; }
+  ul.rec-list { padding-right: 20px; }
+  ul.rec-list li { margin-bottom: 8px; }
+  @media print {
+    body { background: #fff; }
+    .toolbar { display: none; }
+    .article { box-shadow: none; margin: 0; padding: 0; max-width: 100%; }
+    .card, tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <button onclick="window.print()">🖨️ چاپ یا ذخیره به صورت PDF</button>
+  <span>گزارش تحلیلی ذهن مصنوعی — مستر پلنر</span>
+</div>
+
+<article class="article">
+  <header class="doc-head">
+    <h1>تحلیل جامع ساختار شناختی، چرخه‌های ذهنی و ماتریس تصمیم</h1>
+    <div class="subtitle">گزارش مشروح استخراج‌شده از اتاق ذهن مصنوعی ۳۶۰ درجه · تاریخ تنظیم: ${esc(nowStr)}</div>
+  </header>
+
+  <section class="abstract">
+    <strong>چکیدهٔ گزارش:</strong> این مقاله بازنماییِ ساختارمندِ وضعیت کنونی ذهن مصنوعی شما در پنج قلمرو اصلی و ۵۹ کارکرد شناختی-هیجانی است. در این مستند، تمامی چرخه‌های طراحی‌شده به همراه تصویر شماتیک برداری آن‌ها، وزن و جهت بردارهای تقویتی و تضعیفی، تصمیم‌های ثبت‌شده در ماتریس ۳×۳، یادداشت‌ها و فلش‌های فضایی، جدول مقایسهٔ قلمروها و در نهایت احکام صادرشده از موتور تحلیل و پیشنهادات اجرایی ارائه شده است.
+  </section>
+
+  <h2>۱. احکام صادرشده از ذهن مصنوعی، نتایج تحلیلی و پیشنهادات</h2>
+  <div class="judgment-banner">
+    <div class="j-title">حکم اصلی موتور: ${A.code === 'NA' ? '' : esc(A.code) + ' — '}${esc(mainJ.n)}</div>
+    <p style="margin:6px 0 0">${esc(mainJ.m)}</p>
+    ${secJ ? `<p style="margin:8px 0 0;font-size:12.5px;color:#F3E5AB"><strong>حکم ثانویه (بر اساس مقصد غالب):</strong> ${esc(secJ.n)} — ${esc(secJ.m)}</p>` : ''}
+  </div>
+
+  <div class="card">
+    <h3>الف) نتایج تحلیل کمی نیروهای چهارگانه در چرخه‌ها</h3>
+    <table>
+      <thead><tr><th>نوع نیروی پیکان</th><th>معنای ساختاری</th><th>مجموع وزن</th><th>سهم در کل ساختار</th></tr></thead>
+      <tbody>
+        ${Object.keys(EDGE_META).map(k => `
+          <tr>
+            <td><span class="badge" style="background:${EDGE_META[k].c};color:#000">${EDGE_META[k].n}</span></td>
+            <td>${EDGE_META[k].m}</td>
+            <td>${faNum(Math.round(A.W[k] * 10) / 10)}</td>
+            <td><strong>${pct(A.pct[k])}</strong></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+    <p>
+      <strong>روایت تحلیلی وضعیت:</strong>
+      ${A.tot > 0
+        ? `در ساختار فعلی، نیروی <strong>${EDGE_META[A.topc].n} (${EDGE_META[A.topc].m})</strong> با سهم <strong>${pct(A.pct[A.topc])}</strong> غلبه دارد؛ این بدان معناست که ${INTERP_MAP[A.topc]}. ${A.dcell >= 0 ? `همچنین تمرکز تصمیم‌ها در خانهٔ شماره ${faNum(A.dcell + 1)} («${cellTitle(A.dcell)}») قرار دارد.` : 'هنوز مقصد غالبی در ماتریس کف اتاق تثبیت نشده است.'}`
+        : 'هنوز پیکانی برای وزن‌سنجی در چرخه‌ها ثبت نشده است.'}
+    </p>
+
+    <h3>ب) پیشنهادات اجرایی و راهبردی</h3>
+    <ul class="rec-list">
+      ${recommendations.map(r => `<li>${r}</li>`).join('')}
+    </ul>
+  </div>
+
+  <h2>۲. تنظیم چرخه‌ها، خروجی شکل هر چرخه و شرح گویه‌ها</h2>
+  ${cyclesSection}
+
+  <h2>۳. تمامی تصمیم‌ها و وضعیت ماتریس تصمیم ۳×۳</h2>
+  <p>ماتریس تصمیم کف اتاق ذهن، جهت‌گیری نهایی چرخه‌ها را بر اساس دو محور <strong>ذی‌نفع تصمیم</strong> (من، دیگران، همه) و <strong>مبنای تصمیم</strong> (عاطفی، منطقی، عاطفی و منطقی) دسته‌بندی می‌کند:</p>
+  <div class="mx-grid">${matrixCellsHTML}</div>
+
+  <h2>۴. یادداشت‌ها، کادرها و فلش‌های دستی ثبت‌شده در فضا</h2>
+  <h3>الف) کادرها و توضیحات متنی</h3>
+  <table>
+    <thead><tr><th>#</th><th>نوع کادر</th><th>رنگ</th><th>متن یادداشت / توضیح</th><th>مختصات سه‌بعدی (X,Y,Z)</th></tr></thead>
+    <tbody>${notesRows}</tbody>
+  </table>
+
+  <h3>ب) فلش‌ها و ارتباطات دستی</h3>
+  <table>
+    <thead><tr><th>#</th><th>از مبدأ</th><th>به مقصد</th><th>برچسب فلش</th><th>رنگ و ضخامت</th></tr></thead>
+    <tbody>${arrowsRows}</tbody>
+  </table>
+
+  <h2>۵. جدول مقایسهٔ پنج قلمرو شناختی-هیجانی</h2>
+  <p>در جدول زیر، پنج قلمرو اتاق ذهن بر اساس میانگین وسعت کارکردهای زیرمجموعه با یکدیگر مقایسه شده‌اند:</p>
+  <table>
+    <thead>
+      <tr>
+        <th>نام قلمرو</th>
+        <th>تعداد کارکرد</th>
+        <th>میانگین وسعت</th>
+        <th>رتبهٔ فعال‌سازی</th>
+        <th>قوی‌ترین کارکرد قلمرو</th>
+        <th>ضعیف‌ترین کارکرد قلمرو</th>
+        <th>توصیف قلمرو</th>
+      </tr>
+    </thead>
+    <tbody>${realmCompareRows}</tbody>
+  </table>
+
+  <h2>۶. فهرست تفصیلی تمامی ۵۹ کارکرد همانطور که تنظیم شده‌اند</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>نام کارکرد</th>
+        <th>قلمرو</th>
+        <th>وسعت تنظیم‌شده</th>
+        <th>تعریف علمی و شناختی</th>
+        <th>مصداق و روابط هم‌پیوند</th>
+      </tr>
+    </thead>
+    <tbody>${allFunctionsRows}</tbody>
+  </table>
+
+  <footer style="margin-top:32px;padding-top:14px;border-top:1px solid #dcd8cc;font-size:12px;color:#6c6f7d;text-align:center">
+    یادآوری: این گزارش بر پایهٔ مدل آموزشی و تمثیلی «ذهن مصنوعی | مستر پلنر» تولید شده است و جایگزین ارزیابی یا تشخیص بالینی نیست.
+  </footer>
+</article>
+</body>
+</html>`;
+}
+
+function openDetailedReport(){
+  const html = generateDetailedArticleHTML();
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if(!win){
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'artificial-mind-detailed-report.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+}
+
+/* افزودن دکمه «خروجی مشروح» به نوار داک پایین بدون تغییر دکمه‌های قبلی */
+const dock = document.getElementById('dock');
+if(dock){
+  const btn = document.createElement('button');
+  btn.id = 'bDetailedReport';
+  btn.className = 'pri';
+  btn.textContent = '📄 خروجی مشروح';
+  btn.title = 'تولید مقالهٔ کامل از تمام چرخه‌ها، شکل‌ها، تصمیم‌ها، کارکردها و حکم‌ها';
+  btn.addEventListener('click', openDetailedReport);
+
+  const repBtn = Array.from(dock.querySelectorAll('button')).find(b => b.textContent.includes('حکم و گزارش'));
+  if(repBtn && repBtn.nextSibling){
+    dock.insertBefore(btn, repBtn.nextSibling);
+  } else {
+    dock.appendChild(btn);
+  }
+}
+
+window.__AM_REPORT = { generateDetailedArticleHTML, openDetailedReport };
+})();
+</script>
+
 </body>
 </html>
