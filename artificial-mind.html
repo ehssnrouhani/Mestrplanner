@@ -1686,6 +1686,499 @@ if(Array.isArray(S.cycles)){
 buildP4();
 if(document.getElementById('p2')?.classList.contains('on')) buildP2();
 </script>
+<style>
+.lib-box{background:var(--bg3);border:1px solid var(--ln);border-radius:12px;padding:11px;margin-top:10px}
+.lib-box h4{margin:0 0 8px;font-size:.94rem;color:var(--gold)}
+.lib-search{width:100%;margin-bottom:8px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 10px}
+.lib-cats{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.lib-entry{border:1px solid var(--ln);border-radius:9px;padding:8px 10px;margin-bottom:7px;background:var(--bg2);font-size:.82rem}
+.lib-entry b{color:var(--gold-l);display:block;margin-bottom:2px}
+.lib-entry .meta{font-size:.74rem;color:var(--mu);margin-top:4px}
+.fn-aura{border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.07);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:.81rem}
+.shape-tools{background:var(--bg3);border:1px solid var(--ln);border-radius:10px;padding:9px;margin-top:8px}
+.shape-tools h4{margin:0 0 6px;font-size:.88rem;color:var(--gold-l)}
+svg .draggable-shape{cursor:grab}
+svg .draggable-shape:active{cursor:grabbing}
+</style>
 
+<script>
+(function(){
+  const MIND_GUIDE_LIBRARY = [
+    {
+      cat: 'مفاهیم پایه',
+      term: 'قلمرو (Realm)',
+      detail: 'پنج حوزهٔ کلان ذهن که دور تا دور اتاق گرد سه‌بعدی قرار گرفته‌اند: هیجانات، گزاره قطعی-عینی، گزاره مفهومی-انتزاعی، گزاره منطقی-بینشی و گزاره کمال-رضایت.',
+      usage: 'تنظیم میانگین هر قلمرو در تب «قلمروها و کارکردها» یا کلیک روی دیوار آن در اتاق ۳D، کارکردهای زیرمجموعه و چرخه‌های وابسته را هم‌تراز می‌کند.'
+    },
+    {
+      cat: 'مفاهیم پایه',
+      term: 'کارکرد (Function)',
+      detail: '۵۹ توانایی یا الگوی روانی-رفتاری که در پنج قلمرو پخش شده‌اند و وسعت آن‌ها با نوار ۰ تا ۱۰۰ سنجیده می‌شود.',
+      usage: 'هر چرخه بر بستر یک کارکرد مرجع شکل می‌گیرد؛ با تغییر وسعت کارکرد، چرخهٔ متصل به آن نیز به‌طور زنده تغییر می‌کند.'
+    },
+    {
+      cat: 'چرخه و شکل‌ها',
+      term: 'چرخه (Cycle) و هم‌نشینی با کارکرد',
+      detail: 'فضای تجسمیِ شکل‌گرفته در بَرِ کارکرد انتخاب‌شده که نشان می‌دهد جریان از «مبدأ ▲» چگونه در میان گویه‌ها و پیکان‌ها به «مقصد ◆» می‌رسد.',
+      usage: 'هر تغییر در کارکرد یا قلمرو آن، وزن و رنگ یال‌های چرخه را هماهنگ می‌کند و تغییر در چرخه نیز کارکرد و قلمرو را تحت تأثیر قرار می‌دهد.'
+    },
+    {
+      cat: 'چرخه و شکل‌ها',
+      term: 'مبدأ ▲ (تهدید یا فرصت)',
+      detail: 'نقطهٔ آغاز چرخه؛ می‌تواند به رنگ قرمز (تهدید/فشار/چالش) یا سبز (فرصت/ظرفیت/آغاز مثبت) باشد.',
+      usage: 'می‌توانید آن را با ماوس یا لمس در بوم چرخه جابه‌جا کنید یا زاویه و جهتش را تغییر دهید.'
+    },
+    {
+      cat: 'چرخه و شکل‌ها',
+      term: 'گویه‌های دایره و مربع / سفید و سیاه',
+      detail: 'دایره (●) نمایندهٔ عامل انسانی/درونی و مربع (■) نمایندهٔ عامل غیرانسانی/ساختاری/محیطی است. رنگ سفید (هموارکننده/شفاف) و رنگ سیاه (مسدودکننده/مبهم) نقش گره را مشخص می‌کنند.',
+      usage: 'در بخش رسم دستی می‌توانید شکل جدید رسم کنید یا هر شکل موجود را بکشید و بچرخانید.'
+    },
+    {
+      cat: 'چرخه و شکل‌ها',
+      term: 'پیکان‌های چهارگانه (سبز، قرمز، آبی، زرد)',
+      detail: 'سبز: تقویت سازنده | قرمز: تقویت مخرب | آبی: تضعیف سازنده | زرد: تضعیف مخرب. ضخامت و سرعت حرکت خط با وزن ۱ تا ۱۰ تغییر می‌کند.',
+      usage: 'وقتی کارکرد مرجع چرخه تقویت یا تضعیف شود، پیکان‌های سازنده و مخرب در چرخه به‌صورت خودکار وزن می‌گیرند.'
+    },
+    {
+      cat: 'تصمیم و حکم',
+      term: 'ماتریس تصمیم ۳×۳ و مقصد ◆',
+      detail: 'شبکهٔ ۹خانه‌ای در کف اتاق که از تقاطع «من / دیگران / همه» با «عاطفی / منطقی / عاطفی و منطقی» ساخته شده است.',
+      usage: 'انتخاب هر خانه هم روی کف اتاق ۳D دیده می‌شود و هم قلمرو و حکم متناظر را تنظیم می‌کند.'
+    },
+    {
+      cat: 'تصمیم و حکم',
+      term: 'زنجیرهٔ خودکار دوسویه',
+      detail: 'موتور هم‌ترازی که حرکت مستقیم (چرخه ← کارکرد ← قلمرو ← ماتریس ← حکم) و معکوس (حکم/ماتریس/قلمرو/کارکرد ← چرخه) را برقرار می‌کند.',
+      usage: 'از نوار پایین اتاق سه‌بعدی قابل روشن یا خاموش شدن است.'
+    },
+    {
+      cat: 'تصمیم و حکم',
+      term: 'تصمیم ورودی کاربر و تنظیم رفتار',
+      detail: 'کادر ثبت تصمیم رفتاری، سطح تعهد (کم، متوسط، قوی) و رویکرد (عاطفی، منطقی، متعادل) برای هم‌راستا کردن رفتار با هدف.',
+      usage: 'با زدن «ثبت تصمیم و تنظیم رفتار»، کارکردهای انسجام و انعطاف تقویت، نگرانی شدید تعدیل و یال سازنده به چرخه اضافه می‌شود.'
+    },
+    {
+      cat: 'تصمیم و حکم',
+      term: 'حکم موتور و دو لیست اولویت‌دار',
+      detail: 'نتیجهٔ تحلیلی موتور که به یک پردازشگر مجزا متصل است و در دو لیست اولویت‌دار (اقدام فوری/بنیادین و اقدام تکمیلی/پایدارکننده) طیفی از راهکارهای عاطفی تا هوشمندانه ارائه می‌دهد.',
+      usage: 'در تب «حکم، ماتریس و لیست اقدام» به‌صورت لحظه‌ای به‌روز می‌شود.'
+    },
+    {
+      cat: 'تنظیمات اپ',
+      term: 'تنظیمات اپلیکیشن (PWA، لرزش، بیدار ماندن صفحه، پشتیبان)',
+      detail: 'امکان تغییر عنوان اپ، تولید خودکار Manifest نصب، بازخورد لرزشی موبایل، روشن نگه داشتن صفحه، نوار وضعیت فشرده و خروجی/ورود JSON.',
+      usage: 'در تب «مفاهیم، اپ و ذخیره» قرار دارد و روی localStorage ذخیره می‌شود.'
+    }
+  ];
+
+  function ensureCycleGeometry(c){
+    if(!c) return;
+    if(c.ox == null || c.oy == null){ c.ox = 200; c.oy = 55; c.oRot = c.oRot || 0; }
+    if(c.dx == null || c.dy == null){ c.dx = 200; c.dy = 185; c.dRot = c.dRot || 0; }
+    c.nodes.forEach((n, idx) => {
+      if(n.x == null || n.y == null){
+        const a = (-90 + (n.angle != null ? n.angle : (idx * 75 + 60))) * Math.PI / 180;
+        n.x = Math.round(200 + 130 * Math.cos(a));
+        n.y = Math.round(185 + 130 * Math.sin(a));
+      }
+      if(n.rot == null) n.rot = 0;
+    });
+    c.edges.forEach((e, idx) => {
+      if(e.bend == null) e.bend = (idx % 2 === 0 ? 18 : -18);
+    });
+  }
+
+  function syncCycleWithFunctionAndRealm(c, source = 'fn'){
+    if(!c || typeof lockCascade !== 'undefined' && lockCascade) return;
+    lockCascade = true;
+    ensureCycleGeometry(c);
+    const fIdx = clamp(c.fn != null ? c.fn : S.fn, 0, N - 1);
+    c.fn = fIdx;
+    const fVal = S.v[fIdx];
+    const rIdx = F[fIdx].r;
+    const rFns = realmFns(rIdx);
+    const rAvg = rFns.reduce((acc, i) => acc + S.v[i], 0) / Math.max(1, rFns.length);
+    const combinedScore = (fVal * 0.65 + rAvg * 0.35);
+
+    c.origin.type = combinedScore >= 45 ? 'opp' : 'threat';
+    if(!c.origin.text) c.origin.text = F[fIdx].n + ' (' + RN[rIdx] + ')';
+
+    c.edges.forEach(e => {
+      const isPos = EC[e.c].s > 0;
+      const targetW = isPos
+        ? clamp(Math.round((combinedScore / 100) * 9) + 1, 1, 10)
+        : clamp(Math.round(((100 - combinedScore) / 100) * 9) + 1, 1, 10);
+      if(source !== 'edge') e.w = targetW;
+    });
+
+    if(source === 'cycle'){
+      const net = c.edges.reduce((acc, e) => acc + EC[e.c].s * e.w, 0);
+      propagateFromFn(fIdx, clamp(S.v[fIdx] + net * 0.8, 0, 100), new Set());
+    }
+    lockCascade = false;
+  }
+
+  const _origPropagateFromFn = propagateFromFn;
+  propagateFromFn = function(i, val, visited = new Set()){
+    _origPropagateFromFn(i, val, visited);
+    if(PROP && Array.isArray(S.cycles)){
+      S.cycles.forEach(cy => {
+        if(cy.fn === i || F[cy.fn]?.r === F[i]?.r){
+          syncCycleWithFunctionAndRealm(cy, 'fn');
+        }
+      });
+    }
+  };
+
+  let activeShapeDrag = null;
+  let selectedShapeTarget = { kind: 'origin' };
+
+  function svgPointFromEvent(svgEl, clientX, clientY){
+    const rect = svgEl.getBoundingClientRect();
+    const x = ((clientX - rect.left) / Math.max(1, rect.width)) * 400;
+    const y = ((clientY - rect.top) / Math.max(1, rect.height)) * 370;
+    return { x: clamp(x, 16, 384), y: clamp(y, 16, 354) };
+  }
+
+  function getShapeItem(c, target){
+    ensureCycleGeometry(c);
+    if(!target) return null;
+    if(target.kind === 'origin') return { label: 'مبدأ ▲ (' + (c.origin.text || 'بی‌عنوان') + ')', x: c.ox, y: c.oy, rot: c.oRot || 0, setPos:(x,y)=>{c.ox=x;c.oy=y}, setRot:r=>{c.oRot=r} };
+    if(target.kind === 'dest') return { label: 'مقصد ◆', x: c.dx, y: c.dy, rot: c.dRot || 0, setPos:(x,y)=>{c.dx=x;c.dy=y}, setRot:r=>{c.dRot=r} };
+    if(target.kind === 'node'){
+      const n = c.nodes.find(z => z.id === target.id);
+      if(!n) return null;
+      return { label: 'گویه: ' + n.name, x: n.x, y: n.y, rot: n.rot || 0, setPos:(x,y)=>{n.x=x;n.y=y}, setRot:r=>{n.rot=r} };
+    }
+    if(target.kind === 'edge'){
+      const e = c.edges[target.index];
+      if(!e) return null;
+      return { label: 'پیکان #' + (target.index + 1), x: 200, y: 185, rot: e.bend || 0, setPos:()=>{}, setRot:r=>{e.bend=r} };
+    }
+    return null;
+  }
+
+  const _origBuildP2 = buildP2;
+  buildP2 = function(){
+    _origBuildP2();
+    const p = document.getElementById('p2');
+    const c = cur();
+    if(!p || !c) return;
+    ensureCycleGeometry(c);
+
+    const fnSel = H('select', { 'aria-label': 'کارکرد مرجع چرخه', onchange: e => {
+      c.fn = +e.target.value;
+      syncCycleWithFunctionAndRealm(c, 'fn');
+      save(); afterChange(); buildP2();
+    }});
+    F.forEach((fnItem, idx) => fnSel.append(H('option', { value: idx }, `${fnItem.n} — ${RN[fnItem.r]}`)));
+    fnSel.value = c.fn;
+
+    const fnAuraBox = H('div', { class: 'fn-aura' },
+      H('b', {}, 'چرخه در بَرِ کارکرد و قلمرو: '),
+      H('div', { class: 'row', style: 'margin:4px 0' },
+        H('label', {}, 'کارکرد متصل به چرخه:'),
+        fnSel,
+        H('button', { onclick: () => { syncCycleWithFunctionAndRealm(c, 'fn'); save(); afterChange(); buildP2(); } }, 'هم‌راستا کن با کارکرد و قلمرو')
+      ),
+      H('div', { class: 'small' },
+        'قلمرو فعال کارکرد: ', H('b', { style: `color:${RC[F[c.fn].r]}` }, RN[F[c.fn].r]),
+        ' · وسعت فعلی کارکرد: ', H('b', {}, fa(Math.round(S.v[c.fn])) + ' از ۱۰۰')
+      )
+    );
+
+    const drawType = H('select', { 'aria-label': 'نوع شکل برای رسم' },
+      H('option', { value: 'circle' }, '● دایره (گویهٔ انسانی)'),
+      H('option', { value: 'square' }, '■ مربع (گویهٔ غیرانسانی)'),
+      H('option', { value: 'origin' }, '▲ مبدأ چرخه'),
+      H('option', { value: 'dest' }, '◆ مقصد چرخه')
+    );
+    const drawColor = H('select', { 'aria-label': 'رنگ شکل' },
+      H('option', { value: 'white' }, 'سفید (هموارکننده)'),
+      H('option', { value: 'black' }, 'سیاه (مسدودکننده)')
+    );
+    const drawName = H('input', { type: 'text', placeholder: 'نام شکل جدید' });
+    const drawX = H('input', { type: 'number', min: 20, max: 380, value: 200, style: 'width:76px', 'aria-label': 'مختصات افقی X' });
+    const drawY = H('input', { type: 'number', min: 20, max: 350, value: 185, style: 'width:76px', 'aria-label': 'مختصات عمودی Y' });
+    const drawRot = H('input', { type: 'range', min: -180, max: 180, value: 0, style: 'width:110px', 'aria-label': 'زاویه و جهت شکل' });
+
+    const curShape = getShapeItem(c, selectedShapeTarget);
+    const activeShapeLabel = H('span', { class: 'small' },
+      'شکل انتخاب‌شده: ' + (curShape ? curShape.label : 'هیچ‌کدام')
+    );
+    const posXInp = H('input', { type: 'range', min: 20, max: 380, value: curShape ? Math.round(curShape.x) : 200, 'aria-label': 'تغییر جای افقی شکل' });
+    const posYInp = H('input', { type: 'range', min: 20, max: 350, value: curShape ? Math.round(curShape.y) : 185, 'aria-label': 'تغییر جای عمودی شکل' });
+    const rotInp = H('input', { type: 'range', min: -180, max: 180, value: curShape ? Math.round(curShape.rot) : 0, 'aria-label': 'تغییر جهت و چرخش شکل' });
+
+    const applyPos = () => {
+      const it = getShapeItem(c, selectedShapeTarget);
+      if(!it) return;
+      it.setPos(+posXInp.value, +posYInp.value);
+      syncCycleWithFunctionAndRealm(c, 'cycle'); save(); afterChange(); drawSvg();
+    };
+    posXInp.oninput = applyPos;
+    posYInp.oninput = applyPos;
+    rotInp.oninput = () => {
+      const it = getShapeItem(c, selectedShapeTarget);
+      if(!it) return;
+      it.setRot(+rotInp.value);
+      syncCycleWithFunctionAndRealm(c, 'cycle'); save(); afterChange(); drawSvg();
+    };
+
+    const shapeManualBox = H('div', { class: 'shape-tools' },
+      H('h4', {}, 'رسم دستی شکل‌ها و تغییر جا و جهت آن‌ها'),
+      H('div', { class: 'small' }, 'هر شکل را روی بوم با ماوس یا لمس بکشید تا جابه‌جا شود، یا با کنترل‌های زیر شکل جدید رسم کنید و جا و جهتش را تنظیم کنید.'),
+      H('div', { class: 'row' },
+        drawType, drawColor, drawName,
+        H('label', {}, 'X:'), drawX,
+        H('label', {}, 'Y:'), drawY,
+        H('label', {}, 'جهت:'), drawRot,
+        H('button', { class: 'pri', onclick: () => {
+          const px = clamp(+drawX.value || 200, 20, 380);
+          const py = clamp(+drawY.value || 185, 20, 350);
+          const pr = clamp(+drawRot.value || 0, -180, 180);
+          if(drawType.value === 'origin'){
+            c.ox = px; c.oy = py; c.oRot = pr;
+            if(drawName.value.trim()) c.origin.text = drawName.value.trim();
+            selectedShapeTarget = { kind: 'origin' };
+          } else if(drawType.value === 'dest'){
+            c.dx = px; c.dy = py; c.dRot = pr;
+            selectedShapeTarget = { kind: 'dest' };
+          } else {
+            const newId = nid();
+            c.nodes.push({
+              id: newId,
+              name: drawName.value.trim() || ('شکل ' + fa(c.nodes.length + 1)),
+              desc: '',
+              shape: drawType.value,
+              color: drawColor.value,
+              x: px, y: py, rot: pr,
+              angle: (c.nodes.length * 60) % 360
+            });
+            selectedShapeTarget = { kind: 'node', id: newId };
+          }
+          if(typeof hapticPulse === 'function') hapticPulse(15);
+          syncCycleWithFunctionAndRealm(c, 'cycle'); save(); afterChange(); buildP2();
+        }}, 'رسم شکل در بوم')
+      ),
+      H('div', { class: 'row' }, activeShapeLabel),
+      H('div', { class: 'row' }, H('label', {}, 'جای افقی (X):'), posXInp, H('label', {}, 'جای عمودی (Y):'), posYInp),
+      H('div', { class: 'row' },
+        H('label', {}, 'چرخش و جهت شکل (درجه):'), rotInp,
+        H('button', { onclick: () => {
+          if(selectedShapeTarget?.kind === 'node'){
+            c.nodes = c.nodes.filter(n => n.id !== selectedShapeTarget.id);
+            c.edges = c.edges.filter(e => e.f !== selectedShapeTarget.id && e.t !== selectedShapeTarget.id);
+            selectedShapeTarget = { kind: 'origin' };
+            syncCycleWithFunctionAndRealm(c, 'cycle'); save(); afterChange(); buildP2();
+          }
+        }}, 'حذف گویهٔ انتخاب‌شده')
+      )
+    );
+
+    const svgWrap = p.querySelector('#svgwrap');
+    if(svgWrap){
+      p.insertBefore(fnAuraBox, svgWrap);
+      p.insertBefore(shapeManualBox, svgWrap.nextSibling);
+    }
+    drawSvg();
+  };
+
+  drawSvg = function(){
+    const w = document.getElementById('svgwrap'); if(!w) return; w.textContent = '';
+    const c = cur(); if(!c) return;
+    ensureCycleGeometry(c);
+
+    const cx = 200, cy = 185, RR = 130;
+    const s = SV('svg', { viewBox: '0 0 400 370', style: 'touch-action:none;user-select:none' });
+    const defs = SV('defs');
+    Object.keys(EC).forEach(k => defs.append(
+      SV('marker', { id: 'ar' + k, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' },
+        SV('path', { d: 'M0 0L10 5L0 10z', fill: EC[k].c })
+      )
+    ));
+    s.append(defs);
+
+    const fColor = RC[F[c.fn]?.r || 0];
+    s.append(SV('circle', { cx, cy, r: RR, fill: hexA(fColor, 0.05), stroke: fColor, 'stroke-width': 1.5, 'stroke-dasharray': '4 5' }));
+    const auraTxt = SV('text', { x: 200, y: 356, 'text-anchor': 'middle', fill: fColor, 'font-size': 11 });
+    auraTxt.textContent = `بَرِ کارکرد: ${F[c.fn]?.n || ''} (${fa(Math.round(S.v[c.fn] || 0))}٪)`;
+    s.append(auraTxt);
+
+    const pos = id => {
+      if(id === 'O') return [c.ox, c.oy];
+      if(id === 'D') return [c.dx, c.dy];
+      const n = c.nodes.find(x => x.id === id);
+      return n ? [n.x, n.y] : [cx, cy];
+    };
+
+    c.edges.forEach((e, idx) => {
+      const a = pos(e.f), b = pos(e.t);
+      const mxp = (a[0] + b[0]) / 2, myp = (a[1] + b[1]) / 2;
+      const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.max(1, Math.hypot(dx, dy));
+      const nx = -dy / len, ny = dx / len;
+      const qx = mxp + nx * (e.bend || 0);
+      const qy = myp + ny * (e.bend || 0);
+      const pathEl = SV('path', {
+        d: `M${a[0]} ${a[1]}Q${qx} ${qy} ${b[0]} ${b[1]}`,
+        class: 'edge',
+        stroke: EC[e.c].c,
+        'stroke-width': 1.2 + e.w * 0.6,
+        'marker-end': `url(#ar${e.c})`,
+        style: `cursor:pointer;animation-duration:${(2.6 - e.w * 0.2).toFixed(2)}s`
+      });
+      pathEl.addEventListener('click', () => {
+        selectedShapeTarget = { kind: 'edge', index: idx };
+        buildP2();
+      });
+      s.append(pathEl);
+    });
+
+    const oGroup = SV('g', { class: 'draggable-shape', transform: `translate(${c.ox},${c.oy}) rotate(${c.oRot || 0})` });
+    oGroup.append(SV('polygon', {
+      points: '0,-20 -18,14 18,14',
+      fill: c.origin.type === 'threat' ? '#ff4d5e' : '#3fcf6e',
+      stroke: selectedShapeTarget?.kind === 'origin' ? '#F3E5AB' : '#fff',
+      'stroke-width': selectedShapeTarget?.kind === 'origin' ? 3 : 1.5
+    }));
+    const oLbl = SV('text', { x: 0, y: 28, 'text-anchor': 'middle', fill: '#ECE8DA', 'font-size': 10 });
+    oLbl.textContent = '▲ ' + (c.origin.text || 'مبدأ');
+    oGroup.append(oLbl);
+    oGroup.addEventListener('pointerdown', ev => {
+      ev.stopPropagation();
+      selectedShapeTarget = { kind: 'origin' };
+      activeShapeDrag = { kind: 'origin' };
+      s.setPointerCapture(ev.pointerId);
+    });
+    s.append(oGroup);
+
+    const dcol = c.dest == null ? '#555' : COLC[c.dest % 3];
+    const dGroup = SV('g', { class: 'draggable-shape', transform: `translate(${c.dx},${c.dy}) rotate(${c.dRot || 0})` });
+    dGroup.append(SV('polygon', {
+      points: '0,-20 20,0 0,20 -20,0',
+      fill: dcol,
+      stroke: selectedShapeTarget?.kind === 'dest' ? '#F3E5AB' : '#fff',
+      'stroke-width': selectedShapeTarget?.kind === 'dest' ? 3 : 1.5
+    }));
+    const dLbl = SV('text', { x: 0, y: 32, 'text-anchor': 'middle', fill: '#ECE8DA', 'font-size': 10 });
+    dLbl.textContent = '◆ مقصد';
+    dGroup.append(dLbl);
+    dGroup.addEventListener('pointerdown', ev => {
+      ev.stopPropagation();
+      selectedShapeTarget = { kind: 'dest' };
+      activeShapeDrag = { kind: 'dest' };
+      s.setPointerCapture(ev.pointerId);
+    });
+    s.append(dGroup);
+
+    c.nodes.forEach(n => {
+      const fill = n.color === 'white' ? '#f4f4f4' : '#0b0b0b';
+      const isSel = selectedShapeTarget?.kind === 'node' && selectedShapeTarget.id === n.id;
+      const gNode = SV('g', { class: 'draggable-shape', transform: `translate(${n.x},${n.y}) rotate(${n.rot || 0})` });
+      gNode.append(
+        n.shape === 'circle'
+          ? SV('circle', { cx: 0, cy: 0, r: 18, fill, stroke: isSel ? '#fff' : '#D4AF37', 'stroke-width': isSel ? 3 : 2 })
+          : SV('rect', { x: -16, y: -16, width: 32, height: 32, fill, stroke: isSel ? '#fff' : '#D4AF37', 'stroke-width': isSel ? 3 : 2 })
+      );
+      const tx = SV('text', { x: 0, y: 30, 'text-anchor': 'middle', fill: '#ECE8DA', 'font-size': 11 });
+      tx.textContent = n.name.slice(0, 18);
+      gNode.append(tx);
+      gNode.addEventListener('pointerdown', ev => {
+        ev.stopPropagation();
+        selectedShapeTarget = { kind: 'node', id: n.id };
+        activeShapeDrag = { kind: 'node', id: n.id };
+        s.setPointerCapture(ev.pointerId);
+      });
+      s.append(gNode);
+    });
+
+    s.addEventListener('pointermove', ev => {
+      if(!activeShapeDrag) return;
+      const pt = svgPointFromEvent(s, ev.clientX, ev.clientY);
+      if(activeShapeDrag.kind === 'origin'){ c.ox = Math.round(pt.x); c.oy = Math.round(pt.y); }
+      else if(activeShapeDrag.kind === 'dest'){ c.dx = Math.round(pt.x); c.dy = Math.round(pt.y); }
+      else if(activeShapeDrag.kind === 'node'){
+        const nd = c.nodes.find(z => z.id === activeShapeDrag.id);
+        if(nd){ nd.x = Math.round(pt.x); nd.y = Math.round(pt.y); }
+      }
+      drawSvg();
+    });
+
+    const endDrag = () => {
+      if(!activeShapeDrag) return;
+      activeShapeDrag = null;
+      if(typeof hapticPulse === 'function') hapticPulse(12);
+      syncCycleWithFunctionAndRealm(c, 'cycle');
+      save(); afterChange();
+    };
+    s.addEventListener('pointerup', endDrag);
+    s.addEventListener('pointercancel', endDrag);
+
+    w.append(s);
+  };
+
+  let guideCatFilter = 'همه';
+  let guideQueryText = '';
+
+  function renderGuideLibrarySection(container){
+    const box = H('div', { class: 'lib-box' });
+    box.append(H('h4', {}, 'کتابخانهٔ جامع راهنمای اصطلاحات، مفاهیم و تنظیمات'));
+
+    const searchInp = H('input', {
+      type: 'search',
+      class: 'lib-search',
+      placeholder: 'جست‌وجو در اصطلاحات و تنظیمات (مثلاً: چرخه، ماتریس، کارکرد، حکم، اپ)...',
+      value: guideQueryText,
+      oninput: e => { guideQueryText = e.target.value.trim(); buildP4(); }
+    });
+
+    const cats = ['همه', 'مفاهیم پایه', 'چرخه و شکل‌ها', 'تصمیم و حکم', 'تنظیمات اپ'];
+    const catBar = H('div', { class: 'lib-cats' });
+    cats.forEach(catName => {
+      catBar.append(H('button', {
+        class: guideCatFilter === catName ? 'on' : '',
+        onclick: () => { guideCatFilter = catName; buildP4(); }
+      }, catName));
+    });
+
+    box.append(searchInp, catBar);
+
+    const filtered = MIND_GUIDE_LIBRARY.filter(item => {
+      const okCat = guideCatFilter === 'همه' || item.cat === guideCatFilter;
+      const q = guideQueryText.toLowerCase();
+      const okQ = !q || item.term.toLowerCase().includes(q) || item.detail.toLowerCase().includes(q) || item.usage.toLowerCase().includes(q);
+      return okCat && okQ;
+    });
+
+    if(!filtered.length){
+      box.append(H('div', { class: 'small' }, 'موردی با این عبارت پیدا نشد.'));
+    } else {
+      filtered.forEach(item => {
+        box.append(H('div', { class: 'lib-entry' },
+          H('b', {}, item.term),
+          H('div', {}, item.detail),
+          H('div', { class: 'meta' }, 'نحوهٔ استفاده: ' + item.usage + ' · دسته: ' + item.cat)
+        ));
+      });
+    }
+
+    container.append(box);
+  }
+
+  const _origBuildP4 = buildP4;
+  buildP4 = function(){
+    _origBuildP4();
+    const p = document.getElementById('p4');
+    if(p) renderGuideLibrarySection(p);
+  };
+
+  if(Array.isArray(S.cycles)){
+    S.cycles.forEach(cy => syncCycleWithFunctionAndRealm(cy, 'fn'));
+  }
+  buildP4();
+  buildP2();
+})();
+</script>
 </body>
 </html>
