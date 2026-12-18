@@ -266,5 +266,19 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
           font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
   🌐 وب‌سایت مسترپلنر
 </a>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/Mestrplanner/pgrst-app/sw.js', {
+      scope: '/Mestrplanner/pgrst-app/'
+    })
+    .then(function(reg) {
+      console.log('Service Worker registered with scope:', reg.scope);
+    })
+    .catch(function(err) {
+      console.error('Service Worker registration failed:', err);
+    });
+  }
+</script>
+</body>
 </body>
 </html>
