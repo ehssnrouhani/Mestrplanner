@@ -576,767 +576,229 @@ window.__NT={get:()=>({NT,AR}),addNote,mkArrow,undo,redo,setTool,sel:()=>[selN,s
 })();
 
 </script>
-/* ====================================================================
-   افزونهٔ «کادرها و فلش‌های دستی» برای ذهن مصنوعی
-   این بلوک به‌صورت یک <script> جدا، درست بعد از اسکریپت اصلی می‌آید.
-   هیچ بخشی از کد اصلی را جایگزین نمی‌کند؛ فقط از متغیرهای سراسری آن می‌خواند
-   (cam, tr, proj, fpx, W, Hh, DPR, SEC, RC, RN, faceRealm, H, fa, clamp ...).
-   ==================================================================== */
-(function(){
-'use strict';
-const KEYN='mestr.mind.notes.v1';
-const st=document.getElementById('stage'),cvMain=document.getElementById('cv');
-if(!st||!cvMain)return;
-/* ---------- style ---------- */
-const css=document.createElement('style');css.textContent=`
-#cvn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-#hud,#hint{z-index:2}
-#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
-#nbar{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:5px;padding:5px;background:rgba(7,8,12,.72);border:1px solid var(--ln);border-radius:14px;backdrop-filter:blur(6px)}
-#nbar button{width:42px;height:42px;padding:0;font-size:1.05rem;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#nbar button small{font-size:.55rem;color:var(--mu)}#nbar button.on small{color:#000}
-#nbar .sp{height:1px;background:var(--ln)}
-#nedp{position:absolute;left:62px;top:54px;z-index:4;width:290px;max-height:calc(100% - 120px);overflow:auto;display:none;background:rgba(10,12,20,.88);border:1px solid var(--gold);border-radius:16px;padding:10px 12px;box-shadow:0 0 24px rgba(212,175,55,.2);backdrop-filter:blur(8px)}
-#nedp .sw{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0}
-#nedp .sw button{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid transparent}
-#nedp .sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
-#nedp .shp button{padding:3px 8px}
-#nedp textarea{min-height:90px}
-#ntoast{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,12,20,.92);border:1px solid var(--gold);border-radius:10px;padding:4px 12px;font-size:.8rem;opacity:0;transition:opacity .25s;pointer-events:none}
-@media(max-width:760px){#nbar{left:6px;top:96px;transform:none;flex-direction:row;padding:3px}#nbar button{width:34px;height:34px;font-size:.9rem}#nbar button small{display:none}#nedp{left:6px;right:6px;top:140px;width:auto;max-height:34%}}
-`;document.head.append(css);
-const ov=document.createElement('canvas');ov.id='cvn';st.insertBefore(ov,document.getElementById('hud'));
-const o=ov.getContext('2d');
-const toastE=H('div',{id:'ntoast'});st.append(toastE);let tt=0;
-const toast=m=>{toastE.textContent=m;toastE.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastE.style.opacity=0,1800)};
-/* ---------- data ---------- */
-const PAL=[{f:'#1b1f2e',t:'#ECE8DA',b:'#D4AF37',n:'تیره'},{f:'#D4AF37',t:'#111111',b:'#F3E5AB',n:'طلایی'},{f:'#2f8f5b',t:'#ffffff',b:'#3fcf6e',n:'سبز'},{f:'#b8333f',t:'#ffffff',b:'#ff4d5e',n:'قرمز'},{f:'#2b6cb0',t:'#ffffff',b:'#4aa3ff',n:'آبی'},{f:'#c9a227',t:'#111111',b:'#ffd23f',n:'زرد'},{f:'#6b4fb3',t:'#ffffff',b:'#b78cff',n:'بنفش'},{f:'#f2f2f2',t:'#111111',b:'#ffffff',n:'سفید'}];
-const ARC=['#D4AF37','#3fcf6e','#ff4d5e','#4aa3ff','#ffd23f','#b78cff','#f2f2f2'];
-const SHAPES=[['rect','▭','مستطیل'],['ellipse','⬭','بیضی'],['diamond','◇','لوزی'],['sticky','▤','یادداشت'],['text','T','متن آزاد']];
-let NT=[],AR=[],tool='select',selN=null,selA=null,showN=true,idc=1,und=[],red=[],lastShape='rect',lastCol=0,lastArc=0;
-const rid=()=>'u'+(idc++)+Math.random().toString(36).slice(2,5);
-function snap(){return JSON.stringify({NT,AR})}
-function restore(s){const j=JSON.parse(s);NT=j.NT;AR=j.AR;selN=selA=null;renderPanel();persist()}
-function pushU(){und.push(snap());if(und.length>60)und.shift();red=[]}
-function undo(){if(!und.length)return toast('چیزی برای بازگشت نیست');red.push(snap());restore(und.pop())}
-function redo(){if(!red.length)return;und.push(snap());restore(red.pop())}
-function persist(){try{localStorage.setItem(KEYN,snap())}catch(e){}}
-function clean(j){const t=(x,n)=>String(x==null?'':x).slice(0,n),f=(x,a,b,d)=>clamp(isFinite(+x)?+x:d,a,b);const pt=p=>Array.isArray(p)&&p.length===3&&p.every(v=>isFinite(+v))?p.map(Number):[0,0,5];
- const nt=(Array.isArray(j.NT)?j.NT:[]).slice(0,200).map(n=>({id:t(n.id,16).replace(/[^\w]/g,'')||rid(),x:f(n.x,-50,50,0),y:f(n.y,-50,50,0),z:f(n.z,-50,50,5),w:f(n.w,.4,8,1.8),h:f(n.h,.3,6,1),shape:SHAPES.some(s=>s[0]===n.shape)?n.shape:'rect',col:f(n.col|0,0,PAL.length-1,0),text:t(n.text,1200),fs:f(n.fs,.08,.6,.16),t0:0}));
- const ids=new Set(nt.map(n=>n.id));const end=e=>e&&e.n&&ids.has(e.n)?{n:e.n}:{p:pt(e&&e.p)};
- const ar=(Array.isArray(j.AR)?j.AR:[]).slice(0,400).map(a=>({id:t(a.id,16).replace(/[^\w]/g,'')||rid(),a:end(a.a),b:end(a.b),col:f(a.col|0,0,ARC.length-1,0),w:f(a.w,1,10,3),dash:f(a.dash|0,0,2,0),head:['end','both','none'].includes(a.head)?a.head:'end',curve:f(a.curve,-1,1,0),label:t(a.label,60),flow:!!a.flow}));
- return {NT:nt,AR:ar}}
-try{const s=localStorage.getItem(KEYN);if(s){const j=clean(JSON.parse(s));NT=j.NT;AR=j.AR}}catch(e){}
-const byId=id=>NT.find(n=>n.id===id);
-/* ---------- geometry ---------- */
-const cpos=()=>[cam.x,cam.y,cam.z];
-function ray2(px,py){const x=(px-W/2)/fpx,y=-(py-Hh/2)/fpx,cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch);const y1=y*cp+sp,z1=-y*sp+cp;return [x*cy+z1*sy,y1,-x*sy+z1*cy]}
-const atDepth=(px,py,z)=>{const d=ray2(px,py);return [cam.x+d[0]*z,cam.y+d[1]*z,cam.z+d[2]*z]};
-let RCT={};/* note id -> screen rect */
-function projNote(n){const q=tr([n.x,n.y,n.z]);if(q[2]<.5)return null;const p=proj(q),s=fpx/q[2];return {cx:p[0],cy:p[1],hw:n.w*s/2,hh:n.h*s/2,z:q[2],s}}
-function edgePt(r,shape,ux,uy){const L=Math.hypot(ux,uy)||1;ux/=L;uy/=L;let t;if(shape==='ellipse')t=1/Math.sqrt((ux/r.hw)**2+(uy/r.hh)**2);else if(shape==='diamond')t=1/(Math.abs(ux)/r.hw+Math.abs(uy)/r.hh);else t=Math.min(Math.abs(ux)>1e-6?r.hw/Math.abs(ux):1e9,Math.abs(uy)>1e-6?r.hh/Math.abs(uy):1e9);return [r.cx+ux*(t+3),r.cy+uy*(t+3)]}
-function endInfo(e){if(e.n){const n=byId(e.n);if(!n)return null;const r=RCT[n.id];if(!r)return null;return {x:r.cx,y:r.cy,r,shape:n.shape,z:r.z}}
- const q=tr(e.p);if(q[2]<.4)return null;const p=proj(q);return {x:p[0],y:p[1],z:q[2]}}
-function arrowGeom(a,tmp){const A=endInfo(a.a),B=tmp||endInfo(a.b);if(!A||!B)return null;let p0=[A.x,A.y],p1=[B.x,B.y];const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy)||1;const c=[(p0[0]+p1[0])/2-dy/L*a.curve*L*.5,(p0[1]+p1[1])/2+dx/L*a.curve*L*.5];
- if(A.r)p0=edgePt(A.r,A.shape,c[0]-A.x,c[1]-A.y);if(B.r)p1=edgePt(B.r,B.shape,c[0]-B.x,c[1]-B.y);
- const pts=[];for(let i=0;i<=24;i++){const u=i/24,v=1-u;pts.push([v*v*p0[0]+2*u*v*c[0]+u*u*p1[0],v*v*p0[1]+2*u*v*c[1]+u*u*p1[1]])}
- return {p0,p1,c,pts,z:(A.z+B.z)/2}}
-const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)};
-/* ---------- drawing ---------- */
-function pathShape(shape,cx,cy,hw,hh){o.beginPath();if(shape==='ellipse')o.ellipse(cx,cy,hw,hh,0,0,7);else if(shape==='diamond'){o.moveTo(cx,cy-hh);o.lineTo(cx+hw,cy);o.lineTo(cx,cy+hh);o.lineTo(cx-hw,cy);o.closePath()}
- else if(shape==='sticky'){const k=Math.min(hw,hh)*.35;o.moveTo(cx-hw,cy-hh);o.lineTo(cx+hw,cy-hh);o.lineTo(cx+hw,cy+hh-k);o.lineTo(cx+hw-k,cy+hh);o.lineTo(cx-hw,cy+hh);o.closePath()}
- else{const r=Math.min(hw,hh,14*0+Math.min(hw,hh)*.25);o.roundRect?o.roundRect(cx-hw,cy-hh,hw*2,hh*2,r):o.rect(cx-hw,cy-hh,hw*2,hh*2)}}
-function wrap(text,maxW){const out=[];String(text).split('\n').forEach(par=>{let cur='';par.split(/\s+/).forEach(w=>{const t=cur?cur+' '+w:w;if(o.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t});out.push(cur)});return out}
-function drawNote(n,r,now){const P=PAL[n.col],isSel=n.id===selN;let k=1;if(n.t0){const u=clamp((now-n.t0)/320,0,1);k=1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2);if(u>=1)n.t0=0}
- const hw=r.hw*k,hh=r.hh*k;if(hw<2)return;o.save();
- if(n.shape!=='text'){o.shadowColor=isSel?'rgba(212,175,55,.8)':'rgba(0,0,0,.6)';o.shadowBlur=isSel?22:12;pathShape(n.shape,r.cx,r.cy,hw,hh);o.fillStyle=n.shape==='sticky'?P.f:P.f;o.globalAlpha=.92;o.fill();o.shadowBlur=0;o.globalAlpha=1;o.lineWidth=isSel?2.5:1.5;o.strokeStyle=isSel?'#fff':P.b;o.stroke()}
- else if(isSel){pathShape('rect',r.cx,r.cy,hw,hh);o.setLineDash([6,5]);o.strokeStyle='#D4AF37';o.lineWidth=1.5;o.stroke();o.setLineDash([])}
- const px=n.fs*r.s*k;if(px>=5&&n.text){const tc=n.shape==='text'?'#ECE8DA':P.t;o.font=`600 ${px}px Vazirmatn,Tahoma,sans-serif`;o.fillStyle=tc;o.textAlign='center';o.textBaseline='middle';o.direction='rtl';
-  const fw=n.shape==='ellipse'?.72:n.shape==='diamond'?.5:.88;const lines=wrap(n.text,hw*2*fw),lh=px*1.4,max=Math.max(1,Math.floor(hh*2*(n.shape==='diamond'?.5:.86)/lh));let L=lines.slice(0,max);if(lines.length>max)L[max-1]=L[max-1].slice(0,-1)+'…';
-  o.save();pathShape(n.shape==='text'?'rect':n.shape,r.cx,r.cy,hw,hh);o.clip();if(n.shape==='text'){o.shadowColor='#000';o.shadowBlur=6}L.forEach((s,i)=>o.fillText(s,r.cx,r.cy+(i-(L.length-1)/2)*lh));o.restore()}
- else if(!n.text&&isSel){o.font=`${Math.max(10,px)}px Vazirmatn,Tahoma`;o.fillStyle=P.t;o.globalAlpha=.5;o.textAlign='center';o.fillText('متن را بنویس…',r.cx,r.cy)}
- if(isSel){o.fillStyle='#D4AF37';o.strokeStyle='#000';o.lineWidth=1.5;o.beginPath();o.arc(r.cx+hw,r.cy+hh,7,0,7);o.fill();o.stroke();o.beginPath();o.arc(r.cx+hw+16,r.cy,9,0,7);o.fill();o.stroke();o.fillStyle='#000';o.font='700 12px sans-serif';o.textAlign='center';o.fillText('⇢',r.cx+hw+16,r.cy+1)}
- o.restore()}
-function head(x,y,ang,s,col){o.save();o.translate(x,y);o.rotate(ang);o.beginPath();o.moveTo(0,0);o.lineTo(-s*1.5,-s*.8);o.lineTo(-s*1.1,0);o.lineTo(-s*1.5,s*.8);o.closePath();o.fillStyle=col;o.fill();o.restore()}
-function drawArrow(a,g,isSel,now,tmpStyle){const col=ARC[a.col];o.save();o.lineCap='round';o.lineJoin='round';const w=a.w;
- const strokeP=(lw,c,al)=>{o.beginPath();g.pts.forEach((p,i)=>i?o.lineTo(p[0],p[1]):o.moveTo(p[0],p[1]));o.lineWidth=lw;o.strokeStyle=c;o.globalAlpha=al;o.stroke()};
- o.setLineDash([]);strokeP(w+6,col,.18);o.setLineDash(a.dash===1?[w*3+4,w*2+3]:a.dash===2?[1,w*2+3]:[]);strokeP(w,isSel?'#fff':col,.95);o.setLineDash([]);o.globalAlpha=1;
- const n=g.pts.length,e1=g.pts[n-1],e0=g.pts[n-2],s0=g.pts[0],s1=g.pts[1];if(a.head!=='none')head(e1[0],e1[1],Math.atan2(e1[1]-e0[1],e1[0]-e0[0]),w*2.2+5,isSel?'#fff':col);if(a.head==='both')head(s0[0],s0[1],Math.atan2(s0[1]-s1[1],s0[0]-s1[0]),w*2.2+5,isSel?'#fff':col);
- if(a.flow){for(let k=0;k<5;k++){const u=((now/2400)+k/5)%1,i=Math.floor(u*24),f=u*24-i,p=g.pts[i],q=g.pts[Math.min(24,i+1)];o.beginPath();o.arc(p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,w*.9+1.5,0,7);o.fillStyle='#fff';o.globalAlpha=.9;o.fill()}o.globalAlpha=1}
- if(a.label){const m=g.pts[12];o.font='600 12px Vazirmatn,Tahoma,sans-serif';o.direction='rtl';const tw=o.measureText(a.label).width+14;o.fillStyle='rgba(10,12,20,.92)';o.strokeStyle=col;o.lineWidth=1;o.beginPath();o.roundRect?o.roundRect(m[0]-tw/2,m[1]-10,tw,20,10):o.rect(m[0]-tw/2,m[1]-10,tw,20);o.fill();o.stroke();o.fillStyle='#ECE8DA';o.textAlign='center';o.textBaseline='middle';o.fillText(a.label,m[0],m[1]+1)}
- if(isSel){[g.p0,g.p1].forEach(p=>{o.beginPath();o.arc(p[0],p[1],8,0,7);o.fillStyle='#D4AF37';o.fill();o.strokeStyle='#000';o.lineWidth=1.5;o.stroke()})}
- o.restore()}
-/* dust + compass */
-const dust=Array.from({length:70},()=>({a:Math.random()*6.283,r:1+Math.random()*8,y:-1.6+Math.random()*5,v:.1+Math.random()*.25,ph:Math.random()*6}));
-function drawDust(now){o.save();for(const d of dust){d.y+=d.v*.004;if(d.y>3.6)d.y=-1.6;const q=tr([d.r*Math.sin(d.a+now/60000),d.y,d.r*Math.cos(d.a+now/60000)]);if(q[2]<.5)continue;const p=proj(q);o.globalAlpha=.1+.25*Math.abs(Math.sin(now/1500+d.ph));o.fillStyle='#F3E5AB';o.beginPath();o.arc(p[0],p[1],Math.max(.8,1.6*fpx/q[2]/60),0,7);o.fill()}o.restore()}
-const CMP={r:30};const cmpC=()=>W<760?[W-44,Hh-110]:[W-46,110];
-function drawCompass(){const [cx,cy]=cmpC();o.save();o.translate(cx,cy);o.fillStyle='rgba(7,8,12,.7)';o.beginPath();o.arc(0,0,CMP.r+5,0,7);o.fill();o.strokeStyle='#2a2d3a';o.stroke();
- SEC.forEach((s,i)=>{o.beginPath();o.moveTo(0,0);o.arc(0,0,CMP.r,s.a0-cam.yaw-Math.PI/2,s.a1-cam.yaw-Math.PI/2);o.closePath();o.fillStyle=RC[i];o.globalAlpha=.75;o.fill();o.globalAlpha=1;o.strokeStyle='#07080c';o.lineWidth=1.5;o.stroke()});
- const f=cam.fov*(W/Hh)/2;o.beginPath();o.moveTo(0,0);o.arc(0,0,CMP.r+4,-Math.PI/2-Math.min(f,1.4),-Math.PI/2+Math.min(f,1.4));o.closePath();o.fillStyle='rgba(255,255,255,.14)';o.fill();
- o.fillStyle='#D4AF37';o.beginPath();o.moveTo(0,-CMP.r-9);o.lineTo(5,-CMP.r-1);o.lineTo(-5,-CMP.r-1);o.closePath();o.fill();o.beginPath();o.arc(0,cam.z*1.6,3,0,7);o.fillStyle='#fff';o.fill();o.restore()}
-/* main loop */
-function loop(){const now=performance.now();if(ov.width!==Math.round(W*DPR)||ov.height!==Math.round(Hh*DPR)){ov.width=Math.round(W*DPR);ov.height=Math.round(Hh*DPR)}
- o.setTransform(DPR,0,0,DPR,0,0);o.clearRect(0,0,W,Hh);drawDust(now);RCT={};
- if(showN){const L=[];NT.forEach(n=>{const r=projNote(n);if(r){RCT[n.id]=r;L.push([n,r])}});
-  const AL=[];AR.forEach(a=>{const g=arrowGeom(a);if(g)AL.push([a,g])});
-  AL.sort((x,y)=>y[1].z-x[1].z).forEach(([a,g])=>drawArrow(a,g,a.id===selA,now));
-  L.sort((x,y)=>y[1].z-x[1].z).forEach(([n,r])=>drawNote(n,r,now));
-  if(op&&op.mode==='arrow'&&op.tmp){const a={a:op.from,col:lastArc,w:3,dash:0,head:'end',curve:0,label:'',flow:false};const g=arrowGeom(a,op.tmp);if(g)drawArrow(a,g,false,now)}
-  if(op&&op.mode==='box'&&op.rect){const q=op.rect;o.save();o.setLineDash([6,5]);o.strokeStyle='#D4AF37';o.lineWidth=2;o.fillStyle='rgba(212,175,55,.1)';o.fillRect(q.x,q.y,q.w,q.h);o.strokeRect(q.x,q.y,q.w,q.h);o.restore()}}
- drawCompass();requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
-/* ---------- hit tests ---------- */
-function noteAt(x,y){const L=NT.filter(n=>RCT[n.id]).sort((a,b)=>RCT[a.id].z-RCT[b.id].z);for(const n of L){const r=RCT[n.id];let ok=Math.abs(x-r.cx)<=r.hw&&Math.abs(y-r.cy)<=r.hh;if(ok&&n.shape==='ellipse')ok=((x-r.cx)/r.hw)**2+((y-r.cy)/r.hh)**2<=1;if(ok&&n.shape==='diamond')ok=Math.abs(x-r.cx)/r.hw+Math.abs(y-r.cy)/r.hh<=1;if(ok)return n}return null}
-function arrowAt(x,y){let best=null,bd=9;AR.forEach(a=>{const g=arrowGeom(a);if(!g)return;for(let i=0;i<24;i++){const [x1,y1]=g.pts[i],[x2,y2]=g.pts[i+1],dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy||1,u=clamp(((x-x1)*dx+(y-y1)*dy)/l2,0,1),d=Math.hypot(x-x1-u*dx,y-y1-u*dy);if(d<bd){bd=d;best=a}}});return best}
-const near=(x,y,px,py,r)=>Math.hypot(x-px,y-py)<=r;
-/* ---------- operations ---------- */
-function addNote(x,y,w,h,opt){pushU();const z=5;const p=atDepth(x,y,z);const n=Object.assign({id:rid(),x:p[0],y:p[1],z:p[2],w:w||1.9,h:h||1.05,shape:lastShape,col:lastCol,text:'',fs:.17,t0:performance.now()},opt||{});NT.push(n);selN=n.id;selA=null;persist();renderPanel(true);return n}
-function delSel(){if(selN){pushU();NT=NT.filter(n=>n.id!==selN);AR=AR.filter(a=>!(a.a.n===selN||a.b.n===selN));selN=null}else if(selA){pushU();AR=AR.filter(a=>a.id!==selA);selA=null}else return;persist();renderPanel()}
-function setTool(t){tool=t;document.querySelectorAll('#nbar [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));cvMain.style.cursor=t==='select'?'':'crosshair';if(t!=='select')toast(t==='box'?'روی اتاق بکش تا کادر ساخته شود':'از یک کادر شروع کن و تا کادر دیگر بکش')}
-function mkArrow(from,to){if(from.n&&to.n&&from.n===to.n)return null;if(AR.some(a=>a.a.n&&a.a.n===from.n&&a.b.n&&a.b.n===to.n&&from.n))return null;pushU();const a={id:rid(),a:from,b:to,col:lastArc,w:3,dash:0,head:'end',curve:.15,label:'',flow:false};AR.push(a);selA=a.id;selN=null;persist();renderPanel();return a}
-/* ---------- pointer (capture on stage; runs before the main canvas handlers) ---------- */
-let op=null;
-const lp=e=>{const r=cvMain.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-const stop=e=>{e.stopPropagation()};
-st.addEventListener('pointerdown',e=>{if(e.target!==cvMain)return;const [x,y]=lp(e);
- const [cx,cy]=cmpC();if(Math.hypot(x-cx,y-cy)<CMP.r+5){const dx=x-cx,dy=y-cy;let az=Math.atan2(dx,-dy)+cam.yaw;az=((az%6.2832)+6.2832)%6.2832;const r=SEC.findIndex(s=>az>=s.a0&&az<s.a1);if(r>=0)faceRealm(r);stop(e);return}
- if(!showN)return;
- if(tool==='box'){cvMain.setPointerCapture(e.pointerId);op={mode:'box',x0:x,y0:y,rect:{x,y,w:0,h:0}};stop(e);return}
- if(tool==='arrow'){const n=noteAt(x,y);cvMain.setPointerCapture(e.pointerId);const z=n?RCT[n.id].z:5;op={mode:'arrow',from:n?{n:n.id}:{p:atDepth(x,y,5)},z,tmp:{x,y,z}};stop(e);return}
- const sn=selN&&byId(selN),r=sn&&RCT[sn.id];
- if(r){if(near(x,y,r.cx+r.hw+16,r.cy,12)){cvMain.setPointerCapture(e.pointerId);op={mode:'arrow',from:{n:sn.id},z:r.z,tmp:{x,y,z:r.z}};stop(e);return}
-  if(near(x,y,r.cx+r.hw,r.cy+r.hh,12)){cvMain.setPointerCapture(e.pointerId);op={mode:'resize',n:sn,u:false};stop(e);return}}
- if(selA){const a=AR.find(z=>z.id===selA),g=a&&arrowGeom(a);if(g){for(const k of ['a','b']){const p=k==='a'?g.p0:g.p1;if(near(x,y,p[0],p[1],12)){cvMain.setPointerCapture(e.pointerId);op={mode:'end',a,k,u:false};stop(e);return}}}}
- const n=noteAt(x,y);if(n){cvMain.setPointerCapture(e.pointerId);const rr=RCT[n.id];selN=n.id;selA=null;renderPanel();op={mode:'move',n,dx:x-rr.cx,dy:y-rr.cy,z:rr.z,u:false,moved:0,x0:x,y0:y};stop(e);return}
- const a=arrowAt(x,y);if(a){selA=a.id;selN=null;renderPanel();stop(e);return}
- if(selN||selA){selN=selA=null;renderPanel()}},true);
-st.addEventListener('pointermove',e=>{if(!op)return;const [x,y]=lp(e);stop(e);
- if(op.mode==='box'){op.rect={x:Math.min(op.x0,x),y:Math.min(op.y0,y),w:Math.abs(x-op.x0),h:Math.abs(y-op.y0)}}
- else if(op.mode==='arrow'){op.tmp={x,y,z:op.z}}
- else if(op.mode==='move'){op.moved=Math.hypot(x-op.x0,y-op.y0);if(op.moved<3&&!op.u)return;if(!op.u){pushU();op.u=true}const p=atDepth(x-op.dx,y-op.dy,op.z);op.n.x=p[0];op.n.y=p[1];op.n.z=p[2]}
- else if(op.mode==='resize'){if(!op.u){pushU();op.u=true}const r=RCT[op.n.id];op.n.w=clamp((x-r.cx)*2/r.s,.5,8);op.n.h=clamp((y-r.cy)*2/r.s,.35,6)}
- else if(op.mode==='end'){if(!op.u){pushU();op.u=true}const hn=noteAt(x,y);const other=op.k==='a'?op.a.b:op.a.a;if(hn&&!(other.n===hn.id))op.a[op.k]={n:hn.id};else op.a[op.k]={p:atDepth(x,y,op.zc||5)}}},true);
-const finish=e=>{if(!op)return;const [x,y]=lp(e);stop(e);const m=op;op=null;
- if(m.mode==='box'){const q=m.rect;if(q.w>40&&q.h>26){const z=5;addNote(q.x+q.w/2,q.y+q.h/2,q.w/fpx*z,q.h/fpx*z)}else addNote(x,y);setTool('select');return}
- if(m.mode==='arrow'){const hn=noteAt(x,y);let to=null;if(hn)to={n:hn.id};else if(Math.hypot(x-(m.tmp.x),y-(m.tmp.y))<1&&true){const [sx,sy]=[x,y];const gi=endInfo(m.from);if(gi&&Math.hypot(sx-gi.x,sy-gi.y)>30)to={p:atDepth(x,y,m.z)}}
-  if(to){mkArrow(m.from,to);}else toast('فلش لغو شد');if(tool==='arrow')setTool('select');return}
- if(m.mode==='move'||m.mode==='resize'||m.mode==='end'){persist();renderPanel()}};
-st.addEventListener('pointerup',finish,true);st.addEventListener('pointercancel',()=>{op=null},true);
-st.addEventListener('dblclick',e=>{if(e.target!==cvMain||!showN)return;const [x,y]=lp(e);const n=noteAt(x,y);if(n){selN=n.id;renderPanel(true)}else addNote(x,y)},true);
-document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName))return;const k=e.key.toLowerCase();
- if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return}
- if(k==='delete'||k==='backspace'){delSel();return}if(k==='v')setTool('select');else if(k==='b')setTool('box');else if(k==='a'&&!e.ctrlKey)setTool('arrow');else if(k==='n'){addNote(W/2,Hh/2)}else if(k==='escape'){op=null;setTool('select');selN=selA=null;renderPanel()}});
-/* ---------- panel + toolbar ---------- */
-const bar=H('div',{id:'nbar',role:'toolbar','aria-label':'ابزار کادر و فلش'});
-const tb=(t,ic,lb,fn)=>H('button',{title:lb,'aria-label':lb,...(t?{'data-tool':t}:{}),onclick:fn},ic,H('small',{},lb));
-bar.append(tb('select','⬚','انتخاب',()=>setTool('select')),tb('box','▭','کادر',()=>setTool('box')),tb('arrow','⇢','فلش',()=>setTool('arrow')),H('span',{class:'sp'}),
- tb(null,'↶','بازگشت',undo),tb(null,'↷','تکرار',redo),H('span',{class:'sp'}),
- tb(null,'👁','نمایش',e=>{showN=!showN;toast(showN?'یادداشت‌ها نمایان شد':'یادداشت‌ها پنهان شد')}),
- tb(null,'💾','خروجی',()=>{const b=new Blob([snap()],{type:'application/json'});const a=H('a',{href:URL.createObjectURL(b),download:'artificial-mind-notes.json'});document.body.append(a);a.click();a.remove()}),
- tb(null,'📂','ورود',()=>fi.click()),tb(null,'🗑','پاک',()=>{if((NT.length||AR.length)&&confirm('همهٔ کادرها و فلش‌ها پاک شوند؟')){pushU();NT=[];AR=[];selN=selA=null;persist();renderPanel()}}));
-const fi=H('input',{type:'file',accept:'application/json,.json',style:'display:none',onchange:e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=clean(JSON.parse(r.result));pushU();NT=j.NT;AR=j.AR;selN=selA=null;persist();renderPanel();toast('وارد شد')}catch(x){toast('فایل معتبر نیست')}};r.readAsText(f);fi.value=''}});
-st.append(bar,fi);setTool('select');
-const pan=H('div',{id:'nedp'});st.append(pan);
-const sw=(list,cur,fn,key)=>{const d=H('div',{class:'sw'});list.forEach((c,i)=>{const col=key?c[key]:c;d.append(H('button',{class:i===cur?'on':'',style:`background:${col}`,'aria-label':'رنگ '+(c.n||i+1),onclick:()=>fn(i)}))});return d};
-function rng(label,min,max,step,val,fn,fmt){const out=H('span',{class:'small'},fmt?fmt(val):String(val));const i=H('input',{type:'range',min,max,step,value:val,'aria-label':label});let first=true;i.addEventListener('input',()=>{if(first){pushU();first=false}fn(+i.value);out.textContent=fmt?fmt(+i.value):i.value;persist()});i.addEventListener('change',()=>first=true);return H('div',{class:'row'},H('label',{},label),out,i)}
-function renderPanel(focus){pan.textContent='';const n=selN&&byId(selN),a=selA&&AR.find(z=>z.id===selA);if(!n&&!a){pan.style.display='none';return}pan.style.display='block';
- const x=H('button',{style:'float:left',onclick:()=>{selN=selA=null;renderPanel()},'aria-label':'بستن'},'✕');
- if(n){const ta=H('textarea',{rows:4,maxlength:1200,placeholder:'متن یادداشت را اینجا بنویس…','aria-label':'متن کادر'});ta.value=n.text;let first=true;ta.addEventListener('input',()=>{if(first){pushU();first=false}n.text=ta.value;persist()});ta.addEventListener('blur',()=>first=true);
-  const shp=H('div',{class:'row shp'});SHAPES.forEach(s=>shp.append(H('button',{class:n.shape===s[0]?'on':'',title:s[2],onclick:()=>{pushU();n.shape=lastShape=s[0];persist();renderPanel()}},s[1]+' '+s[2])));
-  const z0=RCT[n.id]?Math.round(RCT[n.id].z*10)/10:5;
-  pan.append(x,H('div',{class:'ch'},H('b',{style:'color:var(--gold-l)'},'کادر یادداشت')),ta,shp,H('div',{class:'small'},'رنگ'),sw(PAL,n.col,i=>{pushU();n.col=lastCol=i;persist();renderPanel()},'f'),
-   rng('اندازهٔ متن',.08,.5,.01,n.fs,v=>n.fs=v,v=>fa(Math.round(v*100))),rng('عرض',.5,8,.1,n.w,v=>n.w=v,v=>fa(v.toFixed(1))),rng('ارتفاع',.35,6,.1,n.h,v=>n.h=v,v=>fa(v.toFixed(1))),
-   rng('فاصله از تو',2,9,.1,z0,v=>{const q=tr([n.x,n.y,n.z]);if(q[2]<.1)return;const k=v/q[2];n.x=cam.x+(n.x-cam.x)*k;n.y=cam.y+(n.y-cam.y)*k;n.z=cam.z+(n.z-cam.z)*k},v=>fa(v.toFixed(1))),
-   H('div',{class:'row'},H('button',{class:'pri',onclick:()=>{setTool('arrow');toast('از همین کادر شروع کن و بکش')}},'⇢ فلش از اینجا'),H('button',{onclick:()=>{pushU();const c=Object.assign({},n,{id:rid(),x:n.x+.4,y:n.y-.3,t0:performance.now()});NT.push(c);selN=c.id;persist();renderPanel()}},'کپی'),H('button',{onclick:delSel},'حذف')));
-  if(focus)setTimeout(()=>ta.focus(),30)}
- else{const dash=H('select',{'aria-label':'سبک خط',onchange:e=>{pushU();a.dash=+e.target.value;persist()}},H('option',{value:0},'خط ساده'),H('option',{value:1},'خط‌چین'),H('option',{value:2},'نقطه‌چین'));dash.value=a.dash;
-  const hd=H('select',{'aria-label':'سر پیکان',onchange:e=>{pushU();a.head=e.target.value;persist()}},H('option',{value:'end'},'پیکان در مقصد'),H('option',{value:'both'},'دو سر'),H('option',{value:'none'},'بدون پیکان'));hd.value=a.head;
-  const lb=H('input',{type:'text',maxlength:60,value:a.label,placeholder:'برچسب روی فلش','aria-label':'برچسب فلش'});let f1=true;lb.addEventListener('input',()=>{if(f1){pushU();f1=false}a.label=lb.value;persist()});lb.addEventListener('blur',()=>f1=true);
-  const fl=H('input',{type:'checkbox',id:'nfl'});fl.checked=a.flow;fl.addEventListener('change',()=>{pushU();a.flow=fl.checked;persist()});
-  pan.append(x,H('div',{class:'ch'},H('b',{style:'color:var(--gold-l)'},'فلش')),H('div',{class:'small'},'رنگ'),sw(ARC,a.col,i=>{pushU();a.col=lastArc=i;persist();renderPanel()}),
-   rng('ضخامت',1,10,1,a.w,v=>a.w=v,v=>fa(v)),rng('خمیدگی',-1,1,.05,a.curve,v=>a.curve=v,v=>fa(v.toFixed(2))),H('div',{class:'row'},dash,hd),H('div',{class:'row'},lb),
-   H('div',{class:'row'},fl,H('label',{for:'nfl'},'ذره‌های روان روی فلش')),H('div',{class:'row'},H('button',{onclick:()=>{pushU();const t=a.a;a.a=a.b;a.b=t;persist()}},'⇄ برعکس'),H('button',{onclick:delSel},'حذف')),
-   H('div',{class:'small'},'سر فلش را بکش و روی کادر دیگر رها کن تا وصل شود؛ رها در فضای خالی، نقطهٔ آزاد می‌سازد.'))}}
-renderPanel();
-window.__NT={get:()=>({NT,AR}),addNote,mkArrow,undo,redo,setTool,sel:()=>[selN,selA],rects:()=>RCT,clear:()=>{NT=[];AR=[];persist()}};
-})();
 <script>
 /* ====================================================================
-   افزونهٔ «گزارش مشروح مقاله‌گونه» (Append-only — بدون تغییر کد قبلی)
-   این بلوک در ادامهٔ اسکریپت افزونهٔ کادرها و فلش‌ها قرار می‌گیرد.
+   افزونهٔ «خروجی مشروح» (مقالهٔ کامل) برای ذهن مصنوعی
+   بعد از اسکریپت اصلی (و بعد از افزونهٔ کادرها، اگر هست) در یک <script> جدا بیاید.
+   کد قبلی را تغییر نمی‌دهد؛ فقط S, A, F, EC, J, RN, RD, SEC, analyze, paths, ... را می‌خواند.
    ==================================================================== */
 (function(){
 'use strict';
-if(!window.__AM) return;
-
-const esc = s => String(s == null ? '' : s)
-  .replace(/&/g,'&amp;')
-  .replace(/</g,'&lt;')
-  .replace(/>/g,'&gt;')
-  .replace(/"/g,'&quot;');
-
-const faNum = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-const pct = x => faNum(Math.round(x)) + '٪';
-
-const REALM_NAMES = ['قلمرو هیجانات','قلمرو گزاره قطعی-عینی','قلمرو گزاره مفهومی-انتزاعی','قلمرو گزاره منطقی-بینشی','قلمرو گزاره کمال-رضایت'];
-const REALM_DESC = [
-  'حال‌وهوای عاطفی لحظه: از شادی و آرامش تا نگرانی، اضطراب، خشم و افسردگی.',
-  'آنچه با حواس، شواهد و سند قابل سنجش و تکرار است و نیز لغزش‌هایش (سوگیری، انکار).',
-  'دنیای مفهوم، استعاره، الگو و نظریه، و تحمل ابهام در برابر گریز از آن.',
-  'استدلال، کشف تناقض، بینش ناگهانی و انعطاف در نتیجه‌گیری.',
-  'استاندارد، کمال‌گرایی، رضایت، پذیرش نقص و دلسوزی به خود.'
-];
-const REALM_COLS = ['#ff7a59','#4fb3ff','#b78cff','#4fd1a5','#e9c46a'];
-
-const EDGE_META = {
-  g: { c:'#3fcf6e', n:'سبز', m:'تقویت سازنده', s:1 },
-  r: { c:'#ff4d5e', n:'قرمز', m:'تقویت مخرب', s:-1 },
-  b: { c:'#4aa3ff', n:'آبی', m:'تضعیف سازنده', s:1 },
-  y: { c:'#ffd23f', n:'زرد', m:'تضعیف مخرب', s:-1 }
-};
-
-const JUDGMENTS = {
-  CS: { n:'تقویت‌کنندهٔ سازنده', c:'#3fcf6e', m:'این ساختار، فکر سازنده را تقویت می‌کند و به نفع انتخاب‌های تو است.' },
-  CW: { n:'تضعیف‌کنندهٔ سازنده', c:'#4aa3ff', m:'این ساختار، فکر ناسالم را ضعیف می‌کند. مسیر پاک‌سازی فعال است.' },
-  DS: { n:'تقویت‌کنندهٔ مخرب', c:'#ff4d5e', m:'این ساختار، فکر مخرب را تقویت می‌کند. مراقب باش؛ چرخهٔ منفی در جریان است.' },
-  DW: { n:'تضعیف‌کنندهٔ مخرب', c:'#ffd23f', m:'این ساختار، فکر مثبت را تضعیف می‌کند و نتیجه‌اش مخرب است.' },
-  MX: { n:'مختلط', c:'#888888', m:'چهار نیرو تقریباً هم‌وزن‌اند. تصویر روشن نیست.' },
-  BK: { n:'ناکافی (دوراهی)', c:'#222222', m:'اطلاعات کافی نیست — بین چند مسیر متعارض گیر کرده‌ای. یک مسیر را انتخاب یا داده اضافه کن.' },
-  SLF:{ n:'منفعت‌محور', c:'#a06be0', m:'ساختار تو حول منفعت شخصی می‌چرخد.' },
-  COL:{ n:'جمع‌محور', c:'#4aa3ff', m:'ساختار تو به سمت منفعت جمعی می‌رود.' },
-  OTH:{ n:'دگرمحور', c:'#ff9a3c', m:'ساختار تو حول منفعت دیگران است — مراقب باش خودت را فراموش نکنی.' },
-  CRS:{ n:'بحران', c:'#ff1f3a', m:'سطح بحران. همین حالا با ۱۱۵، ۱۲۳ یا ۱۴۸۰ تماس بگیر یا با یک فرد مورد اعتماد صحبت کن.' },
-  REF:{ n:'ارجاع به متخصص', c:'#ff6a3a', m:'برخی کارکردهای حساس بالا هستند؛ حکم خودکار غیرفعال است. با یک مشاور یا متخصص صحبت کن (۱۱۵ / ۱۲۳ / ۱۴۸۰).' },
-  NA: { n:'منتظر داده', c:'#8a8778', m:'هنوز پیکانی در چرخه‌ها نیست؛ یک چرخه بساز.' }
-};
-
-const INTERP_MAP = {
-  g: 'بیشترِ مسیرها یک باور یا رفتار سازنده را قوی‌تر می‌کنند',
-  r: 'بیشترِ مسیرها یک باور یا هیجان آسیب‌زا را قوی‌تر می‌کنند',
-  b: 'بیشترِ مسیرها یک الگوی ناسالم را ضعیف می‌کنند',
-  y: 'بیشترِ مسیرها یک نیروی مفید را ضعیف می‌کنند'
-};
-
-const ACTION_MAP = {
-  g: 'یک قدم کوچک از مسیر سبز را عملی کنید و آن را در برنامهٔ روزانه تثبیت نمایید.',
-  r: 'روی یکی از گره‌های سیاه (مسدودکننده) تمرکز کنید و یک جایگزین سفید (هموارکننده) برای آن تعریف نمایید.',
-  b: 'همین روند تضعیف الگوی ناسالم را با یک عادت کوچک و مستمر تثبیت کنید.',
-  y: 'یکی از گره‌های سفیدِ حامی را دوباره فعال کنید تا مسیر سازنده تقویت شود.'
-};
-
-const COL_NAMES = ['من','دیگران','همه'];
-const ROW_NAMES = ['عاطفی','منطقی','عاطفی و منطقی'];
-const COL_COLS  = ['#c0702d','#2aa198','#b08be0'];
-const cellTitle = idx => COL_NAMES[idx % 3] + ' — ' + ROW_NAMES[Math.floor(idx / 3)];
-
-const NOTE_PAL = ['تیره','طلایی','سبز','قرمز','آبی','زرد','بنفش','سفید'];
-const ARROW_PAL = ['طلایی','سبز','قرمز','آبی','زرد','بنفش','سفید'];
-const SHAPE_NAMES = { rect:'مستطیل', ellipse:'بیضی', diamond:'لوزی', sticky:'یادداشت', text:'متن آزاد' };
-
-/* تولید خروجی برداری (SVG) دقیق از شکل هر چرخه */
-function renderCycleSVG(c, F_list){
-  const W = 680, H = 400, cx = W / 2, cy = H / 2;
-  const pts = {
-    O: [cx, 54],
-    D: [cx, H - 56]
-  };
-  const nodes = c.nodes || [];
-  nodes.forEach((n, idx) => {
-    const ang = ((n.angle != null ? n.angle : (idx * 72 + 45)) - 90) * Math.PI / 180;
-    const rx = 215, ry = 115;
-    pts[n.id] = [
-      Math.round(cx + rx * Math.cos(ang)),
-      Math.round(cy + ry * Math.sin(ang))
-    ];
-  });
-
-  let defs = `<defs>`;
-  Object.keys(EDGE_META).forEach(k => {
-    defs += `<marker id="mk_${k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M0,1 L10,5 L0,9 z" fill="${EDGE_META[k].c}"/>
-    </marker>`;
-  });
-  defs += `</defs>`;
-
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:680px;height:auto;background:#0b0d14;border:1px solid #2a2d3a;border-radius:14px;display:block;margin:12px auto;">
-    ${defs}
-    <ellipse cx="${cx}" cy="${cy}" rx="235" ry="130" fill="none" stroke="rgba(212,175,55,0.22)" stroke-dasharray="5 5"/>
-    <text x="${W - 16}" y="24" fill="#9a9788" font-size="11" font-family="Tahoma,sans-serif" text-anchor="start">کارکرد میزبان: ${esc(F_list[c.fn]?.n || '—')}</text>`;
-
-  // رسم پیکان‌ها
-  (c.edges || []).forEach((e, i) => {
-    const p1 = pts[e.f], p2 = pts[e.t];
-    if(!p1 || !p2) return;
-    const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
-    const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
-    const len = Math.max(1, Math.hypot(dx, dy));
-    const nx = -dy / len, ny = dx / len;
-    const bend = (i % 2 === 0 ? 18 : -18);
-    const qx = Math.round(mx + nx * bend), qy = Math.round(my + ny * bend);
-    const meta = EDGE_META[e.c] || EDGE_META.g;
-    const sw = (1.5 + e.w * 0.45).toFixed(1);
-
-    svg += `<path d="M ${p1[0]} ${p1[1]} Q ${qx} ${qy} ${p2[0]} ${p2[1]}" fill="none" stroke="${meta.c}" stroke-width="${sw}" stroke-opacity="0.9" marker-end="url(#mk_${e.c})"/>`;
-    svg += `<rect x="${qx - 14}" y="${qy - 9}" width="28" height="18" rx="6" fill="#0b0d14" stroke="${meta.c}" stroke-width="1"/>`;
-    svg += `<text x="${qx}" y="${qy + 4}" fill="${meta.c}" font-size="10" font-weight="bold" font-family="Tahoma,sans-serif" text-anchor="middle">${faNum(e.w)}</text>`;
-  });
-
-  // رسم مبدأ (هرم / مثلث)
-  const oCol = c.origin?.type === 'opp' ? '#3fcf6e' : '#ff4d5e';
-  const oTitle = (c.origin?.type === 'opp' ? '▲ فرصت: ' : '▲ تهدید: ') + (c.origin?.text || 'بدون عنوان');
-  svg += `<polygon points="${cx},32 ${cx - 22},68 ${cx + 22},68" fill="${oCol}" stroke="#ffffff" stroke-width="1.5"/>`;
-  svg += `<text x="${cx}" y="22" fill="${oCol}" font-size="12" font-weight="bold" font-family="Tahoma,sans-serif" text-anchor="middle">${esc(oTitle.slice(0, 42))}</text>`;
-
-  // رسم مقصد (لوزی)
-  const dCol = c.dest == null ? '#777777' : COL_COLS[c.dest % 3];
-  const dTitle = c.dest == null ? '◆ مقصد تعیین نشده' : `◆ مقصد (${faNum(c.dest + 1)}): ${cellTitle(c.dest)}`;
-  svg += `<polygon points="${cx},${H - 78} ${cx + 22},${H - 56} ${cx},${H - 34} ${cx - 22},${H - 56}" fill="${dCol}" stroke="#ffffff" stroke-width="1.5"/>`;
-  svg += `<text x="${cx}" y="${H - 16}" fill="${dCol === '#777777' ? '#cccccc' : dCol}" font-size="12" font-weight="bold" font-family="Tahoma,sans-serif" text-anchor="middle">${esc(dTitle)}</text>`;
-
-  // رسم گره‌ها (گویه‌ها)
-  nodes.forEach(n => {
-    const p = pts[n.id];
-    if(!p) return;
-    const isWhite = n.color !== 'black';
-    const fill = isWhite ? '#f5f5f7' : '#14161f';
-    const stroke = '#D4AF37';
-    if(n.shape === 'square'){
-      svg += `<rect x="${p[0] - 18}" y="${p[1] - 18}" width="36" height="36" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>`;
-    } else {
-      svg += `<circle cx="${p[0]}" cy="${p[1]}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>`;
-    }
-    svg += `<text x="${p[0]}" y="${p[1] + 34}" fill="#ECE8DA" font-size="11.5" font-weight="bold" font-family="Tahoma,sans-serif" text-anchor="middle">${esc(n.name)}</text>`;
-    svg += `<text x="${p[0]}" y="${p[1] + 48}" fill="#9a9788" font-size="9.5" font-family="Tahoma,sans-serif" text-anchor="middle">(${n.shape === 'square' ? 'غیرانسانی' : 'انسانی'} · ${isWhite ? 'سفید' : 'سیاه'})</text>`;
-  });
-
-  svg += `</svg>`;
-  return svg;
-}
-
-function generateDetailedArticleHTML(){
-  const S = window.__AM.S();
-  const A = window.__AM.A();
-  const F = window.__AM.F;
-  const notesData = window.__NT ? window.__NT.get() : { NT: [], AR: [] };
-  const NT = notesData.NT || [];
-  const AR = notesData.AR || [];
-
-  const mainJ = JUDGMENTS[A.code] || JUDGMENTS.NA;
-  const secJ  = A.second ? JUDGMENTS[A.second] : null;
-  const nowStr = new Date().toLocaleDateString('fa-IR', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
-
-  // آمار قلمروها
-  const realmStats = REALM_NAMES.map((name, r) => {
-    const fns = F.map((f, idx) => ({ ...f, idx, val: S.v[idx] })).filter(x => x.r === r);
-    const avg = A.realm[r];
-    const sorted = [...fns].sort((a, b) => b.val - a.val);
-    return {
-      r, name, avg,
-      desc: REALM_DESC[r],
-      color: REALM_COLS[r],
-      count: fns.length,
-      fns,
-      top: sorted[0],
-      low: sorted[sorted.length - 1]
-    };
-  });
-
-  const rankedRealms = [...realmStats].sort((a, b) => b.avg - a.avg);
-  const rankMap = {};
-  rankedRealms.forEach((item, idx) => { rankMap[item.r] = idx + 1; });
-
-  // تمامی چرخه‌ها
-  let cyclesSection = '';
-  if(!S.cycles.length){
-    cyclesSection = `<p class="muted">در حال حاضر هیچ چرخه‌ای در سیستم ثبت نشده است.</p>`;
-  } else {
-    S.cycles.forEach((c, idx) => {
-      const hostFn = F[c.fn] || { n: 'نامشخص', r: 0 };
-      const totW = (c.edges || []).reduce((acc, e) => acc + e.w, 0);
-      const nodeName = id => id === 'O' ? 'مبدأ (هرم)' : id === 'D' ? 'مقصد (لوزی)' : ((c.nodes || []).find(n => n.id === id)?.name || 'نامشخص');
-
-      const nodesRows = (c.nodes || []).map((n, ni) => `
-        <tr>
-          <td>${faNum(ni + 1)}</td>
-          <td><strong>${esc(n.name)}</strong></td>
-          <td>${n.shape === 'square' ? '■ مکعب (علت غیرانسانی)' : '● کره (علت انسانی)'}</td>
-          <td>${n.color === 'black' ? 'سیاه (مسدودکننده)' : 'سفید (هموارکننده)'}</td>
-          <td>${esc(n.desc || '—')}</td>
-        </tr>`).join('') || `<tr><td colspan="5" class="muted">گره‌ای برای این چرخه تعریف نشده است.</td></tr>`;
-
-      const edgesRows = (c.edges || []).map((e, ei) => {
-        const em = EDGE_META[e.c] || EDGE_META.g;
-        return `
-        <tr>
-          <td>${faNum(ei + 1)}</td>
-          <td>${esc(nodeName(e.f))}</td>
-          <td>${esc(nodeName(e.t))}</td>
-          <td><span class="badge" style="background:${em.c};color:#000">${em.n} — ${em.m}</span></td>
-          <td>${faNum(e.w)} از ۱۰</td>
-        </tr>`;
-      }).join('') || `<tr><td colspan="5" class="muted">پیکانی در این چرخه ثبت نشده است.</td></tr>`;
-
-      cyclesSection += `
-      <div class="card cycle-block">
-        <h3>چرخهٔ شماره ${faNum(idx + 1)}: ${esc(c.title || 'بدون عنوان')}</h3>
-        <div class="meta-grid">
-          <div><strong>کارکرد میزبان:</strong> ${esc(hostFn.n)} (${REALM_NAMES[hostFn.r]}) — وسعت: ${faNum(Math.round(S.v[c.fn]))}٪</div>
-          <div><strong>مبدأ چرخه:</strong> ${c.origin?.type === 'opp' ? '▲ فرصت سازنده' : '▲ تهدید'} — «${esc(c.origin?.text || 'ثبت نشده')}»</div>
-          <div><strong>مقصد چرخه:</strong> ${c.dest != null ? `◆ خانهٔ ${faNum(c.dest + 1)} (${cellTitle(c.dest)})` : 'تعیین نشده'}</div>
-          <div><strong>مجموع وزن پیکان‌ها:</strong> ${faNum(Math.round(totW * 10) / 10)}</div>
-        </div>
-
-        <div class="svg-box">
-          <div class="caption">شکل شماتیک چرخهٔ «${esc(c.title || 'بدون عنوان')}»</div>
-          ${renderCycleSVG(c, F)}
-        </div>
-
-        <h4>الف) گویه‌ها (علل و عوامل) و توضیحات آن‌ها</h4>
-        <table>
-          <thead><tr><th>#</th><th>نام گویه</th><th>نوع عامل (شکل)</th><th>نقش در مسیر (رنگ)</th><th>توضیحات ثبت‌شده</th></tr></thead>
-          <tbody>${nodesRows}</tbody>
-        </table>
-
-        <h4>ب) بردارها و پیکان‌های جریان</h4>
-        <table>
-          <thead><tr><th>#</th><th>از مبدأ</th><th>به مقصد</th><th>نوع اثر (رنگ پیکان)</th><th>شدت (وزن)</th></tr></thead>
-          <tbody>${edgesRows}</tbody>
-        </table>
-      </div>`;
-    });
-  }
-
-  // تمامی تصمیم‌ها و ماتریس ۳×۳
-  const matrixCellsHTML = Array.from({ length: 9 }, (_, k) => {
-    const linkedCycles = S.cycles.filter(c => c.dest === k).map(c => c.title || 'چرخهٔ بی‌نام');
-    const isDom = A.dcell === k;
-    return `
-      <div class="mx-cell ${isDom ? 'dom' : ''}" style="border-top:4px solid ${COL_COLS[k % 3]}">
-        <div class="mx-num">خانهٔ ${faNum(k + 1)} ${isDom ? '★ (غالب)' : ''}</div>
-        <div class="mx-title">${cellTitle(k)}</div>
-        <div class="mx-list">${linkedCycles.length ? 'چرخه‌های متصل: ' + esc(linkedCycles.join('، ')) : '<span class="muted">بدون چرخهٔ متصل</span>'}</div>
-      </div>`;
-  }).join('');
-
-  // تمامی توضیحات و کادرها و فلش‌های دستی افزونه
-  const notesRows = NT.map((n, idx) => `
-    <tr>
-      <td>${faNum(idx + 1)}</td>
-      <td>${SHAPE_NAMES[n.shape] || n.shape}</td>
-      <td>${NOTE_PAL[n.col] || 'پیش‌فرض'}</td>
-      <td>${esc(n.text || '—')}</td>
-      <td dir="ltr" style="text-align:center">(${n.x.toFixed(1)}, ${n.y.toFixed(1)}, ${n.z.toFixed(1)})</td>
-    </tr>`).join('') || `<tr><td colspan="5" class="muted">یادداشت یا کادر دستی در فضا ثبت نشده است.</td></tr>`;
-
-  const noteNameById = id => {
-    const found = NT.find(x => x.id === id);
-    return found ? (found.text ? found.text.slice(0, 30) : `کادر (${SHAPE_NAMES[found.shape] || ''})`) : 'نقطهٔ آزاد در فضا';
-  };
-
-  const arrowsRows = AR.map((a, idx) => `
-    <tr>
-      <td>${faNum(idx + 1)}</td>
-      <td>${esc(a.a?.n ? noteNameById(a.a.n) : 'نقطهٔ آزاد')}</td>
-      <td>${esc(a.b?.n ? noteNameById(a.b.n) : 'نقطهٔ آزاد')}</td>
-      <td>${esc(a.label || '—')}</td>
-      <td>${ARROW_PAL[a.col] || 'طلایی'} (ضخامت ${faNum(a.w)})</td>
-    </tr>`).join('') || `<tr><td colspan="5" class="muted">فلش دستی در فضا رسم نشده است.</td></tr>`;
-
-  // جدول مقایسه قلمروها
-  const realmCompareRows = realmStats.map(st => `
-    <tr>
-      <td><span class="dot" style="background:${st.color}"></span><strong>${st.name}</strong></td>
-      <td>${faNum(st.count)} کارکرد</td>
-      <td><strong>${faNum(Math.round(st.avg))}٪</strong></td>
-      <td>رتبهٔ ${faNum(rankMap[st.r])} از ۵</td>
-      <td>${esc(st.top.n)} (${faNum(Math.round(st.top.val))}٪)</td>
-      <td>${esc(st.low.n)} (${faNum(Math.round(st.low.val))}٪)</td>
-      <td>${esc(st.desc)}</td>
-    </tr>`).join('');
-
-  // جدول جامع همه کارکردها
-  const allFunctionsRows = F.map((f, idx) => {
-    const val = Math.round(S.v[idx]);
-    const rAvg = Math.round(A.realm[f.r]);
-    const diff = val - rAvg;
-    const diffStr = diff === 0 ? 'هم‌سطح قلمرو' : (diff > 0 ? `+${faNum(diff)}٪ بالاتر از میانگین قلمرو` : `${faNum(Math.abs(diff))}٪ پایین‌تر از میانگین قلمرو`);
-    const relatedNames = (f.rel || []).map(([j, s]) => `${s > 0 ? '(+)' : '(−)'} ${F[j]?.n || ''}`).join('، ');
-    return `
-      <tr>
-        <td>${faNum(idx + 1)}</td>
-        <td><strong>${esc(f.n)}</strong><br><span class="en">${esc(f.e)}</span></td>
-        <td><span style="color:${REALM_COLS[f.r]};font-weight:bold">${REALM_NAMES[f.r]}</span></td>
-        <td><strong>${faNum(val)}٪</strong><br><span class="small">${diffStr}</span></td>
-        <td>${esc(f.d)}</td>
-        <td>${esc(f.x || '—')}<br><span class="small">هم‌پیوندی‌ها: ${esc(relatedNames || '—')}</span></td>
-      </tr>`;
-  }).join('');
-
-  // ساخت پیشنهادات و جمع‌بندی تحلیلی
-  const recommendations = [];
-  if(A.crisis){
-    recommendations.push('سطح کارکردهای بحرانی از آستانهٔ ایمن بالاتر رفته است. توصیهٔ فوری: توقف تحلیل فردی و تماس با اورژانس اجتماعی (۱۲۳)، مشاورهٔ بهزیستی (۱۴۸۰) یا اورژانس (۱۱۵) و گفت‌وگو با یک متخصص یا فرد مورد اعتماد.');
-  } else if(A.sens){
-    recommendations.push('برخی کارکردهای حساس بالاتر از ۴۰٪ قرار دارند؛ بنابراین حکم خودکار به ارجاع تخصصی تغییر یافته است. گفت‌وگو با مشاور یا روان‌شناس برای بررسی دقیق‌تر توصیه می‌شود.');
-  }
-  if(A.forks.length){
-    recommendations.push(`در چرخه‌های «${esc(A.forks.join('، '))}» تعارض و دوراهی (Fork) شناسایی شده است. برای خروج از بن‌بست، وزن یکی از مسیرها را با شواهد عینی بازنگری کنید یا یک گرهٔ واسط شفاف اضافه نمایید.`);
-  }
-  if(A.tot > 0 && ACTION_MAP[A.topc]){
-    recommendations.push(`با توجه به غلبهٔ پیکان‌های ${EDGE_META[A.topc].n} (${EDGE_META[A.topc].m}) با سهم ${pct(A.pct[A.topc])}، پیشنهاد عملی موتور این است: ${ACTION_MAP[A.topc]}`);
-  }
-  const lowestRealm = rankedRealms[rankedRealms.length - 1];
-  const highestRealm = rankedRealms[0];
-  recommendations.push(`در مقایسهٔ قلمروها، «${highestRealm.name}» با میانگین ${faNum(Math.round(highestRealm.avg))}٪ بیشترین فعال‌سازی و «${lowestRealm.name}» با میانگین ${faNum(Math.round(lowestRealm.avg))}٪ کمترین فعال‌سازی را دارد. ایجاد تعادل میان این دو قلمرو به پایداری تصمیم کمک می‌کند.`);
-
-  return `<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8">
-<title>مقاله و گزارش مشروح ذهن مصنوعی | مستر پلنر</title>
-<style>
-  @page { size: A4; margin: 16mm; }
-  * { box-sizing: border-box; }
-  body {
-    font-family: Vazirmatn, Tahoma, Arial, sans-serif;
-    background: #f4f3ef;
-    color: #1c1e26;
-    line-height: 1.85;
-    margin: 0;
-    padding: 0;
-    font-size: 13.5px;
-  }
-  .toolbar {
-    position: sticky; top: 0; z-index: 10;
-    background: #0f1117; color: #ECE8DA;
-    padding: 10px 20px; display: flex; gap: 10px; align-items: center;
-    border-bottom: 2px solid #D4AF37;
-  }
-  .toolbar button {
-    background: #D4AF37; color: #000; border: none; border-radius: 8px;
-    padding: 7px 14px; font-family: inherit; font-weight: bold; cursor: pointer;
-  }
-  .toolbar span { font-size: 12px; color: #b9b5a6; margin-inline-start: auto; }
-  .article {
-    max-width: 960px; margin: 24px auto; background: #ffffff;
-    padding: 36px 42px; border-radius: 16px;
-    box-shadow: 0 10px 35px rgba(0,0,0,0.08);
-  }
-  header.doc-head {
-    border-bottom: 3px double #D4AF37; padding-bottom: 18px; margin-bottom: 24px;
-    text-align: center;
-  }
-  header.doc-head h1 { margin: 0 0 6px; font-size: 23px; color: #11131a; }
-  header.doc-head .subtitle { color: #5b5e6b; font-size: 13px; }
-  .abstract {
-    background: #faf8f2; border-right: 4px solid #D4AF37;
-    padding: 14px 18px; border-radius: 8px; margin-bottom: 26px;
-  }
-  h2 {
-    color: #141722; font-size: 18px; margin-top: 32px; margin-bottom: 12px;
-    padding-bottom: 6px; border-bottom: 1.5px solid #e2dfd5;
-  }
-  h3 { color: #262b3d; font-size: 15.5px; margin-top: 20px; margin-bottom: 10px; }
-  h4 { color: #3d4359; font-size: 14px; margin: 14px 0 8px; }
-  .card {
-    border: 1px solid #e3e0d6; border-radius: 12px; padding: 16px 18px;
-    margin-bottom: 20px; background: #fcfcfa;
-  }
-  .judgment-banner {
-    border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;
-    background: #121520; color: #f5f2e8; border-right: 6px solid ${mainJ.c};
-  }
-  .judgment-banner .j-title { font-size: 17px; font-weight: bold; color: ${mainJ.c}; }
-  .meta-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 8px; background: #f3f1ea; padding: 10px 14px; border-radius: 8px;
-    margin-bottom: 12px; font-size: 12.5px;
-  }
-  table {
-    width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 12.5px;
-  }
-  th, td {
-    border: 1px solid #dcd8cc; padding: 8px 10px; text-align: right; vertical-align: top;
-  }
-  th { background: #181b26; color: #F3E5AB; font-weight: 600; }
-  tr:nth-child(even) td { background: #f9f8f4; }
-  .badge {
-    display: inline-block; padding: 2px 8px; border-radius: 6px; font-weight: bold; font-size: 11.5px;
-  }
-  .dot {
-    display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 6px;
-  }
-  .mx-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0;
-  }
-  .mx-cell {
-    border: 1px solid #d8d4c8; border-radius: 10px; padding: 10px 12px; background: #fff;
-  }
-  .mx-cell.dom { background: #fdf9ec; box-shadow: 0 0 0 2px #D4AF37; }
-  .mx-num { font-size: 11px; color: #6c6f7d; }
-  .mx-title { font-weight: bold; margin: 3px 0; color: #191c26; }
-  .mx-list { font-size: 12px; }
-  .svg-box { text-align: center; margin: 14px 0; }
-  .svg-box .caption { font-size: 12px; color: #5b5e6b; margin-bottom: 4px; }
-  .small { font-size: 11.5px; color: #5f6372; }
-  .en { font-size: 11px; color: #6d7180; direction: ltr; display: inline-block; }
-  .muted { color: #7c808f; font-style: italic; }
-  ul.rec-list { padding-right: 20px; }
-  ul.rec-list li { margin-bottom: 8px; }
-  @media print {
-    body { background: #fff; }
-    .toolbar { display: none; }
-    .article { box-shadow: none; margin: 0; padding: 0; max-width: 100%; }
-    .card, tr { break-inside: avoid; }
-  }
-</style>
-</head>
-<body>
-<div class="toolbar">
-  <button onclick="window.print()">🖨️ چاپ یا ذخیره به صورت PDF</button>
-  <span>گزارش تحلیلی ذهن مصنوعی — مستر پلنر</span>
-</div>
-
-<article class="article">
-  <header class="doc-head">
-    <h1>تحلیل جامع ساختار شناختی، چرخه‌های ذهنی و ماتریس تصمیم</h1>
-    <div class="subtitle">گزارش مشروح استخراج‌شده از اتاق ذهن مصنوعی ۳۶۰ درجه · تاریخ تنظیم: ${esc(nowStr)}</div>
-  </header>
-
-  <section class="abstract">
-    <strong>چکیدهٔ گزارش:</strong> این مقاله بازنماییِ ساختارمندِ وضعیت کنونی ذهن مصنوعی شما در پنج قلمرو اصلی و ۵۹ کارکرد شناختی-هیجانی است. در این مستند، تمامی چرخه‌های طراحی‌شده به همراه تصویر شماتیک برداری آن‌ها، وزن و جهت بردارهای تقویتی و تضعیفی، تصمیم‌های ثبت‌شده در ماتریس ۳×۳، یادداشت‌ها و فلش‌های فضایی، جدول مقایسهٔ قلمروها و در نهایت احکام صادرشده از موتور تحلیل و پیشنهادات اجرایی ارائه شده است.
-  </section>
-
-  <h2>۱. احکام صادرشده از ذهن مصنوعی، نتایج تحلیلی و پیشنهادات</h2>
-  <div class="judgment-banner">
-    <div class="j-title">حکم اصلی موتور: ${A.code === 'NA' ? '' : esc(A.code) + ' — '}${esc(mainJ.n)}</div>
-    <p style="margin:6px 0 0">${esc(mainJ.m)}</p>
-    ${secJ ? `<p style="margin:8px 0 0;font-size:12.5px;color:#F3E5AB"><strong>حکم ثانویه (بر اساس مقصد غالب):</strong> ${esc(secJ.n)} — ${esc(secJ.m)}</p>` : ''}
-  </div>
-
-  <div class="card">
-    <h3>الف) نتایج تحلیل کمی نیروهای چهارگانه در چرخه‌ها</h3>
-    <table>
-      <thead><tr><th>نوع نیروی پیکان</th><th>معنای ساختاری</th><th>مجموع وزن</th><th>سهم در کل ساختار</th></tr></thead>
-      <tbody>
-        ${Object.keys(EDGE_META).map(k => `
-          <tr>
-            <td><span class="badge" style="background:${EDGE_META[k].c};color:#000">${EDGE_META[k].n}</span></td>
-            <td>${EDGE_META[k].m}</td>
-            <td>${faNum(Math.round(A.W[k] * 10) / 10)}</td>
-            <td><strong>${pct(A.pct[k])}</strong></td>
-          </tr>`).join('')}
-      </tbody>
-    </table>
-    <p>
-      <strong>روایت تحلیلی وضعیت:</strong>
-      ${A.tot > 0
-        ? `در ساختار فعلی، نیروی <strong>${EDGE_META[A.topc].n} (${EDGE_META[A.topc].m})</strong> با سهم <strong>${pct(A.pct[A.topc])}</strong> غلبه دارد؛ این بدان معناست که ${INTERP_MAP[A.topc]}. ${A.dcell >= 0 ? `همچنین تمرکز تصمیم‌ها در خانهٔ شماره ${faNum(A.dcell + 1)} («${cellTitle(A.dcell)}») قرار دارد.` : 'هنوز مقصد غالبی در ماتریس کف اتاق تثبیت نشده است.'}`
-        : 'هنوز پیکانی برای وزن‌سنجی در چرخه‌ها ثبت نشده است.'}
-    </p>
-
-    <h3>ب) پیشنهادات اجرایی و راهبردی</h3>
-    <ul class="rec-list">
-      ${recommendations.map(r => `<li>${r}</li>`).join('')}
-    </ul>
-  </div>
-
-  <h2>۲. تنظیم چرخه‌ها، خروجی شکل هر چرخه و شرح گویه‌ها</h2>
-  ${cyclesSection}
-
-  <h2>۳. تمامی تصمیم‌ها و وضعیت ماتریس تصمیم ۳×۳</h2>
-  <p>ماتریس تصمیم کف اتاق ذهن، جهت‌گیری نهایی چرخه‌ها را بر اساس دو محور <strong>ذی‌نفع تصمیم</strong> (من، دیگران، همه) و <strong>مبنای تصمیم</strong> (عاطفی، منطقی، عاطفی و منطقی) دسته‌بندی می‌کند:</p>
-  <div class="mx-grid">${matrixCellsHTML}</div>
-
-  <h2>۴. یادداشت‌ها، کادرها و فلش‌های دستی ثبت‌شده در فضا</h2>
-  <h3>الف) کادرها و توضیحات متنی</h3>
-  <table>
-    <thead><tr><th>#</th><th>نوع کادر</th><th>رنگ</th><th>متن یادداشت / توضیح</th><th>مختصات سه‌بعدی (X,Y,Z)</th></tr></thead>
-    <tbody>${notesRows}</tbody>
-  </table>
-
-  <h3>ب) فلش‌ها و ارتباطات دستی</h3>
-  <table>
-    <thead><tr><th>#</th><th>از مبدأ</th><th>به مقصد</th><th>برچسب فلش</th><th>رنگ و ضخامت</th></tr></thead>
-    <tbody>${arrowsRows}</tbody>
-  </table>
-
-  <h2>۵. جدول مقایسهٔ پنج قلمرو شناختی-هیجانی</h2>
-  <p>در جدول زیر، پنج قلمرو اتاق ذهن بر اساس میانگین وسعت کارکردهای زیرمجموعه با یکدیگر مقایسه شده‌اند:</p>
-  <table>
-    <thead>
-      <tr>
-        <th>نام قلمرو</th>
-        <th>تعداد کارکرد</th>
-        <th>میانگین وسعت</th>
-        <th>رتبهٔ فعال‌سازی</th>
-        <th>قوی‌ترین کارکرد قلمرو</th>
-        <th>ضعیف‌ترین کارکرد قلمرو</th>
-        <th>توصیف قلمرو</th>
-      </tr>
-    </thead>
-    <tbody>${realmCompareRows}</tbody>
-  </table>
-
-  <h2>۶. فهرست تفصیلی تمامی ۵۹ کارکرد همانطور که تنظیم شده‌اند</h2>
-  <table>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>نام کارکرد</th>
-        <th>قلمرو</th>
-        <th>وسعت تنظیم‌شده</th>
-        <th>تعریف علمی و شناختی</th>
-        <th>مصداق و روابط هم‌پیوند</th>
-      </tr>
-    </thead>
-    <tbody>${allFunctionsRows}</tbody>
-  </table>
-
-  <footer style="margin-top:32px;padding-top:14px;border-top:1px solid #dcd8cc;font-size:12px;color:#6c6f7d;text-align:center">
-    یادآوری: این گزارش بر پایهٔ مدل آموزشی و تمثیلی «ذهن مصنوعی | مستر پلنر» تولید شده است و جایگزین ارزیابی یا تشخیص بالینی نیست.
-  </footer>
-</article>
-</body>
-</html>`;
-}
-
-function openDetailedReport(){
-  const html = generateDetailedArticleHTML();
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const win = window.open(url, '_blank');
-  if(!win){
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'artificial-mind-detailed-report.html';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-}
-
-/* افزودن دکمه «خروجی مشروح» به نوار داک پایین بدون تغییر دکمه‌های قبلی */
-const dock = document.getElementById('dock');
-if(dock){
-  const btn = document.createElement('button');
-  btn.id = 'bDetailedReport';
-  btn.className = 'pri';
-  btn.textContent = '📄 خروجی مشروح';
-  btn.title = 'تولید مقالهٔ کامل از تمام چرخه‌ها، شکل‌ها، تصمیم‌ها، کارکردها و حکم‌ها';
-  btn.addEventListener('click', openDetailedReport);
-
-  const repBtn = Array.from(dock.querySelectorAll('button')).find(b => b.textContent.includes('حکم و گزارش'));
-  if(repBtn && repBtn.nextSibling){
-    dock.insertBefore(btn, repBtn.nextSibling);
-  } else {
-    dock.appendChild(btn);
-  }
-}
-
-window.__AM_REPORT = { generateDetailedArticleHTML, openDetailedReport };
+const KL='mestr.mind.log.v1';
+const st=document.getElementById('stage');if(!st)return;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pc=x=>fa(Math.round(x))+'٪',n0=x=>fa(Math.round(x));
+const dtf=t=>{try{return new Date(t).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'})}catch(e){return new Date(t).toISOString()}};
+/* ---------- decision log ---------- */
+let LOG=[];try{LOG=JSON.parse(localStorage.getItem(KL)||'[]');if(!Array.isArray(LOG))LOG=[]}catch(e){LOG=[]}
+function rec(note){const a=A;LOG.push({t:Date.now(),code:a.code,top:a.topc,pct:a.tot?Math.round(a.pct[a.topc]):0,cell:a.dcell,cyc:S.cycles.length,note:note||''});if(LOG.length>150)LOG=LOG.slice(-150);try{localStorage.setItem(KL,JSON.stringify(LOG))}catch(e){}}
+let lastCode=null,cand=null,ct=0;
+setInterval(()=>{const now=Date.now();if(A.code===lastCode){cand=null;return}if(cand!==A.code){cand=A.code;ct=now;return}if(now-ct>1500){lastCode=cand;rec();cand=null}},500);
+/* ---------- per-cycle judgement (same rules, without the global safety override) ---------- */
+const CN={CS:'تقویت‌کنندهٔ سازنده',CW:'تضعیف‌کنندهٔ سازنده',DS:'تقویت‌کنندهٔ مخرب',DW:'تضعیف‌کنندهٔ مخرب',MX:'مختلط',BK:'ناکافی (دوراهی)',SLF:'منفعت‌محور',COL:'جمع‌محور',OTH:'دگرمحور',NA:'منتظر داده'};
+function cycJ(c){const W={g:0,r:0,b:0,y:0};c.edges.forEach(e=>W[e.c]+=e.w);const tot=c.edges.reduce((a,e)=>a+e.w,0);const p={};for(const k in W)p[k]=tot?W[k]/tot*100:0;
+ const top=Object.keys(W).sort((a,b)=>W[b]-W[a])[0];const fork=forkOf(c);let code='NA';
+ if(fork)code='BK';else if(tot){if(p.r>40)code='DS';else if(p.y>40)code='DW';else if(p.g<=40&&p.b<=40&&p.r>10&&p.y>10&&p.g>10&&p.b>10)code='MX';else if(p.g>40&&p.g>=p.b)code='CS';else if(p.b>40)code='CW'}
+ if(code==='NA'&&c.dest!=null&&c.edges.length)code=['SLF','OTH','COL'][c.dest%3];
+ return {code,W,tot,p,top,fork}}
+function allPaths(c){const out=[];let cnt=0;(function dfs(n,seen,w,names){if(cnt>200)return;if(n==='D'){out.push({w,names:names.slice()});cnt++;return}c.edges.filter(e=>e.f===n&&!seen.has(e.t)).forEach(e=>{seen.add(e.t);names.push(e.t);dfs(e.t,seen,w+e.w,names);names.pop();seen.delete(e.t)})})('O',new Set(['O']),0,[]);return out.sort((a,b)=>b.w-a.w)}
+const nm=(c,id)=>id==='O'?'مبدأ: '+(c.origin.text||(c.origin.type==='threat'?'تهدید':'فرصت')):id==='D'?'مقصد'+(c.dest!=null?': '+cellName(c.dest):''):((c.nodes.find(x=>x.id===id)||{}).name||'؟');
+/* ---------- SVG of a cycle (flat view of the 3D network) ---------- */
+function svgCycle(c){const cx=260,cy=225,RR=150;const pos=id=>{if(id==='O')return [cx,cy-RR];if(id==='D')return [cx,cy];const n=c.nodes.find(x=>x.id===id);if(!n)return [cx,cy];const a=(-90+n.angle)*Math.PI/180;return [cx+RR*Math.cos(a),cy+RR*Math.sin(a)]};
+ let s=`<svg viewBox="0 0 520 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="شکل چرخه"><rect width="520" height="450" rx="14" fill="#fdfbf5" stroke="#e3d9b8"/><defs>`;
+ Object.keys(EC).forEach(k=>s+=`<marker id="m${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="${EC[k].c}"/></marker>`);s+=`</defs><circle cx="${cx}" cy="${cy}" r="${RR}" fill="none" stroke="#d9d2bb" stroke-dasharray="3 5"/>`;
+ c.edges.forEach(e=>{const a=pos(e.f),b=pos(e.t),q=(e.f==='D'||e.t==='D')?[(a[0]+b[0])/2,(a[1]+b[1])/2]:[(a[0]+b[0])/2+(cx-(a[0]+b[0])/2)*.35,(a[1]+b[1])/2+(cy-(a[1]+b[1])/2)*.35];
+  const sh=(p,t)=>{const dx=t[0]-p[0],dy=t[1]-p[1],l=Math.hypot(dx,dy)||1;return [p[0]+dx/l*26,p[1]+dy/l*26]};const a2=sh(a,q),b2=sh(b,q);
+  s+=`<path d="M${a2[0].toFixed(1)} ${a2[1].toFixed(1)}Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${b2[0].toFixed(1)} ${b2[1].toFixed(1)}" fill="none" stroke="${EC[e.c].c}" stroke-width="${(1+e.w*.55).toFixed(1)}" marker-end="url(#m${e.c})"/>`;
+  s+=`<text x="${(.25*a2[0]+.5*q[0]+.25*b2[0]).toFixed(1)}" y="${(.25*a2[1]+.5*q[1]+.25*b2[1]-5).toFixed(1)}" font-size="11" text-anchor="middle" fill="#444">${n0(e.w)}</text>`});
+ const o=pos('O');s+=`<polygon points="${o[0]},${o[1]-24} ${o[0]-22},${o[1]+16} ${o[0]+22},${o[1]+16}" fill="${c.origin.type==='threat'?'#ff4d5e':'#3fcf6e'}" stroke="#333"/><text x="${o[0]}" y="${o[1]-30}" text-anchor="middle" font-size="12" fill="#222">${esc((c.origin.text||(c.origin.type==='threat'?'تهدید':'فرصت')).slice(0,30))}</text>`;
+ const dc=c.dest==null?'#bbb':COLC[c.dest%3];s+=`<polygon points="${cx},${cy-22} ${cx+22},${cy} ${cx},${cy+22} ${cx-22},${cy}" fill="${dc}" stroke="#333"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#000">${c.dest==null?'؟':n0(c.dest+1)}</text><text x="${cx}" y="${cy+40}" text-anchor="middle" font-size="11" fill="#555">${c.dest==null?'مقصد نامشخص':esc(cellName(c.dest))}</text>`;
+ c.nodes.forEach(n=>{const p=pos(n.id),f=n.color==='white'?'#ffffff':'#111';s+=(n.shape==='circle'?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="21" fill="${f}" stroke="#b8941f" stroke-width="2.5"/>`:`<rect x="${(p[0]-19).toFixed(1)}" y="${(p[1]-19).toFixed(1)}" width="38" height="38" fill="${f}" stroke="#b8941f" stroke-width="2.5"/>`)+`<text x="${p[0].toFixed(1)}" y="${(p[1]+38).toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${esc(n.name.slice(0,18))}</text>`});
+ return s+'</svg>'}
+function radar(vals,labels,cols){const cx=170,cy=150,R0=105,n=vals.length;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [cx+Math.cos(a)*R0*v/100,cy+Math.sin(a)*R0*v/100]};
+ let s=`<svg viewBox="0 0 340 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="نمودار راداری قلمروها">`;[25,50,75,100].forEach(l=>{s+=`<polygon points="${vals.map((_,i)=>pt(i,l).map(x=>x.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#ddd5b6"/>`});
+ s+=`<polygon points="${vals.map((v,i)=>pt(i,v).map(x=>x.toFixed(1)).join(',')).join(' ')}" fill="rgba(212,175,55,.3)" stroke="#b8941f" stroke-width="2"/>`;
+ vals.forEach((v,i)=>{const p=pt(i,100),q=pt(i,v);s+=`<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="#ddd5b6"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5" fill="${cols[i]}" stroke="#333"/><text x="${(pt(i,122)[0]).toFixed(1)}" y="${(pt(i,122)[1]).toFixed(1)}" text-anchor="middle" font-size="12" fill="#222">${esc(labels[i])} (${n0(v)})</text>`});return s+'</svg>'}
+const bar=(v,c)=>`<span class="bar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></span>`;
+const BASE=(()=>{const v=F.map(()=>30);v[fidx('متعادل')]=60;return v})();
+const SUG={CS:'همین مسیر سبز را با یک قدم کوچک و مشخص در زندگی واقعی امتحان کن و نتیجه‌اش را یادداشت کن.',CW:'روند پاک‌سازی را با یک عادت کوچک روزانه تثبیت کن و گره‌های سفید حامی را حفظ کن.',DS:'یک گرهٔ سیاه پراثر را انتخاب کن و برایش جایگزین سفید بنویس؛ سپس وزن پیکان قرمز متصل به آن را کم کن و تغییر حکم را ببین.',DW:'یک گرهٔ سفید حامی را که تضعیف شده دوباره فعال کن (برنامه، فرد یا ابزار) و ببین زرد کم می‌شود یا نه.',MX:'تصویر روشن نیست؛ شدت پیکان‌های مهم‌تر را دقیق‌تر تنظیم کن یا چرخه را به چند چرخهٔ کوچک‌تر بشکن.',BK:'چند مسیر هم‌وزن وجود دارد؛ یک مسیر را به‌عنوان مسیر اصلی انتخاب کن یا برای مسیر مبهم‌تر اطلاعات بیشتری (گره و پیکان) اضافه کن.',SLF:'ساختار حول منفعت شخصی است؛ ببین دیگران یا جمع هم در مقصدها جایی دارند یا نه.',COL:'ساختار به سمت منفعت جمعی می‌رود؛ مطمئن شو سهم خودت هم دیده می‌شود.',OTH:'ساختار حول منفعت دیگران است؛ یک مقصد «من» هم برای خودت تعریف کن.',CRS:'همین حالا با ۱۱۵، ۱۲۳ یا ۱۴۸۰ تماس بگیر یا با یک فرد مورد اعتماد صحبت کن.',REF:'با یک مشاور یا متخصص صحبت کن؛ این گزارش جای ارزیابی تخصصی را نمی‌گیرد.',NA:'چرخه‌ای با پیکان بساز تا حکم محاسبه شود.'};
+/* ---------- the article ---------- */
+function buildArticle(){
+ rec('در لحظهٔ تهیهٔ گزارش');
+ const a=A,now=Date.now(),j=J[a.code];const cj=S.cycles.map(c=>cycJ(c));
+ const baseCss=`@page{size:A4;margin:16mm}*{box-sizing:border-box}body{margin:0;background:#f4efe0;color:#1b1b1f;font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.95;font-size:15px}
+ .page{max-width:880px;margin:24px auto;background:#fffdf7;border:1px solid #e3d9b8;border-radius:14px;padding:34px 40px;box-shadow:0 4px 30px rgba(0,0,0,.08)}
+ h1{font-size:1.9rem;margin:0 0 4px;color:#7a5c05}h2{font-size:1.3rem;color:#7a5c05;border-bottom:2px solid #D4AF37;padding-bottom:4px;margin-top:34px}h3{font-size:1.05rem;color:#4a3a05;margin:22px 0 6px}h4{margin:12px 0 2px;font-size:.95rem}
+ .meta{color:#6b6b73;font-size:.85rem}.box{border:1px solid #e3d9b8;background:#fbf6e4;border-radius:10px;padding:10px 14px;margin:10px 0}.warn{border-color:#d33;background:#fff0f0}
+ table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:.84rem}th,td{border:1px solid #e3d9b8;padding:4px 7px;text-align:right;vertical-align:top}th{background:#f6edcc}
+ .bar{display:inline-block;width:80px;height:8px;background:#eee6c8;border-radius:5px;vertical-align:middle;margin-inline-start:6px;overflow:hidden}.bar i{display:block;height:100%}
+ .chip{display:inline-block;padding:0 9px;border-radius:8px;font-weight:700;font-size:.8rem;color:#000}.sm{font-size:.82rem;color:#555}.fnb{border-bottom:1px dashed #e3d9b8;padding:4px 0}
+ svg{max-width:100%;height:auto}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}ul{padding-inline-start:20px}.pb{page-break-before:always}
+ @media(max-width:700px){.page{padding:18px}.two{grid-template-columns:1fr}table{font-size:.74rem}}
+ @media print{body{background:#fff}.page{box-shadow:none;border:0;margin:0;padding:0;max-width:none}tr,svg,.box{page-break-inside:avoid}h2{page-break-after:avoid}}`;
+ let h='';const sec=(t)=>`<h2>${t}</h2>`;
+ const chip=(code)=>`<span class="chip" style="background:${J[code].c};${['BK','CRS'].includes(code)?'color:#fff;':''}">${code} · ${esc(J[code].n)}</span>`;
+ h+=`<h1>گزارش مشروح «ذهن مصنوعی»</h1><div class="meta">تهیه‌شده در ${esc(dtf(now))} · ${n0(S.cycles.length)} چرخه · ۵ قلمرو · ${n0(F.length)} کارکرد</div>`;
+ h+=`<div class="box sm">این گزارش خروجی یک ابزار آموزشی و تمثیلی است؛ نه تشخیص، نه درمان و نه جایگزین ارزیابی متخصص. اعداد و احکام فقط بازتاب تنظیماتی‌اند که خودِ کاربر وارد کرده است. «به نفع من» را کاربر (با رنگ گره) تعیین می‌کند، نه موتور.</div>`;
+ if(a.sens||a.crisis)h+=`<div class="box warn"><b>${a.crisis?'سطح بحران':'کارکردهای حساس بالا هستند'}.</b> اگر این تنظیمات دربارهٔ حال واقعی خودت است، همین حالا با ۱۱۵ (اورژانس)، ۱۲۳ (اورژانس اجتماعی) یا ۱۴۸۰ (مشاورهٔ بهزیستی) تماس بگیر یا با یک فرد مورد اعتماد صحبت کن. در این وضعیت حکم خودکار غیرفعال یا جایگزین شده است.</div>`;
+ /* 1 abstract */
+ h+=sec('۱. چکیده');
+ h+=`<p>حکم نهایی موتور: ${chip(a.code)}</p><p>${esc(j.m)}</p>`;
+ if(a.second)h+=`<p class="sm">حکم ثانویِ مقصد: ${chip(a.second)} — ${esc(J[a.second].m)}</p>`;
+ if(a.tot&&!['CRS','REF'].includes(a.code))h+=`<p>در ساختار فعلی، ${esc(EC[a.topc].n)} (${esc(EC[a.topc].m)}) غالب است (${pc(a.pct[a.topc])} وزن). ${a.dcell>=0?`مقصد اصلی در خانهٔ «${esc(cellName(a.dcell))}» است. `:'هنوز مقصد غالبی انتخاب نشده است. '}${esc(INTERP[a.topc])}.</p>`;
+ const hi=F.map((f,i)=>i).sort((x,y)=>S.v[y]-S.v[x]).slice(0,5);
+ h+=`<ul><li>قلمرو پرفعالیت‌تر: <b>${esc(RN[a.realm.indexOf(Math.max(...a.realm))])}</b>؛ کم‌فعال‌تر: <b>${esc(RN[a.realm.indexOf(Math.min(...a.realm))])}</b></li><li>پنج کارکرد برتر: ${hi.map(i=>esc(F[i].n)+' ('+n0(S.v[i])+')').join('، ')}</li><li>مجموع وزن پیکان‌ها: ${n0(a.tot)} · چرخه‌های دوراهی: ${a.forks.length?esc(a.forks.join('، ')):'ندارد'}</li></ul>`;
+ /* 2 method */
+ h+=sec('۲. روش و قواعد');
+ h+=`<p class="sm">هر قلمرو میانگین کارکردهایش است. کارکردها با رابطه‌های مستقیم (+) و معکوس (−) به هم وصل‌اند و با تغییر هر کدام، همسایه‌ها تا دو گام جابه‌جا می‌شوند (ضریب ۰٫۴ و ۰٫۱۸؛ مدلی تمثیلی). وزن پیکان‌های چرخهٔ هر کارکرد با وسعت آن بالا و پایین می‌رود. رنگی که بیش از ۴۰٪ وزن پیکان‌ها را داشته باشد غالب است؛ حکم دوراهی از مسیرهای هم‌وزن بین مبدأ و مقصد تشخیص داده می‌شود. اولویت احکام: بحران ← ارجاع به متخصص ← دوراهی ← تقویت مخرب ← تضعیف مخرب ← مختلط ← سازنده ← مقصد (منفعت‌محور، دگرمحور، جمع‌محور).</p>`;
+ h+=`<table><tr><th>رنگ پیکان</th><th>معنا</th><th>گره</th><th>معنا</th></tr><tr><td style="color:${EC.g.c}">سبز</td><td>تقویت سازنده</td><td>سفید</td><td>هموارکنندهٔ مسیر به نفع من (قضاوت کاربر)</td></tr><tr><td style="color:${EC.r.c}">قرمز</td><td>تقویت مخرب</td><td>سیاه</td><td>مسدودکننده</td></tr><tr><td style="color:${EC.b.c}">آبی</td><td>تضعیف سازنده</td><td>کره / مکعب</td><td>علت انسانی / غیرانسانی</td></tr><tr><td style="color:#b8941f">زرد</td><td>تضعیف مخرب</td><td>هرم / لوزی</td><td>مبدأ (تهدید قرمز، فرصت سبز) / مقصد روی ماتریس ۳×۳</td></tr></table>`;
+ /* 3 realms */
+ h+=sec('۳. قلمروها');
+ h+=`<div class="two"><div>${radar(a.realm,RN,RC)}</div><div class="sm">${RN.map((r,i)=>`<p><b style="color:${RC[i]}">■ ${esc(r)}</b>: ${esc(RD[i])}</p>`).join('')}</div></div>`;
+ h+=`<h3>جدول مقایسهٔ قلمروها</h3><table><tr><th>قلمرو</th><th>میانگین فعلی</th><th>پایه</th><th>تغییر</th><th>سهم عرض اتاق</th><th>بالاترین کارکرد</th><th>پایین‌ترین</th><th>پل به قلمرو بعد</th></tr>`;
+ RN.forEach((r,i)=>{const base=RF[i].reduce((s,k)=>s+BASE[k],0)/RF[i].length,cur=a.realm[i],mx=RF[i].reduce((p,k)=>S.v[k]>S.v[p]?k:p),mn=RF[i].reduce((p,k)=>S.v[k]<S.v[p]?k:p);const sh=(SEC[i].a1-SEC[i].a0)/(2*Math.PI)*100;
+  h+=`<tr><td><b style="color:${RC[i]}">${esc(r)}</b></td><td>${n0(cur)} ${bar(cur,RC[i])}</td><td>${n0(base)}</td><td>${cur-base>=0?'+':'−'}${n0(Math.abs(cur-base))}</td><td>${pc(sh)}</td><td>${esc(F[mx].n)} (${n0(S.v[mx])})</td><td>${esc(F[mn].n)} (${n0(S.v[mn])})</td><td>${bridge[i]>0?'مستقیم (سبز)':'معکوس (قرمز)'} ← ${esc(RN[(i+1)%5])}</td></tr>`});
+ h+='</table>';
+ /* 4 functions */
+ h+=sec('۴. کارکردها (همان‌طور که تنظیم شده‌اند)');
+ RN.forEach((r,ri)=>{h+=`<h3 style="color:${RC[ri]}">${esc(r)}</h3><table><tr><th>#</th><th>کارکرد</th><th>وسعت</th><th>پایه</th><th>تغییر</th><th>روابط (مقدار فعلی)</th><th>چرخه‌ها</th></tr>`;
+  RF[ri].forEach((i,k)=>{const d=S.v[i]-BASE[i];h+=`<tr><td>${n0(k+1)}</td><td><b>${esc(F[i].n)}</b><br><span class="sm" dir="ltr">${esc(F[i].e)}</span></td><td>${n0(S.v[i])} ${bar(S.v[i],RC[ri])}</td><td>${n0(BASE[i])}</td><td>${d>=0?'+':'−'}${n0(Math.abs(d))}</td><td class="sm">${F[i].rel.map(([q,s])=>(s>0?'+ ':'− ')+esc(F[q].n)+' ('+n0(S.v[q])+')').join('، ')||'—'}</td><td>${S.cycles.filter(c=>c.fn===i).map(c=>esc(c.title||'بی‌نام')).join('، ')||'—'}</td></tr>`});h+='</table>'});
+ h+=`<h3>بیشترین تغییرها نسبت به حالت پایه</h3>`;const dl=F.map((f,i)=>[i,S.v[i]-BASE[i]]).filter(x=>Math.abs(x[1])>=1).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,12);
+ h+=dl.length?`<table><tr><th>کارکرد</th><th>قلمرو</th><th>پایه</th><th>فعلی</th><th>تغییر</th></tr>${dl.map(([i,d])=>`<tr><td>${esc(F[i].n)}</td><td>${esc(RN[F[i].r])}</td><td>${n0(BASE[i])}</td><td>${n0(S.v[i])}</td><td>${d>0?'+':'−'}${n0(Math.abs(d))}</td></tr>`).join('')}</table>`:'<p class="sm">تغییر محسوسی نسبت به حالت پایه وجود ندارد.</p>';
+ /* 5 cycles */
+ h+=`<div class="pb"></div>`+sec('۵. چرخه‌ها (شکل، گره‌ها، پیکان‌ها و مسیرها)');
+ if(!S.cycles.length)h+='<p class="sm">چرخه‌ای ثبت نشده است.</p>';
+ S.cycles.forEach((c,ci)=>{const r=cj[ci];h+=`<h3>${n0(ci+1)}. ${esc(c.title||'بی‌نام')} ${chip(r.code)}</h3><div class="sm">کارکرد مرتبط: <b>${esc(F[c.fn].n)}</b> (${esc(RN[F[c.fn].r])}، وسعت ${n0(S.v[c.fn])}) · مبدأ: ${c.origin.type==='threat'?'تهدید':'فرصت'} «${esc(c.origin.text||'—')}» · مقصد: ${c.dest==null?'نامشخص':esc(cellName(c.dest))+' (خانهٔ '+n0(c.dest+1)+')'}</div>`;
+  h+=`<div class="two"><div>${svgCycle(c)}<div class="sm">نمای مسطحِ شبکهٔ سه‌بعدی؛ عدد روی پیکان = شدت.</div></div><div>`;
+  h+=`<h4>وزن رنگ‌ها</h4>${Object.keys(EC).map(k=>`<div class="sm"><span style="color:${EC[k].c}">■</span> ${esc(EC[k].n)} — ${esc(EC[k].m)}: ${pc(r.p[k])} ${bar(r.p[k],EC[k].c)}</div>`).join('')}`;
+  h+=`<h4>حکم این چرخه</h4><div class="sm">${esc(J[r.code]?J[r.code].m:'')}</div>${r.fork?'<div class="sm"><b>دوراهی تشخیص داده شد.</b></div>':''}</div></div>`;
+  h+=`<h4>گره‌ها (گویه‌ها)</h4>${c.nodes.length?`<table><tr><th>نام</th><th>توضیح</th><th>شکل</th><th>رنگ</th><th>وزن پیکان‌های متصل</th></tr>${c.nodes.map(n=>{const w=c.edges.filter(e=>e.f===n.id||e.t===n.id).reduce((s,e)=>s+e.w,0);return `<tr><td><b>${esc(n.name)}</b></td><td class="sm">${esc(n.desc)||'—'}</td><td>${n.shape==='circle'?'کره — علت انسانی':'مکعب — علت غیرانسانی'}</td><td>${n.color==='white'?'سفید — هموارکننده':'سیاه — مسدودکننده'}</td><td>${n0(w)}</td></tr>`}).join('')}</table>`:'<p class="sm">گرهٔ میانی ندارد.</p>'}`;
+  h+=`<h4>پیکان‌ها</h4>${c.edges.length?`<table><tr><th>از</th><th>به</th><th>نوع اثر</th><th>شدت</th></tr>${c.edges.map(e=>`<tr><td>${esc(nm(c,e.f))}</td><td>${esc(nm(c,e.t))}</td><td style="color:${EC[e.c].c}"><b>${esc(EC[e.c].n)}</b> — ${esc(EC[e.c].m)}</td><td>${n0(e.w)}</td></tr>`).join('')}</table>`:'<p class="sm">پیکانی ندارد.</p>'}`;
+  const ps=allPaths(c);h+=`<h4>مسیرهای تصمیم از مبدأ تا مقصد</h4>${ps.length?`<table><tr><th>#</th><th>مسیر</th><th>وزن</th></tr>${ps.slice(0,8).map((p,k)=>`<tr><td>${n0(k+1)}</td><td>${['مبدأ',...p.names.map(id=>id==='D'?'مقصد':nm(c,id))].map(esc).join(' ← ')}</td><td>${n0(p.w)}</td></tr>`).join('')}</table>`:'<p class="sm">مسیر کاملی از مبدأ به مقصد وجود ندارد؛ پیکان‌ها را به لوزی مقصد برسان.</p>'}`});
+ /* 6 comparison */
+ h+=sec('۶. جدول مقایسهٔ چرخه‌ها');
+ if(S.cycles.length){h+=`<table><tr><th>شاخص</th>${S.cycles.map(c=>`<th>${esc(c.title||'بی‌نام')}</th>`).join('')}</tr>`;
+  const row=(t,f)=>`<tr><td><b>${t}</b></td>${S.cycles.map((c,i)=>`<td>${f(c,cj[i])}</td>`).join('')}</tr>`;
+  h+=row('کارکرد مرتبط',c=>esc(F[c.fn].n))+row('وسعت کارکرد',c=>n0(S.v[c.fn]))+row('حکم',(c,r)=>esc(r.code+' · '+(CN[r.code]||'')))+row('رنگ غالب',(c,r)=>r.tot?esc(EC[r.top].n)+' ('+pc(r.p[r.top])+')':'—')+Object.keys(EC).map(k=>row(esc(EC[k].n)+' — '+esc(EC[k].m),(c,r)=>pc(r.p[k]))).join('')+row('تعداد گره',c=>n0(c.nodes.length))+row('گره سفید / سیاه',c=>n0(c.nodes.filter(n=>n.color==='white').length)+' / '+n0(c.nodes.filter(n=>n.color==='black').length))+row('انسانی / غیرانسانی',c=>n0(c.nodes.filter(n=>n.shape==='circle').length)+' / '+n0(c.nodes.filter(n=>n.shape==='square').length))+row('تعداد پیکان',c=>n0(c.edges.length))+row('وزن کل',(c,r)=>n0(r.tot))+row('مسیرهای کامل',c=>n0(allPaths(c).length))+row('دوراهی',(c,r)=>r.fork?'بله':'خیر')+row('مقصد',c=>c.dest==null?'—':esc(cellName(c.dest)))+'</table>'}else h+='<p class="sm">چرخه‌ای برای مقایسه نیست.</p>';
+ /* 7 matrix */
+ h+=`<h3>ماتریس مقصد (تعداد چرخه در هر خانه)</h3><table><tr><th></th>${COLN.map(x=>`<th>به نفع ${esc(x)}</th>`).join('')}</tr>${ROWN.map((rn,r)=>`<tr><th>${esc(rn)}</th>${[0,1,2].map(k=>{const q=r*3+k;return `<td style="${q===a.dcell?'background:#f6edcc;font-weight:700':''}">${n0(a.dest[q])} ${S.cycles.filter(c=>c.dest===q).map(c=>'<br><span class="sm">'+esc(c.title||'بی‌نام')+'</span>').join('')}</td>`}).join('')}</tr>`).join('')}</table>`;
+ /* 8 judgments */
+ h+=sec('۷. تمام احکام ذهن مصنوعی');
+ h+=`<h3>حکم فعلی</h3><div class="box">${chip(a.code)}<br>${esc(j.m)}</div>`;
+ h+=`<h3>تاریخچهٔ احکام (ثبت‌شده در همین مرورگر)</h3>${LOG.length?`<table><tr><th>#</th><th>زمان</th><th>حکم</th><th>رنگ غالب</th><th>مقصد غالب</th><th>چرخه‌ها</th><th>توضیح</th></tr>${LOG.slice(-60).map((l,i)=>`<tr><td>${n0(i+1)}</td><td>${esc(dtf(l.t))}</td><td>${esc(l.code+' · '+(J[l.code]?J[l.code].n:''))}</td><td>${l.pct&&EC[l.top]?esc(EC[l.top].n)+' ('+pc(l.pct)+')':'—'}</td><td>${l.cell>=0?esc(cellName(l.cell)):'—'}</td><td>${n0(l.cyc)}</td><td class="sm">${esc(l.note)}</td></tr>`).join('')}</table>`:'<p class="sm">هنوز تاریخچه‌ای ثبت نشده است.</p>'}`;
+ const cnt={};LOG.forEach(l=>cnt[l.code]=(cnt[l.code]||0)+1);
+ h+=`<h3>فهرست کامل احکام و تعداد دفعاتی که صادر شده</h3><table><tr><th>کد</th><th>نام</th><th>شرط</th><th>پیام</th><th>دفعات</th></tr>${[['CS','رنگ سبز بیش از ۴۰٪'],['CW','رنگ آبی بیش از ۴۰٪'],['DS','رنگ قرمز بیش از ۴۰٪'],['DW','رنگ زرد بیش از ۴۰٪'],['MX','هیچ رنگی بیش از ۴۰٪ نیست و هر چهار بیش از ۱۰٪‌اند'],['BK','دوراهی (چند مسیر هم‌وزن)'],['SLF','مقصد غالب در ستون «من»'],['COL','مقصد غالب در ستون «همه»'],['OTH','مقصد غالب در ستون «دیگران»'],['CRS','خودآسیب‌رسانی، افسردگی حاد یا پرخاشگری حاد ≥ ۵۰'],['REF','هر یک از کارکردهای حساس ≥ ۴۰']].map(([k,cond])=>`<tr style="${k===a.code?'background:#f6edcc':''}"><td>${k}</td><td>${esc(J[k].n)}</td><td class="sm">${cond}</td><td class="sm">${esc(J[k].m)}</td><td>${n0(cnt[k]||0)}</td></tr>`).join('')}</table>`;
+ h+=`<h3>حکم هر چرخه در برابر حکم کل</h3>${S.cycles.length?`<table><tr><th>چرخه</th><th>حکم چرخه</th><th>پیشنهاد</th></tr>${S.cycles.map((c,i)=>`<tr><td>${esc(c.title||'بی‌نام')}</td><td>${esc(cj[i].code+' · '+(CN[cj[i].code]||''))}</td><td class="sm">${esc(SUG[cj[i].code]||'')}</td></tr>`).join('')}<tr><td><b>کل</b></td><td><b>${esc(a.code+' · '+j.n)}</b></td><td class="sm">${esc(SUG[a.code]||'')}</td></tr></table>`:''}`;
+ /* 9 suggestions */
+ h+=sec('۸. نتیجه‌گیری و پیشنهادها');
+ const sg=[];sg.push(`<b>حکم کل (${esc(a.code)}):</b> ${esc(SUG[a.code])}`);
+ S.cycles.forEach((c,i)=>{const r=cj[i],ti=esc(c.title||'بی‌نام');
+  const bl=c.nodes.filter(n=>n.color==='black').map(n=>[n,c.edges.filter(e=>e.f===n.id||e.t===n.id).reduce((s,e)=>s+e.w,0)]).sort((x,y)=>y[1]-x[1]);
+  if(bl.length&&(r.p.r>25||r.p.y>25))sg.push(`چرخهٔ «${ti}»: پراثرترین گرهٔ سیاه «${esc(bl[0][0].name)}» (وزن ${n0(bl[0][1])}) است. برایش یک جایگزین سفید بنویس.`);
+  const sq=c.nodes.filter(n=>n.shape==='square'&&n.color==='black');if(sq.length)sg.push(`چرخهٔ «${ti}»: گره‌های مکعبیِ سیاه (${sq.map(n=>esc(n.name)).join('، ')}) علت غیرانسانی‌اند؛ با تغییر برنامه، محیط، ابزار یا زمان قابل مهندسی‌اند.`);
+  if(r.fork){const ps=allPaths(c);if(ps.length>1)sg.push(`چرخهٔ «${ti}»: دوراهی میان «${['مبدأ',...ps[0].names.map(id=>id==='D'?'مقصد':nm(c,id))].map(esc).join(' ← ')}» (وزن ${n0(ps[0].w)}) و «${['مبدأ',...ps[1].names.map(id=>id==='D'?'مقصد':nm(c,id))].map(esc).join(' ← ')}» (وزن ${n0(ps[1].w)}). یکی را انتخاب کن یا گره و پیکان تازه اضافه کن.`)}
+  if(c.dest==null)sg.push(`چرخهٔ «${ti}»: مقصد روی ماتریس انتخاب نشده است.`);
+  if(c.edges.length&&!allPaths(c).length)sg.push(`چرخهٔ «${ti}»: هیچ مسیر کاملی از مبدأ به مقصد نیست.`)});
+ const hot=F.map((f,i)=>i).filter(i=>S.v[i]>=60&&!CRIT.includes(i)).sort((x,y)=>S.v[y]-S.v[x]).slice(0,4);
+ hot.forEach(i=>{const inv=F[i].rel.filter(r=>r[1]<0).map(r=>esc(F[r[0]].n)),dir=F[i].rel.filter(r=>r[1]>0).map(r=>esc(F[r[0]].n));if(inv.length||dir.length)sg.push(`کارکرد «${esc(F[i].n)}» بالاست (${n0(S.v[i])}). اگر می‌خواهی کمتر شود: ${inv.length?'کارکردهای معکوس ('+inv.join('، ')+') را تقویت کن':''}${inv.length&&dir.length?' و ':''}${dir.length?'مستقیم‌ها ('+dir.join('، ')+') را کم کن':''}.`)});
+ const gap=Math.max(...a.realm)-Math.min(...a.realm);if(gap>30)sg.push(`فاصلهٔ ${n0(gap)} واحدی میان قلمرو «${esc(RN[a.realm.indexOf(Math.max(...a.realm))])}» و «${esc(RN[a.realm.indexOf(Math.min(...a.realm))])}» نشان می‌دهد ذهن در یک قلمرو سنگین‌تر کار می‌کند؛ اگر هدفت توازن است، قلمرو کم‌فعال را کمی بالا ببر.`);
+ if(a.sens||a.crisis)sg.push('کارکردهای حساس بالا هستند؛ پیش از هر تصمیم دیگر با یک مشاور یا متخصص صحبت کن (۱۱۵ / ۱۲۳ / ۱۴۸۰).');
+ h+=`<ol>${sg.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+ /* 10 notes */
+ try{const nt=window.__NT&&window.__NT.get();if(nt&&(nt.NT.length||nt.AR.length)){h+=sec('۹. یادداشت‌ها و فلش‌های کاربر');h+=`<table><tr><th>#</th><th>شکل</th><th>متن</th></tr>${nt.NT.map((n,i)=>`<tr><td>${n0(i+1)}</td><td>${esc(n.shape)}</td><td>${esc(n.text)||'—'}</td></tr>`).join('')}</table>`;if(nt.AR.length){const nn=id=>{const q=nt.NT.findIndex(z=>z.id===id);return q<0?'نقطهٔ آزاد':'کادر '+n0(q+1)};h+=`<table><tr><th>از</th><th>به</th><th>برچسب</th></tr>${nt.AR.map(r=>`<tr><td>${r.a.n?nn(r.a.n):'نقطهٔ آزاد'}</td><td>${r.b.n?nn(r.b.n):'نقطهٔ آزاد'}</td><td>${esc(r.label)||'—'}</td></tr>`).join('')}</table>`}}}catch(e){}
+ h+=sec('ملاحظات پایانی');h+=`<p class="sm">ضرایب انتشار اثر، آستانه‌های ۴۰٪ و ۱۰٪ و آستانهٔ کارکردهای حساس (۴۰ و ۵۰) مدلی تمثیلی‌اند و از پژوهش بالینی نیامده‌اند. این سند تشخیص نمی‌دهد. اگر نگران حال خود یا دیگری هستی، با ۱۱۵، ۱۲۳ یا ۱۴۸۰ یا یک متخصص تماس بگیر. — مستر پلنر</p>`;
+ return `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>گزارش مشروح ذهن مصنوعی</title><style>${baseCss}</style></head><body><div class="page">${h}</div></body></html>`}
+/* ---------- UI ---------- */
+const ovl=H('div',{id:'rpt',style:'position:absolute;inset:0;z-index:9;background:rgba(7,8,12,.97);display:none;flex-direction:column'});
+const fr=H('iframe',{title:'گزارش مشروح',style:'flex:1;border:0;background:#fff;width:100%'});
+let htmlCur='';
+const dl=H('button',{class:'pri',onclick:()=>{const b=new Blob([htmlCur],{type:'text/html;charset=utf-8'});const a=H('a',{href:URL.createObjectURL(b),download:'artificial-mind-report.html'});document.body.append(a);a.click();a.remove()}},'⬇ دانلود مقاله (HTML)');
+const pr=H('button',{onclick:()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){}}},'🖨 چاپ / ذخیره PDF');
+const cl=H('button',{onclick:()=>{ovl.style.display='none'}},'✕ بستن');
+ovl.append(H('div',{style:'display:flex;gap:8px;padding:8px;align-items:center;border-bottom:1px solid var(--ln)'},H('b',{style:'color:var(--gold)'},'خروجی مشروح'),H('span',{style:'flex:1'}),dl,pr,cl),fr);st.append(ovl);
+function openReport(){try{htmlCur=buildArticle()}catch(e){htmlCur='<!DOCTYPE html><meta charset="utf-8"><body dir="rtl">خطا در تهیهٔ گزارش: '+esc(e.message)+'</body>';console.error(e)}fr.srcdoc=htmlCur;ovl.style.display='flex'}
+const dock=document.getElementById('dock');if(dock)dock.prepend(H('button',{class:'pri',id:'bRpt',onclick:openReport},'📄 خروجی مشروح'));
+const nb=document.getElementById('nbar');if(nb){const b=H('button',{title:'خروجی مشروح','aria-label':'خروجی مشروح',onclick:openReport},'📄',H('small',{},'مقاله'));nb.append(b)}
+window.__RPT={build:buildArticle,open:openReport,log:()=>LOG};
 })();
-</script>
 
+</script>
+<script>
+/* ====================================================================
+   افزونهٔ «زوم و فوکوس» برای ذهن مصنوعی
+   در یک <script> جدا، آخرِ همهٔ اسکریپت‌ها بیاید. کد قبلی را تغییر نمی‌دهد.
+   ==================================================================== */
+(function(){
+'use strict';
+const st=document.getElementById('stage'),cvm=document.getElementById('cv');if(!st||!cvm)return;
+const FMIN=.2,FMAX=1.7,FBASE=72*Math.PI/180;
+const css=document.createElement('style');css.textContent=`
+#vctl{position:absolute;right:10px;top:170px;z-index:4;display:flex;flex-direction:column;gap:5px;padding:5px;background:rgba(7,8,12,.72);border:1px solid var(--ln);border-radius:14px;backdrop-filter:blur(6px);align-items:stretch}
+#vctl button{min-width:44px;padding:4px 6px;font-size:1rem;line-height:1.2}
+#vctl .zl{text-align:center;font-size:.72rem;color:var(--gold-l)}
+#vctl input[type=range]{width:44px;height:90px;writing-mode:vertical-lr;direction:rtl;margin:2px auto;accent-color:var(--gold)}
+#fchip{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);z-index:5;display:none;gap:8px;align-items:center;background:rgba(10,12,20,.92);border:1px solid var(--gold);border-radius:20px;padding:3px 6px 3px 12px;font-size:.82rem;box-shadow:0 0 18px rgba(212,175,55,.25)}
+#cvf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;transition:opacity .4s;opacity:0}
+#holo.fdock{left:auto!important;right:72px!important;top:54px!important;transform:none!important;width:300px}
+@media(max-width:760px){#holo.fdock{right:6px!important;left:6px!important;width:auto}#vctl{top:auto;bottom:110px;right:6px;flex-direction:row;flex-wrap:wrap;max-width:230px;justify-content:flex-end}#vctl input[type=range]{display:none}}
+`;document.head.append(css);
+const sp=document.createElement('canvas');sp.id='cvf';st.insertBefore(sp,document.getElementById('hud'));const g=sp.getContext('2d');
+let focus=null,saved=null,tw=null;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const zlev=()=>Math.tan(FBASE/2)/Math.tan(cam.fov/2);
+const setFov=f=>{cam.fov=clamp(f,FMIN,FMAX);fpx=(Hh/2)/Math.tan(cam.fov/2);sync()};
+/* ---- tween camera ---- */
+function fly(to,dur){anim=null;if(tw)tw.stop=true;const from={yaw:cam.yaw,pitch:cam.pitch,fov:cam.fov};let dy=to.yaw==null?0:to.yaw-cam.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const t0=performance.now();const job={stop:false};tw=job;if(to.z!=null)camT.z=to.z;
+ (function step(){if(job.stop)return;const u=clamp((performance.now()-t0)/(dur||650),0,1),e=u*u*(3-2*u);if(to.yaw!=null)cam.yaw=from.yaw+dy*e;if(to.pitch!=null)cam.pitch=lerp(from.pitch,to.pitch,e);if(to.fov!=null)setFov(lerp(from.fov,to.fov,e));if(u<1)requestAnimationFrame(step);else tw=null})()}
+function aim(p){const dx=p[0]-cam.x,dy=p[1]-cam.y,dz=p[2]-cam.z;return {yaw:Math.atan2(dx,dz),pitch:clamp(Math.atan2(dy,Math.hypot(dx,dz)),-1.4,1.3)}}
+/* ---- zoom ---- */
+function zoomBy(k,px,py){const old=fpx;const nf=clamp(cam.fov/k,FMIN,FMAX);if(nf===cam.fov)return;if(px!=null){const nfp=(Hh/2)/Math.tan(nf/2);cam.yaw+=(px-W/2)*(1/old-1/nfp);cam.pitch-=(py-Hh/2)*(1/old-1/nfp);cam.pitch=clamp(cam.pitch,-1.45,1.3)}setFov(nf)}
+st.addEventListener('wheel',e=>{if(e.target!==cvm)return;e.preventDefault();e.stopPropagation();if(tw)tw.stop=true;const r=cvm.getBoundingClientRect();zoomBy(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{capture:true,passive:false});
+const P=new Map();let pin=null;
+st.addEventListener('pointerdown',e=>{if(e.target!==cvm)return;P.set(e.pointerId,[e.clientX,e.clientY]);if(tw)tw.stop=true;
+ if(P.size===2){const [a,b]=[...P.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1]),f:cam.fov};try{drag=null}catch(x){}e.stopPropagation()}},true);
+st.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);if(pin&&P.size>=2){const [a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin.d>10)setFov(pin.f*pin.d/d);e.stopPropagation()}},true);
+const up=e=>{const was=pin&&P.size>=2;P.delete(e.pointerId);if(was){e.stopPropagation();if(P.size<2)pin=null;try{drag=null}catch(x){}}};
+st.addEventListener('pointerup',up,true);st.addEventListener('pointercancel',up,true);
+/* ---- focus ---- */
+function target(){
+ try{const nt=window.__NT;if(nt){const [sn,sa]=nt.sel();const d=nt.get();if(sn){const n=d.NT.find(z=>z.id===sn);if(n)return {name:'کادر: '+(n.text||'بدون متن').slice(0,24),p:[n.x,n.y,n.z],fov:clamp(.9/Math.max(n.w,1),.35,.9),z:null}}
+  if(sa){const a=d.AR.find(z=>z.id===sa);if(a){const pt=e=>e.n?(d.NT.find(z=>z.id===e.n)||{}):{x:e.p[0],y:e.p[1],z:e.p[2]};const p=pt(a.a),q=pt(a.b);if(p&&q&&p.x!=null&&q.x!=null)return {name:'فلش'+(a.label?': '+a.label:''),p:[(p.x+q.x)/2,(p.y+q.y)/2,(p.z+q.z)/2],fov:.6,z:null}}}}}catch(e){}
+ const s=sel;if(!s||!s.k)return null;
+ if(s.k==='fn'){const i=s.id,v=S.v[i],ht=FL+.35+v/100*(TOP-FL-.4);const az=azOf(i);return {name:'کارکرد: '+F[i].n,p:[R*Math.sin(az),(FL+ht)/2,R*Math.cos(az)],fov:.55,z:-4.2}}
+ if(s.k==='realm'){const q=SEC[s.id],az=(q.a0+q.a1)/2;return {name:'قلمرو: '+RN[s.id],p:[R*Math.sin(az),.6,R*Math.cos(az)],fov:Math.min(1.25,(q.a1-q.a0)*1.2+.45),z:-4.2}}
+ const c=S.cycles[S.cur];if(['cyc','node','edge'].includes(s.k)&&c){let p=[0,.5,0],nm='چرخه: '+(c.title||'');if(s.k==='node'){const k=c.nodes.findIndex(n=>n.id===s.id);if(k>=0){p=npos(c,s.id);nm='گره: '+c.nodes[k].name}}else if(s.k==='edge'&&c.edges[s.id]){const e=c.edges[s.id],a=npos(c,e.f),b=npos(c,e.t);p=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];nm='پیکان'}
+  return {name:nm,p,fov:s.k==='cyc'?.85:.5,z:-4.2,net:true}}
+ return null}
+function enter(){const t=target();if(!t){toast2('اول یک کارکرد، قلمرو، گره، پیکان یا کادر را انتخاب کن');return}
+ if(!focus)saved={yaw:cam.yaw,pitch:cam.pitch,fov:cam.fov,z:camT.z};
+ focus=t;const a=aim(t.p);// when moving camera too, aim from the destination position
+ let pa=a;if(t.z!=null&&t.z!==camT.z){const cx=cam.x,cz=t.z;const dx=t.p[0]-cx,dy=t.p[1]-cam.y,dz=t.p[2]-cz;pa={yaw:Math.atan2(dx,dz),pitch:clamp(Math.atan2(dy,Math.hypot(dx,dz)),-1.4,1.3)}}
+ fly({yaw:pa.yaw,pitch:pa.pitch,fov:t.fov,z:t.z},700);chip(true);sync()}
+function leave(){if(!focus)return;focus=null;document.getElementById('holo').classList.remove('fdock');if(saved){fly(saved,650);saved=null}chip(false);sync()}
+const chipE=H('div',{id:'fchip'},H('span',{id:'fname'}),H('button',{onclick:leave,'aria-label':'خروج از فوکوس'},'✕ خروج'));st.append(chipE);
+function chip(on){document.getElementById('holo').classList.toggle('fdock',!!(on&&focus));chipE.style.display=on&&focus?'flex':'none';if(focus)document.getElementById('fname').textContent='🎯 '+focus.name}
+const toastE=H('div',{style:'position:absolute;bottom:100px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(10,12,20,.92);border:1px solid var(--gold);border-radius:10px;padding:4px 12px;font-size:.8rem;opacity:0;transition:opacity .25s;pointer-events:none'});st.append(toastE);let tt=0;
+function toast2(m){toastE.textContent=m;toastE.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>toastE.style.opacity=0,2200)}
+/* ---- controls ---- */
+const zl=H('div',{class:'zl',id:'zl'},'۱×');
+const zr=H('input',{type:'range',min:0,max:100,step:1,value:0,'aria-label':'میزان زوم',oninput:e=>{const u=+e.target.value/100;const f=Math.exp(Math.log(FMAX)+(Math.log(FMIN)-Math.log(FMAX))*u);if(tw)tw.stop=true;setFov(f)}});
+const vc=H('div',{id:'vctl',role:'group','aria-label':'زوم و فوکوس'},
+ H('button',{title:'نزدیک‌تر (+)','aria-label':'زوم به داخل',onclick:()=>zoomBy(1.3)},'＋'),zr,H('button',{title:'دورتر (−)','aria-label':'زوم به بیرون',onclick:()=>zoomBy(1/1.3)},'－'),zl,
+ H('button',{title:'بازنشانی زوم (0)',onclick:()=>fly({fov:FBASE},400)},'۱×'),
+ H('button',{class:'pri',title:'فوکوس روی انتخاب (F)',onclick:()=>focus?leave():enter()},'🎯'),H('button',{title:'نگاه به جلو',onclick:()=>{leave();fly({pitch:0,fov:FBASE},500)}},'↺'));
+st.append(vc);
+function sync(){const z=zlev();document.getElementById('zl').textContent=fa(z.toFixed(1))+'×';const u=(Math.log(cam.fov)-Math.log(FMAX))/(Math.log(FMIN)-Math.log(FMAX));if(document.activeElement!==zr)zr.value=Math.round(clamp(u,0,1)*100)}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName)||e.ctrlKey||e.metaKey)return;
+ if(e.key==='+'||e.key==='=')zoomBy(1.25);else if(e.key==='-'||e.key==='_')zoomBy(.8);else if(e.key==='0')fly({fov:FBASE},400);else if(e.key.toLowerCase()==='f')(focus?leave():enter());else if(e.key==='Escape'&&focus)leave()});
+/* ---- spotlight vignette ---- */
+(function loop(){const w=Math.round(W*DPR),h=Math.round(Hh*DPR);if(sp.width!==w||sp.height!==h){sp.width=w;sp.height=h}
+ sp.style.opacity=focus?1:0;if(focus||sp.style.opacity==='1'){g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,Hh);const r=Math.min(W,Hh)*.34;const gr=g.createRadialGradient(W/2,Hh/2,r*.55,W/2,Hh/2,r*1.9);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.72)');g.fillStyle=gr;g.fillRect(0,0,W,Hh);g.strokeStyle='rgba(212,175,55,.55)';g.lineWidth=1.5;g.setLineDash([4,6]);g.beginPath();g.arc(W/2,Hh/2,r*.62,0,7);g.stroke();g.setLineDash([])}
+ requestAnimationFrame(loop)})();
+sync();
+window.__VIEW={zoomBy,enter,leave,fly,state:()=>({fov:cam.fov,zoom:zlev(),focus:focus&&focus.name})};
+})();
+
+</script>
 </body>
 </html>
