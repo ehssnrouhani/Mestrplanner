@@ -268,6 +268,17 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
 </a>
 <script>
   if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(registrations) {
+      for (let registration of registrations) {
+        if (registration.scope.indexOf('/pgrst-app/') === -1) {
+          registration.unregister();
+        }
+      }
+    });
+  }
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/Mestrplanner/pgrst-app/sw.js', {
       scope: '/Mestrplanner/pgrst-app/'
     })
