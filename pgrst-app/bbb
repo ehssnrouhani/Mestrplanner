@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1013">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>همراه مطالعه PQRST</title>
+<style>
+:root{--bg:#0e1013;--card:#171a20;--card2:#1e222a;--line:#2a2f38;--gold:#d4a537;--gold2:#f0cd6e;--txt:#ecebe6;--mut:#9aa0aa;--ok:#5fb37c;--bad:#d9654f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;line-height:1.8}
+body{padding-bottom:84px}
+header{position:sticky;top:0;z-index:5;background:rgba(14,16,19,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px}
+header .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#8a6a1c);display:grid;place-items:center;color:#14110a;font-weight:800}
+header h1{font-size:16px;margin:0;color:var(--gold2)}
+header small{color:var(--mut);display:block;font-size:11px;margin-top:-4px}
+main{max-width:640px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;color:var(--gold2);margin:0 0 10px}
+label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:10px;flex:1}
+input,select,textarea{width:100%;margin-top:4px;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent}
+.row{display:flex;gap:10px}
+.btn{background:linear-gradient(135deg,var(--gold),#b8892a);color:#14110a;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;width:100%}
+.btn.sm{width:auto;padding:7px 12px;font-size:12.5px}
+.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.btn.dim{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.chip{display:inline-block;font-size:11.5px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin:2px 0 2px 4px;background:var(--card2)}
+.chip.n{border-color:var(--gold);color:var(--gold2)}
+.tcard{display:flex;flex-direction:column;gap:8px}
+.tcard .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tcard b{font-size:15px}
+.acts{display:flex;gap:8px}
+nav{position:fixed;bottom:0;inset-inline:0;background:rgba(14,16,19,.97);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;padding:10px 0 8px;cursor:pointer}
+nav button.on{color:var(--gold2)}
+nav button span{display:block;font-size:19px;line-height:1.2}
+.stepper{display:flex;gap:6px;margin-bottom:12px}
+.stepper div{flex:1;text-align:center;padding:6px 0;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-size:12px;color:var(--mut)}
+.stepper div.on{background:linear-gradient(135deg,var(--gold),#b8892a);color:#14110a;font-weight:800;border-color:transparent}
+.stepper div.done{color:var(--ok);border-color:var(--ok)}
+.timer{font-size:48px;font-weight:800;text-align:center;color:var(--gold2);letter-spacing:2px;direction:ltr;margin:4px 0}
+.bar{height:6px;background:var(--card2);border-radius:9px;overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .5s}
+.goal{background:var(--card2);border-right:3px solid var(--gold);border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:10px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px;cursor:pointer}
+.ck:last-child{border:0}
+.ck input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--gold);flex:none}
+.tip{font-size:12.5px;color:var(--mut);margin-top:8px}
+.tpl{margin:6px 0}
+.tpl button{background:var(--card2);color:var(--gold2);border:1px solid var(--line);border-radius:99px;padding:3px 11px;font:inherit;font-size:12px;margin:0 0 6px 6px;cursor:pointer}
+.big{font-size:42px;font-weight:800;text-align:center;color:var(--gold2)}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat div{background:var(--card2);border-radius:12px;padding:10px 4px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--gold2)}
+.stat small{color:var(--mut);font-size:11.5px}
+.hrow{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line);gap:8px}
+.hrow:last-child{border:0}
+.good{color:var(--ok)}.warn{color:var(--gold2)}.bad{color:var(--bad)}
+.nb{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}
+.nb .bar{flex:1;margin:0}
+</style>
+</head>
+<body>
+<header><div class="logo">Q</div><div><h1>همراه هوشمند مطالعه</h1><small>روش PQRST · برنامه‌مدار</small></div></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- دانش روش ---------- */
+const STG=[
+ {k:'P',fa:'پیش‌مطالعه',en:'Preview'},
+ {k:'Q',fa:'پرسش',en:'Question'},
+ {k:'R',fa:'مطالعه',en:'Read'},
+ {k:'S',fa:'بازگویی',en:'Self-recite'},
+ {k:'T',fa:'آزمون',en:'Test'}
+];
+const NAT={
+ read:{fa:'خواندنی',icon:'📖'},
+ analytic:{fa:'تحلیلی',icon:'🧠'},
+ calc:{fa:'محاسباتی',icon:'🧮'}
+};
+/* سهم زمانی هر مرحله (درصد) بر اساس ماهیت مبحث */
+const W={read:[10,10,40,25,15],analytic:[10,15,35,25,15],calc:[8,10,27,30,25]};
+
+const GUIDE={
+read:[
+ {goal:'نقشهٔ کلی مبحث را بدون خواندن جزئیات بسازید.',steps:['عنوان، تیترها و زیرتیترها را مرور کنید','به تصاویر، جدول‌ها و واژه‌های پررنگ نگاه کنید','مقدمه و خلاصهٔ پایان مبحث را بخوانید','تعداد بخش‌ها را بشمارید'],ph:'تیترهای اصلی مبحث به ترتیب…',tip:'این مرحله بیش از ده درصد زمان نمی‌خواهد؛ عجله نکنید به جزئیات بروید.'},
+ {goal:'هر تیتر را به یک پرسش تبدیل کنید تا ذهن در حین خواندن دنبال پاسخ بگردد.',steps:['هر تیتر را به پرسش تبدیل کنید','حداقل ۵ پرسش بنویسید','پرسش‌های مهم‌تر را علامت بزنید'],ph:'هر پرسش در یک خط…',tpl:['این بخش دربارهٔ چیست؟','چه ویژگی‌هایی دارد؟','مثال‌های کلیدی آن چیست؟','تفاوتش با بخش قبل چیست؟']},
+ {goal:'بخش‌به‌بخش بخوانید و فقط دنبال پاسخ پرسش‌ها باشید.',steps:['هر بار یک بخش را بخوانید','پاسخ هر پرسش را در یک یا دو خط یادداشت کنید','پایان هر بخش، چند ثانیه از متن چشم بردارید و مرور ذهنی کنید','نکات مبهم را با علامت ؟ نشان دهید'],ph:'پاسخ‌های کوتاه و نکات کلیدی…',tip:'زیرخط‌کشیدن زیاد کارساز نیست؛ به‌جای آن پاسخ را بنویسید.'},
+ {goal:'بدون نگاه به کتاب، از حافظه بازگو کنید.',steps:['کتاب را ببندید','پاسخ هر پرسش را با زبان خودتان بازگو کنید','سپس باز کنید و بخش‌های فراموش‌شده را علامت بزنید','آن بخش‌ها را دوباره بخوانید و بازگو کنید'],ph:'بازگویی خودتان از مبحث (بدون نگاه)…'},
+ {goal:'میزان یادگیری را با پرسش‌ها بسنجید.',steps:['بدون کمک به پرسش‌های بخش Q و چند پرسش تازه پاسخ دهید','پاسخ‌ها را با کتاب تطبیق دهید','درصد پاسخ درست را ثبت کنید'],ph:'نقاط ضعف و بخش‌هایی که باید تکرار شوند…'}
+],
+analytic:[
+ {goal:'ساختار استدلال و مفاهیم اصلی مبحث را شناسایی کنید.',steps:['تیترها، تعاریف و نتیجه‌گیری پایانی را مرور کنید','مفاهیم کلیدی و روابط میان آن‌ها را فهرست کنید','مشخص کنید مبحث چه مسئله‌ای را حل می‌کند'],ph:'مفاهیم کلیدی و مسئلهٔ اصلی…',tip:'به‌دنبال «چرا» باشید، نه فقط «چه».'},
+ {goal:'پرسش‌های علّی و تحلیلی بسازید.',steps:['برای هر مفهوم یک «چرا» و یک «اگر…چه می‌شد» بنویسید','رابطهٔ علت و معلولی را مشخص کنید','پیش‌بینی کنید پاسخ چه خواهد بود'],ph:'پرسش‌های چرا / اگر / چگونه…',tpl:['چرا چنین است؟','اگر شرایط تغییر کند چه می‌شود؟','رابطهٔ علّی آن چیست؟','با کدام مبحث ارتباط دارد؟','مثال نقض دارد؟']},
+ {goal:'با خواندن فعال، استدلال را بازسازی کنید.',steps:['هر استدلال را با نمودار یا فلش علت‌ومعلول بکشید','پیش از دیدن پاسخ، خودتان حدس بزنید','نقاطی که نمی‌فهمید را علامت بزنید و دوباره بخوانید','ارتباط هر بخش با مفاهیم قبلی را بنویسید'],ph:'نقشهٔ ذهنی یا زنجیرهٔ استدلال…'},
+ {goal:'مبحث را طوری توضیح دهید که گویی به دیگری درس می‌دهید.',steps:['بدون کتاب، مبحث را با مثال خودتان توضیح دهید','هر جا لکنت یا ابهام پیدا شد، همان‌جا نقطهٔ ضعف است','به کتاب برگردید و همان نقطه را اصلاح کنید','توضیح را ساده‌تر بازگو کنید'],ph:'توضیح خودتان (روش فاینمن)…'},
+ {goal:'تحلیل را روی موقعیت تازه بیازمایید.',steps:['یک پرسش تحلیلی تازه یا تست کاربردی حل کنید','پاسخ را با دلیل بنویسید، نه فقط گزینه','درصد پاسخ درست را ثبت کنید'],ph:'خطاها و علت خطاها…'}
+],
+calc:[
+ {goal:'فرمول‌ها و الگوی حل مسئله را بشناسید.',steps:['فرمول‌ها و واحدها را فهرست کنید','یک مثال حل‌شده را فقط ببینید، نه حل کنید','نوع مسئله‌ها را دسته‌بندی کنید'],ph:'فرمول‌ها، واحدها، انواع مسئله…',tip:'در محاسباتی، «دیدن حل» یادگیری نیست؛ حل‌کردن است.'},
+ {goal:'پرسش‌های راهبردی حل مسئله را بنویسید.',steps:['برای هر نوع مسئله بنویسید: معلوم؟ مجهول؟ فرمول؟','شرایط استفاده از هر فرمول را مشخص کنید','خطاهای رایج را فهرست کنید'],ph:'معلوم / مجهول / فرمول / خطای رایج…',tpl:['چه چیزی معلوم و چه چیزی مجهول است؟','از کدام فرمول استفاده می‌شود؟','واحدها یکسان‌اند؟','پاسخ از نظر مرتبهٔ بزرگی منطقی است؟']},
+ {goal:'مثال‌های حل‌شده را مرحله‌به‌مرحله بفهمید.',steps:['هر مرحلهٔ حل را بپوشانید و خودتان پیش‌بینی کنید','دلیل هر مرحله را کنارش بنویسید','الگوی مشترک حل‌ها را استخراج کنید'],ph:'الگوی حل و دلیل مرحله‌ها…'},
+ {goal:'بدون نگاه به حل، مسئله را از صفر حل کنید.',steps:['۳ تا ۵ مسئله از آسان به دشوار انتخاب کنید','بدون نگاه به حل بنویسید','پس از هر مسئله، با پاسخ تطبیق دهید','مسئلهٔ اشتباه را دوباره از صفر حل کنید'],ph:'مسئله‌های حل‌شده و اشتباهات…'},
+ {goal:'سرعت و دقت را بسنجید.',steps:['چند مسئلهٔ تازه با زمان‌سنج حل کنید','فقط پاسخ درست و کامل را حساب کنید','برای هر خطا، «دفتر خطا» بنویسید: علت + راه اصلاح'],ph:'دفتر خطا: علت و راه اصلاح…'}
+]};
+
+/* ---------- وضعیت ---------- */
+let topics=load('pq_topics',[]),logs=load('pq_logs',[]),sess=load('pq_sess',null),tab='topics',tick=null;
+const S_=()=>save('pq_sess',sess);
+
+/* ---------- تایمر ---------- */
+const secs=i=>Math.round(sess.total*W[sess.nature][i]/100*60);
+const leftNow=()=>sess.run?Math.max(0,Math.round((sess.endAt-Date.now())/1000)):(sess.left??secs(sess.step));
+const fmt=s=>{const m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')};
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,.25,.5].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.15)})}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+let wl=null;async function wake(){try{if('wakeLock' in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function startTick(){clearInterval(tick);tick=setInterval(()=>{if(!sess||sess.done||tab!=='session')return;const el=$('#tm');if(!el)return;const l=leftNow();el.textContent=fmt(l);const bar=$('#tb');if(bar)bar.style.width=(100-l/secs(sess.step)*100)+'%';
+ if(sess.run&&l===0){sess.run=false;sess.left=0;S_();beep();render()}},500)}
+
+/* ---------- نماها ---------- */
+function dueList(){
+ const end=new Date();end.setHours(23,59,59,999);const out=[];
+ logs.forEach(l=>(l.rev||[]).forEach((r,i)=>{if(!r.done&&r.due<=end.getTime())out.push({l,i,r})}));
+ return out.sort((a,b)=>a.r.due-b.r.due);
+}
+function viewDue(){
+ const d=dueList();
+ if(!d.length)return `<section class="card"><h2>🔔 مرور امروز</h2><div class="tip" style="margin:0">مروری برای امروز نیست. با ثبت هر جلسه، مرورهای فاصله‌دار خودکار اینجا ظاهر می‌شوند.</div></section>`;
+ const today=new Date();today.setHours(0,0,0,0);
+ return `<section class="card"><h2>🔔 مرور امروز (${fa(d.length)})</h2>${d.map(x=>{const late=Math.round((today.getTime()-x.r.due)/864e5);return `<div class="tcard" style="padding:8px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(x.l.name)}</b> <span class="chip n">${NAT[x.l.nat].icon} ${NAT[x.l.nat].fa}</span>${late>0?`<span class="chip bad">${fa(late)} روز تأخیر</span>`:''}<div style="font-size:12px;color:var(--mut)">آخرین تسلط: ${fa(x.l.score)}٪${x.l.weak?' · نقاط ضعف: '+esc(x.l.weak.slice(0,60)):''}</div></div>
+ <div class="acts"><button class="btn sm" data-act="rstart" data-l="${x.l.id}" data-i="${x.i}">▶ مرور با PQRST (۲۰ دقیقه)</button><button class="btn sm dim" data-act="rdone" data-l="${x.l.id}" data-i="${x.i}">انجام شد ✔</button></div></div>`}).join('')}</section>`;
+}
+function viewTopics(){
+ const form=viewDue()+`<section class="card"><h2>افزودن مبحث به جدول برنامه</h2>
+ <label>نام مبحث<input id="f_name" placeholder="مثلاً: قانون دوم نیوتن"></label>
+ <label>درس<input id="f_sub" placeholder="مثلاً: فیزیک"></label>
+ <div class="row"><label>ماهیت مبحث<select id="f_nat">${Object.entries(NAT).map(([k,v])=>`<option value="${k}">${v.icon} ${v.fa}</option>`).join('')}</select></label>
+ <label>زمان کل (دقیقه)<input id="f_min" type="number" inputmode="numeric" value="45" min="10" max="240"></label></div>
+ <button class="btn" data-act="add">افزودن به جدول</button></section>`;
+ const list=topics.length?topics.map(t=>`<section class="card tcard"><div class="top"><div><b>${esc(t.name)}</b><div>${t.sub?`<span class="chip">${esc(t.sub)}</span>`:''}<span class="chip n">${NAT[t.nat].icon} ${NAT[t.nat].fa}</span><span class="chip">${fa(t.min)} دقیقه</span></div></div></div>
+ <div style="font-size:12px;color:var(--mut)">${STG.map((s,i)=>s.k+' '+fa(Math.round(t.min*W[t.nat][i]/100))).join(' · ')} (دقیقه)</div>
+ <div class="acts"><button class="btn sm" data-act="start" data-id="${t.id}">▶ شروع جلسه</button><button class="btn sm dim" data-act="del" data-id="${t.id}">حذف</button></div></section>`).join(''):`<div class="empty">هنوز مبحثی ثبت نشده است.<br>مبحث، ماهیت و زمان را وارد کنید تا برنامهٔ PQRST ساخته شود.</div>`;
+ return form+list;
+}
+function viewSession(){
+ if(!sess)return `<div class="empty">جلسهٔ فعالی وجود ندارد.<br>از تب «مباحث»، یک مبحث را شروع کنید.</div>`;
+ if(sess.done)return viewResult();
+ const i=sess.step,g=GUIDE[sess.nature][i],S=STG[i],l=leftNow();
+ const stepper=`<div class="stepper">${STG.map((s,k)=>`<div class="${k===i?'on':k<i?'done':''}">${s.k}<br><span style="font-size:10px">${s.fa}</span></div>`).join('')}</div>`;
+ const ck=g.steps.map((t,k)=>`<label class="ck"><input type="checkbox" data-ck="${i}_${k}" ${sess.checks[i+'_'+k]?'checked':''}><span>${esc(t)}</span></label>`).join('');
+ const tpl=g.tpl?`<div class="tpl">${g.tpl.map(t=>`<button data-act="ins" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>`:'';
+ const score=i===4?`<div style="margin:10px 0"><label>درصد پاسخ درست: <b id="sv" style="color:var(--gold2)">${fa(sess.score)}٪</b><input type="range" id="score" min="0" max="100" step="5" value="${sess.score}"></label></div>`:'';
+ const last=i===4;
+ return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(sess.name)}</b><span class="chip n">${NAT[sess.nature].icon} ${NAT[sess.nature].fa}</span></div></section>
+ ${stepper}
+ <section class="card"><h2>${S.k} — ${S.fa} <span style="color:var(--mut);font-weight:400;font-size:12px">${S.en}</span></h2>
+ <div class="timer" id="tm">${fmt(l)}</div><div class="bar"><i id="tb" style="width:${100-l/secs(i)*100}%"></i></div>
+ <div class="row" style="margin-bottom:10px"><button class="btn sm" style="flex:2" data-act="toggle">${sess.run?'⏸ توقف':'▶ شروع تایمر'}</button><button class="btn sm dim" data-act="plus">+۵ دقیقه</button></div>
+ <div class="goal">🎯 ${esc(g.goal)}</div>${ck}${g.tip?`<div class="tip">💡 ${esc(g.tip)}</div>`:''}</section>
+ <section class="card"><h2>کارگاه یادداشت</h2>${tpl}<textarea data-k="${i}" placeholder="${esc(g.ph)}">${esc(sess.data[i]||'')}</textarea>${score}</section>
+ <div class="row"><button class="btn dim" data-act="prev" ${i===0?'disabled style="opacity:.4"':''}>قبلی</button><button class="btn" data-act="${last?'finish':'next'}">${last?'✔ پایان و ثبت جلسه':'مرحلهٔ بعد ◀'}</button></div>
+ <div style="text-align:center;margin-top:10px"><button class="btn sm ghost" data-act="abort">لغو جلسه</button></div>`;
+}
+function dstr(d){return new Date(Date.now()+d*864e5).toLocaleDateString('fa-IR',{weekday:'long',month:'long',day:'numeric'})}
+function advice(sc){
+ if(sc>=80)return{c:'good',t:'تسلط خوب',days:[1,3,7,21],plan:[1,3,7,21].map(d=>`مرور سریع و خودآزمایی: ${dstr(d)}`),note:'برای یادسپاری بلندمدت، مرورها را فاصله‌دار انجام دهید. این مرورها خودکار در «مرور امروز» می‌آیند.'};
+ if(sc>=50)return{c:'warn',t:'تسلط نسبی',days:[1,3,7],plan:[`فردا: مراحل R و S فقط روی نقاط ضعف — ${dstr(1)}`,`مرور و آزمون کوتاه: ${dstr(3)}`,`آزمون نهایی: ${dstr(7)}`],note:'نقاط ضعف نوشته‌شده در مرحلهٔ آزمون را اولویت قرار دهید. مرورها خودکار در «مرور امروز» می‌آیند.'};
+ return{c:'bad',t:'نیاز به تکرار',days:[1,3],plan:[`فردا: جلسهٔ کامل PQRST دوباره از مرحلهٔ Q — ${dstr(1)}`,`آزمون کوتاه: ${dstr(3)}`],note:'پیشنهاد: مبحث را به بخش‌های کوچک‌تر تقسیم و جدا ثبت کنید. مرورها خودکار در «مرور امروز» می‌آیند.'};
+}
+function viewResult(){
+ const a=advice(sess.score);
+ return `<section class="card"><h2>جلسه ثبت شد ✔</h2><div style="text-align:center;color:var(--mut)">${esc(sess.name)}</div>
+ <div class="big ${a.c}">${fa(sess.score)}٪</div><div style="text-align:center" class="${a.c}">${a.t}</div></section>
+ <section class="card"><h2>برنامهٔ مرور پیشنهادی</h2>${a.plan.map(p=>`<div class="hrow"><span>${esc(p)}</span></div>`).join('')}<div class="tip">${esc(a.note)}</div></section>
+ ${sess.data[4]?`<section class="card"><h2>نقاط ضعف ثبت‌شده</h2><div style="white-space:pre-wrap;font-size:14px">${esc(sess.data[4])}</div></section>`:''}
+ <button class="btn" data-act="close">بازگشت به مباحث</button>`;
+}
+function viewLog(){
+ const n=logs.length,mins=logs.reduce((a,b)=>a+b.min,0),avg=n?Math.round(logs.reduce((a,b)=>a+b.score,0)/n):0;
+ const by=Object.keys(NAT).map(k=>{const L=logs.filter(x=>x.nat===k);const m=L.length?Math.round(L.reduce((a,b)=>a+b.score,0)/L.length):0;return `<div class="nb"><span style="width:70px">${NAT[k].icon} ${NAT[k].fa}</span><div class="bar"><i style="width:${m}%"></i></div><span>${fa(m)}٪</span></div>`}).join('');
+ const rows=logs.slice().reverse().slice(0,25).map(x=>`<div class="hrow"><span>${esc(x.name)}<br><small style="color:var(--mut)">${new Date(x.at).toLocaleDateString('fa-IR')} · ${NAT[x.nat].fa} · ${fa(x.min)} دقیقه</small></span><b class="${advice(x.score).c}">${fa(x.score)}٪</b></div>`).join('');
+ return `<section class="card"><h2>گزارش پیشرفت</h2><div class="stat"><div><b>${fa(n)}</b><small>جلسه</small></div><div><b>${fa(mins)}</b><small>دقیقه مطالعه</small></div><div><b>${fa(avg)}٪</b><small>میانگین تسلط</small></div></div></section>
+ <section class="card"><h2>تسلط بر اساس ماهیت مبحث</h2>${by}</section>
+ <section class="card"><h2>آخرین جلسات</h2>${rows||'<div class="empty">هنوز جلسه‌ای ثبت نشده.</div>'}</section>
+ ${n?`<div class="row"><button class="btn dim" data-act="export">دریافت پشتیبان (JSON)</button><button class="btn ghost" data-act="clearlog">پاک‌کردن گزارش</button></div>`:''}`;
+}
+function render(){
+ const v={topics:viewTopics,session:viewSession,log:viewLog}[tab]();
+ const keep=document.activeElement&&document.activeElement.id;
+ $('#app').innerHTML=v;
+ const nd=dueList().length;
+ if('Notification' in window&&Notification.permission==='default'&&tab==='topics')$('#app').insertAdjacentHTML('beforeend',`<div style="text-align:center"><button class="btn sm ghost" data-act="notif">فعال‌سازی اعلان مرور روزانه</button></div>`);
+ $('#nav').innerHTML=[['topics','📋','مباحث'+(nd?` (${fa(nd)})`:'')],['session','🎯','جلسه'],['log','📊','گزارش']].map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}"><span>${i}</span>${t}</button>`).join('');
+}
+
+/* ---------- رویدادها ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;render();window.scrollTo(0,0);return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='add'){const name=$('#f_name').value.trim();if(!name){$('#f_name').focus();return}
+  topics.unshift({id:Date.now().toString(36),name,sub:$('#f_sub').value.trim(),nat:$('#f_nat').value,min:Math.min(240,Math.max(10,+$('#f_min').value||45))});save('pq_topics',topics);render()}
+ else if(a==='del'){if(confirm('این مبحث حذف شود؟')){topics=topics.filter(x=>x.id!==b.dataset.id);save('pq_topics',topics);render()}}
+ else if(a==='start'){const t0=topics.find(x=>x.id===b.dataset.id);if(!t0)return;
+  if(sess&&!sess.done&&!confirm('جلسهٔ فعلی جایگزین شود؟'))return;
+  sess={tid:t0.id,name:t0.name,nat:t0.nat,nature:t0.nat,total:t0.min,step:0,left:null,endAt:null,run:false,checks:{},data:{},score:70,startedAt:Date.now(),done:false};S_();wake();tab='session';render();window.scrollTo(0,0)}
+ else if(a==='rdone'){const l=logs.find(x=>x.id==b.dataset.l);if(l){l.rev[+b.dataset.i].done=true;save('pq_logs',logs);render()}}
+ else if(a==='rstart'){const l=logs.find(x=>x.id==b.dataset.l);if(!l)return;
+  if(sess&&!sess.done&&!confirm('جلسهٔ فعلی جایگزین شود؟'))return;
+  l.rev[+b.dataset.i].done=true;save('pq_logs',logs);
+  sess={tid:null,name:l.name,nat:l.nat,nature:l.nat,total:20,step:0,left:null,endAt:null,run:false,checks:{},data:{4:''},score:l.score,startedAt:Date.now(),done:false,review:true};S_();wake();tab='session';render();window.scrollTo(0,0)}
+ else if(a==='notif'){try{Notification.requestPermission().then(()=>{checkNotif();render()})}catch(e){alert('مرورگر شما از اعلان پشتیبانی نمی‌کند.')}}
+ else if(a==='toggle'){if(sess.run){sess.left=leftNow();sess.run=false}else{const l=leftNow();sess.endAt=Date.now()+l*1000;sess.run=true}S_();render()}
+ else if(a==='plus'){const l=leftNow()+300;if(sess.run)sess.endAt=Date.now()+l*1000;else sess.left=l;S_();render()}
+ else if(a==='next'||a==='prev'){sess.step+=a==='next'?1:-1;sess.left=null;sess.run=false;S_();render();window.scrollTo(0,0)}
+ else if(a==='ins'){const ta=$('textarea[data-k]');if(ta){ta.value+=(ta.value&&!ta.value.endsWith('\n')?'\n':'')+b.dataset.t+' ';ta.dispatchEvent(new Event('input'));ta.focus()}}
+ else if(a==='finish'){sess.done=true;sess.run=false;const min=Math.max(1,Math.round((Date.now()-sess.startedAt)/60000));
+  const dayStart=new Date();dayStart.setHours(0,0,0,0);
+  logs.push({id:Date.now(),name:sess.name,nat:sess.nature,score:sess.score,min:Math.min(min,sess.total*2),at:Date.now(),weak:sess.data[4]||'',rev:advice(sess.score).days.map(d=>({due:dayStart.getTime()+d*864e5,done:false})),review:!!sess.review});save('pq_logs',logs);S_();try{wl&&wl.release()}catch(e){}beep();render();window.scrollTo(0,0)}
+ else if(a==='close'){sess=null;S_();tab='topics';render()}
+ else if(a==='abort'){if(confirm('جلسه لغو شود؟')){sess=null;S_();tab='topics';render()}}
+ else if(a==='clearlog'){if(confirm('همهٔ گزارش‌ها پاک شود؟')){logs=[];save('pq_logs',logs);render()}}
+ else if(a==='export'){const blob=new Blob([JSON.stringify({topics,logs},null,1)],{type:'application/json'});const u=document.createElement('a');u.href=URL.createObjectURL(blob);u.download='pqrst-backup.json';u.click()}
+});
+document.addEventListener('input',e=>{
+ const k=e.target.dataset&&e.target.dataset.k;
+ if(k!==undefined&&sess){sess.data[k]=e.target.value;S_()}
+ else if(e.target.id==='score'&&sess){sess.score=+e.target.value;$('#sv').textContent=fa(sess.score)+'٪';S_()}
+});
+document.addEventListener('change',e=>{
+ const c=e.target.dataset&&e.target.dataset.ck;if(c&&sess){sess.checks[c]=e.target.checked;S_()}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sess&&sess.run&&!sess.done){wake();render()}});
+
+function checkNotif(){
+ try{const n=dueList().length,day=new Date().toDateString();
+  if(n&&Notification.permission==='granted'&&load('pq_notified','')!==day){save('pq_notified',day);
+   new Notification('همراه مطالعه PQRST',{body:`${fa(n)} مرور برای امروز دارید`,dir:'rtl',lang:'fa'})}}catch(e){}
+}
+if(sess&&!sess.done)tab='session';
+render();startTick();checkNotif();
+</script>
+</body>
+</html>
