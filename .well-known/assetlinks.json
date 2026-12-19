@@ -1,18 +1,19 @@
-{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.mesterplanner.pgrst",
-    "sha256_cert_fingerprints": [
-      "SHA256_FINGERPRINT_1",
-      "SHA256_FINGERPRINT_2"
-    ]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.ehssnrouhani.twa",
+      "sha256_cert_fingerprints": [
+        "4E:44:15:AC:04:18:1E:82:18:E7:F8:85:B8:D9:FD:C4:4E:B8:3F:5E:C5:1B:55:C2:6B:55:0D:AB:61:B6:1A:08"
+      ]
+    }
+  },
+  {
+    "relation": ["check_validation"],
+    "target": {
+      "namespace": "cafebazaar_twa",
+      "package_name": "io.github.ehssnrouhani.twa"
+    }
   }
-}
-{
-  "relation": ["check_validation"],
-  "target": {
-    "namespace": "cafebazaar_twa",
-    "package_name": "com.mesterplanner.pgrst"
-  }
-}
+]
