@@ -73,6 +73,10 @@ nav button span{display:block;font-size:19px;line-height:1.2}
 <main id="app"></main>
 <nav id="nav"></nav>
 
+<script src="ext-base.js"></script>
+<script src="planner.js"></script>
+<script src="guide.js"></script>
+<script src="notes.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -189,6 +193,7 @@ function viewResult(){
  <div class="big ${a.c}">${fa(sess.score)}٪</div><div style="text-align:center" class="${a.c}">${a.t}</div></section>
  <section class="card"><h2>برنامهٔ مرور پیشنهادی</h2>${a.plan.map(p=>`<div class="hrow"><span>${esc(p)}</span></div>`).join('')}<div class="tip">${esc(a.note)}</div></section>
  ${sess.data[4]?`<section class="card"><h2>نقاط ضعف ثبت‌شده</h2><div style="white-space:pre-wrap;font-size:14px">${esc(sess.data[4])}</div></section>`:''}
+ <button class="btn dim" data-act="note_from" style="margin-bottom:8px">📝 ثبت خلاصه در دفترچه</button>
  <button class="btn" data-act="close">بازگشت به مباحث</button>`;
 }
 function viewLog(){
@@ -201,12 +206,14 @@ function viewLog(){
  ${n?`<div class="row"><button class="btn dim" data-act="export">دریافت پشتیبان (JSON)</button><button class="btn ghost" data-act="clearlog">پاک‌کردن گزارش</button></div>`:''}`;
 }
 function render(){
- const v={topics:viewTopics,session:viewSession,log:viewLog}[tab]();
+ const bi={topics:viewTopics,session:viewSession,log:viewLog},fn=bi[tab]||EXT.views[tab];
+ const v=fn?fn():'';
  const keep=document.activeElement&&document.activeElement.id;
  $('#app').innerHTML=v;
  const nd=dueList().length;
  if('Notification' in window&&Notification.permission==='default'&&tab==='topics')$('#app').insertAdjacentHTML('beforeend',`<div style="text-align:center"><button class="btn sm ghost" data-act="notif">فعال‌سازی اعلان مرور روزانه</button></div>`);
- $('#nav').innerHTML=[['topics','📋','مباحث'+(nd?` (${fa(nd)})`:'')],['session','🎯','جلسه'],['log','📊','گزارش']].map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}"><span>${i}</span>${t}</button>`).join('');
+ $('#nav').innerHTML=[['topics','📋','مباحث'+(nd?` (${fa(nd)})`:'')],['session','🎯','جلسه'],['plan','🗓','برنامه‌ریز'],['guide','🧭','هدایت'],['notes','📝','دفترچه'],['log','📊','گزارش']].map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}"><span>${i}</span>${t}</button>`).join('');
+ EXT.after.forEach(f=>{try{f(tab)}catch(err){console.error(err)}});
 }
 
 /* ---------- رویدادها ---------- */
@@ -235,14 +242,17 @@ document.addEventListener('click',e=>{
  else if(a==='close'){sess=null;S_();tab='topics';render()}
  else if(a==='abort'){if(confirm('جلسه لغو شود؟')){sess=null;S_();tab='topics';render()}}
  else if(a==='clearlog'){if(confirm('همهٔ گزارش‌ها پاک شود؟')){logs=[];save('pq_logs',logs);render()}}
- else if(a==='export'){const blob=new Blob([JSON.stringify({topics,logs},null,1)],{type:'application/json'});const u=document.createElement('a');u.href=URL.createObjectURL(blob);u.download='pqrst-backup.json';u.click()}
+ else if(a==='export'){EXT.exportBackup()}
+ else if(EXT.acts[a])EXT.acts[a](b,e);
 });
 document.addEventListener('input',e=>{
+ EXT.onInput(e);
  const k=e.target.dataset&&e.target.dataset.k;
  if(k!==undefined&&sess){sess.data[k]=e.target.value;S_()}
  else if(e.target.id==='score'&&sess){sess.score=+e.target.value;$('#sv').textContent=fa(sess.score)+'٪';S_()}
 });
 document.addEventListener('change',e=>{
+ EXT.onInput(e);
  const c=e.target.dataset&&e.target.dataset.ck;if(c&&sess){sess.checks[c]=e.target.checked;S_()}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sess&&sess.run&&!sess.done){wake();render()}});
