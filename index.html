@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>مستر پلنر | نقشهٔ کامل ابزارها، کتابخانهٔ یادگیری و محصولات تخصصی</title>
-<meta name="description" content="مستر پلنر — اثر احسان روحانی راوری: ۲۵ ابزار تعاملی رایگان برنامه‌ریزی، تمرین، تحلیل آزمون و خودشناسی به‌همراه کتابخانهٔ ۳۹ عنوان مقاله، ابلاغیه و آزمونک و بسته‌های آموزشی ذهن سیستمی.">
+<meta name="description" content="مستر پلنر — اثر احسان روحانی راوری: ابزارهای تعاملی رایگان برنامه‌ریزی، تمرین، تحلیل آزمون و خودشناسی، کتابخانهٔ مقاله و آزمونک، و «مغز هوشمند مستر پلنر»: مسیر یکپارچهٔ شناخت وضعیت، برنامه‌ریزی و پیشرفت برای دانش‌آموز، معلم، مشاور و خانواده.">
 <meta name="author" content="احسان روحانی راوری">
 <meta name="keywords" content="برنامه ریزی مطالعه, روش مطالعه, کنکور, انتخاب رشته, هدایت تحصیلی, تیزهوشان, مقالات علمی, آزمون آنلاین, ذهن سیستمی, مستر پلنر">
 <meta name="google-site-verification" content="ptv2LCvSY_I8FWllQwmGZ5sryfSsP6nOhL_9igJFy4g">
@@ -12,7 +12,7 @@
 <link rel="icon" type="image/jpeg" href="assets/logo/logo.jpg">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ehssnrouhani.github.io/Mestrplanner/">
-<meta property="og:title" content="مستر پلنر | نقشهٔ کامل ابزارها، کتابخانهٔ یادگیری و بسته‌های تخصصی">
+<meta property="og:title" content="مستر پلنر | مغز هوشمند یادگیری، ابزارها و کتابخانه">
 <meta property="og:description" content="۲۵ ابزار تعاملی رایگان برنامه‌ریزی، تمرین، تحلیل آزمون و خودشناسی به‌همراه کتابخانهٔ ۳۹ عنوان مقاله، ابلاغیه و آزمونک. بدون ثبت‌نام، همه‌چیز در مرورگر.">
 <meta property="og:image" content="https://ehssnrouhani.github.io/Mestrplanner/assets/logo/logo.jpg">
 <meta property="og:site_name" content="مستر پلنر">
@@ -909,6 +909,59 @@ img{max-width:100%;display:block}
   .commercial-step{padding:10px 8px;gap:7px}
   .commercial-step small{font-size:.64rem}
 }
+
+/* ====== مغز هوشمند مستر پلنر ====== */
+.brain-hero-link{display:inline-flex}
+.brain-msg{max-width:760px;margin:0 auto 30px;text-align:center;color:var(--text-soft);font-size:1.02rem;line-height:2;padding:16px 22px;border:1px solid var(--line);border-radius:var(--radius);background:rgba(212,175,55,.05)}
+.brain-msg b{color:var(--gold-light)}
+.brain-roles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.brain-role{display:flex;flex-direction:column;gap:6px;text-align:right;font:inherit;color:var(--text);cursor:pointer;padding:18px;border-radius:var(--radius);border:1px solid var(--line-soft);background:var(--surface);transition:var(--t)}
+.brain-role:hover,.brain-role:focus-visible{border-color:var(--primary);transform:translateY(-3px);outline:none}
+.brain-role[aria-pressed="true"]{border-color:var(--primary);background:rgba(212,175,55,.12);box-shadow:0 0 0 2px rgba(212,175,55,.25)}
+.brain-role i{color:var(--primary);font-size:1.3rem}
+.brain-role strong{font-size:1rem}
+.brain-role span{color:var(--muted);font-size:.82rem;line-height:1.7}
+.brain-panel{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:34px}
+.brain-box{padding:20px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.brain-box h3{font-size:1.02rem;color:var(--gold-light);margin-bottom:10px}
+.brain-box label{display:block;font-size:.84rem;color:var(--text-soft);margin:10px 0 4px}
+.brain-box select,.brain-box input[type=text]{width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--line-soft);background:var(--surface-2);color:var(--text);font:inherit}
+.brain-box select:focus,.brain-box input:focus{outline:2px solid var(--primary);outline-offset:1px}
+.brain-consent{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;color:var(--muted);margin-top:12px;line-height:1.8}
+.brain-consent input{margin-top:6px;accent-color:var(--primary)}
+.brain-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.brain-sug{display:flex;flex-direction:column;gap:10px}
+.brain-sug a{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid var(--line-soft);background:var(--surface-2);color:var(--text)}
+.brain-sug a:hover{border-color:var(--primary)}
+.brain-sug a i{color:var(--primary)}
+.brain-sug small{display:block;color:var(--muted);font-size:.78rem}
+.brain-note{font-size:.78rem;color:var(--muted);margin-top:10px;line-height:1.8}
+.brain-sub-h{font-size:1.15rem;color:var(--gold-light);margin:34px 0 14px;text-align:center}
+.brain-engines{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.brain-eng{padding:18px;border-radius:var(--radius);border:1px solid var(--line-soft);background:var(--surface)}
+.brain-eng .n{font-family:var(--font-en);color:var(--primary);font-weight:800}
+.brain-eng h4{font-size:.95rem;margin:4px 0 6px}
+.brain-eng p{font-size:.82rem;color:var(--muted);line-height:1.8}
+.st{display:inline-block;margin-top:8px;font-size:.72rem;padding:2px 10px;border-radius:var(--pill);border:1px solid var(--line-soft)}
+.st-on{color:#4ADE80;border-color:rgba(74,222,128,.4)}
+.st-beta{color:var(--gold-light);border-color:var(--line)}
+.st-plan{color:var(--muted)}
+.brain-loop{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none}
+.brain-loop li{padding:8px 16px;border-radius:var(--pill);border:1px solid var(--line);color:var(--gold-light);font-size:.86rem;background:rgba(212,175,55,.06)}
+.brain-loop li b{color:var(--primary);margin-left:6px;font-family:var(--font-en)}
+.brain-tablewrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:var(--radius)}
+.brain-table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:520px}
+.brain-table th,.brain-table td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line-soft)}
+.brain-table th{color:var(--gold-light);background:rgba(212,175,55,.07);font-weight:700}
+.brain-table td a{color:var(--gold-light);text-decoration:underline;text-decoration-color:rgba(212,175,55,.4)}
+.brain-road{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;list-style:none;counter-reset:r}
+.brain-road li{padding:14px;border-radius:var(--radius-sm);border:1px solid var(--line-soft);background:var(--surface);font-size:.82rem;color:var(--text-soft);line-height:1.8}
+.brain-road li b{display:block;color:var(--gold-light);margin-bottom:4px}
+.brain-princ{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 22px;list-style:none;font-size:.86rem;color:var(--text-soft)}
+.brain-princ li{display:flex;gap:8px;line-height:1.8}
+.brain-princ i{color:var(--primary);margin-top:6px}
+@media(max-width:960px){.brain-roles,.brain-engines{grid-template-columns:repeat(2,1fr)}.brain-road{grid-template-columns:repeat(2,1fr)}.brain-panel{grid-template-columns:1fr}}
+@media(max-width:560px){.brain-roles,.brain-engines,.brain-road,.brain-princ{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -933,6 +986,7 @@ img{max-width:100%;display:block}
     </a>
     <nav class="nav" aria-label="ناوبری اصلی">
       <button id="toolsBtn" aria-expanded="false" aria-controls="mega">ابزارها <i class="fa-solid fa-chevron-down"></i></button>
+      <a class="sales-link" href="#ai-brain" data-tool="ai-brain" data-kind="cta"><i class="fa-solid fa-brain"></i> مغز هوشمند</a>
       <a href="#auto-advisor">مشاور خودکار</a>
       <a href="#addons">افزونه‌ها</a>
       <a href="#library">کتابخانه</a>
@@ -959,7 +1013,7 @@ img{max-width:100%;display:block}
 <div class="drawer" id="drawer" role="dialog" aria-label="منوی موبایل" hidden>
   <button class="drawer-close" id="drawerClose" aria-label="بستن منو"><i class="fa-solid fa-xmark"></i></button>
   <div class="mega-grid" id="drawerGrid"></div>
-  <div class="drawer-quick"><a href="#auto-advisor">مشاور خودکار</a><a href="#addons">افزونه‌ها</a><a href="#products">محصولات</a><a href="assets/sales/sales.html">ذهن سیستمی</a><a href="assets/sales/five-minutes.html">فقط ۵ دقیقه</a><a href="assets/sales/coaching.html">کوچینگ شخصی</a><a href="#about">درباره طراح</a><a href="#contact">تماس</a><a href="https://rubika.ir/mesterplanner" target="_blank" rel="noopener noreferrer">کانال روبیکا</a></div>
+  <div class="drawer-quick"><a href="#ai-brain">مغز هوشمند</a><a href="#auto-advisor">مشاور خودکار</a><a href="#addons">افزونه‌ها</a><a href="#products">محصولات</a><a href="assets/sales/sales.html">ذهن سیستمی</a><a href="assets/sales/five-minutes.html">فقط ۵ دقیقه</a><a href="assets/sales/coaching.html">کوچینگ شخصی</a><a href="#about">درباره طراح</a><a href="#contact">تماس</a><a href="https://rubika.ir/mesterplanner" target="_blank" rel="noopener noreferrer">کانال روبیکا</a></div>
 </div>
 
 <main id="main">
@@ -969,7 +1023,7 @@ img{max-width:100%;display:block}
     <div class="hero-orb" aria-hidden="true"></div>
     <div class="wrap hero-grid reveal">
       <div>
-        <span class="kick"><i class="fa-solid fa-wand-magic-sparkles"></i> پلتفرم آموزش شناختی و مهندسی مطالعه</span>
+        <span class="kick"><i class="fa-solid fa-brain"></i> مغز هوشمند مستر پلنر · از شناخت توانایی‌ها تا ساختن مسیر آینده</span>
         <h1 id="heroTitle">از <em>ابزارهای رایگان</em> شروع کن؛ با <em>سیستم کامل</em> نتیجه بگیر</h1>
         <div class="hero-sub-banner" aria-label="جعبه ابزار مطالعه و یادگیری">
           <i class="fa-solid fa-toolbox" aria-hidden="true"></i>
@@ -977,7 +1031,8 @@ img{max-width:100%;display:block}
         </div>
         <p class="lead">۲۵ ابزار تعاملی رایگان برای برنامه‌ریزی، تمرین، تحلیل آزمون و خودشناسی + ۳۹ مقاله و آزمونک تخصصی — طراحی‌شده بر پایهٔ ۲۵ سال تجربهٔ تدریس و مشاورهٔ <strong>احسان روحانی راوری</strong>.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#auto-advisor" data-tool="auto-advisor" data-kind="cta"><i class="fa-solid fa-robot"></i> مشاور خودکار رایگان</a>
+          <a class="btn btn-primary" href="#ai-brain" data-tool="ai-brain" data-kind="cta"><i class="fa-solid fa-brain"></i> شروع از مغز هوشمند</a>
+          <a class="btn btn-ghost" href="#auto-advisor" data-tool="auto-advisor" data-kind="cta"><i class="fa-solid fa-robot"></i> مشاور خودکار رایگان</a>
           <a class="btn btn-ghost" href="#learning-tracker" data-tool="learning-tracker" data-kind="cta"><i class="fa-solid fa-route"></i> ساخت مسیر یادگیری من</a>
           <a class="btn btn-ghost" href="mission-today.html" data-tool="mission-today" data-kind="cta"><i class="fa-solid fa-stopwatch"></i> مأموریت امروز · ۷ دقیقه</a>
         </div>
@@ -1006,6 +1061,73 @@ img{max-width:100%;display:block}
         </div>
         <p class="offer-mini">نیاز به راهنمایی قبل از خرید داری؟ <a href="https://rubika.ir/Alfanet2828" target="_blank" rel="noopener noreferrer" data-tool="rubika-support" data-kind="contact">پیام مستقیم در روبیکا</a></p>
       </aside>
+    </div>
+  </section>
+
+  <!-- ====== مغز هوشمند مستر پلنر ====== -->
+  <section class="sec main-sec" id="ai-brain" aria-labelledby="brainTitle">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kick"><i class="fa-solid fa-brain"></i> مغز هوشمند مستر پلنر</span>
+        <h2 id="brainTitle">از شناخت توانایی‌ها تا <em>ساختن مسیر آینده</em></h2>
+        <div class="orn" aria-hidden="true"><i></i></div>
+        <p class="sub">ابزارهای پراکنده را به یک مسیر یکپارچه تبدیل می‌کنیم: شناخت وضعیت، تشخیص نقطه‌ضعف، برنامه‌ریزی، تمرین، سنجش مجدد و اصلاح مسیر.</p>
+      </div>
+      <p class="brain-msg reveal">«<b>یادگیری فقط جمع‌آوری اطلاعات نیست؛</b> شناخت وضعیت، ساختن ارتباط‌ها و حرکت آگاهانه به سوی تسلط است.»</p>
+
+      <h3 class="brain-sub-h" id="brainRolesH">۱) نقش خود را انتخاب کن</h3>
+      <div class="brain-roles" id="brainRoles" role="group" aria-labelledby="brainRolesH"></div>
+
+      <div class="brain-panel">
+        <div class="brain-box">
+          <h3><i class="fa-solid fa-id-card"></i> پروفایل ساده (فقط روی همین دستگاه)</h3>
+          <label for="brGoal">هدف اصلی من</label>
+          <select id="brGoal">
+            <option value="">انتخاب کنید…</option>
+            <option value="plan">برنامهٔ مطالعه منظم داشته باشم</option>
+            <option value="exam">آزمون‌هایم را تحلیل کنم و خطاها را بشناسم</option>
+            <option value="practice">تمرین هدفمند و تسلط بیشتر</option>
+            <option value="field">انتخاب رشته / مسیر تحصیلی</option>
+            <option value="concept">درک عمیق مفاهیم و ارتباط آن‌ها</option>
+            <option value="focus">تمرکز، انگیزه و خودتنظیمی</option>
+          </select>
+          <label for="brStage">وضعیت فعلی</label>
+          <select id="brStage">
+            <option value="">انتخاب کنید…</option>
+            <option value="new">تازه شروع می‌کنم</option>
+            <option value="mid">برنامه دارم ولی نتیجه نمی‌گیرم</option>
+            <option value="adv">می‌خواهم حرفه‌ای‌تر پیش بروم</option>
+          </select>
+          <label class="brain-consent"><input type="checkbox" id="brConsent"> <span>اجازه می‌دهم انتخاب‌هایم فقط در حافظهٔ همین مرورگر ذخیره شود. چیزی به سرور فرستاده نمی‌شود. (بدون این تیک، چیزی ذخیره نمی‌شود.)</span></label>
+          <div class="brain-actions">
+            <button class="btn btn-primary" id="brGo" type="button"><i class="fa-solid fa-compass"></i> پیشنهاد گام بعدی</button>
+            <button class="btn btn-ghost" id="brClear" type="button"><i class="fa-solid fa-eraser"></i> پاک‌کردن پروفایل</button>
+          </div>
+        </div>
+        <div class="brain-box" aria-live="polite">
+          <h3><i class="fa-solid fa-route"></i> گام بعدی پیشنهادی</h3>
+          <div class="brain-sug" id="brSug"><p class="brain-note">نقش و هدفت را انتخاب کن تا چند ابزار مناسب پیشنهاد شود.</p></div>
+          <p class="brain-note">این پیشنهاد بر پایهٔ قواعد ساده و ثابت است، نه هوش مصنوعی؛ فقط تو را به ابزارهای موجود هدایت می‌کند و تشخیص قطعی یا پیش‌بینی آینده نیست.</p>
+        </div>
+      </div>
+
+      <h3 class="brain-sub-h">۲) هشت موتور مغز هوشمند و وضعیت واقعی هرکدام</h3>
+      <div class="brain-engines" id="brainEngines"></div>
+      <p class="brain-note" style="text-align:center">برچسب‌ها صادقانه نشان می‌دهند چه چیزی همین امروز در دسترس است و چه چیزی هنوز در برنامه است.</p>
+
+      <h3 class="brain-sub-h">۳) چرخهٔ یادگیری هشت‌مرحله‌ای</h3>
+      <ol class="brain-loop" id="brainLoop"></ol>
+
+      <h3 class="brain-sub-h">۴) ابزار هر موتور و لینک مستقیم</h3>
+      <div class="brain-tablewrap"><table class="brain-table" id="brainTable" aria-label="نگاشت ابزارهای موجود به نقش آن‌ها در مغز هوشمند">
+        <thead><tr><th scope="col">ابزار</th><th scope="col">نقش در مغز هوشمند</th></tr></thead><tbody></tbody></table></div>
+      <p class="brain-note">در حال حاضر این ابزارها مستقل کار می‌کنند و داده‌ای به‌صورت خودکار بینشان منتقل نمی‌شود. اتصال داده‌ای (قرارداد مشترک رویدادها) هنوز در مرحلهٔ بعد توسعه است و پیش از آزمون کامل، فعال معرفی نمی‌شود.</p>
+
+      <h3 class="brain-sub-h">۵) نقشهٔ راه توسعه</h3>
+      <ol class="brain-road" id="brainRoad"></ol>
+
+      <h3 class="brain-sub-h">۶) اصول مغز هوشمند</h3>
+      <ul class="brain-princ" id="brainPrinc"></ul>
     </div>
   </section>
 
@@ -2644,6 +2766,150 @@ MP.log('index','view',{tools:TOOLS.length,lib:LIB.length,guides:GUIDES.length});
   log('tracker_view',{hasSavedGoal:!!state.goal});
 })();
 </script>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function log(a,b,c){try{if(window.MP&&MP.log)MP.log('ai-brain',a,b||c)}catch(e){}}
+var KEY='mestr.brain.v1';
+var ROLES=[
+ {k:'student',ic:'fa-user-graduate',t:'مسیر یادگیری من',d:'دانش‌آموز: شناخت وضعیت، برنامه و تمرین'},
+ {k:'teacher',ic:'fa-chalkboard-user',t:'دستیار هوشمند معلم',d:'معلم: ثبت مشاهدات و ساخت محتوا'},
+ {k:'counselor',ic:'fa-people-arrows',t:'میزکار هوشمند مشاور',d:'مشاور: هدایت تحصیلی و مقایسهٔ گزینه‌ها'},
+ {k:'family',ic:'fa-people-roof',t:'همراه هوشمند خانواده',d:'خانواده: همراهی آگاهانه، با رضایت دانش‌آموز'}
+];
+var ENG=[
+ ['شناخت یادگیرنده','پروفایل ساده از هدف و وضعیت','beta','نسخهٔ اولیه (محلی)'],
+ ['تشخیص شکاف یادگیری','شناخت الگوی خطاها','beta','با ابزارهای تحلیل خطا'],
+ ['معلم خصوصی هوشمند','راهنمایی بدون لو دادن پاسخ','plan','در برنامه (نیازمند سرویس امن)'],
+ ['برنامه‌ریز هوشمند','ساخت و مدیریت برنامه','on','فعال (ابزار مستقل)'],
+ ['آزمایشگاه تمرین و تسلط','تمرین هدفمند و شبیه‌ساز آزمون','on','فعال (ابزار مستقل)'],
+ ['هدایت تحصیلی و شغلی','مقایسهٔ گزینه‌ها؛ بدون پیش‌بینی قطعی','on','فعال (ابزار مستقل)'],
+ ['استودیوی تولید محتوا','مفهوم‌سازی و کتابخانه','beta','بخشی از آن فعال'],
+ ['تحلیل و گزارش پیشرفت','ردیاب یادگیری محلی','beta','نسخهٔ اولیه (محلی)']
+];
+var LOOP=['شناخت','سنجش','تحلیل','برنامه‌ریزی','آموزش','تمرین','سنجش مجدد','اصلاح مسیر'];
+var MAP=[
+ ['برنامه‌ریز چندبعدی','دریافت و مدیریت برنامه','planner.html'],
+ ['میزکار تحلیل آزمون','الگوی خطاها','exam-analysis.html'],
+ ['نقشهٔ شناختی یادگیری','ساختار دانش','learning-map.html'],
+ ['مفهوم‌ساز','ارتباط مفاهیم','concept-maker.html'],
+ ['دفتر تمرین هدفمند','تولید تمرین','practice.html'],
+ ['شبیه‌ساز آزمون','ارزیابی عملکرد','exam-simulator.html'],
+ ['دفترچهٔ روزانه','ثبت فعالیت و بازتاب','daily-notebook.html'],
+ ['میزکار راهبرد مطالعه','پیشنهاد روش مطالعه','study-strategies.html'],
+ ['هدایت تحصیلی پایه نهم','مسیر انتخاب رشته','guidance-9.html'],
+ ['مهندسی انتخاب رشته','مقایسهٔ گزینه‌ها','major-selection.html'],
+ ['کتابخانهٔ زبان فارسی','پشتیبانی زبانی','persian-tutor.html'],
+ ['کتابخانهٔ زبان انگلیسی','پشتیبانی زبانی','english-tutor.html'],
+ ['محاسبه‌گر فیزیک و شیمی','حل مسئلهٔ تخصصی','calculator.html'],
+ ['دفترچهٔ مشاهدات معلم','شواهد یادگیری','observation-log.html']
+];
+var ROAD=[
+ ['فاز ۱ · MVP','صفحهٔ اختصاصی، انتخاب نقش، پروفایل ساده (همین نسخه)'],
+ ['فاز ۲ · اتصال ابزارها','قرارداد مشترک رویداد میان ابزارها'],
+ ['فاز ۳ · یادگیری تطبیقی','سنجش و تمرین متناسب با سطح'],
+ ['فاز ۴ · گسترش نقش‌ها','معلم، مشاور و خانواده'],
+ ['فاز ۵ · توسعهٔ تجاری','طرح‌های حرفه‌ای؛ ابزارهای رایگان فعلی حفظ می‌شود']
+];
+var PRINC=['هیچ ابزار فعلی مستر پلنر حذف نمی‌شود.','ابزارهای قدیمی تا تکمیل اتصال، مستقل و قابل‌استفاده می‌مانند.','بدون رضایت، هیچ داده‌ای جمع‌آوری یا به اشتراک گذاشته نمی‌شود.','قابلیت متصل‌نشده، فعال معرفی نمی‌شود.','پاسخ‌های مهم آموزشی باید قابل بررسی باشند؛ بدون شواهد، پاسخ قطعی نمی‌دهیم.','کلید هیچ سرویس هوش مصنوعی در کد سمت کاربر قرار نمی‌گیرد.','دسترسی خانواده فقط مبتنی بر رضایت است.','معیار موفقیت، یادگیری و بازگشت کاربر است، نه فقط تعداد بازدید.'];
+
+var RULES={
+ plan:['planner.html','daily-notebook.html','study-strategies.html'],
+ exam:['exam-analysis.html','error-analyzer.html','exam-simulator.html'],
+ practice:['practice.html','exam-simulator.html','learning-map.html'],
+ field:['guidance-9.html','major-selection.html','decision-maker.html'],
+ concept:['concept-maker.html','learning-map.html','study-strategies.html'],
+ focus:['self-regulation.html','mission-today.html','regulation-lab.html']
+};
+var TEACH=['observation-log.html','concept-maker.html','teachers.html'];
+var COUNS=['guidance-9.html','major-selection.html','decision-maker.html'];
+var FAM=['start.html','guidance-9.html','mission-today.html'];
+var TITLES={};
+// عنوان واقعی ابزارها از لیست ابزارهای صفحه (کارت‌های رندرشده) خوانده می‌شود
+function titleOf(href){
+  if(TITLES[href])return TITLES[href];
+  var a=document.querySelector('#toolsGroups a[href="'+href+'"] .t-title');
+  return a?a.textContent:null;
+}
+function iconOf(href){
+  var i=document.querySelector('#toolsGroups a[href="'+href+'"] .t-ico i');
+  return i?i.className:'fa-solid fa-arrow-left';
+}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}}
+var st={role:'student',goal:'',stage:''};
+var saved=load();
+if(saved&&saved.role){st.role=saved.role;st.goal=saved.goal||'';st.stage=saved.stage||'';$('#brConsent').checked=true;}
+
+function drawRoles(){
+  var h=$('#brainRoles');h.textContent='';
+  ROLES.forEach(function(r){
+    var b=mk('button','brain-role');b.type='button';b.setAttribute('data-role',r.k);b.setAttribute('aria-pressed',String(st.role===r.k));
+    var i=mk('i','fa-solid '+r.ic);i.setAttribute('aria-hidden','true');
+    b.appendChild(i);b.appendChild(mk('strong',null,r.t));b.appendChild(mk('span',null,r.d));
+    h.appendChild(b);
+  });
+}
+function suggest(){
+  var box=$('#brSug');box.textContent='';
+  var list;
+  if(st.role==='teacher')list=TEACH;else if(st.role==='counselor')list=COUNS;else if(st.role==='family')list=FAM;
+  else list=RULES[st.goal]||null;
+  if(!list){box.appendChild(mk('p','brain-note','برای دیدن پیشنهاد، هدف اصلی‌ات را انتخاب کن.'));return;}
+  var shown=0;
+  list.forEach(function(href){
+    var t=titleOf(href);if(!t)return;
+    var a=mk('a');a.href=href;a.setAttribute('data-tool',href.replace('.html','').split('/').pop());a.setAttribute('data-kind','tool');
+    var i=mk('i',iconOf(href));i.setAttribute('aria-hidden','true');a.appendChild(i);
+    var d=mk('span');d.appendChild(document.createTextNode(t));
+    var tip=(shown===0)?'گام اول پیشنهادی':'گام بعدی';
+    if(st.stage==='new'&&shown===0)tip='برای شروع، از همین‌جا';
+    d.appendChild(mk('small',null,tip));
+    a.appendChild(d);box.appendChild(a);shown++;
+  });
+  if(!shown)box.appendChild(mk('p','brain-note','ابزار مناسبی پیدا نشد.'));
+  if(st.role==='family'){box.appendChild(mk('p','brain-note','همراهی خانواده باید با آگاهی و رضایت دانش‌آموز باشد.'));}
+}
+function persist(){
+  if($('#brConsent').checked){save({role:st.role,goal:st.goal,stage:st.stage,at:Date.now()});}
+}
+$('#brainRoles').addEventListener('click',function(e){
+  var b=e.target.closest('[data-role]');if(!b)return;
+  st.role=b.getAttribute('data-role');drawRoles();persist();log('role',{role:st.role});suggest();
+});
+$('#brGo').addEventListener('click',function(){
+  st.goal=$('#brGoal').value;st.stage=$('#brStage').value;persist();suggest();log('suggest',{role:st.role,goal:st.goal});
+});
+$('#brConsent').addEventListener('change',function(){if(this.checked)persist();else{try{localStorage.removeItem(KEY)}catch(e){}}});
+$('#brClear').addEventListener('click',function(){
+  try{localStorage.removeItem(KEY)}catch(e){}
+  st={role:'student',goal:'',stage:''};$('#brGoal').value='';$('#brStage').value='';$('#brConsent').checked=false;
+  drawRoles();suggest();
+});
+$('#brGoal').value=st.goal;$('#brStage').value=st.stage;
+
+// موتورها
+var eh=$('#brainEngines');
+ENG.forEach(function(e,i){
+  var c=mk('div','brain-eng');
+  c.appendChild(mk('span','n','0'+(i+1)));c.appendChild(mk('h4',null,e[0]));c.appendChild(mk('p',null,e[1]));
+  c.appendChild(mk('span','st st-'+e[2],e[3]));eh.appendChild(c);
+});
+var lp=$('#brainLoop');
+LOOP.forEach(function(t,i){var li=mk('li');li.appendChild(mk('b',null,String(i+1)));li.appendChild(document.createTextNode(t));lp.appendChild(li)});
+var tb=$('#brainTable tbody');
+MAP.forEach(function(m){
+  var tr=mk('tr'),td=mk('td'),a=mk('a',null,m[0]);a.href=m[2];a.setAttribute('data-tool',m[2].replace('.html',''));a.setAttribute('data-kind','tool');
+  td.appendChild(a);tr.appendChild(td);tr.appendChild(mk('td',null,m[1]));tb.appendChild(tr);
+});
+var rd=$('#brainRoad');ROAD.forEach(function(r){var li=mk('li');li.appendChild(mk('b',null,r[0]));li.appendChild(document.createTextNode(r[1]));rd.appendChild(li)});
+var pr=$('#brainPrinc');PRINC.forEach(function(p){var li=mk('li');var i=mk('i','fa-solid fa-circle-check');i.setAttribute('aria-hidden','true');li.appendChild(i);li.appendChild(mk('span',null,p));pr.appendChild(li)});
+drawRoles();suggest();
+})();
+</script>
+
 
 </body>
 </html>
