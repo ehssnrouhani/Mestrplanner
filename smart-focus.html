@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حالت تمرکز هوشمند | مستر پلنر PQRST</title>
+<meta name="description" content="افزونه حالت تمرکز هوشمند مسترپلنر: پایش محلی خستگی چشم، حواس‌پرتی و امتیاز تمرکز بدون ارسال تصویر به سرور، متصل به روش PQRST و هدایت تحصیلی.">
+<style>
+:root{
+  --gold:#D4AF37;--gold-l:#F3E5AB;--bg:#07080C;--bg2:#0f1117;--bg3:#161924;
+  --tx:#ECE8DA;--mu:#9a9788;--ln:#2a2d3a;
+  --ok:#3fcf6e;--warn:#ffd23f;--bad:#ff4d5e;--info:#4aa3ff;--purp:#b78cff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  background:var(--bg);color:var(--tx);
+  font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;
+  line-height:1.75;font-size:14px;
+}
+a{color:var(--gold-l);text-decoration:none}
+button,select,input,textarea{font-family:inherit;font-size:.86rem}
+button{
+  background:rgba(22,25,36,.95);color:var(--tx);
+  border:1px solid var(--ln);border-radius:10px;
+  padding:7px 13px;cursor:pointer;transition:.2s border-color,.2s transform;
+}
+button:hover{border-color:var(--gold)}
+button:active{transform:scale(.98)}
+button.pri{background:var(--gold);color:#07080C;border-color:var(--gold);font-weight:700}
+button.pri:hover{background:var(--gold-l)}
+button.danger{border-color:var(--bad);color:#ffb3ba}
+button.on{background:rgba(212,175,55,.16);border-color:var(--gold);color:var(--gold-l)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=text],input[type=number],textarea{
+  background:var(--bg);color:var(--tx);
+  border:1px solid var(--ln);border-radius:9px;padding:7px 10px;width:100%;
+}
+input[type=range]{accent-color:var(--gold);width:100%}
+
+/* Top Header */
+.top{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px 16px;background:rgba(15,17,23,.92);
+  border-bottom:1px solid var(--ln);backdrop-filter:blur(8px);
+}
+.top h1{margin:0;font-size:1.1rem;color:var(--gold);font-weight:700}
+.top .pill{
+  font-size:.74rem;padding:2px 10px;border-radius:999px;
+  background:rgba(63,207,110,.12);border:1px solid rgba(63,207,110,.35);color:var(--ok);
+}
+.top .nav-links{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+
+.wrap{max-width:1180px;margin:0 auto;padding:18px 14px 56px}
+
+/* Privacy Banner */
+.privacy-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:linear-gradient(135deg,#131722 0%,#0d1018 100%);
+  border:1px solid rgba(212,175,55,.35);border-radius:14px;
+  padding:12px 16px;margin-bottom:18px;
+}
+.privacy-bar strong{color:var(--gold-l)}
+.privacy-bar p{margin:2px 0 0;color:var(--mu);font-size:.82rem}
+
+/* Layout Grid */
+.main-grid{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start;
+}
+@media(max-width:920px){.main-grid{grid-template-columns:1fr}}
+
+.panel{
+  background:var(--bg2);border:1px solid var(--ln);
+  border-radius:16px;padding:16px 18px;margin-bottom:16px;
+}
+.panel h2{
+  margin:0 0 12px;font-size:1rem;color:var(--gold-l);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border-bottom:1px solid var(--ln);padding-bottom:8px;
+}
+
+/* Score Ring & Live Telemetry */
+.hero-focus{
+  display:grid;grid-template-columns:180px 1fr;gap:16px;align-items:center;
+}
+@media(max-width:560px){.hero-focus{grid-template-columns:1fr;text-align:center}}
+
+.ring-box{
+  position:relative;width:168px;height:168px;margin:0 auto;
+  display:flex;align-items:center;justify-content:center;
+}
+.ring-box svg{transform:rotate(-90deg);width:168px;height:168px}
+.ring-val{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.ring-val b{font-size:2.2rem;line-height:1.1;color:#fff}
+.ring-val span{font-size:.76rem;color:var(--mu)}
+
+.status-box{
+  background:var(--bg3);border:1px solid var(--ln);
+  border-radius:12px;padding:12px 14px;
+}
+.status-title{font-size:1.05rem;font-weight:700;margin-bottom:4px}
+.status-desc{font-size:.84rem;color:var(--mu);margin:0 0 10px}
+
+.kpi-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;
+}
+.kpi{
+  background:var(--bg);border:1px solid var(--ln);
+  border-radius:10px;padding:8px 10px;text-align:center;
+}
+.kpi small{display:block;color:var(--mu);font-size:.72rem}
+.kpi b{font-size:.98rem;color:var(--gold-l)}
+
+/* Camera Preview & Signals */
+.cam-wrap{
+  display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center;
+  margin-top:12px;background:var(--bg);border:1px solid var(--ln);
+  border-radius:12px;padding:10px;
+}
+@media(max-width:560px){.cam-wrap{grid-template-columns:1fr}}
+.vid-box{
+  position:relative;width:100%;aspect-ratio:4/3;background:#040508;
+  border-radius:9px;overflow:hidden;border:1px solid var(--ln);
+}
+.vid-box video,.vid-box canvas{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);
+}
+.vid-badge{
+  position:absolute;bottom:5px;right:5px;background:rgba(7,8,12,.8);
+  padding:1px 6px;border-radius:6px;font-size:.68rem;color:var(--gold-l);
+}
+
+.signals{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.sig{
+  background:var(--bg2);border:1px solid var(--ln);border-radius:9px;
+  padding:6px 9px;font-size:.78rem;display:flex;justify-content:space-between;align-items:center;
+}
+.sig i{font-style:normal;font-weight:700}
+
+/* Gentle Intervention Card */
+.nudge{
+  display:none;margin-top:12px;border-radius:12px;padding:12px 14px;
+  background:rgba(212,175,55,.1);border:1px solid var(--gold);
+  animation:fadeIn .3s ease;
+}
+.nudge.show{display:block}
+.nudge h4{margin:0 0 4px;color:var(--gold-l);font-size:.92rem}
+.nudge p{margin:0 0 9px;font-size:.83rem;color:var(--tx)}
+.nudge .acts{display:flex;gap:8px;flex-wrap:wrap}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Controls Form */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:500px){.form-grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:.78rem;color:var(--mu);margin-bottom:4px}
+.btn-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* Chart */
+#trendCv{
+  width:100%;height:150px;display:block;
+  background:var(--bg);border:1px solid var(--ln);border-radius:10px;
+}
+
+/* Tabs for PQRST / Guidance / History */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+.insight-card{
+  background:var(--bg3);border:1px solid var(--ln);border-radius:11px;
+  padding:11px 13px;margin-bottom:9px;
+}
+.insight-card h4{margin:0 0 4px;color:var(--gold-l);font-size:.88rem}
+.insight-card p{margin:0;font-size:.82rem;color:#d6d2c0}
+
+table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}
+th,td{border:1px solid var(--ln);padding:7px 8px;text-align:right}
+th{background:var(--bg3);color:var(--gold-l)}
+.tag-mini{display:inline-block;padding:1px 7px;border-radius:6px;font-size:.72rem;font-weight:700}
+
+/* Micro Break & PQRST Modal */
+.modal-bg{
+  position:fixed;inset:0;z-index:50;background:rgba(4,5,9,.84);
+  display:none;align-items:center;justify-content:center;padding:16px;
+  backdrop-filter:blur(6px);
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:min(460px,100%);background:var(--bg2);border:1px solid var(--gold);
+  border-radius:18px;padding:20px;box-shadow:0 0 36px rgba(212,175,55,.22);
+}
+.modal h3{margin:0 0 8px;color:var(--gold-l)}
+.timer-big{font-size:2.4rem;font-weight:700;color:var(--gold);text-align:center;margin:12px 0}
+.small{font-size:.76rem;color:var(--mu)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a href="index.html" aria-label="بازگشت به مستر پلنر">→ مستر پلنر</a>
+  <h1>حالت تمرکز هوشمند (PQRST Focus)</h1>
+  <span class="pill" id="engineBadge">🔒 پردازش ۱۰۰٪ محلی روی دستگاه</span>
+  <div class="nav-links">
+    <button id="btnAudio" title="صدای پس‌زمینه ملایم برای تمرکز">🎧 نویز آرام: خاموش</button>
+    <button id="btnExportReport" class="on">📄 گزارش تحلیلی</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="privacy-bar">
+    <div>
+      <strong>حریم خصوصی تضمین‌شده (سازگار با قوانین کافه‌بازار و مایکت)</strong>
+      <p>هیچ تصویر یا ویدیویی ضبط، ذخیره یا به سرور ارسال نمی‌شود. دوربین فقط با اجازه صریح شما و با نرخ نمونه‌برداری پایین (برای حفظ باتری) تحلیل می‌شود.</p>
+    </div>
+    <span class="small" id="lightStatus">وضعیت نور محیط: در انتظار شروع</span>
+  </div>
+
+  <div class="main-grid">
+    <!-- ستون راست: مانیتور زنده تمرکز -->
+    <div>
+      <div class="panel">
+        <h2>
+          <span>پایش زندهٔ تمرکز و انرژی ذهنی</span>
+          <span class="small" id="modeTag">حالت آماده</span>
+        </h2>
+
+        <div class="hero-focus">
+          <div class="ring-box">
+            <svg viewBox="0 0 168 168">
+              <circle cx="84" cy="84" r="72" fill="none" stroke="#1e2230" stroke-width="12"/>
+              <circle id="scoreArc" cx="84" cy="84" r="72" fill="none" stroke="#3fcf6e" stroke-width="12"
+                stroke-linecap="round" stroke-dasharray="452.39" stroke-dashoffset="0"/>
+            </svg>
+            <div class="ring-val">
+              <b id="scoreNum">۱۰۰</b>
+              <span>امتیاز تمرکز</span>
+            </div>
+          </div>
+
+          <div class="status-box">
+            <div class="status-title" id="stateTitle" style="color:var(--ok)">آماده برای شروع جلسه مطالعه</div>
+            <p class="status-desc" id="stateDesc">درس و نوع فعالیت را مشخص کنید و دکمه «شروع پایش» را بزنید. در صورت نداشتن دوربین، پایش رفتاری فعال می‌شود.</p>
+            <div class="kpi-row">
+              <div class="kpi"><small>زمان مفید</small><b id="kpiTime">۰۰:۰۰</b></div>
+              <div class="kpi"><small>میانگین امتیاز</small><b id="kpiAvg">۱۰۰</b></div>
+              <div class="kpi"><small>نشانه‌های خستگی</small><b id="kpiFatigue">۰</b></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- کارت پیشنهاد ملایم و غیرمزاحم -->
+        <div class="nudge" id="nudgeBox" role="status" aria-live="polite">
+          <h4 id="nudgeTitle">پیشنهاد ملایم برای بازیابی تمرکز</h4>
+          <p id="nudgeText">به نظر می‌رسد چشم‌ها کمی خسته شده‌اند. یک وقفه ۳۰ ثانیه‌ای یا مرور کوتاه PQRST می‌تواند بازدهی را برگرداند.</p>
+          <div class="acts">
+            <button class="pri" id="actMicroBreak">⏱️ استراحت ۳۰ ثانیه‌ای چشم</button>
+            <button id="actPqrstTest">🧠 سوئیچ به فاز Test (مرور سریع)</button>
+            <button id="actDismiss">ادامه می‌دهم</button>
+          </div>
+        </div>
+
+        <!-- پیش‌نمایش کوچک دوربین و نشانه‌های چهره -->
+        <div class="cam-wrap">
+          <div class="vid-box">
+            <video id="vid" autoplay playsinline muted></video>
+            <canvas id="ovCv"></canvas>
+            <span class="vid-badge" id="camState">دوربین خاموش</span>
+          </div>
+          <div class="signals">
+            <div class="sig"><span>👁️ وضعیت چشم</span><i id="sigEye">—</i></div>
+            <div class="sig"><span>🥱 نشانه خمیازه</span><i id="sigYawn">—</i></div>
+            <div class="sig"><span>🧭 زاویه سر</span><i id="sigHead">—</i></div>
+            <div class="sig"><span>👤 حضور در کادر</span><i id="sigFace">—</i></div>
+            <div class="sig"><span>⚡ نرخ پلک (دقیقه)</span><i id="sigBlink">—</i></div>
+            <div class="sig"><span>🖱️ تعامل صفحه</span><i id="sigInteract">فعال</i></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="small" style="margin-bottom:5px;display:flex;justify-content:space-between">
+            <span>نمودار زنده نوسان تمرکز در طول جلسه</span>
+            <span id="sampleInfo">نرخ نمونه‌برداری: هر ۳ ثانیه</span>
+          </div>
+          <canvas id="trendCv" width="600" height="150"></canvas>
+        </div>
+      </div>
+
+      <!-- بخش اتصال به PQRST، برنامه‌ریزی درسی و هدایت تحصیلی -->
+      <div class="panel">
+        <h2>
+          <span>هوش یادگیری: اتصال به PQRST، برنامه‌ریزی و هدایت تحصیلی</span>
+        </h2>
+        <div class="tabs">
+          <button class="on" data-tab="t-pqrst">۱. چرخه PQRST</button>
+          <button data-tab="t-plan">۲. بهینه‌ساز برنامه درسی</button>
+          <button data-tab="t-guide">۳. تحلیل هدایت تحصیلی</button>
+          <button data-tab="t-hist">۴. تاریخچه جلسات</button>
+        </div>
+
+        <div class="tab-pane active" id="t-pqrst">
+          <div class="insight-card">
+            <h4>پیشنهاد هوشمند گام فعلی در الگوی PQRST</h4>
+            <p id="pqrstAdvice">در شروع مطالعه، ابتدا مرحله <strong>Preview (پیش‌خوانی)</strong> و <strong>Question (طرح سؤال)</strong> را در ۵ دقیقه اول انجام دهید تا مغز درگیر کشف پاسخ شود.</p>
+          </div>
+          <div class="insight-card">
+            <h4>تست فعال سریع (Active Recall) هنگام افت تمرکز</h4>
+            <p>هر زمان تمرکز به زیر ۷۵٪ برسد، به‌جای روخوانی منفعل، یک پرسش کلیدی از مبحث فعلی بنویسید و پاسخ را از حافظه بازیابی کنید:</p>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input type="text" id="quickQ" placeholder="مثلاً: فرمول اصلی یا نکته کلیدی این بخش چیست؟">
+              <button class="pri" id="saveQuickQ" style="flex:none">ثبت در مرور</button>
+            </div>
+            <div id="quickQList" class="small" style="margin-top:8px"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="t-plan">
+          <div id="planInsights"></div>
+        </div>
+
+        <div class="tab-pane" id="t-guide">
+          <div id="guidanceInsights"></div>
+        </div>
+
+        <div class="tab-pane" id="t-hist">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="small">داده‌ها به‌صورت محلی در مرورگر ذخیره می‌شوند.</span>
+            <div style="display:flex;gap:6px">
+              <button id="btnExportJson">خروجی JSON</button>
+              <button class="danger" id="btnClearHist">پاک‌سازی تاریخچه</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>تاریخ و ساعت</th>
+                  <th>نام درس</th>
+                  <th>نوع درس</th>
+                  <th>مدت</th>
+                  <th>میانگین تمرکز</th>
+                  <th>حالت پایش</th>
+                </tr>
+              </thead>
+              <tbody id="histBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ستون چپ: تنظیمات جلسه و کالیبراسیون -->
+    <div>
+      <div class="panel">
+        <h2><span>تنظیم جلسه مطالعه</span></h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="inpSubject">عنوان درس یا مبحث</label>
+            <input type="text" id="inpSubject" placeholder="مثلاً: ریاضی گسسته / زیست‌شناسی" maxlength="50">
+          </div>
+          <div class="field">
+            <label for="selType">ماهیت شناختی درس</label>
+            <select id="selType">
+              <option value="calc">محاسباتی و حل مسئله</option>
+              <option value="memo">حفظی و مفهومی</option>
+              <option value="text">مطالعه متنی و تحلیلی</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selSensor">روش پایش تمرکز</label>
+            <select id="selSensor">
+              <option value="camera">دوربین سلفی + رفتار صفحه (دقیق)</option>
+              <option value="behavior">فقط رفتار صفحه و زمان‌سنجی (بدون دوربین)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="selInterval">نرخ نمونه‌برداری (بهینه‌سازی باتری)</label>
+            <select id="selInterval">
+              <option value="2000">هر ۲ ثانیه (دقت بالا)</option>
+              <option value="3000" selected>هر ۳ ثانیه (متعادل - پیشنهادی)</option>
+              <option value="5000">هر ۵ ثانیه (ذخیره باتری)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label class="small" style="display:flex;justify-content:space-between">
+            <span>حساسیت تشخیص خستگی (سن / مطالعه شبانه)</span>
+            <b id="sensLabel">متعادل (۱.۰×)</b>
+          </label>
+          <input type="range" id="rngSens" min="0.7" max="1.5" step="0.1" value="1.0">
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:12px;flex-wrap:wrap">
+          <label class="small"><input type="checkbox" id="chkPreview" checked> نمایش تصویر کوچک دوربین</label>
+          <label class="small"><input type="checkbox" id="chkGentle" checked> پیشنهادهای ملایم هوشمند</label>
+        </div>
+
+        <div class="btn-bar">
+          <button class="pri" id="btnStart">▶ شروع پایش تمرکز</button>
+          <button id="btnPause" disabled>⏸ توقف موقت</button>
+          <button class="danger" id="btnStop" disabled>⏹ پایان و ثبت جلسه</button>
+        </div>
+        <p class="small" id="loaderMsg" style="margin-top:8px"></p>
+      </div>
+
+      <div class="panel">
+        <h2><span>راهنمای تفسیر امتیاز و واکنش‌ها</span></h2>
+        <div class="insight-card" style="border-right:4px solid var(--ok)">
+          <h4>۸۰ تا ۱۰۰ — تمرکز مطلوب (Flow)</h4>
+          <p>هوشیاری بالا، نگاه پایدار به صفحه و نرخ پلک‌زدن طبیعی. بهترین زمان برای یادگیری مفاهیم عمیق و حل تمرین‌های چالشی.</p>
+        </div>
+        <div class="insight-card" style="border-right:4px solid var(--warn)">
+          <h4>۵۰ تا ۷۹ — شروع افت یا خستگی خفیف</h4>
+          <p>افزایش پلک‌زدن یا انحراف کوتاه نگاه. افزونه تغییر روش مطالعه به سؤال‌سازی یا مرور فعال (Test) را پیشنهاد می‌دهد.</p>
+        </div>
+        <div class="insight-card" style="border-right:4px solid var(--bad)">
+          <h4>زیر ۵۰ — افت محسوس تمرکز</h4>
+          <p>بسته‌ماندن طولانی چشم‌ها، خمیازه یا خروج مکرر از کادر. ادامه مطالعه بی‌اثر است؛ استراحت کوتاه یا جابه‌جایی درس توصیه می‌شود.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- مودال میکرواستراحت ۳۰ ثانیه‌ای -->
+<div class="modal-bg" id="breakModal" role="dialog" aria-modal="true" aria-label="تایمر میکرواستراحت">
+  <div class="modal">
+    <h3>⏱️ میکرواستراحت ۳۰ ثانیه‌ای (قانون 20-20-20)</h3>
+    <p class="small">به یک نقطه در فاصله ۶ متری نگاه کنید، چند نفس عمیق بکشید و شانه‌ها را رها کنید. نیازی به نگاه کردن به صفحه نیست.</p>
+    <div class="timer-big" id="breakTimer">۰۰:۳۰</div>
+    <div style="display:flex;justify-content:center;gap:10px">
+      <button class="pri" id="closeBreakBtn">بازگشت به مطالعه</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+/* ==========================================================================
+   موتور ترکیبی «حالت تمرکز هوشمند» مسترپلنر PQRST
+   - پشتیبانی از MediaPipe FaceLandmarker (محلی روی گیت‌هاب + Fallback CDN)
+   - محاسبه امتیاز زنده ۰ تا ۱۰۰، تشخیص پلک طولانی، خمیازه، چرخش سر و نور محیط
+   - حالت پشتیبان رفتاری (اسکرول/تعامل) در صورت نبود دوربین یا نور کم
+   - اتصال به PQRST، بهینه‌ساز برنامه درسی و تحلیل هدایت تحصیلی
+   ========================================================================== */
+
+const STORAGE_KEY = 'mestr.smartfocus.sessions.v1';
+const NOTES_KEY   = 'mestr.smartfocus.pqrst_notes.v1';
+
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const $ = id => document.getElementById(id);
+
+const TYPE_NAMES = { calc: 'محاسباتی', memo: 'حفظی', text: 'متنی' };
+
+/* ---------- وضعیت برنامه ---------- */
+const state = {
+  running: false,
+  paused: false,
+  sensorMode: 'camera', // 'camera' | 'behavior'
+  score: 100,
+  samples: [],
+  elapsedSec: 0,
+  fatigueEvents: 0,
+  eyeClosedStart: null,
+  faceAbsentStart: null,
+  lastInteraction: Date.now(),
+  blinkTimestamps: [],
+  prevBlinkState: false,
+  lastNudgeAt: 0,
+  stream: null,
+  landmarker: null,
+  loopTimer: null,
+  clockTimer: null,
+  audioCtx: null,
+  audioPlaying: false
+};
+
+/* ---------- بارگذاری تاریخچه و یادداشت‌های PQRST ---------- */
+function loadSessions(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveSessions(list){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 120))); }
+  catch(e){}
+}
+function loadNotes(){
+  try { return JSON.parse(localStorage.getItem(NOTES_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveNotes(list){
+  try { localStorage.setItem(NOTES_KEY, JSON.stringify(list.slice(0, 50))); }
+  catch(e){}
+}
+
+/* ---------- بارگذاری هوشمند کتابخانه MediaPipe (اول محلی، سپس CDN) ---------- */
+async function initFaceLandmarker(){
+  if(state.landmarker) return state.landmarker;
+  const msg = $('loaderMsg');
+  msg.textContent = 'در حال بارگذاری مدل سبک تشخیص چهره روی دستگاه…';
+
+  // مسیرهای پیشنهادی: اول فایل‌های میزبانی‌شده در مخزن گیت‌هاب شما، سپس آینه‌های CDN
+  const bundleSources = [
+    './vendor/mediapipe/vision_bundle.mjs',
+    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs',
+    'https://unpkg.com/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs'
+  ];
+  const wasmPaths = [
+    './vendor/mediapipe/wasm',
+    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+  ];
+  const modelPaths = [
+    './vendor/mediapipe/face_landmarker.task',
+    'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
+  ];
+
+  let visionMod = null;
+  for(const src of bundleSources){
+    try {
+      visionMod = await import(src);
+      if(visionMod && visionMod.FaceLandmarker) break;
+    } catch(e){}
+  }
+  if(!visionMod || !visionMod.FaceLandmarker){
+    throw new Error('کتابخانه بینایی ماشین در دسترس نیست؛ حالت پایش رفتاری فعال می‌شود.');
+  }
+
+  let fileset = null;
+  for(const wp of wasmPaths){
+    try {
+      fileset = await visionMod.FilesetResolver.forVisionTasks(wp);
+      if(fileset) break;
+    } catch(e){}
+  }
+
+  for(const mp of modelPaths){
+    try {
+      state.landmarker = await visionMod.FaceLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: mp, delegate: 'GPU' },
+        outputFaceBlendshapes: true,
+        outputFacialTransformationMatrixes: true,
+        runningMode: 'VIDEO',
+        numFaces: 1
+      });
+      msg.textContent = 'مدل بینایی ماشین با موفقیت روی دستگاه بارگذاری شد.';
+      return state.landmarker;
+    } catch(e){}
+  }
+  throw new Error('فایل مدل چهره بارگذاری نشد؛ سوئیچ خودکار به پایش رفتاری.');
+}
+
+/* ---------- سنجش نور محیط از روی فریم ویدیو ---------- */
+const lightCv = document.createElement('canvas');
+lightCv.width = 48; lightCv.height = 36;
+const lightCtx = lightCv.getContext('2d', { willReadFrequently: true });
+
+function checkAmbientLight(video){
+  if(!video || video.readyState < 2) return 100;
+  lightCtx.drawImage(video, 0, 0, 48, 36);
+  const data = lightCtx.getImageData(0, 0, 48, 36).data;
+  let sum = 0;
+  for(let i = 0; i < data.length; i += 16){
+    sum += (data[i] * 0.299 + data[i+1] * 0.587 + data[i+2] * 0.114);
+  }
+  return Math.round(sum / (data.length / 16));
+}
+
+/* ---------- محاسبه زاویه سر از ماتریس تبدیل ---------- */
+function extractHeadAngles(matrixData){
+  if(!matrixData || matrixData.length < 16) return { yaw: 0, pitch: 0 };
+  const m = matrixData;
+  const yaw   = Math.asin(clamp(-m[8], -1, 1)) * (180 / Math.PI);
+  const pitch = Math.atan2(m[9], m[10]) * (180 / Math.PI);
+  return { yaw: Math.round(yaw), pitch: Math.round(pitch) };
+}
+
+/* ---------- چرخه تحلیل هر نمونه (هر ۲ تا ۵ ثانیه) ---------- */
+function processTick(){
+  if(!state.running || state.paused) return;
+  const now = Date.now();
+  const sens = parseFloat($('rngSens').value) || 1.0;
+  const vid = $('vid');
+  let delta = 0;
+  let reasons = [];
+
+  if(state.sensorMode === 'camera' && state.landmarker && vid.readyState >= 2){
+    const lum = checkAmbientLight(vid);
+    const lightEl = $('lightStatus');
+    if(lum < 32){
+      lightEl.textContent = `وضعیت نور محیط: کم‌نور (${fa(lum)}) — ترکیب با پایش رفتاری`;
+      lightEl.style.color = 'var(--warn)';
+    } else {
+      lightEl.textContent = `وضعیت نور محیط: مناسب (${fa(lum)})`;
+      lightEl.style.color = 'var(--ok)';
+    }
+
+    const res = state.landmarker.detectForVideo(vid, performance.now());
+    const hasFace = res.faceLandmarks && res.faceLandmarks.length > 0;
+
+    if(!hasFace){
+      if(!state.faceAbsentStart) state.faceAbsentStart = now;
+      const absentSec = (now - state.faceAbsentStart) / 1000;
+      $('sigFace').textContent = `غایب (${fa(Math.round(absentSec))}ث)`;
+      $('sigFace').style.color = 'var(--bad)';
+      $('sigEye').textContent = '—';
+      $('sigYawn').textContent = '—';
+      $('sigHead').textContent = '—';
+
+      if(absentSec > 5){
+        delta -= 5 * sens;
+        state.fatigueEvents++;
+        reasons.push('خروج از کادر بیش از ۵ ثانیه');
+      }
+    } else {
+      state.faceAbsentStart = null;
+      $('sigFace').textContent = 'حاضر ✓';
+      $('sigFace').style.color = 'var(--ok)';
+
+      const cats = res.faceBlendshapes?.[0]?.categories || [];
+      const getScore = name => (cats.find(c => c.categoryName === name)?.score || 0);
+
+      const blinkL = getScore('eyeBlinkLeft');
+      const blinkR = getScore('eyeBlinkRight');
+      const blinkAvg = (blinkL + blinkR) / 2;
+      const jawOpen = getScore('jawOpen');
+
+      // ثبت نرخ پلک‌زدن در دقیقه
+      const isBlinking = blinkAvg > 0.52;
+      if(isBlinking && !state.prevBlinkState){
+        state.blinkTimestamps.push(now);
+      }
+      state.prevBlinkState = isBlinking;
+      state.blinkTimestamps = state.blinkTimestamps.filter(t => now - t <= 60000);
+      $('sigBlink').textContent = fa(state.blinkTimestamps.length);
+
+      // ۱. تشخیص بسته ماندن طولانی چشم (> 1.5 ثانیه)
+      if(blinkAvg > 0.58){
+        if(!state.eyeClosedStart) state.eyeClosedStart = now;
+        const closedSec = (now - state.eyeClosedStart) / 1000;
+        if(closedSec >= 1.5){
+          delta -= 8 * sens;
+          state.fatigueEvents++;
+          reasons.push('بسته ماندن چشم‌ها بیش از ۱.۵ ثانیه');
+          $('sigEye').textContent = 'بسته / خسته!';
+          $('sigEye').style.color = 'var(--bad)';
+        } else {
+          $('sigEye').textContent = 'در حال پلک‌زدن';
+          $('sigEye').style.color = 'var(--warn)';
+        }
+      } else {
+        state.eyeClosedStart = null;
+        $('sigEye').textContent = 'باز و هوشیار';
+        $('sigEye').style.color = 'var(--ok)';
+      }
+
+      // ۲. تشخیص خمیازه
+      if(jawOpen > 0.55){
+        delta -= 4 * sens;
+        state.fatigueEvents++;
+        reasons.push('خمیازه و افت انرژی');
+        $('sigYawn').textContent = 'تشخیص داده شد';
+        $('sigYawn').style.color = 'var(--warn)';
+      } else {
+        $('sigYawn').textContent = 'عادی';
+        $('sigYawn').style.color = 'var(--ok)';
+      }
+
+      // ۳. تشخیص انحراف شدید سر
+      const mat = res.facialTransformationMatrixes?.[0]?.data;
+      const { yaw, pitch } = extractHeadAngles(mat);
+      if(Math.abs(yaw) > 28 || Math.abs(pitch) > 25){
+        delta -= 3.5 * sens;
+        reasons.push('انحراف نگاه از صفحه');
+        $('sigHead').textContent = `منحرف (${fa(yaw)}°)`;
+        $('sigHead').style.color = 'var(--warn)';
+      } else {
+        $('sigHead').textContent = 'روبه‌رو ✓';
+        $('sigHead').style.color = 'var(--ok)';
+      }
+
+      // پاداش بازگشت به حالت عادی
+      if(delta === 0){
+        delta = +2;
+      }
+    }
+  } else {
+    // حالت پایش رفتاری (بدون دوربین یا در نور بسیار کم)
+    const idleSec = (now - state.lastInteraction) / 1000;
+    if(document.hidden){
+      delta -= 6 * sens;
+      state.fatigueEvents++;
+      reasons.push('خروج از تب مطالعه');
+      $('sigInteract').textContent = 'خارج از صفحه!';
+      $('sigInteract').style.color = 'var(--bad)';
+    } else if(idleSec > 45){
+      delta -= 3 * sens;
+      reasons.push('توقف طولانی تعامل با صفحه');
+      $('sigInteract').textContent = `مکث ${fa(Math.round(idleSec))}ث`;
+      $('sigInteract').style.color = 'var(--warn)';
+    } else {
+      delta = +1.5;
+      $('sigInteract').textContent = 'ریتم فعال ✓';
+      $('sigInteract').style.color = 'var(--ok)';
+    }
+  }
+
+  state.score = clamp(Math.round((state.score + delta) * 10) / 10, 0, 100);
+  state.samples.push({ t: state.elapsedSec, s: state.score });
+  updateUI(reasons);
+}
+
+/* ---------- به‌روزرسانی رابط کاربری و کارت‌های پیشنهاد ملایم ---------- */
+function updateUI(reasons = []){
+  const s = Math.round(state.score);
+  $('scoreNum').textContent = fa(s);
+
+  const circ = 452.39;
+  const offset = circ - (circ * s / 100);
+  const arc = $('scoreArc');
+  arc.style.strokeDashoffset = offset;
+
+  let col = 'var(--ok)', title = 'تمرکز مطلوب و پایدار', desc = 'شرایط شناختی عالی است؛ بهترین زمان برای یادگیری عمیق و حل مسئله.';
+  if(s < 50){
+    col = 'var(--bad)';
+    title = 'افت محسوس تمرکز و خستگی ذهنی';
+    desc = reasons.length ? `علت اخیر: ${reasons.join('، ')}. ادامه مطالعه بدون وقفه بازدهی پایینی دارد.` : 'نشانه‌های خستگی انباشته شده‌اند.';
+  } else if(s < 80){
+    col = 'var(--warn)';
+    title = 'تمرکز متوسط — شروع افت انرژی';
+    desc = reasons.length ? `نشانه مشاهده‌شده: ${reasons.join('، ')}. تغییر روش به مرور فعال پیشنهاد می‌شود.` : 'کمی افت تمرکز دیده می‌شود.';
+  }
+
+  arc.style.stroke = col;
+  $('stateTitle').textContent = title;
+  $('stateTitle').style.color = col;
+  $('stateDesc').textContent = desc;
+
+  const avg = state.samples.length
+    ? Math.round(state.samples.reduce((a, b) => a + b.s, 0) / state.samples.length)
+    : s;
+  $('kpiAvg').textContent = fa(avg);
+  $('kpiFatigue').textContent = fa(state.fatigueEvents);
+
+  // پیشنهاد ملایم (حداکثر هر ۹۰ ثانیه یک بار در صورت فعال بودن گزینه)
+  const now = Date.now();
+  if($('chkGentle').checked && s < 78 && (now - state.lastNudgeAt > 90000)){
+    state.lastNudgeAt = now;
+    const nb = $('nudgeBox');
+    nb.classList.add('show');
+    if(s < 50){
+      $('nudgeTitle').textContent = '⚠️ پیشنهاد وقفه کوتاه یا تغییر فعالیت';
+      $('nudgeText').textContent = 'امتیاز تمرکز به زیر ۵۰ رسید. ۳۰ ثانیه به دور نگاه کنید یا یک کارت مرور سریع PQRST بزنید.';
+    } else {
+      $('nudgeTitle').textContent = '💡 پیشنهاد هوشمند PQRST';
+      $('nudgeText').textContent = 'برای جلوگیری از یکنواختی، همین حالا یک سؤال از خودتان بپرسید (مرحله Test).';
+    }
+  }
+
+  drawTrendChart();
+}
+
+function drawTrendChart(){
+  const cv = $('trendCv');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // خطوط راهنمای ۸۰ و ۵۰
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  [20, 50, 80].forEach(val => {
+    const y = H - (val / 100) * (H - 20) - 10;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  });
+
+  const pts = state.samples;
+  if(pts.length < 2) return;
+
+  ctx.beginPath();
+  pts.forEach((p, idx) => {
+    const x = (idx / (pts.length - 1)) * (W - 20) + 10;
+    const y = H - (p.s / 100) * (H - 20) - 10;
+    idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = '#D4AF37';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+}
+
+/* ---------- شروع، توقف موقت و پایان جلسه ---------- */
+async function startSession(){
+  if(state.running && state.paused){
+    state.paused = false;
+    $('btnPause').textContent = '⏸ توقف موقت';
+    $('modeTag').textContent = 'در حال پایش';
+    return;
+  }
+
+  state.sensorMode = $('selSensor').value;
+  state.score = 100;
+  state.samples = [{ t: 0, s: 100 }];
+  state.elapsedSec = 0;
+  state.fatigueEvents = 0;
+  state.eyeClosedStart = null;
+  state.faceAbsentStart = null;
+  state.lastInteraction = Date.now();
+
+  if(state.sensorMode === 'camera'){
+    try {
+      await initFaceLandmarker();
+      state.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 240 } },
+        audio: false
+      });
+      const vid = $('vid');
+      vid.srcObject = state.stream;
+      await vid.play();
+      vid.style.display = $('chkPreview').checked ? 'block' : 'none';
+      $('camState').textContent = 'دوربین فعال (محلی)';
+      $('camState').style.color = 'var(--ok)';
+    } catch(err){
+      state.sensorMode = 'behavior';
+      $('selSensor').value = 'behavior';
+      $('camState').textContent = 'حالت رفتاری';
+      $('loaderMsg').textContent = err.message || 'دسترسی دوربین داده نشد؛ پایش رفتاری فعال شد.';
+    }
+  } else {
+    $('camState').textContent = 'پایش رفتاری فعال';
+    $('loaderMsg').textContent = 'پایش بدون دوربین بر اساس ریتم تعامل و اسکرول فعال شد.';
+  }
+
+  state.running = true;
+  state.paused = false;
+  $('btnStart').disabled = true;
+  $('btnPause').disabled = false;
+  $('btnStop').disabled = false;
+  $('modeTag').textContent = state.sensorMode === 'camera' ? 'پایش دوربین + رفتار' : 'پایش رفتاری';
+
+  const stepMs = parseInt($('selInterval').value, 10) || 3000;
+  $('sampleInfo').textContent = `نرخ نمونه‌برداری: هر ${fa(stepMs / 1000)} ثانیه`;
+
+  state.clockTimer = setInterval(() => {
+    if(!state.running || state.paused) return;
+    state.elapsedSec++;
+    const mm = String(Math.floor(state.elapsedSec / 60)).padStart(2, '0');
+    const ss = String(state.elapsedSec % 60).padStart(2, '0');
+    $('kpiTime').textContent = fa(`${mm}:${ss}`);
+    updatePqrstPhaseAdvice();
+  }, 1000);
+
+  state.loopTimer = setInterval(processTick, stepMs);
+  updateUI();
+}
+
+function togglePause(){
+  if(!state.running) return;
+  state.paused = !state.paused;
+  $('btnPause').textContent = state.paused ? '▶ ادامه پایش' : '⏸ توقف موقت';
+  $('modeTag').textContent = state.paused ? 'متوقف‌شده' : 'در حال پایش';
+}
+
+function stopAndSaveSession(){
+  if(!state.running) return;
+  clearInterval(state.loopTimer);
+  clearInterval(state.clockTimer);
+
+  if(state.stream){
+    state.stream.getTracks().forEach(t => t.stop());
+    state.stream = null;
+  }
+  $('vid').srcObject = null;
+  $('camState').textContent = 'دوربین خاموش';
+  $('camState').style.color = 'var(--gold-l)';
+
+  const avg = state.samples.length
+    ? Math.round(state.samples.reduce((a, b) => a + b.s, 0) / state.samples.length)
+    : Math.round(state.score);
+
+  if(state.elapsedSec >= 10){
+    const sessions = loadSessions();
+    sessions.unshift({
+      id: Date.now(),
+      dateISO: new Date().toISOString(),
+      dateFa: new Date().toLocaleDateString('fa-IR', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }),
+      hour: new Date().getHours(),
+      subject: $('inpSubject').value.trim() || 'مطالعه عمومی',
+      type: $('selType').value,
+      durationSec: state.elapsedSec,
+      avgScore: avg,
+      fatigueCount: state.fatigueEvents,
+      mode: state.sensorMode
+    });
+    saveSessions(sessions);
+  }
+
+  state.running = false;
+  state.paused = false;
+  $('btnStart').disabled = false;
+  $('btnPause').disabled = true;
+  $('btnPause').textContent = '⏸ توقف موقت';
+  $('btnStop').disabled = true;
+  $('modeTag').textContent = 'جلسه ثبت شد';
+  $('nudgeBox').classList.remove('show');
+
+  refreshAnalytics();
+}
+
+/* ---------- اتصال به PQRST، برنامه‌ریزی و هدایت تحصیلی ---------- */
+function updatePqrstPhaseAdvice(){
+  const mins = state.elapsedSec / 60;
+  const el = $('pqrstAdvice');
+  if(mins < 5){
+    el.innerHTML = 'گام فعلی پیشنهادی: <strong>Preview & Question (دقیقه ۰ تا ۵)</strong> — سرفصل‌ها را مرور کنید و ۲ سؤال کلیدی بسازید.';
+  } else if(mins < 25){
+    el.innerHTML = 'گام فعلی پیشنهادی: <strong>Read & Self-Recitation (دقیقه ۵ تا ۲۵)</strong> — مطالعه عمیق و بازگویی با زبان خودتان.';
+  } else {
+    el.innerHTML = 'گام فعلی پیشنهادی: <strong>Test (مرور و آزمون)</strong> — بیش از ۲۵ دقیقه گذشته است؛ آموخته‌ها را بدون نگاه به منبع امتحان کنید.';
+  }
+}
+
+function refreshAnalytics(){
+  const sessions = loadSessions();
+
+  // ۱. جدول تاریخچه
+  const tbody = $('histBody');
+  if(!sessions.length){
+    tbody.innerHTML = `<tr><td colspan="6" class="small" style="text-align:center">هنوز جلسه‌ای ثبت نشده است. یک جلسه مطالعه را شروع و ثبت کنید.</td></tr>`;
+  } else {
+    tbody.innerHTML = sessions.map(s => {
+      const col = s.avgScore >= 80 ? 'var(--ok)' : (s.avgScore >= 50 ? 'var(--warn)' : 'var(--bad)');
+      const mins = Math.max(1, Math.round(s.durationSec / 60));
+      return `<tr>
+        <td>${s.dateFa}</td>
+        <td><strong>${s.subject}</strong></td>
+        <td>${TYPE_NAMES[s.type] || s.type}</td>
+        <td>${fa(mins)} دقیقه</td>
+        <td><span class="tag-mini" style="background:${col};color:#000">${fa(s.avgScore)}٪</span></td>
+        <td>${s.mode === 'camera' ? 'دوربین + رفتار' : 'رفتاری'}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ۲. بهینه‌ساز برنامه درسی
+  const planEl = $('planInsights');
+  if(sessions.length < 2){
+    planEl.innerHTML = `<div class="insight-card"><h4>در انتظار داده بیشتر</h4><p>پس از ثبت دست‌کم ۲ جلسه مطالعه در ساعات مختلف روز، ساعات اوج تمرکز و زمان طلایی دروس سنگین به‌صورت خودکار محاسبه می‌شود.</p></div>`;
+  } else {
+    const byHour = {};
+    sessions.forEach(s => {
+      byHour[s.hour] = byHour[s.hour] || [];
+      byHour[s.hour].push(s.avgScore);
+    });
+    const rankedHours = Object.entries(byHour)
+      .map(([h, arr]) => ({ h: +h, avg: Math.round(arr.reduce((a,b)=>a+b,0)/arr.length) }))
+      .sort((a,b) => b.avg - a.avg);
+    const peak = rankedHours[0];
+    const low  = rankedHours[rankedHours.length - 1];
+    const avgDur = Math.round(sessions.reduce((a,b)=>a+b.durationSec,0)/sessions.length/60);
+
+    planEl.innerHTML = `
+      <div class="insight-card">
+        <h4>⏰ ساعت اوج تمرکز شما: حدود ساعت ${fa(peak.h)}:۰۰ (میانگین ${fa(peak.avg)}٪)</h4>
+        <p>پیشنهاد برنامه‌ریزی مسترپلنر: دروس سنگین و تحلیلی را در بازه ساعت ${fa(peak.h)} تا ${fa((peak.h+2)%24)} قرار دهید.</p>
+      </div>
+      <div class="insight-card">
+        <h4>📉 بازه افت انرژی: حدود ساعت ${fa(low.h)}:۰۰ (میانگین ${fa(low.avg)}٪)</h4>
+        <p>در این ساعت به‌جای یادگیری مطلب جدید، مرور فلش‌کارت‌ها یا تست‌های سبک PQRST را زمان‌بندی کنید.</p>
+      </div>
+      <div class="insight-card">
+        <h4>⏳ طول بهینه هر بلوک مطالعه: ${fa(Math.max(20, avgDur))} دقیقه</h4>
+        <p>بر اساس نرخ خستگی ثبت‌شده، پیشنهاد می‌شود پس از هر ${fa(Math.max(20, avgDur))} دقیقه مطالعه، ۵ دقیقه استراحت فعال داشته باشید.</p>
+      </div>`;
+  }
+
+  // ۳. تحلیل هدایت تحصیلی
+  const guideEl = $('guidanceInsights');
+  const byType = { calc: [], memo: [], text: [] };
+  sessions.forEach(s => { if(byType[s.type]) byType[s.type].push(s.avgScore); });
+
+  const calcAvg = byType.calc.length ? Math.round(byType.calc.reduce((a,b)=>a+b,0)/byType.calc.length) : null;
+  const memoAvg = byType.memo.length ? Math.round(byType.memo.reduce((a,b)=>a+b,0)/byType.memo.length) : null;
+  const textAvg = byType.text.length ? Math.round(byType.text.reduce((a,b)=>a+b,0)/byType.text.length) : null;
+
+  let profileText = 'هنوز داده کافی از انواع دروس (محاسباتی، حفظی، متنی) ثبت نشده است.';
+  if(calcAvg !== null || memoAvg !== null || textAvg !== null){
+    const parts = [];
+    if(calcAvg !== null) parts.push(`دروس محاسباتی: ${fa(calcAvg)}٪`);
+    if(memoAvg !== null) parts.push(`دروس حفظی: ${fa(memoAvg)}٪`);
+    if(textAvg !== null) parts.push(`مطالعه متنی: ${fa(textAvg)}٪`);
+    profileText = `عملکرد تمرکز شما به تفکیک ماهیت درس — ${parts.join(' | ')}.`;
+    if(calcAvg !== null && memoAvg !== null){
+      profileText += calcAvg >= memoAvg
+        ? ' تاب‌آوری شناختی شما در حل مسئله و استدلال منطقی بالاتر است (تناسب قوی با رشته‌های تحلیلی و مهندسی).'
+        : ' تمرکز شما در پردازش مفاهیم و ساختارهای متنی-حفظی پایدارتر است (تناسب قوی با رشته‌های علوم انسانی، زیستی و مفهومی).';
+    }
+  }
+
+  guideEl.innerHTML = `
+    <div class="insight-card">
+      <h4>🧭 پروفایل تاب‌آوری شناختی برای هدایت تحصیلی</h4>
+      <p>${profileText}</p>
+    </div>
+    <div class="insight-card">
+      <h4>📚 پیشنهاد سبک یادگیری</h4>
+      <p>اگر در دروس متنی دچار افت سریع امتیاز می‌شوید، روش مطالعه را از «روخوانی خطی» به «خلاصه‌نویسی نموداری و پرسش‌محور PQRST» تغییر دهید.</p>
+    </div>`;
+}
+
+/* ---------- نویز ملایم پس‌زمینه (WebAudio Brown Noise بدون فایل خارجی) ---------- */
+function toggleFocusAudio(){
+  const btn = $('btnAudio');
+  if(state.audioPlaying){
+    if(state.audioCtx){ state.audioCtx.close(); state.audioCtx = null; }
+    state.audioPlaying = false;
+    btn.textContent = '🎧 نویز آرام: خاموش';
+    btn.classList.remove('on');
+    return;
+  }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return;
+  const ctx = new Ctx();
+  const bufSize = ctx.sampleRate * 2;
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const out = buf.getChannelData(0);
+  let lastOut = 0;
+  for(let i = 0; i < bufSize; i++){
+    const white = Math.random() * 2 - 1;
+    out[i] = (lastOut + 0.02 * white) / 1.02;
+    lastOut = out[i];
+    out[i] *= 0.14;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  src.connect(ctx.destination);
+  src.start();
+  state.audioCtx = ctx;
+  state.audioPlaying = true;
+  btn.textContent = '🎧 نویز آرام: روشن';
+  btn.classList.add('on');
+}
+
+/* ---------- گزارش قابل چاپ برای داشبورد یا مشاور ---------- */
+function openPrintableReport(){
+  const sessions = loadSessions();
+  const rows = sessions.map((s, i) => `
+    <tr>
+      <td>${fa(i+1)}</td>
+      <td>${s.dateFa}</td>
+      <td>${s.subject}</td>
+      <td>${TYPE_NAMES[s.type] || ''}</td>
+      <td>${fa(Math.max(1, Math.round(s.durationSec/60)))} دقیقه</td>
+      <td>${fa(s.avgScore)}٪</td>
+      <td>${fa(s.fatigueCount)}</td>
+    </tr>`).join('') || '<tr><td colspan="7">داده‌ای ثبت نشده است.</td></tr>';
+
+  const html = `<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+  <title>گزارش تمرکز هوشمند مسترپلنر</title>
+  <style>
+    body{font-family:Vazirmatn,Tahoma,sans-serif;padding:28px;color:#1a1c24;line-height:1.8}
+    h1{border-bottom:2px solid #D4AF37;padding-bottom:8px;font-size:20px}
+    table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+    th,td{border:1px solid #ccc;padding:8px;text-align:right}
+    th{background:#151822;color:#F3E5AB}
+    @media print{button{display:none}}
+  </style></head><body>
+  <button onclick="window.print()">🖨️ چاپ / ذخیره PDF</button>
+  <h1>گزارش تحلیلی حالت تمرکز هوشمند — مستر پلنر PQRST</h1>
+  <p>تعداد کل جلسات ثبت‌شده: <strong>${fa(sessions.length)}</strong></p>
+  <table>
+    <thead><tr><th>#</th><th>زمان</th><th>درس</th><th>ماهیت</th><th>مدت</th><th>میانگین تمرکز</th><th>نشانه‌های خستگی</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  </body></html>`;
+
+  const w = window.open('', '_blank');
+  if(w){ w.document.write(html); w.document.close(); }
+}
+
+/* ---------- رویدادهای رابط کاربری ---------- */
+$('btnStart').addEventListener('click', startSession);
+$('btnPause').addEventListener('click', togglePause);
+$('btnStop').addEventListener('click', stopAndSaveSession);
+$('btnAudio').addEventListener('click', toggleFocusAudio);
+$('btnExportReport').addEventListener('click', openPrintableReport);
+
+$('rngSens').addEventListener('input', e => {
+  $('sensLabel').textContent = `حساسیت (${fa(e.target.value)}×)`;
+});
+$('chkPreview').addEventListener('change', e => {
+  $('vid').style.display = e.target.checked && state.stream ? 'block' : 'none';
+});
+
+// ثبت تعامل‌های صفحه برای حالت بدون دوربین
+['scroll','pointerdown','keydown'].forEach(ev => {
+  window.addEventListener(ev, () => { state.lastInteraction = Date.now(); }, { passive: true });
+});
+
+// تب‌ها
+document.querySelectorAll('[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('on');
+    $(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// میکرواستراحت ۳۰ ثانیه‌ای
+let breakIv = null;
+$('actMicroBreak').addEventListener('click', () => {
+  $('nudgeBox').classList.remove('show');
+  $('breakModal').classList.add('open');
+  let rem = 30;
+  $('breakTimer').textContent = `۰۰:${fa(rem)}`;
+  clearInterval(breakIv);
+  breakIv = setInterval(() => {
+    rem--;
+    $('breakTimer').textContent = `۰۰:${fa(String(Math.max(0, rem)).padStart(2, '0'))}`;
+    if(rem <= 0){
+      clearInterval(breakIv);
+      state.score = clamp(state.score + 12, 0, 100);
+      updateUI();
+    }
+  }, 1000);
+});
+$('closeBreakBtn').addEventListener('click', () => {
+  clearInterval(breakIv);
+  $('breakModal').classList.remove('open');
+});
+
+// سوئیچ به فاز Test PQRST
+$('actPqrstTest').addEventListener('click', () => {
+  $('nudgeBox').classList.remove('show');
+  document.querySelector('[data-tab="t-pqrst"]').click();
+  $('quickQ').focus();
+});
+$('actDismiss').addEventListener('click', () => $('nudgeBox').classList.remove('show'));
+
+// ذخیره سؤال سریع مرور PQRST
+function renderQuickNotes(){
+  const list = loadNotes();
+  $('quickQList').innerHTML = list.slice(0, 5).map(n => `• ${n.q} <span style="opacity:.6">(${n.t})</span>`).join('<br>');
+}
+$('saveQuickQ').addEventListener('click', () => {
+  const q = $('quickQ').value.trim();
+  if(!q) return;
+  const list = loadNotes();
+  list.unshift({ q, t: new Date().toLocaleTimeString('fa-IR', { hour:'2-digit', minute:'2-digit' }) });
+  saveNotes(list);
+  $('quickQ').value = '';
+  renderQuickNotes();
+});
+
+// خروجی و پاک‌سازی تاریخچه
+$('btnExportJson').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(loadSessions(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mestrplanner-focus-history.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});
+$('btnClearHist').addEventListener('click', () => {
+  if(confirm('تمام تاریخچه جلسات تمرکز پاک شود؟')){
+    localStorage.removeItem(STORAGE_KEY);
+    refreshAnalytics();
+  }
+});
+
+refreshAnalytics();
+renderQuickNotes();
+</script>
+</body>
+</html>
