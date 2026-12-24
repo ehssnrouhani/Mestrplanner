@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>گفتارنویس هوشمند | مستر پلنر</title>
+<meta name="description" content="تبدیل فایل صوتی فارسی به متن خام و سپس متن نگارشی، با قطعه‌بندی ده‌دقیقه‌ای، علامت‌گذاری بخش‌های نامطمئن، تاریخچه و ارزیابی دقت (WER و CER).">
+<meta name="theme-color" content="#07080C">
+<link rel="manifest" href="speech-writer.webmanifest">
+<link rel="icon" href="speech-icon-192.png">
+<link rel="apple-touch-icon" href="speech-icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="گفتارنویس">
+<style>
+:root{--bg:#07080C;--surface:#11151E;--surface-2:#171C28;--primary:#D4AF37;--gold-light:#F6E7B4;--gold-deep:#9E6F19;--text:#F8FAFC;--text-soft:#D5DDE9;--muted:#9AA5B6;--line:rgba(212,175,55,.28);--line-soft:rgba(255,255,255,.09);--green:#4ADE80;--yellow:#FACC15;--red:#F87171;--blue:#60A5FA;--radius:18px;--radius-sm:12px;--font:Vazirmatn,Tahoma,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.9;font-size:15px;min-height:100vh;background-image:radial-gradient(900px 420px at 85% -5%,rgba(212,175,55,.10),transparent 70%)}
+a{color:var(--gold-light)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(7,8,12,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-soft)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
+.back{text-decoration:none;font-size:.88rem;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(212,175,55,.06)}
+.ttl{font-weight:800;color:var(--gold-light)}
+.hero{padding:24px 0 6px;text-align:center}
+.hero h1{font-size:1.55rem;line-height:1.5}.hero h1 em{font-style:normal;color:var(--primary)}
+.hero p{color:var(--muted);max-width:760px;margin:8px auto 0;font-size:.92rem}
+.tag{display:inline-block;font-size:.76rem;color:var(--gold-light);border:1px solid var(--line);background:rgba(212,175,55,.08);padding:3px 14px;border-radius:999px;margin-bottom:8px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+.tabs button{font:inherit;cursor:pointer;padding:7px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(212,175,55,.05);color:var(--gold-light)}
+.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--primary),var(--gold-deep));color:#1a1204;font-weight:800;border-color:transparent}
+section.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:20px;margin:16px 0}
+section.card>h2{font-size:1.1rem;color:var(--gold-light);margin-bottom:12px}
+h3{font-size:.98rem;color:#fff;margin:14px 0 6px}
+.muted{color:var(--muted);font-size:.86rem}
+.row{display:flex;flex-wrap:wrap;gap:12px}.col{flex:1 1 240px;min-width:0}
+label.f{display:block;font-size:.84rem;color:var(--text-soft);margin:10px 0 4px}
+select,input[type=text],input[type=password],input[type=url],input[type=number],textarea{width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--line-soft);background:var(--surface-2);color:var(--text);font:inherit}
+textarea{min-height:130px;resize:vertical;line-height:1.9}
+.btn{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--line);padding:8px 18px;background:rgba(212,175,55,.07);color:var(--gold-light);transition:.2s;text-decoration:none;display:inline-block}
+.btn:hover{border-color:var(--primary)}
+.btn.pri{background:linear-gradient(135deg,var(--primary),var(--gold-deep));color:#1a1204;font-weight:800;border-color:transparent}
+.btn.dng{color:var(--red);border-color:rgba(248,113,113,.4)}
+.btn.sm{padding:4px 13px;font-size:.82rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.callout{border-radius:12px;padding:12px 16px;margin:12px 0;border-right:4px solid var(--primary);background:rgba(212,175,55,.08);font-size:.9rem}
+.callout.warn{border-right-color:var(--yellow);background:rgba(250,204,21,.08)}
+.callout.ok{border-right-color:var(--green);background:rgba(74,222,128,.07)}
+.callout.err{border-right-color:var(--red);background:rgba(248,113,113,.08)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.86rem;color:var(--text-soft);margin:8px 0}.chk input{margin-top:7px;accent-color:var(--primary)}
+.drop{border:2px dashed var(--line);border-radius:var(--radius);padding:26px 14px;text-align:center;background:rgba(212,175,55,.04);cursor:pointer;transition:.2s}
+.drop.on,.drop:hover{border-color:var(--primary);background:rgba(212,175,55,.1)}
+.pbar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-deep),var(--primary));transition:width .4s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
+.stat{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:8px 12px;text-align:center}.stat b{display:block;font-size:1.1rem;color:var(--gold-light)}.stat span{font-size:.76rem;color:var(--muted)}
+.tw{overflow-x:auto;border:1px solid var(--line-soft);border-radius:var(--radius-sm)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{border-bottom:1px solid var(--line-soft);padding:7px 10px;text-align:right}th{color:var(--gold-light);background:rgba(212,175,55,.07)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.74rem;border:1px solid var(--line-soft);color:var(--muted)}
+.pill.g{color:var(--green);border-color:rgba(74,222,128,.4)}.pill.y{color:var(--yellow);border-color:rgba(250,204,21,.4)}.pill.r{color:var(--red);border-color:rgba(248,113,113,.4)}.pill.b{color:var(--blue);border-color:rgba(96,165,250,.4)}
+.viewtabs{display:flex;gap:6px;margin:10px 0 8px;flex-wrap:wrap}
+.viewtabs button{font:inherit;cursor:pointer;padding:4px 14px;border-radius:999px;border:1px solid var(--line-soft);background:none;color:var(--text-soft);font-size:.84rem}
+.viewtabs button[aria-selected="true"]{border-color:var(--primary);color:var(--gold-light);background:rgba(212,175,55,.1)}
+.doc{min-height:200px;max-height:60vh;overflow:auto;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:14px 18px;line-height:2.1;font-size:1rem;white-space:normal}
+.doc p{margin:0 0 1em}
+.doc mark.unc{background:rgba(250,204,21,.22);color:#fde68a;border-bottom:2px dotted var(--yellow);border-radius:3px;padding:0 2px}
+.doc ins{background:rgba(74,222,128,.18);color:#bbf7d0;text-decoration:none;border-radius:3px;padding:0 2px}
+.doc del{background:rgba(248,113,113,.18);color:#fecaca;border-radius:3px;padding:0 2px}
+.doc.edit:focus{outline:2px solid var(--primary)}
+.diffv ins{background:rgba(74,222,128,.22);color:#bbf7d0;text-decoration:none;border-radius:3px;padding:0 2px}.diffv del{background:rgba(248,113,113,.22);color:#fecaca;border-radius:3px;padding:0 2px}.diffv .sub{background:rgba(250,204,21,.2);border-radius:3px;padding:0 2px}
+.hist{display:grid;gap:10px}
+.hitem{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:10px 14px}
+.hitem h4{font-size:.95rem;margin-bottom:2px}
+code{direction:ltr;display:inline-block;background:#0b0e14;border:1px solid var(--line-soft);border-radius:6px;padding:0 7px;font-size:.8rem;color:#8be9fd}
+pre{direction:ltr;text-align:left;background:#0b0e14;border:1px solid var(--line-soft);border-radius:10px;padding:12px;overflow-x:auto;font-size:.8rem;line-height:1.6;color:#d6e2ff}
+.sr{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px 0 40px}
+@media(max-width:700px){.hero h1{font-size:1.25rem}}
+@media print{body{background:#fff;color:#000}header.top,.btn,.tabs,.viewtabs{display:none!important}.doc{max-height:none;border:0;background:#fff;color:#000}section.card{border:0;background:#fff}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="back" href="index.html">→ مستر پلنر</a><span class="ttl">گفتارنویس هوشمند</span></div></header>
+<main class="wrap">
+<div class="hero"><span class="tag">افزونهٔ پیشرفته · نسخهٔ ۳</span>
+<h1>گفتارنویس <em>هوشمند</em></h1>
+<p>فایل صوتی فارسی ← متن خام (بدون بازنویسی) ← متن نگارشی (فقط املا و نشانه‌گذاری). بخش‌های نامطمئن علامت می‌خورند، تاریخچه روی همین دستگاه می‌ماند و دقت را خودتان با WER/CER می‌سنجید.</p></div>
+<div class="tabs" role="tablist" id="tabs">
+<button role="tab" aria-selected="true" data-t="conv">تبدیل صدا</button>
+<button role="tab" aria-selected="false" data-t="edit">ویرایش نگارشی</button>
+<button role="tab" aria-selected="false" data-t="eval">ارزیابی دقت</button>
+<button role="tab" aria-selected="false" data-t="gl">واژه‌نامه و خطاها</button>
+<button role="tab" aria-selected="false" data-t="sp">گوینده‌ها</button>
+<button role="tab" aria-selected="false" data-t="tx">ابزار متن</button>
+<button role="tab" aria-selected="false" data-t="hist">تاریخچه <span class="pill" id="histCount">۰</span></button>
+<button role="tab" aria-selected="false" data-t="set">تنظیمات و راه‌اندازی</button>
+</div>
+
+<!-- ============ تبدیل ============ -->
+<div data-p="conv">
+<section class="card"><h2>۱) ارسال فایل صوتی یا ویدیو</h2>
+<div class="callout warn" id="srvWarn" hidden>سرور تنظیم نشده است. چون این سایت ایستاست، تبدیل فایل بلند به سرور خودتان نیاز دارد. از «تنظیمات و راه‌اندازی» آدرس را وارد کنید. تا آن زمان می‌توانید دیکته با میکروفون، ویرایش و ارزیابی را بدون سرور استفاده کنید.</div>
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="انتخاب فایل صوتی"><b>فایل را اینجا رها کنید یا برای انتخاب بزنید</b><div class="muted">صوت: MP3 ، M4A ، WAV ، OGG ، FLAC ، AAC ، OPUS · ویدیو: MP4 ، MKV ، MOV ، WEBM (فقط صدای آن استفاده می‌شود)</div><div id="fileInfo" class="muted" style="margin-top:6px"></div></div>
+<input type="file" id="file" multiple accept="audio/*,video/*,.mp3,.m4a,.wav,.ogg,.flac,.aac,.webm,.opus,.mp4,.mkv,.mov,.avi" hidden>
+<div class="row"><div class="col"><label class="f" for="title">عنوان (برای تاریخچه)</label><input type="text" id="title" maxlength="120" placeholder="مثلاً: جلسهٔ درس فیزیک ۱۲"></div>
+<div class="col"><label class="f" for="edmode">ویرایش مرحلهٔ دوم</label><select id="edmode"><option value="server">ویرایش نگارشی روی سرور (مدل مستقل)</option><option value="none">فقط متن خام، بدون ویرایش</option></select></div></div>
+<div class="row"><div class="col"><label class="chk"><input type="checkbox" id="optDiar"><span>جداسازی گوینده‌ها (آزمایشی)</span></label></div><div class="col"><label class="f" for="optSpk" style="margin-top:0">تعداد گوینده</label><select id="optSpk"><option value="0">تشخیص خودکار</option><option value="2">۲ نفر</option><option value="3">۳ نفر</option><option value="4">۴ نفر</option><option value="5">۵ نفر</option><option value="6">۶ نفر</option></select></div></div>
+<label class="f" for="gloss">واژه‌نامه (اختیاری، هر خط یک اصطلاح یا نام)</label><textarea id="gloss" style="min-height:70px" placeholder="مستر پلنر&#10;فتوسنتز&#10;دکتر رضایی"></textarea>
+<label class="chk"><input type="checkbox" id="consent"><span>می‌دانم که فایل صوتی به سرور تنظیم‌شده و از آنجا به سرویس تشخیص گفتار و ویرایش بیرونی ارسال می‌شود. صدا پس از پایان کار از سرور پاک می‌شود و نتیجه تا مدت محدود نگه‌داری می‌شود.</span></label>
+<div class="inline"><button class="btn pri" id="start" disabled>شروع تبدیل</button><button class="btn" id="cancel" hidden>رها کردن پیگیری</button><span class="muted" id="startMsg" role="status"></span></div>
+</section>
+
+<section class="card" id="recCard"><h2>یا ضبط مستقیم (بدون نیاز به میکروفون)</h2>
+<p class="muted">منبع صدا را خودتان انتخاب کنید: میکروفون یا هر ورودی دیگر (هدست، هندزفری، بلوتوث، کارت صدا)، صدای یک تب یا کل سیستم (مثل جلسهٔ آنلاین، وبینار یا ویدیو)، یا هر دو با هم. اگر هیچ‌کدام ممکن نیست، فایل ضبط‌شده با برنامهٔ دیگر یا ویدیو را بالا بارگذاری کنید.</p>
+<div class="row"><div class="col"><label class="f" for="recSrc">منبع</label><select id="recSrc"><option value="mic">میکروفون / ورودی صدا</option><option value="sys">صدای تب یا سیستم (بدون میکروفون)</option><option value="both">هر دو (مثلاً جلسهٔ آنلاین + صدای خودم)</option></select></div>
+<div class="col"><label class="f" for="recDev">ورودی صدا</label><div class="inline"><select id="recDev" style="flex:1"><option value="">پیش‌فرض سیستم</option></select><button class="btn sm" id="recList" type="button">فهرست ورودی‌ها</button></div></div></div>
+<div class="inline" style="margin-top:6px"><label class="chk" style="margin:0"><input type="checkbox" id="recEc" checked><span>حذف پژواک</span></label><label class="chk" style="margin:0"><input type="checkbox" id="recNs" checked><span>کاهش نویز</span></label><label class="chk" style="margin:0"><input type="checkbox" id="recAgc" checked><span>تقویت خودکار</span></label></div>
+<div class="inline" style="margin-top:10px"><button class="btn pri" id="recStart" type="button">شروع ضبط</button><button class="btn" id="recPause" type="button" hidden>مکث</button><button class="btn dng" id="recStop" type="button" hidden>پایان ضبط</button><b id="recTime" dir="ltr">0:00</b><span class="muted" id="recMsg" role="status"></span></div>
+<div class="pbar" aria-hidden="true"><i id="recLvl"></i></div>
+<div id="recDone" hidden><audio id="recAudio" controls style="width:100%;margin-top:8px"></audio><div class="inline" style="margin-top:8px"><span class="pill g" id="recInfo"></span><button class="btn sm" id="recDl" type="button">دانلود ضبط</button><span class="muted">برای تبدیل به متن، بالا تیک رضایت را بزنید و «شروع تبدیل» را بزنید.</span></div></div>
+</section>
+<section class="card" id="progCard" hidden><h2>۲) پیشرفت</h2>
+<div class="inline"><b id="stage">—</b><span class="pill b" id="pct">۰٪</span></div>
+<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pbarW"><i id="pbar"></i></div>
+<div class="tw" id="chunkTw" hidden><table><thead><tr><th>قطعه</th><th>بازه</th><th>وضعیت</th><th>تلاش</th><th></th></tr></thead><tbody id="chunkBody"></tbody></table></div>
+<div class="callout err" id="jobErr" hidden></div>
+</section>
+
+<section class="card" id="resCard" hidden><h2>۳) نتیجه</h2>
+<div class="stats" id="stats"></div>
+<div class="callout warn" id="partialBox" hidden>برخی قطعه‌ها ناموفق بودند و در متن با نشانهٔ «قطعهٔ n ناموفق بود» مشخص شده‌اند. دکمهٔ «تلاش مجدد» را در جدول بالا بزنید.</div>
+<div class="callout" id="rejBox" hidden></div>
+<div class="viewtabs" role="tablist" id="viewTabs"><button role="tab" aria-selected="true" data-v="edited">متن نگارشی</button><button role="tab" aria-selected="false" data-v="raw">متن خام</button><button role="tab" aria-selected="false" data-v="diff">مقایسه</button><button role="tab" aria-selected="false" data-v="spk" id="vSpk" hidden>با نام گوینده</button></div>
+<div class="doc" id="doc" tabindex="0" aria-live="polite"></div>
+<textarea id="manual" hidden aria-label="ویرایش دستی"></textarea>
+<div class="inline" style="margin-top:10px">
+<button class="btn sm" id="bManual">ویرایش دستی</button><button class="btn sm pri" id="bSaveManual" hidden>ذخیرهٔ ویرایش</button>
+<button class="btn sm" id="bCopy">کپی</button><button class="btn sm" id="bTxt">TXT</button><button class="btn sm" id="bMd">MD</button><button class="btn sm" id="bDoc">DOC</button>
+<label class="chk" style="margin:0"><input type="checkbox" id="stripMarks"><span>حذف نشانهٔ نامطمئن در خروجی</span></label>
+<button class="btn sm dng" id="bDelSrv">حذف از سرور</button></div>
+<details style="margin-top:12px" id="subBox"><summary style="cursor:pointer;color:var(--gold-light)">زیرنویس (SRT / VTT) و نام گوینده‌ها</summary>
+<div class="callout warn" id="subApprox" hidden>موتور تشخیص گفتار زمان‌بندی نداده است؛ زمان‌ها تقریبی و به نسبت طول جمله‌ها پخش شده‌اند. برای زمان دقیق‌تر روی سرور <code>ASR_MODEL=whisper-1</code> بگذارید.</div>
+<div class="row"><div class="col"><label class="f" for="subMax">حداکثر نویسه در هر خط</label><input type="number" id="subMax" value="42" min="20" max="80"></div><div class="col" id="subNames"></div></div>
+<label class="chk"><input type="checkbox" id="subSp" checked><span>نام گوینده در ابتدای هر نوبت</span></label>
+<label class="chk"><input type="checkbox" id="subNorm" checked><span>اعمال ویرایش نگارشی محلی و واژه‌نامه روی متن زیرنویس (متن زیرنویس از متن خام موتور است، نه از ویرایش مدل)</span></label>
+<div class="inline"><button class="btn sm pri" id="subSrt" type="button">دانلود SRT</button><button class="btn sm" id="subVtt" type="button">دانلود VTT</button><span class="muted" id="subMsg" role="status"></span></div></details>
+<p class="muted" style="margin-top:8px">زردِ نقطه‌چین یعنی «این بخش را با صدا تطبیق دهید»؛ نشانه‌ای از اشتباه قطعی نیست.</p>
+</section>
+
+<section class="card"><h2>دیکتهٔ زنده با میکروفون</h2>
+<div class="callout warn">این بخش از تشخیص گفتار مرورگر استفاده می‌کند. در بیشتر مرورگرها صدا برای شرکت سازندهٔ مرورگر ارسال می‌شود و دقت آن مثل مسیر سرور سنجیده نشده است. فقط برای متن‌های کوتاه.</div>
+<div class="inline"><button class="btn" id="micBtn">شروع دیکته</button><span class="muted" id="micMsg" role="status"></span></div>
+<textarea id="micOut" placeholder="متن دیکته‌شده اینجا می‌آید و قابل ویرایش است" style="margin-top:8px"></textarea>
+<div class="inline" style="margin-top:8px"><button class="btn sm" id="micSave">ذخیره در تاریخچه</button><button class="btn sm" id="micToEdit">ارسال به ویرایش نگارشی</button></div>
+</section>
+</div>
+
+<!-- ============ ویرایش ============ -->
+<div data-p="edit" hidden>
+<section class="card"><h2>ویرایش نگارشی محلی (قاعده‌محور)</h2>
+<p class="muted">فقط املا و نشانه‌گذاری: یکسان‌سازی ی/ک، نیم‌فاصله، فاصله‌گذاری نشانه‌ها. هیچ واژه‌ای اضافه یا معنایی عوض نمی‌شود و عددها دست‌نخورده می‌مانند. هر تغییر در مقایسه دیده می‌شود. جایگزینی «بچه‌ها ← دانش‌آموزان» عمداً انجام نمی‌شود، چون تغییر معناست و جای آن نزد ویرایشگر انسانی یا مدل با دستور سخت‌گیرانه است.</p>
+<label class="f" for="edIn">متن خام</label><textarea id="edIn" style="min-height:160px"></textarea>
+<label class="chk"><input type="checkbox" id="optColl"><span>تبدیل چند صورت محاوره‌ای بی‌ابهام (میخوام ← می‌خواهم). پیش‌فرض خاموش است.</span></label>
+<div class="inline"><button class="btn pri" id="edRun">اجرا</button><button class="btn sm" id="edCopy">کپی خروجی</button><button class="btn sm" id="edSave">ذخیره در تاریخچه</button><span class="muted" id="edMsg" role="status"></span></div>
+<h3>خروجی با تغییرها <span class="muted">(سبز: افزوده، قرمز: حذف‌شده)</span></h3>
+<div class="doc diffv" id="edOut"></div>
+<div class="callout ok" id="edGuard" hidden></div>
+</section></div>
+
+<!-- ============ ارزیابی ============ -->
+<div data-p="eval" hidden>
+<section class="card"><h2>ارزیابی دقت (فاز ۰: سنجش امکان‌پذیری)</h2>
+<p class="muted">متن مرجع (تایپ دستی یک انسان) را با خروجی موتور مقایسه کنید. این سنجش کاملاً روی دستگاه شما انجام می‌شود. برای تصمیم دربارهٔ موتور، چند نمونهٔ واقعی (رسمی، محاوره‌ای، کلاسی، نویزدار، چندگوینده) را جدا بسنجید.</p>
+<div class="row"><div class="col"><label class="f" for="evRef">متن مرجع</label><textarea id="evRef"></textarea></div><div class="col"><label class="f" for="evHyp">خروجی موتور</label><textarea id="evHyp"></textarea></div></div>
+<label class="f" for="evTerms">نام‌ها و اصطلاحات کلیدی (هر خط یکی)</label><textarea id="evTerms" style="min-height:60px"></textarea>
+<div class="inline"><label class="chk" style="margin:0"><input type="checkbox" id="evPunc" checked><span>نادیده‌گرفتن نشانه‌گذاری</span></label><label class="chk" style="margin:0"><input type="checkbox" id="evZw" checked><span>نیم‌فاصله = فاصله</span></label><button class="btn pri" id="evRun">محاسبه</button><button class="btn sm" id="evSave">ثبت در جدول نمونه‌ها</button></div>
+<div class="stats" id="evStats"></div>
+<div class="doc diffv" id="evDiff" hidden></div>
+</section>
+<section class="card"><h2>جدول نمونه‌ها</h2><div class="tw"><table><thead><tr><th>نمونه</th><th>WER</th><th>CER</th><th>عدد</th><th>اصطلاح</th><th></th></tr></thead><tbody id="evRows"></tbody></table></div>
+<div class="inline" style="margin-top:8px"><input type="text" id="evName" placeholder="نام نمونه (مثلاً: کلاسی با نویز)" style="max-width:300px"><button class="btn sm" id="evCsv">خروجی CSV</button><button class="btn sm dng" id="evClr">پاک‌کردن جدول</button></div></section>
+</div>
+
+
+<!-- ============ واژه‌نامه و تحلیل خطا ============ -->
+<div data-p="gl" hidden>
+<section class="card"><h2>واژه‌نامهٔ دائمی</h2>
+<p class="muted">اصطلاحات و نام‌هایی که موتور اغلب اشتباه می‌شنود. «شکل درست» به‌صورت راهنما به سرور فرستاده می‌شود، و «شکل‌های غلط» به‌صورت قاعدهٔ اصلاح روی متن اعمال می‌شود (هر تغییر قابل مشاهده است).</p>
+<div class="row"><div class="col"><label class="f" for="glT">شکل درست</label><input type="text" id="glT" placeholder="فتوسنتز"></div><div class="col"><label class="f" for="glW">شکل‌های غلط رایج (با ویرگول جدا کنید)</label><input type="text" id="glW" placeholder="فتوسنتس، فوتوسنتز"></div></div>
+<div class="inline" style="margin-top:8px"><button class="btn pri" id="glAdd">افزودن</button><button class="btn sm" id="glExp">خروجی JSON</button><button class="btn sm" id="glImpB">درون‌ریزی JSON</button><input type="file" id="glImp" accept=".json" hidden><button class="btn sm dng" id="glClr">پاک‌کردن همه</button><span class="muted" id="glMsg" role="status"></span></div>
+<label class="f" for="glBulk">افزودن گروهی (هر خط: درست | غلط۱، غلط۲)</label><textarea id="glBulk" style="min-height:70px"></textarea><button class="btn sm" id="glBulkB" style="margin-top:6px">افزودن خطوط</button>
+<div class="tw" style="margin-top:12px"><table><thead><tr><th>درست</th><th>غلط‌های رایج</th><th></th></tr></thead><tbody id="glRows"></tbody></table></div>
+<h3>اعمال بر متن</h3><div class="inline"><button class="btn" id="glApply">اعمال بر نتیجهٔ جاری (تب تبدیل)</button><span class="muted" id="glApplyMsg" role="status"></span></div>
+</section>
+<section class="card"><h2>تحلیل خطا</h2>
+<p class="muted">هر بار در تب «ارزیابی دقت» نمونه‌ای را «ثبت» کنید، خطاهای آن اینجا انباشته می‌شود تا ببینید موتور در کدام واژه‌ها بیشتر اشتباه می‌کند و آن‌ها را با یک کلیک به واژه‌نامه بفرستید.</p>
+<div class="stats" id="erStats"></div>
+<h3>پرتکرارترین جایگزینی‌ها (مرجع ← خروجی)</h3><div class="tw"><table><thead><tr><th>مرجع</th><th>خروجی موتور</th><th>دفعات</th><th></th></tr></thead><tbody id="erSub"></tbody></table></div>
+<div class="row"><div class="col"><h3>واژه‌های حذف‌شده</h3><div id="erDel" class="muted"></div></div><div class="col"><h3>واژه‌های افزوده‌شده</h3><div id="erIns" class="muted"></div></div></div>
+<button class="btn sm dng" id="erClr" style="margin-top:10px">پاک‌کردن تحلیل</button></section></div>
+
+<!-- ============ گوینده‌ها ============ -->
+<div data-p="sp" hidden>
+<section class="card"><h2>برچسب‌گذاری گوینده</h2>
+<div class="callout warn">تشخیص خودکار گوینده در این نسخه وجود ندارد (به یک مدل جداگانه روی سرور نیاز دارد). این بخش برچسب‌گذاری دستی را سریع می‌کند و برای مصاحبه یا کلاس که فقط دو سه نفر حرف می‌زنند کافی است.</div>
+<div class="inline"><input type="text" id="spName" placeholder="نام گوینده (مثلاً: معلم)" style="max-width:240px"><button class="btn sm pri" id="spAdd">افزودن گوینده</button><span id="spList" class="inline"></span></div>
+<div class="inline" style="margin-top:10px"><button class="btn sm" id="spLoad">بارگیری نتیجهٔ جاری</button><button class="btn sm" id="spSent">تقسیم به جمله‌ها</button><button class="btn sm" id="spAlt">تخصیص متناوب</button><button class="btn sm" id="spPrev">تکرار گوینده قبلی برای خالی‌ها</button></div>
+<label class="f" for="spPaste">یا متن را بچسبانید</label><textarea id="spPaste" style="min-height:80px"></textarea><button class="btn sm" id="spPasteB" style="margin-top:6px">استفاده از این متن</button>
+<div id="spSegs" style="margin-top:12px;display:grid;gap:8px"></div>
+<div class="inline" style="margin-top:10px"><button class="btn sm" id="spCopy">کپی</button><button class="btn sm" id="spTxt">TXT</button><button class="btn sm pri" id="spSave">ذخیره در تاریخچه</button><span class="muted" id="spMsg" role="status"></span></div></section></div>
+
+<!-- ============ ابزار متن ============ -->
+<div data-p="tx" hidden>
+<section class="card"><h2>ابزار متن</h2>
+<div class="inline"><button class="btn sm" id="txLoad">بارگیری نتیجهٔ جاری</button><button class="btn sm" id="txCopy">کپی</button><button class="btn sm" id="txSave">ذخیره در تاریخچه</button></div>
+<textarea id="txIn" style="min-height:180px;margin-top:8px" aria-label="متن"></textarea>
+<div class="stats" id="txStats"></div>
+<h3>جستجو و جایگزینی</h3>
+<div class="inline"><input type="text" id="txF" placeholder="بیاب" style="max-width:220px"><input type="text" id="txR" placeholder="جایگزین" style="max-width:220px"><button class="btn sm" id="txCnt">شمارش</button><button class="btn sm" id="txRep">جایگزینی همه</button><span class="muted" id="txMsg" role="status"></span></div>
+<h3>پاراگراف‌بندی و پاک‌سازی</h3>
+<div class="inline"><label class="muted" for="txN">هر</label><input type="number" id="txN" value="4" min="1" max="30" style="width:80px"><span class="muted">جمله یک پاراگراف</span><button class="btn sm" id="txPar">پاراگراف‌بندی</button><button class="btn sm" id="txJoin">حذف خط‌های خالی اضافه</button><button class="btn sm" id="txUnc">حذف نشانه‌های نامطمئن ⟦ ⟧</button></div>
+<h3>پرتکرارترین واژه‌ها</h3><div id="txFreq" class="inline"></div>
+</section></div>
+
+<!-- ============ تاریخچه ============ -->
+<div data-p="hist" hidden>
+<section class="card"><h2>تاریخچهٔ گفتار</h2>
+<p class="muted">فقط متن‌ها در مرورگر همین دستگاه ذخیره می‌شوند (IndexedDB). فایل صوتی هرگز ذخیره نمی‌شود. با پاک‌کردن داده‌های مرورگر از بین می‌روند؛ پس خروجی JSON بگیرید.</p>
+<div class="inline"><input type="text" id="hq" placeholder="جستجو در عنوان و متن" style="max-width:300px"><button class="btn sm" id="hExp">خروجی JSON</button><button class="btn sm" id="hImpB">درون‌ریزی JSON</button><input type="file" id="hImp" accept=".json,application/json" hidden><button class="btn sm dng" id="hClr">پاک‌کردن همه</button></div>
+<div class="hist" id="hList" style="margin-top:12px"></div></section></div>
+
+<!-- ============ تنظیمات ============ -->
+<div data-p="set" hidden>
+<section class="card"><h2>اتصال به سرور</h2>
+<label class="f" for="sUrl">آدرس سرور (HTTPS)</label><input type="url" id="sUrl" dir="ltr" placeholder="https://speech.example.com">
+<label class="f" for="sTok">توکن دسترسی (اگر در سرور تنظیم کرده‌اید)</label><input type="password" id="sTok" dir="ltr" autocomplete="off">
+<p class="muted">کلید OpenAI یا Anthropic هرگز در این صفحه وارد نمی‌شود و فقط روی سرور شما می‌ماند. توکن بالا یک رمز جداست و در مرورگر همین دستگاه ذخیره می‌شود.</p>
+<div class="inline"><button class="btn pri" id="sSave">ذخیره و آزمایش اتصال</button><span class="muted" id="sMsg" role="status"></span></div>
+<div id="sInfo" class="stats"></div></section>
+<section class="card"><h2>راه‌اندازی سرور</h2>
+<ol style="padding-right:20px;color:var(--text-soft)">
+<li>فایل <code>speech-server.zip</code> را روی یک سرور یا VPS باز کنید و <code>ffmpeg</code> را نصب کنید.</li>
+<li><code>pip install -r requirements.txt</code></li>
+<li>متغیرهای محیطی را بگذارید و اجرا کنید:</li></ol>
+<pre>export ASR_BACKEND=openai
+export EDIT_BACKEND=openai        # یا anthropic
+export OPENAI_API_KEY=sk-...
+export API_TOKEN=یک-رمز-طولانی
+uvicorn app:app --host 0.0.0.0 --port 8000</pre>
+<p class="muted">پشت یک پروکسی HTTPS (مثل Caddy یا Nginx) بگذارید. CORS به‌طور پیش‌فرض فقط دامنهٔ سایت شما را می‌پذیرد. جزئیات در README همان بسته آمده است.</p></section>
+<section class="card"><h2>شفافیت و حریم خصوصی</h2><ul style="padding-right:20px;color:var(--text-soft)"><li>صدا به سرور شما و از آنجا به سرویس بیرونیِ انتخابی شما می‌رود.</li><li>سرور صدا را پس از پایان کار حذف می‌کند و نتیجه را بعد از مدتی کوتاه.</li><li>«حذف از سرور» نتیجه را فوراً پاک می‌کند.</li><li>این ابزار جایگزین بازبینی انسانی برای متن‌های رسمی یا حقوقی نیست.</li></ul></section>
+</div>
+</main>
+<div class="inline" style="justify-content:center"><button class="btn sm" id="pwaBtn" type="button" hidden>نصب به‌عنوان برنامه</button><span class="muted" id="pwaMsg"></span></div>
+<footer>مستر پلنر · گفتارنویس هوشمند · نسخهٔ ۳</footer>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const ML='⟦',MR='⟧';
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function fmtT(s){s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(r).padStart(2,'0')}
+function dl(name,text,mime){const b=new Blob(['\ufeff'+text],{type:mime+';charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function safeName(s){return (s||'گفتار').replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,60)||'گفتار'}
+
+/* ---------- تب‌ها ---------- */
+function showTab(t){if(t==='gl')renderGl();if(t==='sp')spInit();$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);if(t==='hist')renderHist();if(t==='eval')renderEv()}
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.t)));
+
+/* ---------- تنظیمات ---------- */
+const SK='mestr.speech.settings';
+let S={url:'',token:''};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(SK)||'{}'))}catch(e){}
+$('#sUrl').value=S.url;$('#sTok').value=S.token;
+function base(){return (S.url||'').trim().replace(/\/+$/,'')}
+function hdr(){const h={};if(S.token)h['X-API-Token']=S.token;return h}
+async function api(path,opt){opt=opt||{};opt.headers=Object.assign(hdr(),opt.headers||{});const r=await fetch(base()+path,opt);let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error((j&&j.error)||('خطای سرور ('+r.status+')'));e.status=r.status;throw e}return j}
+function updWarn(){$('#srvWarn').hidden=!!base();updStart()}
+let SRV=null;
+$('#sSave').addEventListener('click',async()=>{
+ let u=$('#sUrl').value.trim();
+ if(u&&!/^https?:\/\//i.test(u)){$('#sMsg').textContent='آدرس باید با https:// شروع شود.';return}
+ if(/^http:\/\//i.test(u)&&!/localhost|127\.0\.0\.1/.test(u)){$('#sMsg').textContent='برای آدرس غیرمحلی فقط HTTPS پذیرفته می‌شود.';return}
+ S.url=u;S.token=$('#sTok').value;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}
+ updWarn();if(!u){$('#sMsg').textContent='آدرس پاک شد.';return}
+ $('#sMsg').textContent='در حال آزمایش…';
+ try{const h=await api('/api/health');SRV=h;
+  if(h.token_required){try{await api('/api/jobs/probe')}catch(e){if(e.status===401){$('#sMsg').textContent='سرور در دسترس است، اما توکن نادرست یا خالی است.';return}}}
+  $('#sMsg').textContent='اتصال برقرار است.';
+  const bx=$('#sInfo');bx.textContent='';
+  [['موتور گفتار',h.asr||'—'],['موتور ویرایش',h.edit||'—'],['حداکثر حجم',fa(h.max_upload_mb)+' MB'],['حداکثر مدت',fa(h.max_duration_min)+' دقیقه'],['نگه‌داری نتیجه',fa(h.result_ttl_min)+' دقیقه'],['توکن',h.token_required?'لازم':'ندارد']].forEach(([k,v])=>{const d=el('div','stat');d.appendChild(el('b',null,v));d.appendChild(el('span',null,k));bx.appendChild(d)});
+ }catch(e){$('#sMsg').textContent='اتصال ناموفق: '+e.message+' (آدرس، HTTPS، CORS و توکن را بررسی کنید.)'}
+});
+
+/* ---------- تاریخچه (IndexedDB) ---------- */
+const DB={db:null,mem:[],
+ open(){return new Promise(res=>{try{const q=indexedDB.open('mestr-speech',1);q.onupgradeneeded=()=>q.result.createObjectStore('items',{keyPath:'id'});q.onsuccess=()=>{DB.db=q.result;res()};q.onerror=()=>res()}catch(e){res()}})},
+ tx(m){return DB.db.transaction('items',m).objectStore('items')},
+ all(){return new Promise(r=>{if(!DB.db)return r(DB.mem.slice());const q=DB.tx('readonly').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])})},
+ put(it){return new Promise(r=>{if(!DB.db){const i=DB.mem.findIndex(x=>x.id===it.id);i<0?DB.mem.push(it):DB.mem[i]=it;return r()}const q=DB.tx('readwrite').put(it);q.onsuccess=q.onerror=()=>r()})},
+ del(id){return new Promise(r=>{if(!DB.db){DB.mem=DB.mem.filter(x=>x.id!==id);return r()}const q=DB.tx('readwrite').delete(id);q.onsuccess=q.onerror=()=>r()})},
+ clear(){return new Promise(r=>{if(!DB.db){DB.mem=[];return r()}const q=DB.tx('readwrite').clear();q.onsuccess=q.onerror=()=>r()})}};
+async function refreshCount(){const a=await DB.all();$('#histCount').textContent=fa(a.length)}
+async function renderHist(){
+ const q=$('#hq').value.trim();let a=await DB.all();a.sort((x,y)=>y.created-x.created);
+ if(q)a=a.filter(i=>((i.title||'')+' '+(i.final||'')+' '+(i.raw||'')).includes(q));
+ const box=$('#hList');box.textContent='';$('#histCount').textContent=fa((await DB.all()).length);
+ if(!a.length){box.appendChild(el('p','muted',q?'موردی پیدا نشد.':'هنوز چیزی ذخیره نشده است. نتیجهٔ هر تبدیل موفق خودکار اینجا ثبت می‌شود.'));return}
+ a.forEach(i=>{const d=el('div','hitem');d.appendChild(el('h4',null,i.title||'بدون عنوان'));
+  const m=el('div','muted');m.textContent=new Date(i.created).toLocaleString('fa-IR')+' · '+({server:'سرور',mic:'میکروفون',paste:'متن چسبانده‌شده'}[i.source]||i.source)+(i.duration?' · '+fmtT(i.duration):'')+(i.partial?' · ناقص':'')+(i.edited_manually?' · ویرایش‌شده':'');d.appendChild(m);
+  d.appendChild(el('div','muted',(i.final||i.raw||'').slice(0,160)+'…'));
+  const r=el('div','inline');r.style.marginTop='6px';
+  const o=el('button','btn sm','باز کردن');o.onclick=()=>openItem(i);
+  const dd=el('button','btn sm dng','حذف');dd.onclick=async()=>{if(confirm('این مورد حذف شود؟')){await DB.del(i.id);renderHist()}};
+  r.append(o,dd);d.appendChild(r);box.appendChild(d)});
+}
+$('#hq').addEventListener('input',renderHist);
+$('#hExp').addEventListener('click',async()=>{dl('speech-history.json',JSON.stringify({app:'mestr.speech',v:1,items:await DB.all()},null,1),'application/json')});
+$('#hImpB').addEventListener('click',()=>$('#hImp').click());
+$('#hImp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='mestr.speech'||!Array.isArray(j.items))throw 0;let n=0;for(const i of j.items){if(i&&typeof i.id==='string'&&typeof i.created==='number'){await DB.put({id:i.id,created:i.created,title:String(i.title||'').slice(0,120),source:String(i.source||'paste'),duration:+i.duration||0,raw:String(i.raw||''),edited:String(i.edited||''),final:String(i.final||''),partial:!!i.partial,edited_manually:!!i.edited_manually,stats:i.stats&&typeof i.stats==='object'?i.stats:null,segments:Array.isArray(i.segments)?i.segments.slice(0,20000).map(g=>({start:+g.start||0,end:+g.end||0,text:String(g.text||''),speaker:g.speaker==null?null:+g.speaker,approx:!!g.approx})):[],diar:i.diar&&typeof i.diar==='object'?i.diar:null,spkNames:Array.isArray(i.spkNames)?i.spkNames.map(x=>String(x).slice(0,40)):[]});n++}}alert(fa(n)+' مورد درون‌ریزی شد.');renderHist()}catch(x){alert('فایل معتبر نیست.')}e.target.value=''});
+$('#hClr').addEventListener('click',async()=>{if(confirm('تمام تاریخچه پاک شود؟ این کار برگشت‌پذیر نیست.')){await DB.clear();renderHist()}});
+
+/* ---------- نمایش متن ---------- */
+let CUR=null; // {item, view}
+function renderMarked(box,text){box.textContent='';
+ String(text||'').split(/\n{2,}/).forEach(par=>{const p=el('p');let i=0;const re=/⟦([^⟦⟧]*)⟧/g;let m;
+  while((m=re.exec(par))){if(m.index>i)p.appendChild(document.createTextNode(par.slice(i,m.index)));p.appendChild(el('mark','unc',m[1]));i=m.index+m[0].length}
+  if(i<par.length)p.appendChild(document.createTextNode(par.slice(i)));box.appendChild(p)})}
+function showView(v){if(!CUR)return;CUR.view=v;$$('#viewTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));const d=$('#doc');
+ if(v==='spk'){renderSpkView(d);return}
+ if(v==='diff'){renderDiff(d,CUR.item.raw.replace(/[⟦⟧]/g,''),(CUR.item.final||CUR.item.edited).replace(/[⟦⟧]/g,''))}
+ else renderMarked(d,v==='raw'?CUR.item.raw:(CUR.item.final||CUR.item.edited||CUR.item.raw))}
+$$('#viewTabs button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.v)));
+function curText(){if(!CUR)return '';let t=CUR.view==='raw'?CUR.item.raw:(CUR.item.final||CUR.item.edited||CUR.item.raw);if($('#stripMarks').checked)t=t.replace(/[⟦⟧]/g,'');return t}
+function openItem(it,jobId){CUR={item:it,view:'edited',jobId:jobId||null};showTab('conv');$('#resCard').hidden=false;
+ const st=it.stats||{};const bx=$('#stats');bx.textContent='';
+ [['مدت',it.duration?fmtT(it.duration):'—'],['قطعه',st.chunks!=null?fa(st.chunks):'—'],['ناموفق',st.failed!=null?fa(st.failed):'—'],['بخش نامطمئن',st.uncertain!=null?fa(st.uncertain):'—'],['تکرار حذف‌شده در درز',st.overlap_words_removed!=null?fa(st.overlap_words_removed):'—'],['ویرایش ردشده',st.edit_rejected!=null?fa(st.edit_rejected):'—']].forEach(([k,v])=>{const d=el('div','stat');d.appendChild(el('b',null,v));d.appendChild(el('span',null,k));bx.appendChild(d)});
+ $('#partialBox').hidden=!it.partial;
+ const rj=$('#rejBox');if(st.edit_rejected||st.edit_errors){rj.hidden=false;rj.textContent=fa((st.edit_rejected||0)+(st.edit_errors||0))+' بلوک ویرایش نگارشی به‌دلیل تغییر عدد/نام یا طول غیرعادی رد شد و در آن بلوک‌ها متن خام آمده است.'}else rj.hidden=true;
+ $('#bDelSrv').hidden=!CUR.jobId;setupSubs(it);$('#manual').hidden=true;$('#doc').hidden=false;$('#bSaveManual').hidden=true;
+ showView(it.edited&&it.edited!==it.raw?'edited':'raw');$('#resCard').scrollIntoView({behavior:'smooth'})}
+$('#bManual').addEventListener('click',()=>{if(!CUR)return;const m=$('#manual');m.value=(CUR.item.final||CUR.item.edited||CUR.item.raw).replace(/[⟦⟧]/g,'');m.hidden=false;m.style.minHeight='260px';$('#doc').hidden=true;$('#bSaveManual').hidden=false;m.focus()});
+$('#bSaveManual').addEventListener('click',async()=>{CUR.item.final=$('#manual').value;CUR.item.edited_manually=true;await DB.put(CUR.item);$('#manual').hidden=true;$('#doc').hidden=false;$('#bSaveManual').hidden=true;showView('edited');refreshCount()});
+$('#bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(curText());$('#bCopy').textContent='کپی شد'}catch(e){const t=$('#manual');t.hidden=false;t.value=curText();t.select();$('#bCopy').textContent='انتخاب شد؛ Ctrl+C'}setTimeout(()=>$('#bCopy').textContent='کپی',1800)});
+function fname(){return safeName(CUR&&CUR.item.title)}
+$('#bTxt').addEventListener('click',()=>dl(fname()+'.txt',curText(),'text/plain'));
+$('#bMd').addEventListener('click',()=>dl(fname()+'.md','# '+(CUR.item.title||'گفتار')+'\n\n'+curText().replace(/⟦([^⟧]*)⟧/g,'==$1=='),'text/markdown'));
+$('#bDoc').addEventListener('click',()=>{const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');const body=curText().split(/\n{2,}/).map(p=>'<p>'+esc(p).replace(/⟦([^⟧]*)⟧/g,'<span style="background:#fff3b0">$1</span>')+'</p>').join('');dl(fname()+'.doc','<html dir="rtl" lang="fa"><head><meta charset="utf-8"></head><body style="font-family:Tahoma;line-height:2">'+body+'</body></html>','application/msword')});
+$('#bDelSrv').addEventListener('click',async()=>{if(!CUR||!CUR.jobId)return;try{await api('/api/jobs/'+CUR.jobId,{method:'DELETE'});CUR.jobId=null;$('#bDelSrv').hidden=true;alert('نتیجه از سرور حذف شد. نسخهٔ متنی در تاریخچهٔ همین دستگاه می‌ماند.')}catch(e){alert('حذف انجام نشد: '+e.message)}});
+$('#stripMarks').addEventListener('change',()=>{});
+
+/* ---------- انتخاب فایل و کار سرور ---------- */
+let FILE=null,JOB=null,POLL=null,QUEUE=[];
+function qInfo(){if(FILE)$('#fileInfo').textContent=FILE.name+' · '+(FILE.size/1048576).toFixed(1).replace('.','٫')+' MB'+(QUEUE.length?' · '+fa(QUEUE.length)+' فایل دیگر در صف':'')}
+function nextQ(){if(!QUEUE.length)return;$('#title').value='';setFile(QUEUE.shift());qInfo();setTimeout(()=>{if(!$('#start').disabled)$('#start').click()},1200)}
+const drop=$('#drop');
+function setFile(f){FILE=f;$('#fileInfo').textContent=f?f.name+' · '+(f.size/1048576).toFixed(1).replace('.','٫')+' MB':'';if(f&&!$('#title').value)$('#title').value=f.name.replace(/\.[^.]+$/,'').slice(0,120);updStart()}
+drop.addEventListener('click',()=>$('#file').click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
+['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)setFile(f)});
+$('#file').addEventListener('change',e=>{const fs=[...e.target.files];QUEUE=fs.slice(1);setFile(fs[0]||null);qInfo()});
+$('#consent').addEventListener('change',updStart);
+function updStart(){$('#start').disabled=!(FILE&&$('#consent').checked&&base()&&!POLL)}
+function setProg(p,stage){$('#pbar').style.width=p+'%';$('#pct').textContent=fa(p)+'٪';$('#pbarW').setAttribute('aria-valuenow',p);if(stage)$('#stage').textContent=stage}
+function renderChunks(cs,canRetry){const tb=$('#chunkBody');tb.textContent='';$('#chunkTw').hidden=!cs.length;
+ const L={queued:['در صف',''],processing:['در حال تبدیل','b'],done:['انجام شد','g'],failed:['ناموفق','r']};
+ cs.forEach(c=>{const tr=el('tr');tr.appendChild(el('td',null,fa(c.i+1)));tr.appendChild(el('td',null,fmtT(c.start)+' – '+fmtT(c.end)));
+  const td=el('td');const l=L[c.status]||[c.status,''];td.appendChild(el('span','pill '+l[1],l[0]));if(c.error)td.appendChild(el('div','muted',c.error));tr.appendChild(td);
+  tr.appendChild(el('td',null,fa(c.attempts||0)));const t=el('td');
+  if(c.status==='failed'&&canRetry){const b=el('button','btn sm','تلاش مجدد');b.onclick=()=>retry(c.i);t.appendChild(b)}tr.appendChild(t);tb.appendChild(tr)})}
+function upload(){return new Promise((res,rej)=>{const fd=new FormData();fd.append('file',FILE);
+ fd.append('options',JSON.stringify({language:'fa',glossary:glossAll(),edit:$('#edmode').value==='server'?'server':'none',title:$('#title').value,diarize:$('#optDiar').checked,speakers:+$('#optSpk').value||0}));
+ const x=new XMLHttpRequest();x.open('POST',base()+'/api/jobs');if(S.token)x.setRequestHeader('X-API-Token',S.token);
+ x.upload.onprogress=e=>{if(e.lengthComputable)setProg(Math.min(3,Math.round(e.loaded/e.total*3)),'بارگذاری فایل ('+fa(Math.round(e.loaded/e.total*100))+'٪)')};
+ x.onload=()=>{let j=null;try{j=JSON.parse(x.responseText)}catch(e){}if(x.status===202&&j&&j.job_id)res(j.job_id);else rej(new Error((j&&j.error)||'خطای سرور ('+x.status+')'))};
+ x.onerror=()=>rej(new Error('اتصال به سرور برقرار نشد (آدرس، HTTPS یا CORS).'));x.send(fd)})}
+$('#start').addEventListener('click',async()=>{
+ $('#startMsg').textContent='';$('#jobErr').hidden=true;$('#resCard').hidden=true;$('#progCard').hidden=false;POLL=1;updStart();$('#cancel').hidden=false;
+ renderChunks([],false);setProg(0,'بارگذاری فایل');
+ try{JOB=await upload();loop()}catch(e){fail(e.message)}});
+function fail(m){QUEUE=[];qInfo();POLL=null;updStart();$('#cancel').hidden=true;$('#jobErr').hidden=false;$('#jobErr').textContent=m;$('#stage').textContent='ناموفق'}
+$('#cancel').addEventListener('click',()=>{POLL=null;$('#cancel').hidden=true;updStart();$('#startMsg').textContent='پیگیری رها شد؛ کار روی سرور تا پایان مهلت نگه‌داری می‌ماند و با «حذف از سرور» پاک می‌شود.'});
+let retrying=false;
+async function loop(){
+ while(POLL){let s;
+  try{s=await api('/api/jobs/'+JOB)}catch(e){if(e.status===404||e.status===401){return fail(e.message)}await new Promise(r=>setTimeout(r,3000));continue}
+  setProg(s.progress,s.stage);renderChunks(s.chunks||[],s.status==='done'&&!s.audio_deleted);
+  if(s.status==='failed')return fail(s.error||'پردازش ناموفق بود.');
+  const busy=(s.chunks||[]).some(c=>c.status==='processing');
+  if(s.status==='done'&&!busy&&!retrying){await finish(s);return}
+  if(retrying&&s.status!=='done')retrying=false;
+  await new Promise(r=>setTimeout(r,s.status==='queued'?1500:2000))}}
+async function finish(s){
+ try{const r=await api('/api/jobs/'+JOB+'/result');POLL=null;$('#cancel').hidden=true;updStart();
+  const it={id:REUSE||uid(),created:Date.now(),title:$('#title').value.trim()||('گفتار '+new Date().toLocaleDateString('fa-IR')),source:'server',duration:r.stats.duration,raw:r.raw_text,edited:r.edited_text,final:'',partial:r.partial,edited_manually:false,stats:r.stats,engines:r.engines,segments:r.segments||[],diar:r.diarization||null,spkNames:[]};
+  await DB.put(it);REUSE=null;refreshCount();openItem(it,JOB);setProg(100,'پایان');nextQ();
+ }catch(e){fail('دریافت نتیجه ناموفق بود: '+e.message)}}
+let REUSE=null;
+async function retry(i){try{await api('/api/jobs/'+JOB+'/chunks/'+i+'/retry',{method:'POST'});REUSE=CUR&&CUR.item?CUR.item.id:null;POLL=1;$('#progCard').hidden=false;$('#resCard').hidden=true;$('#cancel').hidden=false;updStart();
+ for(let k=0;k<20;k++){await new Promise(r=>setTimeout(r,300));try{const s=await api('/api/jobs/'+JOB);if(s.status!=='done'||s.chunks.some(c=>c.status==='processing'))break}catch(e){}}
+ retrying=false;loop()}catch(e){alert(e.message)}}
+
+/* ---------- دیکته ---------- */
+let REC=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#micBtn').addEventListener('click',()=>{
+ if(!SR){$('#micMsg').textContent='مرورگر شما تشخیص گفتار ندارد.';return}
+ if(REC){REC.stop();return}
+ const r=new SR();r.lang='fa-IR';r.continuous=true;r.interimResults=true;REC=r;const out=$('#micOut');let base0=out.value?out.value.replace(/\s*$/,' '):'';
+ r.onresult=e=>{let fin='',tmp='';for(let i=e.resultIndex;i<e.results.length;i++){(e.results[i].isFinal?(fin+=e.results[i][0].transcript):(tmp+=e.results[i][0].transcript))}base0+=fin;out.value=base0+tmp};
+ r.onerror=e=>{$('#micMsg').textContent='خطا: '+(e.error==='not-allowed'?'اجازهٔ میکروفون داده نشد.':e.error)};
+ r.onend=()=>{REC=null;$('#micBtn').textContent='شروع دیکته';$('#micMsg').textContent='پایان یافت.'};
+ try{r.start();$('#micBtn').textContent='توقف';$('#micMsg').textContent='در حال گوش دادن…'}catch(e){REC=null}});
+$('#micSave').addEventListener('click',async()=>{const t=$('#micOut').value.trim();if(!t)return;await DB.put({id:uid(),created:Date.now(),title:'دیکته '+new Date().toLocaleString('fa-IR'),source:'mic',duration:0,raw:t,edited:'',final:'',partial:false,edited_manually:false,stats:null});refreshCount();$('#micMsg').textContent='در تاریخچه ذخیره شد.'});
+$('#micToEdit').addEventListener('click',()=>{$('#edIn').value=$('#micOut').value;showTab('edit')});
+
+/* ---------- Diff ---------- */
+function toks(t){return t.split(/\s+/).filter(Boolean)}
+function lcsOps(a,b){const n=a.length,m=b.length;if(n*m>36e6)return null;const W=m+1,d=new Uint16Array((n+1)*W);
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i*W+j]=a[i]===b[j]?d[(i+1)*W+j+1]+1:Math.max(d[(i+1)*W+j],d[i*W+j+1]);
+ const ops=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){ops.push(['=',a[i],b[j]]);i++;j++}else if(d[(i+1)*W+j]>=d[i*W+j+1]){ops.push(['-',a[i]]);i++}else{ops.push(['+',b[j]]);j++}}
+ while(i<n)ops.push(['-',a[i++]]);while(j<m)ops.push(['+',b[j++]]);return ops}
+function renderDiff(box,A,B){box.textContent='';const a=toks(A),b=toks(B);const ops=lcsOps(a,b);
+ if(!ops){box.appendChild(el('p','muted','متن برای مقایسهٔ تصویری زیادی بلند است؛ فقط آمار نمایش داده می‌شود.'));return}
+ const p=el('p');let same=true;
+ ops.forEach(o=>{let n;if(o[0]==='='){n=document.createTextNode(o[2])}else if(o[0]==='-'){n=el('del',null,o[1]);same=false}else{n=el('ins',null,o[1]);same=false}p.appendChild(n);p.appendChild(document.createTextNode(' '))});
+ if(same)box.appendChild(el('p','muted','تفاوت واژه‌ای وجود ندارد.'));box.appendChild(p)}
+
+/* ---------- ویرایشگر محلی ---------- */
+function normDigits(s){return s.replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))}
+const COLL=[['نمیخوام','نمی‌خواهم'],['میخوام','می‌خواهم'],['نمیدونم','نمی‌دانم'],['میدونم','می‌دانم'],['نمیشه','نمی‌شود'],['میشه','می‌شود'],['اینجوری','این‌گونه'],['اونجوری','آن‌گونه'],['میگم','می‌گویم'],['نمیگم','نمی‌گویم']];
+function localEdit(t,coll){
+ let s=t.replace(/ك/g,'ک').replace(/ي/g,'ی').replace(/ۀ/g,'هٔ').replace(/\u0640/g,'').replace(/[\u064B-\u065F]/g,'');
+ s=s.replace(/(^|[\s«(])(ن?می)[ \u200c]+(?=[\u0600-\u06FF])/g,(m,p,q)=>p+q+'\u200c');
+ s=s.replace(/([\u0600-\u06FF]) +(ها|های|هایی|تر|ترین)(?=[\s.,،؛:!؟?)»]|$)/g,'$1\u200c$2');
+ s=s.replace(/,/g,'،').replace(/;/g,'؛').replace(/\?/g,'؟');
+ s=s.replace(/[ \t]+([،؛:!؟.])/g,'$1').replace(/([،؛؟!])(?=[^\s\d»)\n])/g,'$1 ').replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n');
+ if(coll)COLL.forEach(([a,b])=>{s=s.split(new RegExp('(^|[\\s«(])'+a+'(?=[\\s.،؛:!؟»)]|$)','g')).length>1?s.replace(new RegExp('(^|[\\s«(])'+a+'(?=[\\s.،؛:!؟»)]|$)','g'),'$1'+b):s});
+ return s.trim()}
+function numsOf(s){return (normDigits(s).match(/\d+(?:[.,٫]\d+)?/g)||[]).sort().join('|')}
+let EDOUT='';
+$('#edRun').addEventListener('click',()=>{const t=$('#edIn').value;if(!t.trim()){$('#edMsg').textContent='متنی وارد نشده است.';return}
+ const o=localEdit(t,$('#optColl').checked);EDOUT=o;renderDiff($('#edOut'),t,o);
+ const g=$('#edGuard');g.hidden=false;
+ if(numsOf(t)===numsOf(o)){g.className='callout ok';g.textContent='بررسی ایمنی: همهٔ عددها دقیقاً حفظ شدند.'}else{g.className='callout err';g.textContent='هشدار: عددها تغییر کرده‌اند؛ خروجی را استفاده نکنید.'}
+ $('#edMsg').textContent=''});
+$('#edCopy').addEventListener('click',async()=>{if(!EDOUT)return;try{await navigator.clipboard.writeText(EDOUT);$('#edMsg').textContent='کپی شد.'}catch(e){$('#edMsg').textContent='کپی خودکار ممکن نشد.'}});
+$('#edSave').addEventListener('click',async()=>{if(!EDOUT)return;await DB.put({id:uid(),created:Date.now(),title:'ویرایش '+new Date().toLocaleString('fa-IR'),source:'paste',duration:0,raw:$('#edIn').value,edited:EDOUT,final:'',partial:false,edited_manually:false,stats:null});refreshCount();$('#edMsg').textContent='در تاریخچه ذخیره شد.'});
+
+/* ---------- ارزیابی ---------- */
+function evNorm(s,punc,zw){s=normDigits(s).replace(/ك/g,'ک').replace(/ي/g,'ی').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[⟦⟧]/g,'');if(zw)s=s.replace(/\u200c/g,' ');if(punc)s=s.replace(/[^\p{L}\p{N}\s\u200c]/gu,' ');return s.toLowerCase().replace(/\s+/g,' ').trim()}
+function lev(a,b){const n=a.length,m=b.length;let prev=new Array(m+1),cur=new Array(m+1);for(let j=0;j<=m;j++)prev[j]=j;for(let i=1;i<=n;i++){cur[0]=i;for(let j=1;j<=m;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1))}[prev,cur]=[cur,prev]}return prev[m]}
+function wordAlign(a,b){const n=a.length,m=b.length,W=m+1,d=new Uint16Array((n+1)*W);for(let i=0;i<=n;i++)d[i*W]=i;for(let j=0;j<=m;j++)d[j]=j;
+ for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)d[i*W+j]=Math.min(d[(i-1)*W+j]+1,d[i*W+j-1]+1,d[(i-1)*W+j-1]+(a[i-1]===b[j-1]?0:1));
+ const ops=[];let i=n,j=m;while(i>0||j>0){if(i>0&&j>0&&d[i*W+j]===d[(i-1)*W+j-1]+(a[i-1]===b[j-1]?0:1)){ops.push(a[i-1]===b[j-1]?['=',a[i-1]]:['S',a[i-1],b[j-1]]);i--;j--}else if(i>0&&d[i*W+j]===d[(i-1)*W+j]+1){ops.push(['D',a[i-1]]);i--}else{ops.push(['I',b[j-1]]);j--}}return ops.reverse()}
+let EVLAST=null,EVOPS=null;const EVK='mestr.speech.eval';let EVROWS=[];try{EVROWS=JSON.parse(localStorage.getItem(EVK)||'[]')}catch(e){}
+$('#evRun').addEventListener('click',()=>{
+ const pu=$('#evPunc').checked,zw=$('#evZw').checked;const R=evNorm($('#evRef').value,pu,zw),H=evNorm($('#evHyp').value,pu,zw);
+ const box=$('#evStats');box.textContent='';if(!R){box.appendChild(el('p','muted','متن مرجع خالی است.'));return}
+ const rw=R.split(' '),hw=H?H.split(' '):[];if(rw.length>6000||hw.length>6000){box.appendChild(el('p','muted','برای محاسبهٔ تصویری هر متن را به بخش‌های کمتر از ۶۰۰۰ واژه تقسیم کنید.'));return}
+ const ops=wordAlign(rw,hw);const S1=ops.filter(o=>o[0]==='S').length,D=ops.filter(o=>o[0]==='D').length,I=ops.filter(o=>o[0]==='I').length;
+ const wer=(S1+D+I)/rw.length;const rc=R.replace(/ /g,''),hc=H.replace(/ /g,'');const cer=rc.length?lev([...rc],[...hc])/[...rc].length:0;
+ const rn=(R.match(/\d+(?:[.,٫]\d+)?/g)||[]),hn=(H.match(/\d+(?:[.,٫]\d+)?/g)||[]);let hit=0;const pool=hn.slice();rn.forEach(x=>{const k=pool.indexOf(x);if(k>=0){pool.splice(k,1);hit++}});
+ const numAcc=rn.length?hit/rn.length:null;
+ const terms=$('#evTerms').value.split('\n').map(x=>evNorm(x,pu,zw)).filter(Boolean);const th=terms.filter(t=>(' '+H+' ').includes(' '+t+' ')).length;const termAcc=terms.length?th/terms.length:null;
+ const P=x=>x==null?'—':fa((x*100).toFixed(1).replace('.','٫'))+'٪';
+ EVLAST={wer,cer,numAcc,termAcc};EVOPS=ops;
+ [['WER',P(wer)],['CER',P(cer)],['جایگزینی',fa(S1)],['حذف',fa(D)],['افزودهٔ ناخواسته',fa(I)],['دقت عددها',P(numAcc)+(rn.length?' ('+fa(hit)+'/'+fa(rn.length)+')':'')],['دقت اصطلاحات',P(termAcc)]].forEach(([k,v])=>{const d=el('div','stat');d.appendChild(el('b',null,v));d.appendChild(el('span',null,k));box.appendChild(d)});
+ const dv=$('#evDiff');dv.hidden=false;dv.textContent='';const p=el('p');
+ ops.forEach(o=>{let n;if(o[0]==='=')n=document.createTextNode(o[1]);else if(o[0]==='D')n=el('del',null,o[1]);else if(o[0]==='I')n=el('ins',null,o[1]);else{n=el('span','sub',o[2]);n.title='مرجع: '+o[1]}p.appendChild(n);p.appendChild(document.createTextNode(' '))});
+ dv.appendChild(el('p','muted','قرمز: در مرجع هست و در خروجی نیست · سبز: در خروجی اضافه است · زرد: جایگزین‌شده (با نگه‌داشتن نشانگر، مرجع دیده می‌شود)'));dv.appendChild(p)});
+function saveEv(){try{localStorage.setItem(EVK,JSON.stringify(EVROWS))}catch(e){}}
+$('#evSave').addEventListener('click',()=>{if(!EVLAST){alert('ابتدا محاسبه را بزنید.');return}EVROWS.push(Object.assign({name:$('#evName').value.trim()||('نمونه '+(EVROWS.length+1))},EVLAST));recordErrs(EVOPS);saveEv();renderEv()});
+function renderEv(){const tb=$('#evRows');tb.textContent='';const P=x=>x==null?'—':fa((x*100).toFixed(1).replace('.','٫'))+'٪';
+ if(!EVROWS.length){const tr=el('tr'),td=el('td','muted','هنوز نمونه‌ای ثبت نشده است.');td.colSpan=6;tr.appendChild(td);tb.appendChild(tr);return}
+ EVROWS.forEach((r,i)=>{const tr=el('tr');[r.name,P(r.wer),P(r.cer),P(r.numAcc),P(r.termAcc)].forEach(v=>tr.appendChild(el('td',null,v)));const td=el('td');const b=el('button','btn sm dng','حذف');b.onclick=()=>{EVROWS.splice(i,1);saveEv();renderEv()};td.appendChild(b);tr.appendChild(td);tb.appendChild(tr)})}
+$('#evClr').addEventListener('click',()=>{if(confirm('جدول پاک شود؟')){EVROWS=[];saveEv();renderEv()}});
+$('#evCsv').addEventListener('click',()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';dl('speech-eval.csv',['name,wer,cer,number_accuracy,term_accuracy'].concat(EVROWS.map(r=>[q(r.name),r.wer,r.cer,r.numAcc==null?'':r.numAcc,r.termAcc==null?'':r.termAcc].join(','))).join('\n'),'text/csv')});
+
+window.__sw00={localEdit,evNorm,wordAlign,lev};
+DB.open().then(()=>{refreshCount();updWarn();if(base())api('/api/health').then(h=>{SRV=h}).catch(()=>{})});
+
+/* ================= فاز ۴: واژه‌نامه، تحلیل خطا، گوینده‌ها، ابزار متن ================= */
+const GK='mestr.speech.gloss',EK='mestr.speech.errs';
+let GL=[];try{GL=JSON.parse(localStorage.getItem(GK)||'[]').filter(g=>g&&typeof g.term==='string')}catch(e){}
+function saveGl(){try{localStorage.setItem(GK,JSON.stringify(GL))}catch(e){}}
+function splitList(s){return s.split(/[،,;؛]/).map(x=>x.trim()).filter(Boolean)}
+function glossAll(){const a=$('#gloss').value.split('\n').map(x=>x.trim()).filter(Boolean);GL.forEach(g=>{if(!a.includes(g.term))a.push(g.term)});return a.join('\n').slice(0,2000)}
+function addGl(term,wrong){term=term.trim();if(!term)return false;const w=wrong.map(x=>x.trim()).filter(x=>x&&x!==term);const ex=GL.find(g=>g.term===term);if(ex){w.forEach(x=>{if(!ex.wrong.includes(x))ex.wrong.push(x)})}else GL.push({term,wrong:w});saveGl();return true}
+function renderGl(){const tb=$('#glRows');tb.textContent='';
+ if(!GL.length){const tr=el('tr'),td=el('td','muted','واژه‌نامه خالی است.');td.colSpan=3;tr.appendChild(td);tb.appendChild(tr)}
+ GL.forEach((g,i)=>{const tr=el('tr');tr.appendChild(el('td',null,g.term));tr.appendChild(el('td',null,g.wrong.join('، ')||'—'));const td=el('td');const b=el('button','btn sm dng','حذف');b.onclick=()=>{GL.splice(i,1);saveGl();renderGl()};td.appendChild(b);tr.appendChild(td);tb.appendChild(tr)});
+ renderErr()}
+$('#glAdd').addEventListener('click',()=>{if(addGl($('#glT').value,splitList($('#glW').value))){$('#glT').value='';$('#glW').value='';$('#glMsg').textContent='افزوده شد.';renderGl()}else $('#glMsg').textContent='شکل درست را وارد کنید.'});
+$('#glBulkB').addEventListener('click',()=>{let n=0;$('#glBulk').value.split('\n').forEach(l=>{const p=l.split('|');if(addGl(p[0]||'',splitList(p[1]||'')))n++});$('#glBulk').value='';$('#glMsg').textContent=fa(n)+' خط افزوده شد.';renderGl()});
+$('#glExp').addEventListener('click',()=>dl('speech-glossary.json',JSON.stringify({app:'mestr.speech.gloss',v:1,items:GL},null,1),'application/json'));
+$('#glImpB').addEventListener('click',()=>$('#glImp').click());
+$('#glImp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='mestr.speech.gloss'||!Array.isArray(j.items))throw 0;j.items.forEach(g=>{if(g&&typeof g.term==='string')addGl(g.term.slice(0,100),Array.isArray(g.wrong)?g.wrong.map(x=>String(x).slice(0,100)):[])});renderGl();$('#glMsg').textContent='درون‌ریزی شد.'}catch(x){$('#glMsg').textContent='فایل معتبر نیست.'}e.target.value=''});
+$('#glClr').addEventListener('click',()=>{if(confirm('کل واژه‌نامه پاک شود؟')){GL=[];saveGl();renderGl()}});
+function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+function ynorm(s){return s.replace(/ك/g,'ک').replace(/ي/g,'ی')}
+function applyGloss(text){let out=text,total=0;const log=[];
+ GL.forEach(g=>g.wrong.forEach(w=>{const re=new RegExp('(^|[^\\p{L}\\p{N}\\u200c])'+escRe(ynorm(w))+'(?=$|[^\\p{L}\\p{N}\\u200c])','gu');let n=0;out=ynorm(out).replace(re,(m,p)=>{n++;return p+g.term});if(n){total+=n;log.push(w+' ← '+g.term+' ×'+fa(n))}}));
+ return {text:out,total,log}}
+$('#glApply').addEventListener('click',async()=>{if(!CUR){$('#glApplyMsg').textContent='ابتدا یک نتیجه در تب «تبدیل صدا» باز کنید.';return}
+ const base=CUR.item.final||CUR.item.edited||CUR.item.raw;const r=applyGloss(base);
+ if(!r.total){$('#glApplyMsg').textContent='موردی برای اصلاح پیدا نشد.';return}
+ if(numsOf(base)!==numsOf(r.text)){$('#glApplyMsg').textContent='لغو شد: عددها تغییر می‌کردند.';return}
+ CUR.item.final=r.text;CUR.item.edited_manually=true;await DB.put(CUR.item);showTab('conv');showView('edited');alert(fa(r.total)+' اصلاح اعمال شد:\n'+r.log.join('\n'))});
+
+/* تحلیل خطا */
+let ER={sub:{},del:{},ins:{},S:0,D:0,I:0,N:0,samples:0};try{ER=Object.assign(ER,JSON.parse(localStorage.getItem(EK)||'{}'))}catch(e){}
+function recordErrs(ops){if(!ops)return;ER.samples++;ops.forEach(o=>{if(o[0]==='S'){const k=o[1]+'\u0001'+o[2];ER.sub[k]=(ER.sub[k]||0)+1;ER.S++}else if(o[0]==='D'){ER.del[o[1]]=(ER.del[o[1]]||0)+1;ER.D++}else if(o[0]==='I'){ER.ins[o[1]]=(ER.ins[o[1]]||0)+1;ER.I++}if(o[0]!=='I')ER.N++});
+ try{localStorage.setItem(EK,JSON.stringify(ER))}catch(e){}}
+function top(o,n){return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+function renderErr(){const bx=$('#erStats');bx.textContent='';
+ [['نمونه‌های ثبت‌شده',fa(ER.samples)],['جایگزینی',fa(ER.S)],['حذف',fa(ER.D)],['افزوده',fa(ER.I)],['WER تجمعی',ER.N?fa(((ER.S+ER.D+ER.I)/ER.N*100).toFixed(1).replace('.','٫'))+'٪':'—']].forEach(([k,v])=>{const d=el('div','stat');d.appendChild(el('b',null,v));d.appendChild(el('span',null,k));bx.appendChild(d)});
+ const tb=$('#erSub');tb.textContent='';const ts=top(ER.sub,15);
+ if(!ts.length){const tr=el('tr'),td=el('td','muted','داده‌ای نیست. در تب ارزیابی نمونه‌ها را «ثبت» کنید.');td.colSpan=4;tr.appendChild(td);tb.appendChild(tr)}
+ ts.forEach(([k,c])=>{const [r,h]=k.split('\u0001');const tr=el('tr');tr.appendChild(el('td',null,r));tr.appendChild(el('td',null,h));tr.appendChild(el('td',null,fa(c)));const td=el('td');const b=el('button','btn sm','افزودن به واژه‌نامه');b.onclick=()=>{addGl(r,[h]);renderGl()};td.appendChild(b);tr.appendChild(td);tb.appendChild(tr)});
+ [['#erDel',ER.del],['#erIns',ER.ins]].forEach(([id,o])=>{const t=top(o,12);$(id).textContent=t.length?t.map(([w,c])=>w+' ('+fa(c)+')').join(' · '):'—'})}
+$('#erClr').addEventListener('click',()=>{if(confirm('تحلیل خطا پاک شود؟')){ER={sub:{},del:{},ins:{},S:0,D:0,I:0,N:0,samples:0};try{localStorage.removeItem(EK)}catch(e){}renderErr()}});
+
+/* گوینده‌ها */
+let SPK=[],SEG=[];
+function spInit(){renderSpk();renderSegs()}
+function renderSpk(){const b=$('#spList');b.textContent='';SPK.forEach((n,i)=>{const p=el('span','pill b',n+' ');const x=el('button','btn sm','×');x.setAttribute('aria-label','حذف '+n);x.style.padding='0 8px';x.onclick=()=>{SPK.splice(i,1);SEG.forEach(s=>{if(s.sp===n)s.sp=''});renderSpk();renderSegs()};p.appendChild(x);b.appendChild(p)})}
+$('#spAdd').addEventListener('click',()=>{const n=$('#spName').value.trim().slice(0,40);if(n&&!SPK.includes(n)&&SPK.length<9){SPK.push(n);$('#spName').value='';renderSpk();renderSegs()}});
+function setSegs(text){SEG=String(text||'').replace(/[⟦⟧]/g,'').split(/\n{2,}|\n/).map(t=>t.trim()).filter(Boolean).map(t=>({t,sp:''}));renderSegs()}
+function renderSegs(){const box=$('#spSegs');box.textContent='';if(!SEG.length){box.appendChild(el('p','muted','متنی بارگیری نشده است.'));return}
+ SEG.forEach((s,i)=>{const r=el('div','hitem');const sel=document.createElement('select');sel.setAttribute('aria-label','گوینده بند '+(i+1));sel.style.maxWidth='220px';const o0=el('option',null,'— بدون برچسب —');o0.value='';sel.appendChild(o0);SPK.forEach(n=>{const o=el('option',null,n);o.value=n;sel.appendChild(o)});sel.value=s.sp;sel.onchange=()=>{s.sp=sel.value};
+  const ta=document.createElement('textarea');ta.value=s.t;ta.style.minHeight='54px';ta.setAttribute('aria-label','متن بند '+(i+1));ta.oninput=()=>{s.t=ta.value};
+  const x=el('button','btn sm dng','حذف بند');x.onclick=()=>{SEG.splice(i,1);renderSegs()};const m=el('button','btn sm','ادغام با بعدی');m.onclick=()=>{if(SEG[i+1]){s.t+=' '+SEG[i+1].t;SEG.splice(i+1,1);renderSegs()}};
+  const h=el('div','inline');h.append(el('span','pill',fa(i+1)),sel,m,x);r.append(h,ta);box.appendChild(r)})}
+$('#spLoad').addEventListener('click',()=>{if(!CUR){$('#spMsg').textContent='نتیجه‌ای باز نیست.';return}setSegs(CUR.item.final||CUR.item.edited||CUR.item.raw);$('#spMsg').textContent=''});
+$('#spPasteB').addEventListener('click',()=>setSegs($('#spPaste').value));
+$('#spSent').addEventListener('click',()=>{const out=[];SEG.forEach(s=>{s.t.split(/(?<=[.؟!?])\s+/).map(x=>x.trim()).filter(Boolean).forEach(t=>out.push({t,sp:s.sp}))});SEG=out;renderSegs()});
+$('#spAlt').addEventListener('click',()=>{if(SPK.length<2){$('#spMsg').textContent='دست‌کم دو گوینده تعریف کنید.';return}SEG.forEach((s,i)=>{s.sp=SPK[i%SPK.length]});renderSegs()});
+$('#spPrev').addEventListener('click',()=>{let last='';SEG.forEach(s=>{if(s.sp)last=s.sp;else s.sp=last});renderSegs()});
+function spText(){const out=[];let prev=null;SEG.forEach(s=>{const t=s.t.trim();if(!t)return;if(s.sp&&s.sp===prev&&out.length){out[out.length-1]+=' '+t}else{out.push((s.sp?s.sp+': ':'')+t)}prev=s.sp});return out.join('\n\n')}
+$('#spCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(spText());$('#spMsg').textContent='کپی شد.'}catch(e){$('#spMsg').textContent='کپی خودکار ممکن نشد.'}});
+$('#spTxt').addEventListener('click',()=>dl('گفتار-با-گوینده.txt',spText(),'text/plain'));
+$('#spSave').addEventListener('click',async()=>{const t=spText();if(!t)return;await DB.put({id:uid(),created:Date.now(),title:(CUR?CUR.item.title+' (با گوینده)':'گفتار با گوینده'),source:CUR?CUR.item.source:'paste',duration:CUR?CUR.item.duration:0,raw:CUR?CUR.item.raw:t,edited:'',final:t,partial:false,edited_manually:true,stats:null});refreshCount();$('#spMsg').textContent='ذخیره شد.'});
+
+/* ابزار متن */
+function txRefresh(){const t=$('#txIn').value.replace(/[⟦⟧]/g,'');const w=t.split(/\s+/).filter(Boolean);const sen=(t.match(/[^.؟!?\n]+[.؟!?]*/g)||[]).filter(x=>x.trim()).length;
+ const bx=$('#txStats');bx.textContent='';[['واژه',fa(w.length)],['نویسه',fa(t.length)],['جمله',fa(sen)],['زمان مطالعه',fa(Math.max(w.length?1:0,Math.round(w.length/180)))+' دقیقه'],['نشانهٔ نامطمئن',fa(($('#txIn').value.match(/⟦/g)||[]).length)]].forEach(([k,v])=>{const d=el('div','stat');d.appendChild(el('b',null,v));d.appendChild(el('span',null,k));bx.appendChild(d)});
+ const f={};w.forEach(x=>{x=ynorm(x.replace(/[^\p{L}\p{N}\u200c]/gu,''));if(x.length>=3)f[x]=(f[x]||0)+1});const fb=$('#txFreq');fb.textContent='';top(f,15).filter(e=>e[1]>1).forEach(([k,c])=>fb.appendChild(el('span','pill',k+' ×'+fa(c))));if(!fb.childNodes.length)fb.appendChild(el('span','muted','واژهٔ تکراری قابل‌توجهی نیست.'))}
+$('#txIn').addEventListener('input',txRefresh);
+$('#txLoad').addEventListener('click',()=>{if(CUR)$('#txIn').value=CUR.item.final||CUR.item.edited||CUR.item.raw;txRefresh()});
+$('#txCnt').addEventListener('click',()=>{const f=$('#txF').value;if(!f){$('#txMsg').textContent='عبارت جستجو را وارد کنید.';return}$('#txMsg').textContent=fa($('#txIn').value.split(f).length-1)+' مورد'});
+$('#txRep').addEventListener('click',()=>{const f=$('#txF').value;if(!f)return;const t=$('#txIn').value,n=t.split(f).length-1;if(!n){$('#txMsg').textContent='موردی نیست.';return}const o=t.split(f).join($('#txR').value);if(numsOf(t)!==numsOf(o)&&!confirm('این جایگزینی عددها را تغییر می‌دهد. ادامه؟'))return;$('#txIn').value=o;$('#txMsg').textContent=fa(n)+' مورد جایگزین شد.';txRefresh()});
+$('#txPar').addEventListener('click',()=>{const n=Math.max(1,+$('#txN').value||4);const t=$('#txIn').value.replace(/\s*\n+\s*/g,' ').trim();const s=t.match(/[^.؟!?]+[.؟!?]*\s*/g)||[t];const out=[];for(let i=0;i<s.length;i+=n)out.push(s.slice(i,i+n).join('').trim());$('#txIn').value=out.join('\n\n');txRefresh()});
+$('#txJoin').addEventListener('click',()=>{$('#txIn').value=$('#txIn').value.replace(/\n{3,}/g,'\n\n').trim();txRefresh()});
+$('#txUnc').addEventListener('click',()=>{$('#txIn').value=$('#txIn').value.replace(/[⟦⟧]/g,'');txRefresh()});
+$('#txCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#txIn').value);$('#txMsg').textContent='کپی شد.'}catch(e){$('#txMsg').textContent='کپی خودکار ممکن نشد.'}});
+$('#txSave').addEventListener('click',async()=>{const t=$('#txIn').value.trim();if(!t)return;await DB.put({id:uid(),created:Date.now(),title:'ابزار متن '+new Date().toLocaleString('fa-IR'),source:'paste',duration:0,raw:t,edited:'',final:'',partial:false,edited_manually:false,stats:null});refreshCount();$('#txMsg').textContent='ذخیره شد.'});
+txRefresh();
+
+/* اعمال واژه‌نامه در ویرایشگر محلی */
+const _edRun=$('#edRun');_edRun.addEventListener('click',()=>{if(!GL.length||!EDOUT)return;const r=applyGloss(EDOUT);if(r.total&&numsOf(EDOUT)===numsOf(r.text)){EDOUT=r.text;renderDiff($('#edOut'),$('#edIn').value,EDOUT);$('#edMsg').textContent='واژه‌نامه: '+fa(r.total)+' اصلاح اعمال شد.'}});
+
+/* ================= نسخهٔ ۳: زیرنویس، نمای گوینده، ضبط مستقل از میکروفون، PWA ================= */
+function spkName(item,i){return (item.spkNames&&item.spkNames[i])||('گوینده '+fa(i+1))}
+function setupSubs(it){
+ const segs=it.segments||[];const hasSp=segs.some(s=>s.speaker!=null);
+ $('#vSpk').hidden=!hasSp;$('#subBox').hidden=!segs.length;
+ $('#subApprox').hidden=!(segs.some(s=>s.approx)||(it.stats&&it.stats.approx_timing));
+ const bx=$('#subNames');bx.textContent='';
+ if(hasSp){const ids=[...new Set(segs.map(s=>s.speaker).filter(v=>v!=null))].sort((a,b)=>a-b);it.spkNames=it.spkNames||[];
+  bx.appendChild(el('label','f','نام گوینده‌ها'));
+  ids.forEach(i=>{const inp=document.createElement('input');inp.type='text';inp.maxLength=40;inp.value=spkName(it,i);inp.setAttribute('aria-label','نام گوینده '+fa(i+1));inp.style.marginBottom='6px';
+   inp.oninput=()=>{it.spkNames[i]=inp.value.trim().slice(0,40);clearTimeout(setupSubs.t);setupSubs.t=setTimeout(()=>{DB.put(it);if(CUR&&CUR.view==='spk')showView('spk')},400)};bx.appendChild(inp)})}
+ if(it.diar&&it.diar.error){$('#subMsg').textContent=it.diar.error}else $('#subMsg').textContent=''}
+function renderSpkView(d){const it=CUR.item;d.textContent='';const segs=(it.segments||[]).filter(s=>s.text);
+ const info=it.diar||{};const note=el('p','muted',info.error?info.error:('جداسازی خودکار'+(info.experimental?' و آزمایشی':'')+' است (روش: '+(info.backend||'—')+')؛ نوبت‌ها را بررسی کنید و نام‌ها را در بخش زیرنویس اصلاح کنید.'));d.appendChild(note);
+ let last=Symbol(),p=null;
+ segs.forEach(s=>{if(s.speaker!==last||!p){p=el('p');const b=el('b',null,(s.speaker!=null?spkName(it,s.speaker):'—')+': ');b.style.color='var(--gold-light)';p.appendChild(b);const t=el('span','muted','['+fmtT(s.start)+'] ');p.appendChild(t);d.appendChild(p);last=s.speaker}
+  p.appendChild(document.createTextNode(s.text.replace(/[⟦⟧]/g,'')+' '))})}
+function wrapLines(t,max){const lines=[];let cur='';t.split(/\s+/).filter(Boolean).forEach(x=>{if(cur&&(cur+' '+x).length>max){lines.push(cur);cur=x}else cur=cur?cur+' '+x:x});if(cur)lines.push(cur);return lines}
+function tcode(t,sep){const ms=Math.max(0,Math.round(t*1000));const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),r=ms%1000;const p=(n,w)=>String(n).padStart(w,'0');return p(h,2)+':'+p(m,2)+':'+p(s,2)+sep+p(r,3)}
+function buildCues(item,o){
+ const segs=(item.segments||[]).filter(s=>s.text&&s.end>s.start).slice().sort((a,b)=>a.start-b.start);const cues=[];
+ segs.forEach(s=>{let t=s.text.replace(/[⟦⟧]/g,'').trim();if(o.norm){t=localEdit(t,false);t=applyGloss(t).text}if(!t)return;
+  const lines=wrapLines(t,o.max),groups=[];for(let i=0;i<lines.length;i+=2)groups.push(lines.slice(i,i+2));
+  const tot=lines.join('').length||1,dur=s.end-s.start;let cur=s.start;
+  groups.forEach(g=>{const d=dur*g.join('').length/tot;cues.push({start:cur,end:cur+d,lines:g.slice(),sp:s.speaker});cur+=d})});
+ let last;cues.forEach(c=>{if(o.sp&&c.sp!=null&&c.sp!==last)c.lines[0]=spkName(item,c.sp)+': '+c.lines[0];last=c.sp});
+ cues.forEach((c,i)=>{const nx=cues[i+1];if(c.end-c.start<1)c.end=nx?Math.min(c.start+1,nx.start):c.start+1;if(nx&&c.end>nx.start)c.end=Math.max(c.start+0.2,nx.start-0.001)});
+ return cues}
+function makeSub(kind){if(!CUR)return;const o={max:Math.max(20,Math.min(80,+$('#subMax').value||42)),sp:$('#subSp').checked,norm:$('#subNorm').checked};
+ const cues=buildCues(CUR.item,o);if(!cues.length){$('#subMsg').textContent='قطعهٔ زمان‌دار وجود ندارد.';return}
+ const sep=kind==='vtt'?'.':',';let out=kind==='vtt'?'WEBVTT\n\n':'';
+ cues.forEach((c,i)=>{out+=(kind==='srt'?(i+1)+'\n':'')+tcode(c.start,sep)+' --> '+tcode(c.end,sep)+'\n'+c.lines.join('\n')+'\n\n'});
+ dl(safeName(CUR.item.title)+'.'+kind,out.trimEnd()+'\n',kind==='vtt'?'text/vtt':'application/x-subrip');$('#subMsg').textContent=fa(cues.length)+' زیرنویس ساخته شد.'}
+$('#subSrt').addEventListener('click',()=>makeSub('srt'));$('#subVtt').addEventListener('click',()=>makeSub('vtt'));
+
+/* ---------- ضبط مستقل از میکروفون ---------- */
+const R={rec:null,ctx:null,streams:[],chunks:[],t0:0,acc:0,paused:false,timer:null,raf:null,wl:null,blob:null,url:null};
+function recMime(){const c=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];return (window.MediaRecorder&&c.find(m=>MediaRecorder.isTypeSupported(m)))||''}
+function recElapsed(){return R.acc+(R.paused||!R.t0?0:(Date.now()-R.t0)/1000)}
+function recTick(){$('#recTime').textContent=fmtT(recElapsed())}
+$('#recList').addEventListener('click',async()=>{
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#recMsg').textContent='مرورگر ضبط را پشتیبانی نمی‌کند (HTTPS لازم است).';return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
+  const sel=$('#recDev');sel.textContent='';const o0=el('option',null,'پیش‌فرض سیستم');o0.value='';sel.appendChild(o0);ds.forEach((d,i)=>{const o=el('option',null,d.label||('ورودی '+fa(i+1)));o.value=d.deviceId;sel.appendChild(o)});$('#recMsg').textContent=fa(ds.length)+' ورودی پیدا شد.'}
+ catch(e){$('#recMsg').textContent='دسترسی به ورودی صدا داده نشد؛ می‌توانید «صدای تب یا سیستم» را انتخاب کنید یا فایل بارگذاری کنید.'}});
+function recCleanup(){R.streams.forEach(s=>s.getTracks().forEach(t=>{t.onended=null;try{t.stop()}catch(e){}}));R.streams=[];clearInterval(R.timer);cancelAnimationFrame(R.raf);if(R.ctx){try{R.ctx.close()}catch(e){}R.ctx=null}if(R.wl){try{R.wl.release()}catch(e){}R.wl=null}$('#recLvl').style.width='0'}
+$('#recStart').addEventListener('click',async()=>{
+ if(R.rec)return;const src=$('#recSrc').value;$('#recMsg').textContent='';
+ if(!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext)){$('#recMsg').textContent='این مرورگر ضبط صدا را پشتیبانی نمی‌کند.';return}
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();R.ctx=ctx;const dest=ctx.createMediaStreamDestination();R.streams=[];
+  if(src!=='sys'){const dev=$('#recDev').value;const a={echoCancellation:$('#recEc').checked,noiseSuppression:$('#recNs').checked,autoGainControl:$('#recAgc').checked};if(dev)a.deviceId={exact:dev};
+   const ms=await navigator.mediaDevices.getUserMedia({audio:a});R.streams.push(ms);ctx.createMediaStreamSource(ms).connect(dest)}
+  if(src!=='mic'){
+   if(!navigator.mediaDevices.getDisplayMedia)throw new Error('این مرورگر ضبط صدای تب/سیستم را پشتیبانی نمی‌کند (در رایانه از Chrome یا Edge استفاده کنید؛ در موبایل معمولاً ممکن نیست).');
+   const ds=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,systemAudio:'include'});R.streams.push(ds);
+   if(!ds.getAudioTracks().length){recCleanup();throw new Error('صدایی به اشتراک گذاشته نشد. در پنجرهٔ انتخاب، یک «تب» را برگزینید و گزینهٔ «اشتراک‌گذاری صدای تب» را روشن کنید.')}
+   ctx.createMediaStreamSource(new MediaStream(ds.getAudioTracks())).connect(dest);
+   ds.getTracks().forEach(t=>{t.onended=()=>{if(R.rec&&R.rec.state!=='inactive'){$('#recMsg').textContent='اشتراک‌گذاری پایان یافت؛ ضبط متوقف شد.';recStop()}}})}
+  await ctx.resume();
+  const an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(dest.stream).connect(an);const buf=new Uint8Array(an.fftSize);
+  const lv=()=>{an.getByteTimeDomainData(buf);let m=0;for(let i=0;i<buf.length;i++)m=Math.max(m,Math.abs(buf[i]-128));$('#recLvl').style.width=Math.min(100,m/128*160)+'%';R.raf=requestAnimationFrame(lv)};lv();
+  const mt=recMime();R.chunks=[];R.rec=new MediaRecorder(dest.stream,mt?{mimeType:mt,audioBitsPerSecond:48000}:{});
+  R.rec.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data)};R.rec.onstop=recFinish;R.rec.onerror=()=>{$('#recMsg').textContent='خطا در ضبط.'};
+  R.acc=0;R.paused=false;R.t0=Date.now();R.rec.start(1000);R.timer=setInterval(recTick,250);
+  try{if(navigator.wakeLock)R.wl=await navigator.wakeLock.request('screen')}catch(e){}
+  $('#recStart').hidden=true;$('#recPause').hidden=false;$('#recStop').hidden=false;$('#recDone').hidden=true;$('#recMsg').textContent='در حال ضبط…'
+ }catch(e){recCleanup();R.rec=null;$('#recMsg').textContent=(e&&e.name==='NotAllowedError')?'اجازه داده نشد.':(e&&e.message)||'ضبط آغاز نشد.'}});
+$('#recPause').addEventListener('click',()=>{if(!R.rec)return;if(R.paused){R.rec.resume();R.t0=Date.now();R.paused=false;$('#recPause').textContent='مکث';$('#recMsg').textContent='در حال ضبط…'}else{R.rec.pause();R.acc+=(Date.now()-R.t0)/1000;R.paused=true;$('#recPause').textContent='ادامه';$('#recMsg').textContent='متوقف‌شده'}});
+function recStop(){if(R.rec&&R.rec.state!=='inactive')R.rec.stop()}
+$('#recStop').addEventListener('click',recStop);
+function recFinish(){const secs=recElapsed();const type=(R.rec&&R.rec.mimeType)||'audio/webm';R.rec=null;R.t0=0;R.paused=false;recCleanup();
+ $('#recStart').hidden=false;$('#recPause').hidden=true;$('#recStop').hidden=true;$('#recPause').textContent='مکث';
+ if(!R.chunks.length){$('#recMsg').textContent='صدایی ضبط نشد.';return}
+ const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';const blob=new Blob(R.chunks,{type});R.chunks=[];R.blob=blob;
+ if(R.url)URL.revokeObjectURL(R.url);R.url=URL.createObjectURL(blob);$('#recAudio').src=R.url;$('#recDone').hidden=false;
+ $('#recInfo').textContent=fmtT(secs)+' · '+(blob.size/1048576).toFixed(1).replace('.','٫')+' MB';
+ const f=new File([blob],'ضبط-'+new Date().toISOString().slice(0,16).replace(/[T:]/g,'-')+'.'+ext,{type});QUEUE=[];setFile(f);qInfo();$('#recMsg').textContent='ضبط به‌عنوان فایل ورودی انتخاب شد.'}
+$('#recDl').addEventListener('click',()=>{if(!R.blob)return;const a=document.createElement('a');a.href=R.url;a.download=(FILE&&FILE.name)||'ضبط.webm';document.body.appendChild(a);a.click();a.remove()});
+window.addEventListener('beforeunload',e=>{if(R.rec){e.preventDefault();e.returnValue=''}});
+
+/* ---------- PWA ---------- */
+let DEF=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;$('#pwaBtn').hidden=false});
+$('#pwaBtn').addEventListener('click',async()=>{if(!DEF)return;DEF.prompt();try{await DEF.userChoice}catch(e){}DEF=null;$('#pwaBtn').hidden=true});
+window.addEventListener('appinstalled',()=>{$('#pwaMsg').textContent='نصب شد.'});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone)$('#pwaMsg').textContent='برای نصب در iOS: دکمهٔ اشتراک‌گذاری در Safari ← «Add to Home Screen».';
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('speech-sw.js').catch(()=>{})}
+window.__sw={localEdit,evNorm,wordAlign,lev,applyGloss,buildCues};
+})();
+</script></body></html>
