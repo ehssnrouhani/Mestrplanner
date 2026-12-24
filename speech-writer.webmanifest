@@ -1,0 +1,17 @@
+{
+  "name": "گفتارنویس هوشمند مستر پلنر",
+  "short_name": "گفتارنویس",
+  "description": "تبدیل صدا و ویدیو به متن فارسی، زیرنویس و متن با نام گوینده",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./speech-writer.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07080C",
+  "theme_color": "#07080C",
+  "icons": [
+    {"src": "speech-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "speech-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "speech-icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
