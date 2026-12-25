@@ -828,4 +828,165 @@ if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone)$
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('speech-sw.js').catch(()=>{})}
 window.__sw={localEdit,evNorm,wordAlign,lev,applyGloss,buildCues};
 })();
-</script></body></html>
+</script>
+<script>
+/* ==========================================================================
+   ماژول مشترک اتصال به Gemini API (Append-Only — سازگار با هر سه افزونه)
+   - ذخیره امن کلید در localStorage مرورگر کاربر (بدون افشا در GitHub)
+   - تحلیل هوشمند داده‌های فعال هر افزونه با مدل gemini-2.5-flash
+   ========================================================================== */
+(function(){
+'use strict';
+if(window.__MESTR_GEMINI_AI) return;
+window.__MESTR_GEMINI_AI = true;
+
+const KEY_STORAGE = 'mestr.gemini.api_key.v1';
+const MODEL_NAME  = 'gemini-2.5-flash';
+
+function getKey(){ return localStorage.getItem(KEY_STORAGE) || ''; }
+function setKey(k){ localStorage.setItem(KEY_STORAGE, (k || '').trim()); }
+
+// استخراج هوشمند زمینه (Context) بسته به اینکه کاربر در کدام افزونه است
+function collectPageContext(){
+  const parts = [];
+  // ۱. داده‌های افزونه تمرکز هوشمند
+  try {
+    const focusBridge = JSON.parse(localStorage.getItem('mestr.focus.bridge.v1') || 'null');
+    if(focusBridge && focusBridge.sessionCount){
+      parts.push(داده‌های تمرکز هوشمند کاربر: تعداد جلسات=${focusBridge.sessionCount}، میانگین تمرکز=${focusBridge.averageFocusScore}٪، ساعات اوج=${JSON.stringify(focusBridge.peakHours)}، بلوک پیشنهادی=${focusBridge.recommendedBlockMinutes} دقیقه.);
+    }
+  } catch(e){}
+
+  // ۲. داده‌های افزونه ذهن مصنوعی
+  if(window.AM && typeof window.AM.S === 'function'){
+    try {
+      const s = window.__AM.S();
+      const a = window.__AM.A();
+      parts.push(داده‌های اتاق ذهن مصنوعی: حکم موتور=${a.code}، تعداد چرخه‌ها=${(s.cycles||[]).length}، عنوان چرخه‌ها=${(s.cycles||[]).map(c=>c.title).join('، ')}.);
+    } catch(e){}
+  }
+
+  // ۳. داده‌های افزونه یا صفحه فعلی
+  if(!parts.length){
+    parts.push(عنوان صفحه فعلی: ${document.title});
+  }
+  return parts.join('\n');
+}
+
+// فراخوانی مستقیم REST API جمینای
+async function askGemini(userPrompt){
+  const apiKey = getKey();
+  if(!apiKey) throw new Error('لطفاً ابتدا کلید Gemini API خود را وارد و ذخیره کنید.');
+
+  const context = collectPageContext();
+  const fullPrompt = تو دستیار هوشمند پلتفرم آموزشی «مسترپلنر (Mestrplanner)» هستی. پاسخ را به زبان فارسی، دقیق، کاربردی و ساختارمند بنویس.\n\n[وضعیت فعلی کاربر در افزونه]:\n${context}\n\n[درخواست کاربر]:\n${userPrompt};
+
+  const url = https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey)};
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: fullPrompt }] }]
+    })
+  });
+
+  const data = await res.json();
+  if(!res.ok){
+    throw new Error(data?.error?.message || خطا در ارتباط با جمینای (کد ${res.status}));
+  }
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'پاسخی دریافت نشد.';
+}
+
+// ساخت مودال رابط کاربری جمینای
+const modal = document.createElement('div');
+modal.id = 'mestrGeminiModal';
+modal.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(5,6,10,.84);display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px);direction:rtl;font-family:Vazirmatn,Tahoma,sans-serif';
+modal.innerHTML = `
+  <div style="width:min(560px,100%);background:#0f1117;color:#ECE8DA;border:1px solid #D4AF37;border-radius:16px;padding:18px;box-shadow:0 0 35px rgba(212,175,55,.22)">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a2d3a;padding-bottom:10px;margin-bottom:12px">
+      <strong style="color:#F3E5AB;font-size:15px">✨ دستیار هوشمند جمینای (مسترپلنر)</strong>
+      <button id="gmCloseBtn" style="background:#161924;color:#ECE8DA;border:1px solid #2a2d3a;border-radius:8px;padding:4px 10px;cursor:pointer">✕ بستن</button>
+    </div>
+
+    <div style="margin-bottom:10px">
+
+<label style="display:block;font-size:12px;color:#9a9788;margin-bottom:4px">کلید Gemini API (فقط در مرورگر شما ذخیره می‌شود):</label>
+      <div style="display:flex;gap:6px">
+        <input id="gmKeyInput" type="password" placeholder="AIzaSy..." style="flex:1;background:#07080C;color:#ECE8DA;border:1px solid #2a2d3a;border-radius:8px;padding:7px 10px;direction:ltr">
+        <button id="gmSaveKeyBtn" style="background:#D4AF37;color:#07080C;border:none;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">ذخیره کلید</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:10px">
+      <label style="display:block;font-size:12px;color:#9a9788;margin-bottom:4px">سؤال یا درخواست تحلیل از داده‌های همین افزونه:</label>
+      <textarea id="gmPromptInput" rows="3" placeholder="مثلاً: بر اساس داده‌های فعلی من، بهترین برنامه مطالعه یا راهکار بهبود تمرکز چیست؟" style="width:100%;background:#07080C;color:#ECE8DA;border:1px solid #2a2d3a;border-radius:8px;padding:8px 10px;font-family:inherit"></textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button id="gmAskBtn" style="background:#D4AF37;color:#07080C;border:none;border-radius:9px;padding:8px 16px;font-weight:700;cursor:pointer">🚀 تحلیل با جمینای</button>
+      <button id="gmAutoBtn" style="background:#161924;color:#F3E5AB;border:1px solid #2a2d3a;border-radius:9px;padding:8px 12px;cursor:pointer">📊 تحلیل خودکار وضعیت فعلی</button>
+    </div>
+
+    <div id="gmOutBox" style="background:#07080C;border:1px solid #2a2d3a;border-radius:10px;padding:12px;min-height:90px;max-height:260px;overflow-y:auto;font-size:13px;line-height:1.8;white-space:pre-wrap">آماده دریافت دستور شما…</div>
+  </div>
+`;
+document.body.appendChild(modal);
+
+function openGeminiModal(){
+  document.getElementById('gmKeyInput').value = getKey();
+  modal.style.display = 'flex';
+}
+
+document.getElementById('gmCloseBtn').onclick = () => { modal.style.display = 'none'; };
+document.getElementById('gmSaveKeyBtn').onclick = () => {
+  setKey(document.getElementById('gmKeyInput').value);
+  document.getElementById('gmOutBox').textContent = '✅ کلید API با امنیت در مرورگر شما ذخیره شد.';
+};
+
+async function runQuery(q){
+  const out = document.getElementById('gmOutBox');
+  out.textContent = '⏳ در حال تحلیل داده‌ها توسط Gemini…';
+  try {
+    const reply = await askGemini(q);
+    out.textContent = reply;
+  } catch(err){
+    out.textContent = '❌ خطا: ' + err.message;
+  }
+}
+
+document.getElementById('gmAskBtn').onclick = () => {
+  const q = document.getElementById('gmPromptInput').value.trim();
+  if(!q) return;
+  runQuery(q);
+};
+document.getElementById('gmAutoBtn').onclick = () => {
+  runQuery('داده‌های فعلی من در این افزونه را تحلیل کن و ۳ پیشنهاد عملی و دقیق برای بهبود عملکردم بده.');
+};
+
+// افزودن دکمه به نوار ابزار هر سه افزونه
+const dock = document.getElementById('dock');
+const nav  = document.querySelector('.top .nav-links');
+if(dock){
+  const b = document.createElement('button');
+  b.className = 'pri';
+  b.textContent = '✨ جمینای';
+  b.onclick = openGeminiModal;
+  dock.appendChild(b);
+} else if(nav){
+  const b = document.createElement('button');
+  b.className = 'pri';
+  b.textContent = '✨ جمینای';
+  b.onclick = openGeminiModal;
+  nav.appendChild(b);
+} else {
+  const b = document.createElement('button');
+  b.textContent = '✨ دستیار جمینای';
+  b.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9999;background:#D4AF37;color:#07080C;border:none;border-radius:12px;padding:9px 14px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.4)';
+  b.onclick = openGeminiModal;
+  document.body.appendChild(b);
+}
+
+window.__MESTR_GEMINI = { askGemini, openGeminiModal };
+})();
+</script>
+</body></html>
