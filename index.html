@@ -962,6 +962,29 @@ img{max-width:100%;display:block}
 .brain-princ i{color:var(--primary);margin-top:6px}
 @media(max-width:960px){.brain-roles,.brain-engines{grid-template-columns:repeat(2,1fr)}.brain-road{grid-template-columns:repeat(2,1fr)}.brain-panel{grid-template-columns:1fr}}
 @media(max-width:560px){.brain-roles,.brain-engines,.brain-road,.brain-princ{grid-template-columns:1fr}}
+
+/* ====== هستهٔ یادگیری: داشبورد مرکزی ====== */
+.core-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media (max-width:1100px){.core-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.core-grid{grid-template-columns:1fr}}
+.core-card{flex-direction:column;align-items:stretch;gap:10px;padding:20px}
+.core-card h3{font-size:1rem;display:flex;align-items:center;gap:8px}
+.core-card h3 i{color:var(--primary)}
+.core-q{font-size:.74rem;color:var(--muted);margin-top:-6px}
+.core-body{display:flex;flex-direction:column;gap:8px;font-size:.84rem;line-height:1.8}
+.core-big{font-family:var(--font-en),var(--font-fa);font-size:1.7rem;font-weight:800;color:var(--gold-light);line-height:1.2}
+.core-muted{color:var(--muted);font-size:.78rem}
+.core-empty{color:var(--muted);font-size:.8rem;border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
+.core-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.core-list li{background:rgba(7,8,12,.5);border:1px solid var(--line-soft);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.core-row{display:flex;gap:6px;flex-wrap:wrap}
+.core-row .btn,.core-mini{padding:.3rem .7rem;font-size:.74rem}
+.core-input{width:100%;min-height:38px;padding:7px 11px;border-radius:12px;border:1px solid var(--line-soft);background:rgba(7,8,12,.6);color:inherit;font:inherit;font-size:.82rem}
+.core-input:focus{outline:none;border-color:var(--primary)}
+.core-card details summary{cursor:pointer;font-size:.78rem;color:var(--gold-light)}
+.core-card details form{display:grid;gap:6px;margin-top:8px}
+.core-foot{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:.76rem;color:var(--muted)}
+.pomo-topic{margin-top:-4px}
 </style>
 </head>
 <body>
@@ -1260,6 +1283,7 @@ img{max-width:100%;display:block}
             <div class="pomo-time" id="pomoClock">۲۵:۰۰</div>
             <div class="pomo-phase" id="pomoPhaseText">آماده برای شروع یک بلوک تمرکز ۲۵ دقیقه‌ای</div>
           </div>
+          <input type="text" class="core-input pomo-topic" id="pomoTopic" maxlength="60" placeholder="موضوع این نوبت (اختیاری، برای داشبورد)" aria-label="موضوع نوبت تمرکز">
           <div class="addon-controls">
             <button type="button" class="btn btn-primary" id="pomoStartBtn"><i class="fa-solid fa-play"></i> شروع</button>
             <button type="button" class="btn btn-ghost" id="pomoResetBtn"><i class="fa-solid fa-rotate-left"></i> ریست</button>
@@ -1302,6 +1326,60 @@ img{max-width:100%;display:block}
             <a class="btn btn-ghost" id="quickPickLink" href="planner.html" style="padding:.52rem 1rem;font-size:.8rem;justify-content:center;">باز کردن ابزار <i class="fa-solid fa-arrow-left"></i></a>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== هستهٔ یادگیری: داشبورد مرکزی ====== -->
+  <section class="sec main-sec" id="learning-core" aria-labelledby="coreTitle">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kick"><i class="fa-solid fa-gauge-high"></i> داشبورد یادگیری</span>
+        <h2 id="coreTitle">امروز چه کنم؟ <em>پیشرفتم چقدر است؟</em></h2>
+        <div class="orn" aria-hidden="true"><i></i></div>
+        <p class="sub">همهٔ اعداد از فعالیت واقعی خودت ساخته می‌شود و فقط با تاریخچهٔ خودت مقایسه می‌شود. جایی که داده کافی نباشد، چیزی حدس زده نمی‌شود.</p>
+      </div>
+      <noscript><p class="core-empty">این بخش به جاوااسکریپت نیاز دارد.</p></noscript>
+      <div class="core-grid" id="coreGrid">
+        <div class="card core-card" aria-live="polite">
+          <h3><i class="fa-solid fa-bullseye"></i> امروز</h3><div class="core-q">امروز چه کاری انجام دهم؟</div>
+          <div class="core-body" id="coreToday"></div>
+        </div>
+        <div class="card core-card" aria-live="polite">
+          <h3><i class="fa-solid fa-rotate"></i> مرور</h3><div class="core-q">چه چیزی را مرور کنم؟</div>
+          <div class="core-body" id="coreReview"></div>
+          <form class="core-row" id="coreReviewForm" style="flex-wrap:nowrap">
+            <input type="text" class="core-input" id="coreReviewTopic" maxlength="90" placeholder="مبحثی که امروز خواندی..." aria-label="مبحث برای افزودن به مرور">
+            <button type="submit" class="btn btn-primary core-mini" aria-label="افزودن به مرور"><i class="fa-solid fa-plus"></i> افزودن</button>
+          </form>
+        </div>
+        <div class="card core-card" aria-live="polite">
+          <h3><i class="fa-solid fa-dumbbell"></i> تمرین</h3><div class="core-q">کجا بیشتر تمرین کنم؟</div>
+          <div class="core-body" id="corePractice"></div>
+          <details>
+            <summary>ثبت نتیجهٔ یک تمرین یا آزمون</summary>
+            <form id="coreQuizForm">
+              <input type="text" class="core-input" id="coreQuizTopic" maxlength="90" placeholder="مبحث" aria-label="مبحث تمرین">
+              <div class="core-row" style="flex-wrap:nowrap">
+                <input type="number" class="core-input" id="coreQuizTotal" min="1" max="500" placeholder="تعداد سؤال" aria-label="تعداد سؤال">
+                <input type="number" class="core-input" id="coreQuizCorrect" min="0" max="500" placeholder="درست" aria-label="تعداد پاسخ درست">
+              </div>
+              <button type="submit" class="btn btn-ghost core-mini">ثبت</button>
+              <div class="core-muted" id="coreQuizMsg" role="status"></div>
+            </form>
+          </details>
+        </div>
+        <div class="card core-card" aria-live="polite">
+          <h3><i class="fa-solid fa-chart-line"></i> پیشرفت</h3><div class="core-q">چه پیشرفتی داشته‌ام؟</div>
+          <div class="core-body" id="coreProgress"></div>
+        </div>
+      </div>
+      <div class="core-foot">
+        <span id="coreStatus">داده‌ها فقط در همین مرورگر ذخیره می‌شوند و جایی ارسال نمی‌شوند.</span>
+        <span class="core-row">
+          <button type="button" class="btn btn-ghost core-mini" id="coreExport"><i class="fa-solid fa-download"></i> پشتیبان‌گیری</button>
+          <button type="button" class="btn btn-ghost core-mini" id="coreWipe"><i class="fa-solid fa-trash"></i> پاک‌کردن دادهٔ داشبورد</button>
+        </span>
       </div>
     </div>
   </section>
@@ -1823,6 +1901,9 @@ img{max-width:100%;display:block}
   </div></div>
 </noscript>
 
+<script src="assets/core/storage-adapter.js"></script>
+<script src="assets/core/events.js"></script>
+<script src="assets/core/mestr-core.js"></script>
 <script>
 (function(){
 'use strict';
@@ -2496,6 +2577,21 @@ syncDownloads();
     var m=Math.floor(s/60), sec=s%60;
     return toFa(String(m).padStart(2,'0'))+':'+toFa(String(sec).padStart(2,'0'));
   }
+  /* اتصال به هستهٔ یادگیری؛ اگر هسته بارگذاری نشده باشد هیچ اتفاقی نمی‌افتد */
+  function coreFocus(action,arg){
+    try{
+      var C=window.MestrPlannerCore;if(!C||!C.focus)return;
+      var p;
+      if(action==='start'){
+        var tp=$('#pomoTopic'),topic=(tp&&tp.value||'').trim();
+        if(!topic){var g=C.trackerGoal();topic=g?g.topic:'';}
+        C.focus.start({topic:topic,plannedSec:FOCUS_SEC});
+      }else if(action==='pause')C.focus.pause();
+      else if(action==='complete')p=C.focus.complete();
+      else if(action==='abort')p=C.focus.abort(arg);
+      if(p&&p.catch)p.catch(function(){});
+    }catch(e){}
+  }
   function renderPomo(){
     clockEl.textContent=fmt(remaining);
     badgeEl.textContent=isFocus?'نوبت تمرکز':'استراحت کوتاه';
@@ -2507,11 +2603,14 @@ syncDownloads();
   startBtn.addEventListener('click',function(){
     if(timerId){
       clearInterval(timerId);timerId=null;renderPomo();
+      if(isFocus)coreFocus('pause');
     }else{
+      if(isFocus)coreFocus('start');
       timerId=setInterval(function(){
         if(remaining>0){remaining--;renderPomo();}
         else{
           clearInterval(timerId);timerId=null;
+          if(isFocus)coreFocus('complete');
           isFocus=!isFocus;
           remaining=isFocus?FOCUS_SEC:BREAK_SEC;
           renderPomo();
@@ -2524,11 +2623,13 @@ syncDownloads();
   });
   $('#pomoResetBtn').addEventListener('click',function(){
     clearInterval(timerId);timerId=null;
+    if(isFocus)coreFocus('abort','reset');
     remaining=isFocus?FOCUS_SEC:BREAK_SEC;
     renderPomo();
   });
   $('#pomoSwitchBtn').addEventListener('click',function(){
     clearInterval(timerId);timerId=null;
+    if(isFocus)coreFocus('abort','switch');
     isFocus=!isFocus;
     remaining=isFocus?FOCUS_SEC:BREAK_SEC;
     renderPomo();
@@ -2916,5 +3017,141 @@ drawRoles();suggest();
 </script>
 
 
+<script>
+/* ====== داشبورد هستهٔ یادگیری ====== */
+(function(){
+  'use strict';
+  var C=window.MestrPlannerCore;
+  var grid=document.getElementById('coreGrid');
+  if(!grid)return;
+  var $=function(id){return document.getElementById(id)};
+  var toFa=function(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})};
+  var MODES={concept:'یادگیری و فهم مفهومی',practice:'تمرین و حل مسئله',review:'مرور و بازیابی فعال',exam:'آمادگی و جمع‌بندی آزمون',reading:'مطالعهٔ منبع آموزشی'};
+  if(!C){
+    ['coreToday','coreReview','corePractice','coreProgress'].forEach(function(id){$(id).innerHTML='<div class="core-empty">هستهٔ یادگیری بارگذاری نشد؛ سایر بخش‌های صفحه عادی کار می‌کنند.</div>';});
+    return;
+  }
+  if(window.MP)window.MP.core=C;
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function empty(host,text,link,linkText){
+    var d=el('div','core-empty',text);
+    if(link){d.appendChild(document.createTextNode(' '));var a=el('a',null,linkText);a.href=link;d.appendChild(a);}
+    host.appendChild(d);
+  }
+  function fdate(ts){try{return new Date(ts).toLocaleDateString('fa-IR',{month:'long',day:'numeric'});}catch(e){return ''}}
+  function minText(m){return toFa(m)+' دقیقه';}
+
+  function renderToday(h,d){
+    h.textContent='';
+    if(d.status!=='ok'){empty(h,d.reason,'#learning-tracker','ثبت هدف');return;}
+    if(d.goal){
+      h.appendChild(el('div','core-big',toFa(d.focusMinToday)+' / '+toFa(d.goal.minutes)));
+      h.appendChild(el('div','core-muted','دقیقهٔ تمرکز امروز از هدف «'+d.goal.topic+'» · '+(MODES[d.goal.mode]||'')));
+      h.appendChild(el('div',null,d.remainingMin>0?('باقی‌مانده: '+minText(d.remainingMin)+' (تایمر را در بخش افزونه‌ها شروع کن)'):'هدف زمانی امروز کامل شد.'));
+      h.appendChild(el('div','core-muted','ثبت روزانهٔ مسیر یادگیری: '+(d.doneToday?'انجام شده':'هنوز ثبت نشده')));
+    }else{
+      h.appendChild(el('div','core-big',toFa(d.focusMinToday)));
+      h.appendChild(el('div','core-muted','دقیقهٔ تمرکز امروز (هدفی ثبت نشده)'));
+    }
+    if(d.pendingCount){
+      h.appendChild(el('div','core-muted',toFa(d.pendingCount)+' کار سریع باز:'));
+      var ul=el('ul','core-list');d.pending.forEach(function(t){ul.appendChild(el('li',null,t));});h.appendChild(ul);
+    }
+  }
+  function renderReview(h,d){
+    h.textContent='';
+    if(d.status!=='ok'){empty(h,d.reason);return;}
+    if(!d.items.length){
+      h.appendChild(el('div',null,'امروز مروری موعد ندارد.'));
+      if(d.nextDue)h.appendChild(el('div','core-muted','مرور بعدی: '+fdate(d.nextDue)));
+      return;
+    }
+    h.appendChild(el('div','core-muted',toFa(d.items.length)+' مبحث موعد مرور است:'));
+    var ul=el('ul','core-list');
+    d.items.slice(0,5).forEach(function(r){
+      var li=el('li');li.appendChild(el('strong',null,r.topicLabel));
+      var row=el('div','core-row');
+      [['remembered','یادم بود'],['partial','نیمه‌یادم بود'],['forgot','فراموش کردم']].forEach(function(b){
+        var btn=el('button','btn btn-ghost core-mini',b[1]);btn.type='button';
+        btn.addEventListener('click',function(){C.reviews.complete(r.id,b[0]).then(render,function(){});});
+        row.appendChild(btn);
+      });
+      li.appendChild(row);ul.appendChild(li);
+    });
+    h.appendChild(ul);
+  }
+  function renderPractice(h,d){
+    h.textContent='';
+    if(d.status!=='ok'){empty(h,d.reason);return;}
+    if(d.weak.length){
+      h.appendChild(el('div','core-muted','کمترین درصد پاسخ درست (فقط مباحث با دادهٔ کافی):'));
+      var ul=el('ul','core-list');
+      d.weak.forEach(function(w){ul.appendChild(el('li',null,w.label+' — '+toFa(w.accuracy)+'٪ ('+toFa(w.correct)+' از '+toFa(w.total)+' سؤال)'));});
+      h.appendChild(ul);
+    }
+    if(d.forgot.length){
+      h.appendChild(el('div','core-muted','بیشترین «فراموش کردم» در مرور:'));
+      var u2=el('ul','core-list');
+      d.forgot.forEach(function(f){u2.appendChild(el('li',null,f.label+' — '+toFa(f.forgot)+' از '+toFa(f.of)+' مرور'));});
+      h.appendChild(u2);
+    }
+  }
+  function renderProgress(h,d){
+    h.textContent='';
+    if(d.status!=='ok'){empty(h,d.reason+' ('+toFa(d.have)+' از '+toFa(d.need)+')');return;}
+    h.appendChild(el('div','core-big',minText(d.last7.min)));
+    h.appendChild(el('div','core-muted','تمرکز در ۷ روز اخیر، در '+toFa(d.last7.sessions)+' جلسه'));
+    if(d.completionRate!=null)h.appendChild(el('div',null,'جلسه‌های کامل‌شده: '+toFa(d.completionRate)+'٪'));
+    h.appendChild(el('div',null,'روزهای پیاپی: '+toFa(d.streakDays)));
+    if(d.compare){
+      var x=d.compare.deltaMin;
+      h.appendChild(el('div','core-muted','نسبت به ۷ روز قبلِ خودت: '+(x===0?'بدون تغییر':(minText(Math.abs(x))+(x>0?' بیشتر':' کمتر')))));
+    }else h.appendChild(el('div','core-muted','برای مقایسه، ۷ روز قبل هنوز دادهٔ کافی ندارم.'));
+  }
+  var busy=false,again=false;
+  function render(){
+    if(busy){again=true;return;}
+    busy=true;
+    C.dashboard().then(function(d){
+      renderToday($('coreToday'),d.today);renderReview($('coreReview'),d.review);
+      renderPractice($('corePractice'),d.practice);renderProgress($('coreProgress'),d.progress);
+      return C.counts();
+    }).then(function(n){
+      var m=n.storageMode==='idb'?'IndexedDB':(n.storageMode==='localStorage'?'localStorage (حالت جایگزین)':'حافظهٔ موقت (ذخیره‌سازی در دسترس نیست)');
+      $('coreStatus').textContent='ذخیره فقط در همین مرورگر ('+m+') · '+toFa(n.sessions)+' جلسه، '+toFa(n.reviews)+' مبحث مرور، '+toFa(n.quizzes)+' تمرین ثبت شده.';
+    }).catch(function(){}).then(function(){busy=false;if(again){again=false;render();}});
+  }
+  var tm=null;function soon(){clearTimeout(tm);tm=setTimeout(render,300);}
+  C.on('*',soon);
+
+  $('coreReviewForm').addEventListener('submit',function(e){
+    e.preventDefault();var i=$('coreReviewTopic');
+    C.reviews.add({topic:i.value}).then(function(){i.value='';render();},function(){i.focus();});
+  });
+  $('coreQuizForm').addEventListener('submit',function(e){
+    e.preventDefault();var m=$('coreQuizMsg');
+    C.recordQuiz({topic:$('coreQuizTopic').value,total:$('coreQuizTotal').value,correct:$('coreQuizCorrect').value}).then(function(){
+      m.textContent='ثبت شد.';$('coreQuizTotal').value='';$('coreQuizCorrect').value='';render();
+    },function(err){m.textContent=err.message;});
+  });
+  $('coreExport').addEventListener('click',function(){
+    C.exportData().then(function(x){
+      var b=new Blob([JSON.stringify(x,null,2)],{type:'application/json'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mestr-planner-core-backup.json';
+      document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    });
+  });
+  $('coreWipe').addEventListener('click',function(){
+    if(!window.confirm('همهٔ دادهٔ داشبورد (جلسه‌ها، مرورها و تمرین‌ها) از این مرورگر پاک شود؟ سایر بخش‌های سایت تغییری نمی‌کند.'))return;
+    C.wipe().then(render);
+  });
+  /* ثبت آخرین نشانهٔ زنده‌بودن جلسه هنگام بستن یا مخفی‌شدن صفحه */
+  window.addEventListener('pagehide',function(){try{C.focus.heartbeat();}catch(e){}});
+  document.addEventListener('visibilitychange',function(){if(document.hidden){try{C.focus.heartbeat();}catch(e){}}else soon();});
+  /* ردیاب و چک‌لیست در همین صفحه تغییر می‌کنند ولی رویدادی منتشر نمی‌کنند */
+  ['learning-tracker','addons'].forEach(function(id){var n=$(id);if(n)n.addEventListener('click',soon);});
+  C.init().then(render);
+})();
+</script>
 </body>
 </html>
