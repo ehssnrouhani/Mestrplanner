@@ -330,7 +330,7 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/Mestrplanner/pqrst-app/sw.js', {
-      scope: '/Mestrplanner/pgrst-app/'
+      scope: '/Mestrplanner/pqrst-app/'
     })
     .then(function(reg) {
       console.log('Service Worker registered with scope:', reg.scope);
