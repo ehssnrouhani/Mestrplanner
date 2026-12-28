@@ -271,16 +271,51 @@ if(sess&&!sess.done)tab='session';
 render();startTick();checkNotif();EXT.boot&&EXT.boot();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-<!-- دکمه شناور باز کردن وب‌سایت -->
-<a href="https://ehssnrouhani.github.io/Mestrplanner/" 
-   target="_blank" 
-   rel="noopener"
-   style="position: fixed; bottom: 80px; left: 20px; z-index: 9999;
-          background: #6c5ce7; color: #ffffff; padding: 10px 16px;
-          border-radius: 30px; text-decoration: none; font-family: sans-serif;
-          font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
-  🌐 وب‌سایت مسترپلنر
+
+<!-- دکمه اتصال به وب‌سایت مسترپلنر -->
+<a id="mesterplanner-link"
+   href="https://ehssnrouhani.github.io/Mestrplanner/"
+   target="_blank"
+   rel="noopener noreferrer"
+   aria-label="ورود به وب‌سایت مسترپلنر">
+
+  <span>🌐</span>
+  <span>وب‌سایت مسترپلنر</span>
+
 </a>
+
+<style>
+#mesterplanner-link {
+  position: fixed;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  left: 14px;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  background: #6c5ce7;
+  color: #fff;
+
+  padding: 11px 16px;
+  border-radius: 30px;
+
+  text-decoration: none;
+  font-family: Tahoma, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+
+  box-shadow: 0 4px 14px rgba(0,0,0,.35);
+  visibility: visible;
+  opacity: 1;
+}
+
+#mesterplanner-link:active {
+  transform: scale(.96);
+}
+</style>
+
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(function(registrations) {
