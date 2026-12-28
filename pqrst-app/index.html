@@ -271,7 +271,6 @@ if(sess&&!sess.done)tab='session';
 render();startTick();checkNotif();EXT.boot&&EXT.boot();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-
 <!-- دکمه اتصال به وب‌سایت مسترپلنر -->
 <a id="mesterplanner-link"
    href="https://ehssnrouhani.github.io/Mestrplanner/"
@@ -317,35 +316,18 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
 </style>
 
 <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(function(registrations) {
-      for (let registration of registrations) {
-        if (registration.scope.indexOf('/pgrst-app/') === -1) {
-          registration.unregister();
-        }
-      }
-    });
-  }
-</script>
-<script>
-  
+/* پاک‌سازی Service Workerهای قدیمیِ همین اپ که در پوشه‌ای با نام دیگر ثبت شده‌اند.
+   Service Worker سایت اصلی (مستر پلنر) و پوشهٔ فعلی دست‌نخورده می‌ماند. */
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', async () => {
-    try {
-      const reg = await navigator.serviceWorker.register(
-        '/Mestrplanner/pqrst/sw.js',
-        { scope: '/Mestrplanner/pqrst/' }
-      );
-
-      await reg.update();
-
-      console.log('PQRST Service Worker:', reg.scope);
-    } catch (error) {
-      console.error('Service Worker Error:', error);
-    }
-  });
+  navigator.serviceWorker.getRegistrations().then(function (regs) {
+    var here = new URL('./', location.href).pathname;
+    regs.forEach(function (r) {
+      var p = new URL(r.scope).pathname;
+      if (p !== here && /\/(pgrst-app|pqrst-app|pqrst)\/$/.test(p)) r.unregister();
+    });
+  }).catch(function () {});
 }
-
 </script>
+<!-- ثبت Service Worker در همین پوشه (مسیر نسبی: به نام پوشه وابسته نیست) در انتهای اسکریپت اصلی انجام می‌شود -->
 </body>
 </html>
