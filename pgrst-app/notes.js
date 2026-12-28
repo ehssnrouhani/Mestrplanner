@@ -25,7 +25,7 @@
     return `<section class="card tcard"><div class="top"><div><b>${esc(n.title || 'بدون عنوان')}</b><div>${n.subject ? `<span class="chip">${esc(n.subject)}</span>` : ''}${n.topic ? `<span class="chip n">${esc(n.topic)}</span>` : ''}</div></div></div>
     ${sn ? `<div style="font-size:13px;color:var(--mut)">${esc(sn)}${plain(n.body).length > 90 ? '…' : ''}</div>` : ''}
     <div style="font-size:12px;color:var(--mut)">${(n.imgs || []).length ? '📷 ' + fa(n.imgs.length) + ' · ' : ''}${(n.nums || []).filter(x => x.l || x.v).length ? '🔢 ' + fa(n.nums.filter(x => x.l || x.v).length) + ' · ' : ''}${new Date(n.up).toLocaleDateString('fa-IR')}</div>
-    <div class="acts"><button class="btn sm" data-act="n_open" data-id="${n.id}">باز کردن</button><button class="btn sm dim" data-act="n_del" data-id="${n.id}">حذف</button></div></section>`;
+    <div class="acts"><button class="btn sm" data-act="n_open" data-id="${esc(n.id)}">باز کردن</button><button class="btn sm dim" data-act="n_del" data-id="${esc(n.id)}">حذف</button></div></section>`;
   }
   function listHTML() {
     const q = EXT.state.nq.trim().toLowerCase(), s = EXT.state.ns;
@@ -43,7 +43,7 @@
     return (n.nums || []).map((x, i) => `<div class="nrow"><input data-m="nn" data-f="nl" data-i="${i}" value="${esc(x.l)}" placeholder="نام (مثلاً g)"><input data-m="nn" data-f="nv" data-i="${i}" value="${esc(x.v)}" inputmode="decimal" placeholder="مقدار" style="direction:ltr;text-align:center"><input data-m="nn" data-f="nu" data-i="${i}" value="${esc(x.u)}" placeholder="واحد"><button class="btn sm dim x" data-act="n_delnum" data-i="${i}">✕</button></div>`).join('') || '<div class="tip" style="margin:0 0 6px">ثابت‌ها، تاریخ‌ها، فرمول‌های عددی و اعداد مهم را اینجا ثبت کنید.</div>';
   }
   function imgsHTML(n) {
-    return (n.imgs || []).map((im, i) => `<div class="nimg"><img data-img="${im.id}" alt=""><input data-m="nn" data-f="ic" data-i="${i}" value="${esc(im.cap)}" placeholder="توضیح تصویر"><button class="btn sm dim" style="width:100%;margin-top:4px" data-act="n_delimg" data-i="${i}">حذف</button></div>`).join('') || '<div class="tip" style="margin:0 0 6px">عکس صفحهٔ کتاب، تخته یا حل مسئله را اضافه کنید.</div>';
+    return (n.imgs || []).map((im, i) => `<div class="nimg"><img data-img="${esc(im.id)}" alt=""><input data-m="nn" data-f="ic" data-i="${i}" value="${esc(im.cap)}" placeholder="توضیح تصویر"><button class="btn sm dim" style="width:100%;margin-top:4px" data-act="n_delimg" data-i="${i}">حذف</button></div>`).join('') || '<div class="tip" style="margin:0 0 6px">عکس صفحهٔ کتاب، تخته یا حل مسئله را اضافه کنید.</div>';
   }
 
   function vEdit() {
@@ -60,7 +60,7 @@
     <section class="card"><h2>تصاویر</h2><div id="n_imgs">${imgsHTML(n)}</div><div class="row" style="margin-top:8px"><button class="btn sm dim" data-act="n_pick" data-cam="0">🖼 از گالری</button><button class="btn sm dim" data-act="n_pick" data-cam="1">📷 دوربین</button></div>
     <input type="file" id="n_f0" accept="image/*" multiple hidden><input type="file" id="n_f1" accept="image/*" capture="environment" hidden></section>
     ${EXT.bar('nnote', n.id)}
-    <div class="row"><button class="btn" data-act="n_back">✔ ذخیره و بازگشت</button><button class="btn ghost" data-act="n_del" data-id="${n.id}">حذف یادداشت</button></div>`;
+    <div class="row"><button class="btn" data-act="n_back">✔ ذخیره و بازگشت</button><button class="btn ghost" data-act="n_del" data-id="${esc(n.id)}">حذف یادداشت</button></div>`;
   }
 
   /* ---------- اکشن‌ها ---------- */
