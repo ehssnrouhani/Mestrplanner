@@ -328,17 +328,24 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
   }
 </script>
 <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/Mestrplanner/pqrst-app/sw.js', {
-      scope: '/Mestrplanner/pqrst-app/'
-    })
-    .then(function(reg) {
-      console.log('Service Worker registered with scope:', reg.scope);
-    })
-    .catch(function(err) {
-      console.error('Service Worker registration failed:', err);
-    });
-  }
+  
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register(
+        '/Mestrplanner/pqrst/sw.js',
+        { scope: '/Mestrplanner/pqrst/' }
+      );
+
+      await reg.update();
+
+      console.log('PQRST Service Worker:', reg.scope);
+    } catch (error) {
+      console.error('Service Worker Error:', error);
+    }
+  });
+}
+
 </script>
 </body>
 </html>
