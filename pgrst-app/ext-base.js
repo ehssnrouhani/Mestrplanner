@@ -8,17 +8,23 @@
   /* ---------- ابزارهای عمومی ---------- */
   E.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   E.fa = n => Number(n).toLocaleString('fa-IR');
-  E.load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
-  E.save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { E.toast('حافظه پر است؛ ذخیره نشد'); } };
+  E.load = (k, d) => Core.storage.get(k, d);
+  E.save = (k, v) => { if (!Core.storage.set(k, v)) E.toast('حافظه پر است؛ ذخیره نشد'); };
   E.uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   E.onInput = e => E.inputs.forEach(f => { try { f(e); } catch (err) { console.error(err); } });
   E.opts = (list, cur) => list.map(([v, l]) => `<option value="${E.esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${E.esc(l)}</option>`).join('');
   E.seg = (m, list) => `<div class="seg">${list.map(([k, l]) => `<button class="${E.state[m] === k ? 'on' : ''}" data-act="x_sub" data-m="${m}" data-s="${k}">${l}</button>`).join('')}</div>`;
   E.today = () => new Date().toLocaleDateString('fa-IR');
 
+  /* ناوبری پنج‌تایی؛ هر گروه چند صفحهٔ موجود را در بر می‌گیرد */
+  E.groups = [['home', '🏠', 'خانه', ['home']], ['study', '📚', 'مطالعه', ['topics', 'session', 'plan', 'notes']], ['assist', '🧭', 'دستیار', ['coach', 'guide']], ['progress', '📈', 'پیشرفت', ['log']], ['profile', '👤', 'پروفایل', ['profile']]];
+  E.subLabels = { home: 'خانه', topics: 'مباحث', session: 'جلسه', plan: 'برنامه‌ریز', notes: 'دفترچه', coach: 'مربی PQRST', guide: 'هدایت تحصیلی', log: 'گزارش', profile: 'پروفایل' };
+  E.lastTab = {};
+  E.groupOf = t => (E.groups.find(g => g[3].indexOf(t) >= 0) || E.groups[0])[0];
+
   E.toast = m => {
     let t = document.getElementById('xtoast');
-    if (!t) { t = document.createElement('div'); t.id = 'xtoast'; t.className = 'xtoast'; document.body.appendChild(t); }
+    if (!t) { t = document.createElement('div'); t.id = 'xtoast'; t.className = 'xtoast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
     t.textContent = m; t.classList.add('on');
     clearTimeout(E._tt); E._tt = setTimeout(() => t.classList.remove('on'), 2300);
   };
@@ -100,39 +106,8 @@
   E.acts.x_print = async b => { const r = await getDoc(b); r && E.print(r.body); };
   E.acts.x_share = async b => { const r = await getDoc(b); if (r && navigator.share) { try { await navigator.share({ title: r.title, text: r.text }); } catch (e) {} } };
 
-  /* ---------- IndexedDB برای تصاویر ---------- */
-  const mem = {};
-  E.idb = {
-    db: null,
-    open() {
-      if (this.db) return Promise.resolve(this.db);
-      return new Promise((res, rej) => {
-        try {
-          const r = indexedDB.open('pqrst', 1);
-          r.onupgradeneeded = () => r.result.createObjectStore('img');
-          r.onsuccess = () => { this.db = r.result; res(r.result); };
-          r.onerror = () => rej(r.error);
-        } catch (e) { rej(e); }
-      });
-    },
-    async put(k, v) {
-      mem[k] = v;
-      try { const db = await this.open(); await new Promise((res, rej) => { const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch (e) {}
-    },
-    async get(k) {
-      if (mem[k]) return mem[k];
-      try { const db = await this.open(); return await new Promise((res, rej) => { const q = db.transaction('img').objectStore('img').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch (e) { return null; }
-    },
-    async del(k) {
-      delete mem[k];
-      try { const db = await this.open(); await new Promise((res, rej) => { const tx = db.transaction('img', 'readwrite'); tx.objectStore('img').delete(k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch (e) {}
-    },
-    async all() {
-      const o = Object.assign({}, mem);
-      try { const db = await this.open(); await new Promise((res, rej) => { const c = db.transaction('img').objectStore('img').openCursor(); c.onsuccess = () => { const cur = c.result; if (cur) { o[cur.key] = cur.value; cur.continue(); } else res(); }; c.onerror = () => rej(c.error); }); } catch (e) {}
-      return o;
-    }
-  };
+  /* ---------- تصاویر (IndexedDB در Core) ---------- */
+  E.idb = { put: (k, v) => Core.idb.putImg(k, v), get: k => Core.idb.getImg(k), del: k => Core.idb.delImg(k), all: () => Core.idb.allImgs() };
   E.getImg = async id => { if (E.imgCache[id]) return E.imgCache[id]; const v = await E.idb.get(id); if (v) E.imgCache[id] = v; return v; };
   E.compress = (file, max = 1280, q = 0.72) => new Promise((res, rej) => {
     const url = URL.createObjectURL(file), im = new Image();
@@ -146,33 +121,26 @@
     im.src = url;
   });
 
-  /* ---------- پشتیبان و بازیابی ---------- */
-  E.KEYS = ['pq_topics', 'pq_logs', 'pq_plancfg', 'pq_listB', 'pq_tune', 'pq_guide', 'pq_notes'];
-  E.exportBackup = async () => {
-    const o = { v: 2, at: Date.now() };
-    E.KEYS.forEach(k => { o[k] = E.load(k, null); });
-    o.imgs = await E.idb.all();
-    E.download('pqrst-backup.json', 'application/json', JSON.stringify(o));
-  };
+  /* ---------- پشتیبان و بازیابی (با اعتبارسنجی Core) ---------- */
+  E.KEYS = Core.KEYS;
+  E.exportBackup = async () => { const o = await Core.privacy.exportAll(); E.download('pqrst-backup.json', 'application/json', JSON.stringify(o)); Core.events.emit('backup_exported', {}); };
   E.acts.x_restore = () => { const f = document.getElementById('x_rf'); f && f.click(); };
   E.inputs.push(async e => {
     if (e.target.id !== 'x_rf' || e.type !== 'change') return;
     const f = e.target.files[0]; if (!f) return;
     try {
-      const o = JSON.parse(await f.text());
-      if (o.topics && !o.pq_topics) o.pq_topics = o.topics;
-      if (o.logs && !o.pq_logs) o.pq_logs = o.logs;
-      if (!E.KEYS.some(k => o[k])) throw new Error('bad');
-      if (!confirm('داده‌های فعلی با محتوای این پشتیبان جایگزین شود؟')) return;
-      E.KEYS.forEach(k => { if (o[k] != null) localStorage.setItem(k, JSON.stringify(o[k])); });
-      if (o.imgs) for (const k of Object.keys(o.imgs)) await E.idb.put(k, o.imgs[k]);
+      if (f.size > 40e6) throw new Error('big');
+      const r = Core.validateBackup(JSON.parse(await f.text()));
+      if (!r.ok) throw new Error('bad');
+      const msg = 'داده‌های فعلی با محتوای این پشتیبان جایگزین شود؟' + (r.errors.length ? '\n\nهشدار: ' + r.errors.slice(0, 4).join('، ') : '');
+      if (!confirm(msg)) return;
+      Core.storage.set('pq_restore_undo', { at: Date.now(), data: Object.fromEntries(Core.KEYS.map(k => [k, Core.storage.get(k, null)])) });
+      Core.KEYS.forEach(k => { if (r.clean[k] !== undefined) Core.storage.set(k, r.clean[k]); });
+      for (const k of Object.keys(r.clean.imgs)) await Core.idb.putImg(k, r.clean.imgs[k]);
+      for (const x of r.clean.events) { try { await Core.idb.tx('events', 'readwrite', s => s.put(x)); } catch (err) {} }
+      Core.storage.set('pq_schema', Core.SCHEMA);
       E.toast('بازیابی شد'); setTimeout(() => location.reload(), 600);
     } catch (err) { E.toast('فایل پشتیبان معتبر نیست'); }
-  });
-  E.after.push(t => {
-    if (t !== 'log') return;
-    document.getElementById('app').insertAdjacentHTML('beforeend',
-      `<section class="card"><h2>💾 پشتیبان‌گیری کامل</h2><div class="tip" style="margin:0 0 8px">شامل مباحث، جلسه‌ها، برنامه‌ریز، هدایت تحصیلی، دفترچه و تصاویر.</div><div class="row"><button class="btn sm dim" data-act="export">دریافت پشتیبان</button><button class="btn sm ghost" data-act="x_restore">بازیابی از فایل</button></div><input type="file" id="x_rf" accept="application/json,.json" hidden></section>`);
   });
 
   /* ---------- استایل افزونه‌ها ---------- */
@@ -222,6 +190,16 @@ mark.h-y{background:#f5e27a}mark.h-g{background:#8fe3a8}mark.h-r{background:#ff9
 .nrow input:nth-child(1){flex:2}.nrow input:nth-child(2){flex:2}.nrow input:nth-child(3){flex:1}
 details>summary{cursor:pointer;color:var(--gold2);font-size:13px;padding:4px 0}
 nav button{font-size:10.5px!important}nav button span{font-size:18px!important}
+html{--fz:1}
+#app{zoom:var(--fz)}
+html.hc{--mut:#d6dae2;--line:#5b6270;--card2:#262b34}
+html.hc .chip,html.hc .tip{color:#e6e8ee}
+.hl2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cons{position:fixed;inset:0;background:#000d;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.cons>div{background:var(--card);border:1px solid var(--gold);border-radius:18px;padding:18px;max-width:440px;max-height:90vh;overflow:auto}
+.sug{border-right:3px solid var(--gold);background:var(--card2);border-radius:10px;padding:10px 12px}
+.why{font-size:12.5px;color:var(--mut);margin-top:4px}
+.ai{border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px;background:var(--card2)}
 #printRoot{display:none}
 @media print{body{background:#fff!important;padding:0!important}body>*:not(#printRoot){display:none!important}#printRoot{display:block!important}}
 ${E.docCSS}`;
