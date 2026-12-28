@@ -73,16 +73,19 @@ nav button span{display:block;font-size:19px;line-height:1.2}
 <main id="app"></main>
 <nav id="nav"></nav>
 
+<script src="core.js"></script>
 <script src="ext-base.js"></script>
 <script src="planner.js"></script>
 <script src="guide.js"></script>
 <script src="notes.js"></script>
+<script src="coach.js"></script>
+<script src="shell.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fa=n=>Number(n).toLocaleString('fa-IR');
-const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const load=(k,d)=>Core.storage.get(k,d);
+const save=(k,v)=>{if(!Core.storage.set(k,v))EXT.toast('حافظه پر است؛ ذخیره نشد')};
 
 /* ---------- دانش روش ---------- */
 const STG=[
@@ -124,7 +127,7 @@ calc:[
 ]};
 
 /* ---------- وضعیت ---------- */
-let topics=load('pq_topics',[]),logs=load('pq_logs',[]),sess=load('pq_sess',null),tab='topics',tick=null;
+let topics=load('pq_topics',[]),logs=load('pq_logs',[]),sess=load('pq_sess',null),tab='home',tick=null;
 const S_=()=>save('pq_sess',sess);
 
 /* ---------- تایمر ---------- */
@@ -138,20 +141,17 @@ function startTick(){clearInterval(tick);tick=setInterval(()=>{if(!sess||sess.do
  if(sess.run&&l===0){sess.run=false;sess.left=0;S_();beep();render()}},500)}
 
 /* ---------- نماها ---------- */
-function dueList(){
- const end=new Date();end.setHours(23,59,59,999);const out=[];
- logs.forEach(l=>(l.rev||[]).forEach((r,i)=>{if(!r.done&&r.due<=end.getTime())out.push({l,i,r})}));
- return out.sort((a,b)=>a.r.due-b.r.due);
-}
+function dueList(){const end=new Date();end.setHours(23,59,59,999);return Core.review.due(end.getTime())}
 function viewDue(){
  const d=dueList();
- if(!d.length)return `<section class="card"><h2>🔔 مرور امروز</h2><div class="tip" style="margin:0">مروری برای امروز نیست. با ثبت هر جلسه، مرورهای فاصله‌دار خودکار اینجا ظاهر می‌شوند.</div></section>`;
- const today=new Date();today.setHours(0,0,0,0);
- return `<section class="card"><h2>🔔 مرور امروز (${fa(d.length)})</h2>${d.map(x=>{const late=Math.round((today.getTime()-x.r.due)/864e5);return `<div class="tcard" style="padding:8px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(x.l.name)}</b> <span class="chip n">${NAT[x.l.nat].icon} ${NAT[x.l.nat].fa}</span>${late>0?`<span class="chip bad">${fa(late)} روز تأخیر</span>`:''}<div style="font-size:12px;color:var(--mut)">آخرین تسلط: ${fa(x.l.score)}٪${x.l.weak?' · نقاط ضعف: '+esc(x.l.weak.slice(0,60)):''}</div></div>
- <div class="acts"><button class="btn sm" data-act="rstart" data-l="${x.l.id}" data-i="${x.i}">▶ مرور با PQRST (۲۰ دقیقه)</button><button class="btn sm dim" data-act="rdone" data-l="${x.l.id}" data-i="${x.i}">انجام شد ✔</button></div></div>`}).join('')}</section>`;
+ if(!d.length)return `<section class="card"><h2>🔔 مرور امروز</h2><div class="tip" style="margin:0">مروری برای امروز نیست. با ثبت هر جلسه، مرور بعدی با الگوریتم SM-2 خودکار زمان‌بندی می‌شود.</div></section>`;
+ const today=Core.sod(Date.now());
+ return `<section class="card"><h2>🔔 مرور امروز (${fa(d.length)})</h2>${d.map(x=>{const late=Math.round((today-x.due)/864e5),lq=x.hist&&x.hist.length?x.hist[x.hist.length-1].q:null,id=esc(x.id);return `<div class="tcard" style="padding:8px 0;border-bottom:1px dashed var(--line)"><div><b>${esc(x.name)}</b> <span class="chip n">${NAT[x.nat].icon} ${NAT[x.nat].fa}</span>${late>0?`<span class="chip">${fa(late)} روز از موعد گذشته</span>`:''}<div style="font-size:12px;color:var(--mut)">فاصلهٔ فعلی: ${fa(x.interval)} روز · ضریب سهولت ${fa(x.ef)}${lq!==null?' · آخرین بازیابی: '+fa(lq)+' از ۵':''}</div></div>
+ <div class="acts"><button class="btn sm" data-act="rstart" data-r="${id}">▶ مرور با PQRST (۲۰ دقیقه)</button></div>
+ <div class="acts" style="align-items:center;flex-wrap:wrap"><span style="font-size:12px;color:var(--mut)">بازیابی ذهنی من:</span><button class="btn sm dim" data-act="rdone" data-r="${id}" data-q="1">فراموش کردم</button><button class="btn sm dim" data-act="rdone" data-r="${id}" data-q="3">با زحمت</button><button class="btn sm dim" data-act="rdone" data-r="${id}" data-q="5">روان</button></div></div>`}).join('')}</section>`;
 }
 function viewTopics(){
- const form=viewDue()+`<section class="card"><h2>افزودن مبحث به جدول برنامه</h2>
+ const form=`<section class="card"><h2>افزودن مبحث به جدول برنامه</h2>
  <label>نام مبحث<input id="f_name" placeholder="مثلاً: قانون دوم نیوتن"></label>
  <label>درس<input id="f_sub" placeholder="مثلاً: فیزیک"></label>
  <div class="row"><label>ماهیت مبحث<select id="f_nat">${Object.entries(NAT).map(([k,v])=>`<option value="${k}">${v.icon} ${v.fa}</option>`).join('')}</select></label>
@@ -159,7 +159,7 @@ function viewTopics(){
  <button class="btn" data-act="add">افزودن به جدول</button></section>`;
  const list=topics.length?topics.map(t=>`<section class="card tcard"><div class="top"><div><b>${esc(t.name)}</b><div>${t.sub?`<span class="chip">${esc(t.sub)}</span>`:''}<span class="chip n">${NAT[t.nat].icon} ${NAT[t.nat].fa}</span><span class="chip">${fa(t.min)} دقیقه</span></div></div></div>
  <div style="font-size:12px;color:var(--mut)">${STG.map((s,i)=>s.k+' '+fa(Math.round(t.min*W[t.nat][i]/100))).join(' · ')} (دقیقه)</div>
- <div class="acts"><button class="btn sm" data-act="start" data-id="${t.id}">▶ شروع جلسه</button><button class="btn sm dim" data-act="del" data-id="${t.id}">حذف</button></div></section>`).join(''):`<div class="empty">هنوز مبحثی ثبت نشده است.<br>مبحث، ماهیت و زمان را وارد کنید تا برنامهٔ PQRST ساخته شود.</div>`;
+ <div class="acts"><button class="btn sm" data-act="start" data-id="${esc(t.id)}">▶ شروع جلسه</button><button class="btn sm dim" data-act="del" data-id="${esc(t.id)}">حذف</button></div></section>`).join(''):`<div class="empty">هنوز مبحثی ثبت نشده است.<br>مبحث، ماهیت و زمان را وارد کنید تا برنامهٔ PQRST ساخته شود.</div>`;
  return form+list;
 }
 function viewSession(){
@@ -183,15 +183,17 @@ function viewSession(){
 }
 function dstr(d){return new Date(Date.now()+d*864e5).toLocaleDateString('fa-IR',{weekday:'long',month:'long',day:'numeric'})}
 function advice(sc){
- if(sc>=80)return{c:'good',t:'تسلط خوب',days:[1,3,7,21],plan:[1,3,7,21].map(d=>`مرور سریع و خودآزمایی: ${dstr(d)}`),note:'برای یادسپاری بلندمدت، مرورها را فاصله‌دار انجام دهید. این مرورها خودکار در «مرور امروز» می‌آیند.'};
- if(sc>=50)return{c:'warn',t:'تسلط نسبی',days:[1,3,7],plan:[`فردا: مراحل R و S فقط روی نقاط ضعف — ${dstr(1)}`,`مرور و آزمون کوتاه: ${dstr(3)}`,`آزمون نهایی: ${dstr(7)}`],note:'نقاط ضعف نوشته‌شده در مرحلهٔ آزمون را اولویت قرار دهید. مرورها خودکار در «مرور امروز» می‌آیند.'};
- return{c:'bad',t:'نیاز به تکرار',days:[1,3],plan:[`فردا: جلسهٔ کامل PQRST دوباره از مرحلهٔ Q — ${dstr(1)}`,`آزمون کوتاه: ${dstr(3)}`],note:'پیشنهاد: مبحث را به بخش‌های کوچک‌تر تقسیم و جدا ثبت کنید. مرورها خودکار در «مرور امروز» می‌آیند.'};
+ if(sc>=80)return{c:'good',t:'تسلط خوب',plan:['در مرور بعدی دوباره از حافظه بازیابی کنید؛ فاصلهٔ مرورها خودکار بلندتر می‌شود.'],note:'این برچسب فقط بر پایهٔ همین جلسه است و با مرورهای بعدی اصلاح می‌شود.'};
+ if(sc>=50)return{c:'warn',t:'تسلط نسبی',plan:['فقط روی نقاط ضعف مرحله‌های R و S کار کنید.','یک آزمون کوتاه دیگر بدهید.'],note:'نقاط ضعف نوشته‌شده در مرحلهٔ آزمون را اولویت قرار دهید.'};
+ return{c:'bad',t:'نیاز به تکرار',plan:['جلسهٔ PQRST را دوباره از مرحلهٔ Q شروع کنید.','مبحث را به بخش‌های کوچک‌تر تقسیم کنید.'],note:'نتیجهٔ یک جلسه قطعی نیست؛ ممکن است خستگی یا کمبود وقت در آن اثر داشته باشد.'};
 }
 function viewResult(){
- const a=advice(sess.score);
+ const a=advice(sess.score),rv=sess.rv,fd=t=>new Date(t).toLocaleDateString('fa-IR',{weekday:'long',month:'long',day:'numeric'});
+ const lines=rv?[`مرور بعدی: ${fd(rv.due)} (فاصله ${fa(rv.interval)} روز)`].concat(Core.review.project(rv,2).map(p=>`در صورت بازیابی موفق، بعدی حدود ${fd(p.due)}`)):[];
  return `<section class="card"><h2>جلسه ثبت شد ✔</h2><div style="text-align:center;color:var(--mut)">${esc(sess.name)}</div>
  <div class="big ${a.c}">${fa(sess.score)}٪</div><div style="text-align:center" class="${a.c}">${a.t}</div></section>
- <section class="card"><h2>برنامهٔ مرور پیشنهادی</h2>${a.plan.map(p=>`<div class="hrow"><span>${esc(p)}</span></div>`).join('')}<div class="tip">${esc(a.note)}</div></section>
+ <section class="card"><h2>پیشنهاد و برنامهٔ مرور</h2>${a.plan.map(p=>`<div class="hrow"><span>${esc(p)}</span></div>`).join('')}${lines.map(p=>`<div class="hrow"><span>🗓 ${esc(p)}</span></div>`).join('')}
+ ${rv?`<div class="tip">چرا؟ کیفیت بازیابی ${fa(Core.review.quality(sess.score))} از ۵ محاسبه شد؛ الگوریتم SM-2 با آن فاصلهٔ ${fa(rv.interval)} روز را پیشنهاد می‌کند. تخمینی است و با هر مرور اصلاح می‌شود.</div>`:''}<div class="tip">${esc(a.note)}</div></section>
  ${sess.data[4]?`<section class="card"><h2>نقاط ضعف ثبت‌شده</h2><div style="white-space:pre-wrap;font-size:14px">${esc(sess.data[4])}</div></section>`:''}
  <button class="btn dim" data-act="note_from" style="margin-bottom:8px">📝 ثبت خلاصه در دفترچه</button>
  <button class="btn" data-act="close">بازگشت به مباحث</button>`;
@@ -208,11 +210,13 @@ function viewLog(){
 function render(){
  const bi={topics:viewTopics,session:viewSession,log:viewLog},fn=bi[tab]||EXT.views[tab];
  const v=fn?fn():'';
- const keep=document.activeElement&&document.activeElement.id;
- $('#app').innerHTML=v;
+ const grp=EXT.groupOf(tab);EXT.lastTab[grp]=tab;
+ const g0=EXT.groups.find(g=>g[0]===grp);
+ const sub=g0&&g0[3].length>1?`<div class="seg">${g0[3].map(k=>`<button class="${tab===k?'on':''}" data-tab="${k}">${EXT.subLabels[k]}</button>`).join('')}</div>`:'';
+ $('#app').innerHTML=sub+v;
  const nd=dueList().length;
  if('Notification' in window&&Notification.permission==='default'&&tab==='topics')$('#app').insertAdjacentHTML('beforeend',`<div style="text-align:center"><button class="btn sm ghost" data-act="notif">فعال‌سازی اعلان مرور روزانه</button></div>`);
- $('#nav').innerHTML=[['topics','📋','مباحث'+(nd?` (${fa(nd)})`:'')],['session','🎯','جلسه'],['plan','🗓','برنامه‌ریز'],['guide','🧭','هدایت'],['notes','📝','دفترچه'],['log','📊','گزارش']].map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}"><span>${i}</span>${t}</button>`).join('');
+ $('#nav').innerHTML=EXT.groups.map(([k,i,t,tabs])=>`<button class="${grp===k?'on':''}" data-tab="${EXT.lastTab[k]||tabs[0]}"><span>${i}</span>${t}${k==='home'&&nd?` (${fa(nd)})`:''}</button>`).join('');
  EXT.after.forEach(f=>{try{f(tab)}catch(err){console.error(err)}});
 }
 
@@ -225,20 +229,21 @@ document.addEventListener('click',e=>{
  else if(a==='del'){if(confirm('این مبحث حذف شود؟')){topics=topics.filter(x=>x.id!==b.dataset.id);save('pq_topics',topics);render()}}
  else if(a==='start'){const t0=topics.find(x=>x.id===b.dataset.id);if(!t0)return;
   if(sess&&!sess.done&&!confirm('جلسهٔ فعلی جایگزین شود؟'))return;
-  sess={tid:t0.id,name:t0.name,nat:t0.nat,nature:t0.nat,total:t0.min,step:0,left:null,endAt:null,run:false,checks:{},data:{},score:70,startedAt:Date.now(),done:false};S_();wake();tab='session';render();window.scrollTo(0,0)}
- else if(a==='rdone'){const l=logs.find(x=>x.id==b.dataset.l);if(l){l.rev[+b.dataset.i].done=true;save('pq_logs',logs);render()}}
- else if(a==='rstart'){const l=logs.find(x=>x.id==b.dataset.l);if(!l)return;
+  sess={tid:t0.id,name:t0.name,nat:t0.nat,nature:t0.nat,total:t0.min,step:0,left:null,endAt:null,run:false,checks:{},data:{},score:70,startedAt:Date.now(),done:false};S_();Core.events.emit('study_started',{name:t0.name,nat:t0.nat});wake();tab='session';render();window.scrollTo(0,0)}
+ else if(a==='rdone'){Core.review.grade(b.dataset.r,+b.dataset.q);render()}
+ else if(a==='rstart'){const it=Core.review.items().find(x=>x.id===b.dataset.r);if(!it)return;
   if(sess&&!sess.done&&!confirm('جلسهٔ فعلی جایگزین شود؟'))return;
-  l.rev[+b.dataset.i].done=true;save('pq_logs',logs);
-  sess={tid:null,name:l.name,nat:l.nat,nature:l.nat,total:20,step:0,left:null,endAt:null,run:false,checks:{},data:{4:''},score:l.score,startedAt:Date.now(),done:false,review:true};S_();wake();tab='session';render();window.scrollTo(0,0)}
+  sess={tid:it.tid||null,name:it.name,nat:it.nat,nature:it.nat,total:20,step:0,left:null,endAt:null,run:false,checks:{},data:{4:''},score:70,startedAt:Date.now(),done:false,review:true};S_();Core.events.emit('review_started',{name:it.name});wake();tab='session';render();window.scrollTo(0,0)}
  else if(a==='notif'){try{Notification.requestPermission().then(()=>{checkNotif();render()})}catch(e){alert('مرورگر شما از اعلان پشتیبانی نمی‌کند.')}}
  else if(a==='toggle'){if(sess.run){sess.left=leftNow();sess.run=false}else{const l=leftNow();sess.endAt=Date.now()+l*1000;sess.run=true}S_();render()}
  else if(a==='plus'){const l=leftNow()+300;if(sess.run)sess.endAt=Date.now()+l*1000;else sess.left=l;S_();render()}
- else if(a==='next'||a==='prev'){sess.step+=a==='next'?1:-1;sess.left=null;sess.run=false;S_();render();window.scrollTo(0,0)}
+ else if(a==='next'||a==='prev'){if(a==='next')Core.events.emit('pqrst_stage_done',{name:sess.name,stage:STG[sess.step].k});sess.step+=a==='next'?1:-1;sess.left=null;sess.run=false;S_();render();window.scrollTo(0,0)}
  else if(a==='ins'){const ta=$('textarea[data-k]');if(ta){ta.value+=(ta.value&&!ta.value.endsWith('\n')?'\n':'')+b.dataset.t+' ';ta.dispatchEvent(new Event('input'));ta.focus()}}
  else if(a==='finish'){sess.done=true;sess.run=false;const min=Math.max(1,Math.round((Date.now()-sess.startedAt)/60000));
-  const dayStart=new Date();dayStart.setHours(0,0,0,0);
-  logs.push({id:Date.now(),name:sess.name,nat:sess.nature,score:sess.score,min:Math.min(min,sess.total*2),at:Date.now(),weak:sess.data[4]||'',rev:advice(sess.score).days.map(d=>({due:dayStart.getTime()+d*864e5,done:false})),review:!!sess.review});save('pq_logs',logs);S_();try{wl&&wl.release()}catch(e){}beep();render();window.scrollTo(0,0)}
+  logs.push({id:Date.now(),name:sess.name,nat:sess.nature,score:sess.score,min:Math.min(min,sess.total*2),at:Date.now(),weak:sess.data[4]||'',review:!!sess.review,src:sess.micro?'micro':'session'});save('pq_logs',logs);
+  sess.rv=Core.review.record(sess.name,sess.nature,sess.score,sess.tid);
+  Core.events.emit('pqrst_completed',{name:sess.name,score:sess.score,min:min,micro:!!sess.micro});Core.events.emit('quiz_submitted',{name:sess.name,score:sess.score});
+  S_();try{wl&&wl.release()}catch(e){}beep();render();window.scrollTo(0,0)}
  else if(a==='close'){sess=null;S_();tab='topics';render()}
  else if(a==='abort'){if(confirm('جلسه لغو شود؟')){sess=null;S_();tab='topics';render()}}
  else if(a==='clearlog'){if(confirm('همهٔ گزارش‌ها پاک شود؟')){logs=[];save('pq_logs',logs);render()}}
@@ -263,43 +268,8 @@ function checkNotif(){
    new Notification('همراه مطالعه PQRST',{body:`${fa(n)} مرور برای امروز دارید`,dir:'rtl',lang:'fa'})}}catch(e){}
 }
 if(sess&&!sess.done)tab='session';
-render();startTick();checkNotif();
+render();startTick();checkNotif();EXT.boot&&EXT.boot();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-<!-- دکمه شناور باز کردن وب‌سایت -->
-<a href="https://ehssnrouhani.github.io/Mestrplanner/" 
-   target="_blank" 
-   rel="noopener"
-   style="position: fixed; bottom: 80px; left: 20px; z-index: 9999;
-          background: #6c5ce7; color: #ffffff; padding: 10px 16px;
-          border-radius: 30px; text-decoration: none; font-family: sans-serif;
-          font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
-  🌐 وب‌سایت مسترپلنر
-</a>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistrations().then(function(registrations) {
-      for (let registration of registrations) {
-        if (registration.scope.indexOf('/pgrst-app/') === -1) {
-          registration.unregister();
-        }
-      }
-    });
-  }
-</script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/Mestrplanner/pgrst-app/sw.js', {
-      scope: '/Mestrplanner/pgrst-app/'
-    })
-    .then(function(reg) {
-      console.log('Service Worker registered with scope:', reg.scope);
-    })
-    .catch(function(err) {
-      console.error('Service Worker registration failed:', err);
-    });
-  }
-</script>
-</body>
 </body>
 </html>
