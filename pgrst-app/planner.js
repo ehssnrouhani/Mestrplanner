@@ -54,13 +54,14 @@
     const total0 = Math.max(15, t.min * (0.5 + pts / 12));
     st.forEach(s => { s.min = Math.max(5, Math.round(total0 * s.w / sum / 5) * 5); });
     const total = st.reduce((a, s) => a + s.min, 0);
-    const gaps = { perm: [3, 7], temp: [1, 3, 7], none: [1, 2, 4, 7] }[p.ready];
+    const gaps = Core.review.GAPS[p.ready];
     return { p, pts, level, stages: st, total, notes, gaps };
   }
 
   /* ---------- موتور زمان‌بندی روزانه ---------- */
   function buildPlan() {
     const cfg = PCFG(), listB = load('pq_listB', []);
+    if (cfg.exam) { cfg.examLeft = Math.round((new Date(cfg.exam + 'T00:00:00').getTime() - Core.sod(Date.now())) / 864e5); if (cfg.examLeft >= 1) cfg.days = Math.min(cfg.days, cfg.examLeft); }
     const items = topics.map(t => ({ t, p: planFor(t) })).sort((a, b) => b.p.pts - a.p.pts);
     if (!items.length) return null;
     const days = Array.from({ length: cfg.days }, (_, i) => ({ i, a1: [], a2: [], a3: [], a4: [], B: [], tune: [], R: 0, total: 0 }));
@@ -132,7 +133,7 @@
   function vProfile() {
     const cards = topics.map(t => {
       const P = planFor(t), p = P.p;
-      const sel = f => `<label>${LAB[f]}<select data-m="pl" data-t="${t.id}" data-f="${f}">${EXT.opts(OPT[f], p[f])}</select></label>`;
+      const sel = f => `<label>${LAB[f]}<select data-m="pl" data-t="${esc(t.id)}" data-f="${f}">${EXT.opts(OPT[f], p[f])}</select></label>`;
       return `<section class="card"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>${esc(t.name)}</b><span class="chip n">${NAT[t.nat].icon} ${NAT[t.nat].fa}</span></div>
       <div class="row" style="margin-top:8px">${sel('mastery')}${sel('ready')}</div><div class="row">${sel('base')}${sel('speed')}</div>
       <div><span class="chip n">امتیاز اولویت ${fa(P.pts)} از ${fa(12)} — ${P.level[1]}</span><span class="chip">زمان پیشنهادی ${fa(P.total)} دقیقه</span></div>
@@ -151,18 +152,22 @@
       return `<div class="dayc"><h3><span>روز ${fa(d.i + 1)} — ${dayLabel(d.i)}</span><span class="chip n">${fa(d.total)} د</span></h3>${slots || '<div class="slot"><span>مطالعه‌ای زمان‌بندی نشد.</span></div>'}${bl}${tn}</div>`;
     }).join('');
     const warn = P.over >= 10 ? `<div class="tip" style="color:var(--gold2)">⚠ حدود ${fa(P.over)} دقیقه از حجم کار در این بازه جا نشد؛ طول برنامه یا زمان روزانه را بیشتر کنید.</div>` : '';
-    return warn + dayHTML + EXT.bar('plan') +
+    const ex = P.cfg.exam ? `<div class="tip" style="color:var(--gold2)">${P.cfg.examLeft >= 1 ? fa(P.cfg.examLeft) + ' روز تا آزمون؛ برنامه به همین بازه محدود شد.' : 'موعد آزمون گذشته یا امروز است؛ تاریخ را به‌روز کنید.'}</div>` : '';
+    const sv = load('pq_plan', null);
+    const ap = `<section class="card"><h2>تأیید برنامه</h2><div class="tip" style="margin:0 0 8px">برنامهٔ بالا فقط پیشنهاد است و تا تأیید شما ثبت نمی‌شود. پس از تأیید، کارهای هر روز در «خانه» تیک می‌خورند.${sv ? ' برنامهٔ ذخیره‌شدهٔ فعلی با تأیید جدید جایگزین می‌شود.' : ''}</div><button class="btn" data-act="p_approve">✔ تأیید و ذخیرهٔ این برنامه</button>${sv ? `<div class="tip" style="margin-top:8px">برنامهٔ ذخیره‌شده: ${new Date(sv.at).toLocaleDateString('fa-IR')} · ${fa(sv.days.length)} روز</div>` : ''}</section>`;
+    return ex + warn + dayHTML + ap + EXT.bar('plan') +
       `<details><summary>قواعد برنامه‌ریز</summary><div class="tip">امتیاز اولویت = تسلط (۰ یا ۳) + آمادگی (۰ تا ۳) + پایه (۱ تا ۳) + سرعت (۰ تا ۳). حجم کار مبحث ۰٫۵ تا ۱٫۵ برابر زمان ثبت‌شده است. مرور شبانگاهی ۱۵ دقیقه، زمان تنظیم ۳۰ دقیقه در آخر هر هفته و روز پایانی. مرورهای فاصله‌دار طبق آمادگی: دائمی ۳ و ۷؛ موقت ۱، ۳ و ۷؛ بدون آمادگی ۱، ۲، ۴ و ۷ روز بعد.</div></details>`;
   }
 
   function vPlan() {
     const c = PCFG();
-    return `<section class="card"><h2>تنظیمات برنامه</h2><div class="row"><label>طول برنامه<select data-m="pcfg" data-f="days">${[1, 2, 3, 5, 7, 10, 14].map(n => `<option value="${n}" ${n === c.days ? 'selected' : ''}>${fa(n)} روز</option>`).join('')}</select></label><label>مطالعهٔ روزانه (دقیقه)<input type="number" inputmode="numeric" min="30" max="720" step="15" value="${c.dailyMin}" data-m="pcfg" data-f="dailyMin"></label></div><div class="tip" style="margin:0">مرور شبانگاهی (۱۵ د)، لیست دوم و زمان تنظیم از ظرفیت روزانه کم می‌شود.</div></section><div id="p_out">${planOut()}</div>`;
+    return `<section class="card"><h2>تنظیمات برنامه</h2><div class="row"><label>طول برنامه<select data-m="pcfg" data-f="days">${[1, 2, 3, 5, 7, 10, 14].map(n => `<option value="${n}" ${n === c.days ? 'selected' : ''}>${fa(n)} روز</option>`).join('')}</select></label><label>مطالعهٔ روزانه (دقیقه)<input type="number" inputmode="numeric" min="30" max="720" step="15" value="${c.dailyMin}" data-m="pcfg" data-f="dailyMin"></label></div>
+    <label>موعد آزمون (اختیاری)<input type="date" data-m="pcfg" data-f="exam" value="${esc(c.exam || '')}"></label><div class="tip" style="margin:0">مرور شبانگاهی (۱۵ د)، لیست دوم و زمان تنظیم از ظرفیت روزانه کم می‌شود.</div></section><div id="p_out">${planOut()}</div>`;
   }
 
   function vListB() {
     const c = PCFG(), L = load('pq_listB', []);
-    const rows = L.map(x => `<div class="hrow"><span>${esc(TYPEB.find(t => t[0] === x.type)[1])}: <b>${esc(x.title)}</b><br><small style="color:var(--mut)">${x.day === 'all' ? 'هر روز' : 'روز ' + fa(+x.day + 1)} · ${fa(x.min)} دقیقه</small></span><button class="btn sm dim" data-act="p_delb" data-id="${x.id}">حذف</button></div>`).join('');
+    const rows = L.map(x => `<div class="hrow"><span>${esc(TYPEB.find(t => t[0] === x.type)[1])}: <b>${esc(x.title)}</b><br><small style="color:var(--mut)">${x.day === 'all' ? 'هر روز' : 'روز ' + fa(+x.day + 1)} · ${fa(x.min)} دقیقه</small></span><button class="btn sm dim" data-act="p_delb" data-id="${esc(x.id)}">حذف</button></div>`).join('');
     return `<section class="card"><h2>لیست دوم: الزامات و روتین</h2><div class="tip" style="margin:0 0 8px">لیست اول (مطالعهٔ دروس جدید، مرور دروس قبلی، تمرین مروری، مرور شبانگاهی) را برنامه‌ریز خودکار می‌سازد. در لیست دوم آزمون مدرسه، تکالیف و برنامهٔ روتین را خودتان وارد کنید تا زمانشان از ظرفیت هر روز کم شود.</div>
     <div class="row"><label>نوع<select id="b_type">${EXT.opts(TYPEB, 'hw')}</select></label><label>روز<select id="b_day"><option value="all">هر روز</option>${Array.from({ length: c.days }, (_, i) => `<option value="${i}">روز ${fa(i + 1)}</option>`).join('')}</select></label></div>
     <div class="row"><label>عنوان<input id="b_title" placeholder="مثلاً: تکلیف ریاضی فصل ۳"></label><label>مدت (دقیقه)<input id="b_min" type="number" inputmode="numeric" value="30" min="5" max="300"></label></div>
@@ -186,7 +191,7 @@
 
   function vTune() {
     const L = load('pq_tune', []).slice().reverse();
-    const list = L.map(e => `<section class="card"><div style="display:flex;justify-content:space-between"><b>${new Date(e.at).toLocaleDateString('fa-IR')}</b><button class="btn sm dim" data-act="p_deltune" data-id="${e.id}">حذف</button></div>
+    const list = L.map(e => `<section class="card"><div style="display:flex;justify-content:space-between"><b>${new Date(e.at).toLocaleDateString('fa-IR')}</b><button class="btn sm dim" data-act="p_deltune" data-id="${esc(e.id)}">حذف</button></div>
       <div class="chip">درصد آزمون: ${e.score === '' ? '—' : fa(e.score) + '٪'}</div><div class="chip">وضعیت عاطفی: ${fa(e.mood)} از ${fa(5)}</div>
       <div style="font-size:13px;margin-top:4px">مدیریت عاطفی: ${esc(e.mm)}<br>راهبرد: <b>${esc(e.str)}</b>${e.err ? '<br>خطاها و ضعف‌ها: ' + esc(e.err) : ''}${e.note ? '<br>یادداشت: ' + esc(e.note) : ''}</div>
       <ul style="font-size:12.5px;color:var(--mut);padding-right:18px">${tuneAdvice(e).map(a => `<li>${esc(a)}</li>`).join('')}</ul></section>`).join('');
@@ -208,7 +213,9 @@
       t.prof = Object.assign({}, DEF, t.prof || {}); t.prof[d.f] = e.target.value;
       save('pq_topics', topics); render();
     } else if (d.m === 'pcfg') {
-      const c = PCFG(); c[d.f] = Math.max(d.f === 'days' ? 1 : 30, Math.min(d.f === 'days' ? 14 : 720, +e.target.value || 0));
+      const c = PCFG();
+      if (d.f === 'exam') { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) c.exam = e.target.value; else delete c.exam; }
+      else c[d.f] = Math.max(d.f === 'days' ? 1 : 30, Math.min(d.f === 'days' ? 14 : 720, +e.target.value || 0));
       save('pq_plancfg', c); const o = document.getElementById('p_out'); if (o) o.innerHTML = planOut();
     }
   });
@@ -240,6 +247,35 @@
     save('pq_tune', L); EXT.toast('جلسهٔ تنظیم ثبت شد'); render();
   };
   EXT.acts.p_deltune = b => { save('pq_tune', load('pq_tune', []).filter(x => x.id !== b.dataset.id)); render(); };
+
+  /* ---------- برنامهٔ ذخیره‌شده (StudyPlan / StudyTask) ---------- */
+  function taskList(d) {
+    const out = [];
+    SLOT.forEach(([k, ic, nm]) => d[k].forEach(x => out.push({ id: uid(), tid: x.it.t.id, name: x.it.t.name, stage: x.name, min: x.min, list: nm, done: false })));
+    d.B.forEach(x => out.push({ id: uid(), tid: '', name: x.title, stage: '', min: +x.min, list: 'لیست دوم', done: false }));
+    d.tune.forEach(x => out.push({ id: uid(), tid: '', name: x.name, stage: '', min: x.min, list: 'زمان تنظیم', done: false }));
+    return out;
+  }
+  EXT.acts.p_approve = () => {
+    const P = buildPlan(); if (!P) return;
+    save('pq_plan', { at: Date.now(), start: Core.sod(Date.now()), cfg: { days: P.cfg.days, dailyMin: P.cfg.dailyMin }, days: P.days.map(d => ({ i: d.i, tasks: taskList(d) })) });
+    Core.events.emit('plan_saved', { days: P.cfg.days });
+    EXT.toast('برنامه تأیید و ذخیره شد'); render();
+  };
+  EXT.planStatus = () => {
+    const pl = load('pq_plan', null); if (!pl || !Array.isArray(pl.days)) return null;
+    const idx = Math.floor((Core.sod(Date.now()) - pl.start) / 864e5);
+    const today = pl.days[idx] || null;
+    const overdue = pl.days.slice(0, Math.max(0, Math.min(idx, pl.days.length))).reduce((a, d) => a + d.tasks.filter(t => !t.done).length, 0);
+    return { pl, idx, today, overdue, expired: idx >= pl.days.length };
+  };
+  EXT.acts.p_task = b => {
+    const pl = load('pq_plan', null); if (!pl) return;
+    let hit = null; pl.days.forEach(d => d.tasks.forEach(t => { if (t.id === b.dataset.id) hit = t; }));
+    if (!hit) return; hit.done = !hit.done; save('pq_plan', pl);
+    if (hit.done) Core.events.emit('task_done', { name: hit.name, min: hit.min, list: hit.list });
+    render();
+  };
 
   /* ---------- خروجی‌ها ---------- */
   function stageRows(P) { return P.stages.map(s => [s.name, { text: fa(s.min), html: fa(s.min) }]); }
