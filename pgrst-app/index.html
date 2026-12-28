@@ -271,5 +271,39 @@ if(sess&&!sess.done)tab='session';
 render();startTick();checkNotif();EXT.boot&&EXT.boot();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
+<!-- دکمه شناور باز کردن وب‌سایت -->
+<a href="https://ehssnrouhani.github.io/Mestrplanner/" 
+   target="_blank" 
+   rel="noopener"
+   style="position: fixed; bottom: 80px; left: 20px; z-index: 9999;
+          background: #6c5ce7; color: #ffffff; padding: 10px 16px;
+          border-radius: 30px; text-decoration: none; font-family: sans-serif;
+          font-size: 14px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);">
+  🌐 وب‌سایت مسترپلنر
+</a>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function(registrations) {
+      for (let registration of registrations) {
+        if (registration.scope.indexOf('/pgrst-app/') === -1) {
+          registration.unregister();
+        }
+      }
+    });
+  }
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/Mestrplanner/pgrst-app/sw.js', {
+      scope: '/Mestrplanner/pgrst-app/'
+    })
+    .then(function(reg) {
+      console.log('Service Worker registered with scope:', reg.scope);
+    })
+    .catch(function(err) {
+      console.error('Service Worker registration failed:', err);
+    });
+  }
+</script>
 </body>
 </html>
