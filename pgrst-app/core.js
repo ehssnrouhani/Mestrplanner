@@ -201,7 +201,7 @@
     }).filter(Boolean),
     pq_profile: o => {
       o = O(o); const d = PDEF(), p = O(o.prefs), a = O(o.a11y), c = O(o.consent);
-      return { name: S(o.name, 80), grade: S(o.grade, 20), goals: A(o.goals).slice(0, 10).map(g => S(g, 200)), prefs: { dailyMin: N(p.dailyMin, 30, 720, d.prefs.dailyMin), time: S(p.time, 30), energy: S(p.energy, 30) }, a11y: { font: N(a.font, 0.85, 1.5, 1), contrast: !!a.contrast }, consent: { at: c.at ? N(c.at, 0, 4e12, null) : null, ai: !!c.ai, notif: !!c.notif }, aiEndpoint: /^https:\/\/[^\s"'<>]{4,300}$/.test(o.aiEndpoint || '') ? o.aiEndpoint : '' };
+      return { name: S(o.name, 80), grade: S(o.grade, 20), goals: A(o.goals).slice(0, 10).map(g => S(g, 200)), prefs: { dailyMin: N(p.dailyMin, 30, 720, d.prefs.dailyMin), time: S(p.time, 30), energy: S(p.energy, 30) }, a11y: { font: N(a.font, 0.85, 1.5, 1), contrast: !!a.contrast }, consent: { at: c.at ? N(c.at, 0, 4e12, null) : null, ai: false, notif: !!c.notif }, aiEndpoint: '' }; /* رضایت AI و آدرس سرور هرگز از فایل پشتیبان وارد نمی‌شوند */
     }
   };
 
@@ -264,7 +264,13 @@
 
   /* ---------- واسط AI (فقط از طریق سرور شما؛ هیچ کلیدی در کلاینت نیست) ---------- */
   Core.ai = {
-    endpoint() { const e = Core.profile.get().aiEndpoint; return /^https:\/\//.test(e || '') ? e : ''; },
+    /* آدرس ورکر عمومی است و راز نیست. فقط آدرس‌های این فهرست مجازند. */
+    DEFAULT_ENDPOINT: 'https://mesterplanner-ai-v2.stv-30775.workers.dev/',
+    ALLOWED_HOSTS: ['mesterplanner-ai-v2.stv-30775.workers.dev'],
+    TIMEOUT_MS: 20000,
+    _busy: false,
+    allowed(u) { try { const x = new URL(u); return x.protocol === 'https:' && Core.ai.ALLOWED_HOSTS.indexOf(x.hostname) >= 0; } catch (e) { return false; } },
+    endpoint() { const e = Core.profile.get().aiEndpoint; return Core.ai.allowed(e) ? e : Core.ai.DEFAULT_ENDPOINT; },
     status() {
       const p = Core.profile.get();
       if (!Core.ai.endpoint()) return { on: false, why: 'واسط سرور تنظیم نشده است' };
@@ -272,18 +278,35 @@
       if (root.navigator && root.navigator.onLine === false) return { on: false, why: 'اینترنت قطع است' };
       return { on: true, why: '' };
     },
+    /* کد خطای ورکر به پیام فارسی */
+    MSG: {
+      daily_cap: 'سقف استفادهٔ امروز از هوش مصنوعی پر شده است؛ فردا دوباره امتحان کنید. مربی آفلاین همچنان کار می‌کند.',
+      rate_limited: 'درخواست‌ها پشت‌سرهم بود؛ چند لحظه بعد دوباره امتحان کنید.',
+      disabled: 'هوش مصنوعی موقتاً غیرفعال است.',
+      too_long: 'متن بیش از حد بلند است؛ کوتاه‌ترش کنید.',
+      bad_request: 'درخواست معتبر نبود.',
+      forbidden_origin: 'این برنامه اجازهٔ دسترسی به سرویس را ندارد.',
+      provider_timeout: 'پاسخ دیر رسید؛ دوباره امتحان کنید.',
+      provider_blocked: 'پاسخی برای این متن ساخته نشد.'
+    },
     async ask(payload) {
       const st = Core.ai.status(); if (!st.on) return { ok: false, error: st.why };
-      const body = {}; ['stage', 'nature', 'grade', 'topic', 'question', 'userText'].forEach(k => { if (payload[k] != null) body[k] = S(payload[k], 2000); }); body.hintLevel = N(payload.hintLevel, 0, 3, 0);
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+      if (Core.ai._busy) return { ok: false, error: 'درخواست قبلی هنوز در حال انجام است' };
+      const body = {}; ['stage', 'nature', 'topic', 'userText'].forEach(k => { if (payload[k] != null) body[k] = S(payload[k], 2000); }); body.hintLevel = N(payload.hintLevel, 0, 3, 0);
+      body.requestId = (Core.uid() + Math.random().toString(36).slice(2, 10)).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), Core.ai.TIMEOUT_MS);
+      Core.ai._busy = true;
       try {
         const r = await fetch(Core.ai.endpoint(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal, credentials: 'omit' });
-        if (!r.ok) return { ok: false, error: 'خطای سرویس (' + r.status + ')' };
+        if (!r.ok) {
+          let code = ''; try { const j = await r.json(); code = j && j.error && String(j.error.code || ''); } catch (e) {}
+          return { ok: false, code, error: Core.ai.MSG[code] || ('خطای سرویس (' + r.status + ')') };
+        }
         const j = await r.json(); if (!j || typeof j.text !== 'string') return { ok: false, error: 'پاسخ نامعتبر' };
         ev.emit('ai_answered', { stage: body.stage });
         return { ok: true, text: j.text.slice(0, 4000) };
-      } catch (e) { return { ok: false, error: 'ارتباط برقرار نشد' }; }
-      finally { clearTimeout(t); }
+      } catch (e) { return { ok: false, error: e && e.name === 'AbortError' ? 'پاسخ دیر رسید؛ دوباره امتحان کنید.' : 'ارتباط برقرار نشد' }; }
+      finally { clearTimeout(t); Core.ai._busy = false; }
     }
   };
 
