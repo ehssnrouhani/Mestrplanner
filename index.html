@@ -95,6 +95,7 @@
   ]
 }
 </script>
+<script>(function(){try{var t=localStorage.getItem("mp.theme");if(t==="light"){document.documentElement.setAttribute("data-theme","light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#FBF7EC")}}catch(e){}})();</script>
 <style>
 /* ====================================================
    مستر پلنر — «اُبسیدین و طلاییِ لوکس»
@@ -985,6 +986,132 @@ img{max-width:100%;display:block}
 .core-card details form{display:grid;gap:6px;margin-top:8px}
 .core-foot{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:.76rem;color:var(--muted)}
 .pomo-topic{margin-top:-4px}
+
+/* ===== دستیار مرکزی (مرحلهٔ ۴: پنج نقش) — همهٔ قاعده‌ها زیر #site-chat-sec ===== */
+#site-chat-sec .sc-card{background:var(--surface-solid,#11151E);border:1px solid var(--line,rgba(212,175,55,.28));border-radius:var(--radius,18px);padding:18px;max-width:760px;margin:0 auto;text-align:right}
+#site-chat-sec .sc-h{font-size:1.05rem;color:var(--gold-light,#F6E7B4);margin:0 0 8px}
+#site-chat-sec .sc-pill{display:inline-block;font-size:.8rem;padding:2px 14px;border-radius:999px;border:1px solid var(--line,rgba(212,175,55,.28));background:rgba(212,175,55,.08);color:var(--gold-light,#F6E7B4);margin-bottom:6px}
+#site-chat-sec .sc-muted{color:var(--muted,#9AA5B6);font-size:.85rem;margin:6px 0}
+#site-chat-sec .sc-chk{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;color:var(--text,#F8FAFC);margin:8px 0}
+#site-chat-sec .sc-chk input{margin-top:8px;accent-color:var(--primary,#D4AF37);width:auto}
+#site-chat-sec .sc-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+#site-chat-sec .sc-f{display:block;font-size:.84rem;color:var(--text,#F8FAFC);flex:1 1 200px;margin:6px 0}
+#site-chat-sec .sc-f select,#site-chat-sec .sc-f input,#site-chat-sec .sc-card textarea{display:block;width:100%;margin-top:4px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:var(--surface-2,#171C28);color:var(--text,#F8FAFC);font:inherit}
+#site-chat-sec .sc-card textarea{min-height:90px;resize:vertical;margin-top:8px}
+#site-chat-sec .sc-list{display:grid;gap:8px;margin:10px 0}
+#site-chat-sec .sc-msg{border-radius:12px;padding:8px 12px;border:1px solid rgba(255,255,255,.1)}
+#site-chat-sec .sc-u{background:var(--surface-2,#171C28)}
+#site-chat-sec .sc-a{background:rgba(212,175,55,.07);border-color:var(--line,rgba(212,175,55,.28))}
+#site-chat-sec .sc-msg b{font-size:.78rem;color:var(--gold-light,#F6E7B4);display:block}
+#site-chat-sec .sc-t{white-space:pre-wrap;word-break:break-word}
+#site-chat-sec .sc-btn{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--line,rgba(212,175,55,.28));padding:8px 18px;background:rgba(212,175,55,.07);color:var(--gold-light,#F6E7B4)}
+#site-chat-sec .sc-btn:hover{border-color:var(--primary,#D4AF37)}
+#site-chat-sec .sc-btn[disabled]{opacity:.45;cursor:not-allowed}
+#site-chat-sec .sc-pri{background:linear-gradient(135deg,var(--primary,#D4AF37),var(--gold-deep,#9E6F19));color:#1a1204;font-weight:800;border-color:transparent}
+#site-chat-sec :focus-visible{outline:2px solid var(--primary,#D4AF37);outline-offset:2px}
+#site-chat-sec .sc-card [hidden]{display:none!important}
+#site-chat-sec .sc-pre{white-space:pre-wrap;direction:rtl;background:var(--surface-2,#171C28);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px;margin-top:6px;max-height:160px;overflow:auto;font:inherit;font-size:.8rem}
+#site-chat-sec .sc-tool{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--surface-2,#171C28)}
+#site-chat-sec .sc-tool>summary{cursor:pointer;color:var(--gold-light,#F6E7B4);font-weight:700}
+#site-chat-sec .sc-spk{padding:2px 12px;font-size:.78rem;margin-top:6px}
+#site-chat-sec .sc-mapout{overflow:auto;max-height:420px;margin-top:8px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:#07080C;direction:ltr}
+#site-chat-sec .sc-mapout svg{display:block;max-width:none}
+#site-chat-sec .sc-frame{width:100%;height:340px;margin-top:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#fff}
+#site-chat-sec .sc-adlist{margin:8px 0;padding-inline-start:22px;display:grid;gap:6px}
+#site-chat-sec .sc-adlist li{line-height:1.7}
+#site-chat-sec .sc-adlist li b{color:var(--gold-light,#F6E7B4)}
+
+/* ===== تم روشن (سفید و طلایی) — فقط با data-theme="light"؛ تم تیره بدون تغییر ===== */
+html[data-theme="light"]{color-scheme:light;
+  --bg:#FBF7EC;--surface:rgba(255,255,255,.86);--surface-solid:#FFFFFF;--surface-2:#F6EFDC;
+  --primary:#B8901E;--gold-light:#7A5410;--gold-deep:#8A5D10;
+  --text:#2A2312;--text-soft:#4A3F26;--muted:#6E6246;
+  --line:rgba(150,110,20,.36);--line-soft:rgba(90,65,10,.14);
+  --shadow:0 18px 40px rgba(110,80,15,.18)}
+html[data-theme="light"] body{background-color:#FBF7EC;background-image:radial-gradient(ellipse 1200px 560px at 50% -110px,rgba(212,175,55,.20),rgba(212,175,55,.05) 45%,transparent 72%),radial-gradient(circle 700px at 90% 20%,rgba(246,231,180,.45),transparent 65%),linear-gradient(180deg,#FFFDF7 0%,#FAF4E3 55%,#FFFDF7 100%)}
+html[data-theme="light"] ::selection{background:rgba(184,144,30,.35);color:#2A2312}
+html[data-theme="light"] .theme-btn i{transform:none}
+.theme-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(212,175,55,.08);color:var(--primary);display:inline-grid;place-items:center;font-size:1rem;flex:none;transition:var(--spring)}
+.theme-btn:hover{border-color:var(--primary);transform:scale(1.07)}
+html[data-theme="light"] body{background-color:#FBF7EC;background-image:
+    radial-gradient(ellipse 1200px 560px at 50% -110px,rgba(212,175,55,.16),rgba(158,111,25,.05) 45%,transparent 72%),
+    radial-gradient(circle 680px at 88% 14%,rgba(246,231,180,.065),transparent 65%),
+    radial-gradient(circle 760px at 10% 38%,rgba(212,175,55,.06),transparent 65%),
+    radial-gradient(ellipse 1100px 620px at 50% 78%,rgba(212,175,55,.045),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(212,175,55,.018) 0 1px,transparent 1px 64px),
+    repeating-linear-gradient(90deg,rgba(212,175,55,.018) 0 1px,transparent 1px 64px),
+    linear-gradient(180deg,#FBF7EC 0%,#F7F1E1 48%,#FBF7EC 100%)}
+html[data-theme="light"] .scroll-progress{background:linear-gradient(90deg,var(--gold-deep),var(--primary),#F3DB85)}
+html[data-theme="light"] .top-ribbon a{background:rgba(255,253,246,0.84)}
+html[data-theme="light"] .app-header{background:rgba(255,253,246,0.94);box-shadow:0 8px 30px rgba(110,80,15,0.11)}
+html[data-theme="light"] .brand .badge{background:linear-gradient(135deg,#F3DB85,var(--gold-deep))}
+html[data-theme="light"] .brand-txt strong{background:linear-gradient(120deg,#7A5410 10%,#B8901E 50%,#7A5410 90%);background-size:220% auto;-webkit-background-clip:text;background-clip:text}
+html[data-theme="light"] .nav .sales-link{background:linear-gradient(135deg,#F3DB85,var(--primary) 55%,var(--gold-deep))}
+html[data-theme="light"] .mega{background:rgba(255,253,246,1.00)}
+html[data-theme="light"] .hero .kick{box-shadow:0 4px 18px rgba(110,80,15,0.09)}
+html[data-theme="light"] .hero h1 em{background:linear-gradient(120deg,#7A5410 10%,#B8901E 50%,#7A5410 90%);background-size:220% auto;-webkit-background-clip:text;background-clip:text}
+html[data-theme="light"] .hero-sub-banner{box-shadow:0 8px 24px rgba(110,80,15,0.09),inset 0 1px 0 rgba(110,80,15,0.099)}
+html[data-theme="light"] .btn-primary{background:linear-gradient(135deg,#F3DB85,var(--primary) 55%,var(--gold-deep))}
+html[data-theme="light"] .stat{background:linear-gradient(180deg,rgba(255,253,246,0.94),rgba(255,253,246,0.98));box-shadow:0 8px 24px rgba(110,80,15,0.10)}
+html[data-theme="light"] .hero-offer{background:linear-gradient(165deg,rgba(212,175,55,.19),rgba(255,253,246,1.00) 52%,rgba(255,253,246,1.00));box-shadow:0 0 0 1px rgba(212,175,55,.14),0 28px 62px rgba(110,80,15,0.22)}
+html[data-theme="light"] .hero-offer:hover{box-shadow:0 0 0 1px rgba(212,175,55,.28),0 34px 72px rgba(110,80,15,0.25)}
+html[data-theme="light"] .hero-offer::before{background:linear-gradient(90deg,transparent,#F3DB85,var(--primary),transparent)}
+html[data-theme="light"] .offer-tag{background:linear-gradient(135deg,#F3DB85,var(--primary))}
+html[data-theme="light"] .offer-price-box{background:rgba(255,253,246,0.78)}
+html[data-theme="light"] .main-sec{border-top:1px solid rgba(110,80,15,0.055)}
+html[data-theme="light"] .sec-head:hover .orn i{background:#F3DB85}
+html[data-theme="light"] .card{background:linear-gradient(180deg,rgba(255,253,246,0.92),rgba(255,253,246,0.98))}
+html[data-theme="light"] .card:hover{background:linear-gradient(180deg,rgba(255,253,246,1.00),rgba(255,253,246,1.00));box-shadow:0 22px 48px rgba(110,80,15,0.17),0 0 0 1px rgba(212,175,55,.12)}
+html[data-theme="light"] .card:hover::before{background:linear-gradient(90deg,transparent,#F3DB85,var(--primary),transparent)}
+html[data-theme="light"] .card:active,html[data-theme="light"] .card.is-selected{box-shadow:0 16px 40px rgba(110,80,15,0.19),0 0 24px rgba(212,175,55,.22)}
+html[data-theme="light"] .advisor-tab{background:rgba(255,253,246,0.61)}
+html[data-theme="light"] .advisor-tab.active{background:linear-gradient(135deg,#F3DB85,var(--primary))}
+html[data-theme="light"] .adv-field input,html[data-theme="light"] .adv-field select{background:rgba(255,253,246,0.81)}
+html[data-theme="light"] .plan-table-wrap{background:rgba(255,253,246,0.68)}
+html[data-theme="light"] .method-box{background:linear-gradient(145deg,rgba(212,175,55,.11),rgba(255,253,246,0.78))}
+html[data-theme="light"] .method-steps li{background:rgba(110,80,15,0.028)}
+html[data-theme="light"] .motive-quote{background:radial-gradient(360px 150px at 80% 0%,rgba(212,175,55,.18),transparent 70%),rgba(255,253,246,0.80)}
+html[data-theme="light"] .mood-btn{background:rgba(110,80,15,0.033)}
+html[data-theme="light"] .pomo-clock{background:rgba(255,253,246,0.78)}
+html[data-theme="light"] .todo-form input{background:rgba(255,253,246,0.78)}
+html[data-theme="light"] .todo-item{background:rgba(110,80,15,0.033)}
+html[data-theme="light"] .need-router-card{background:
+    radial-gradient(500px 180px at 90% 0%,rgba(212,175,55,.10),transparent 65%),
+    linear-gradient(160deg,rgba(255,253,246,0.98),rgba(255,253,246,1.00))}
+html[data-theme="light"] .bridge-box{background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(255,253,246,1.00));box-shadow:0 16px 38px rgba(110,80,15,0.12)}
+html[data-theme="light"] .search{background:rgba(255,253,246,0.94);box-shadow:0 8px 24px rgba(110,80,15,0.08)}
+html[data-theme="light"] .chip{background:rgba(255,253,246,0.61)}
+html[data-theme="light"] .chip.active{background:linear-gradient(135deg,#F3DB85,var(--primary))}
+html[data-theme="light"] .ps-main{background:linear-gradient(160deg,rgba(212,175,55,.18),rgba(255,253,246,1.00) 55%);box-shadow:0 0 0 1px rgba(212,175,55,.15),0 24px 54px rgba(110,80,15,0.17)}
+html[data-theme="light"] .ps-badge{background:linear-gradient(135deg,#F3DB85,var(--primary))}
+html[data-theme="light"] .trust-item{background:rgba(255,253,246,0.82)}
+html[data-theme="light"] .band{background:linear-gradient(135deg,rgba(212,175,55,.16),rgba(255,253,246,0.96));box-shadow:0 16px 38px rgba(110,80,15,0.12)}
+html[data-theme="light"] .rubika-card{background:linear-gradient(160deg,rgba(212,175,55,.13),rgba(255,253,246,0.96))}
+html[data-theme="light"] .field{background:rgba(255,253,246,0.68)}
+html[data-theme="light"] .foot{background:rgba(255,253,246,0.94)}
+html[data-theme="light"] .foot-bottom{border-top:1px solid rgba(110,80,15,0.055)}
+html[data-theme="light"] .mobile-sticky-cta{background:rgba(255,253,246,1.00);box-shadow:0 -10px 30px rgba(110,80,15,0.16)}
+html[data-theme="light"] .tracker-panel{background:radial-gradient(460px 220px at 100% 0%,rgba(212,175,55,.12),transparent 68%),linear-gradient(160deg,rgba(255,253,246,1.00),rgba(255,253,246,1.00));box-shadow:0 20px 46px rgba(110,80,15,0.10)}
+html[data-theme="light"] .tracker-field input,html[data-theme="light"] .tracker-field select{border:1px solid rgba(110,80,15,0.143);background:rgba(255,253,246,0.78)}
+html[data-theme="light"] .tracker-ring{background:conic-gradient(var(--primary) var(--progress),rgba(110,80,15,0.099) 0)}
+html[data-theme="light"] .tracker-ring-inner{background:#FFFDF6}
+html[data-theme="light"] .tracker-stat{background:rgba(110,80,15,0.028)}
+html[data-theme="light"] .tracker-day{background:rgba(110,80,15,0.028)}
+html[data-theme="light"] .commercial-audience{background:linear-gradient(145deg,rgba(255,253,246,1.00),rgba(255,253,246,1.00));box-shadow:0 16px 38px rgba(110,80,15,0.06)}
+html[data-theme="light"] .commercial-funnel{background:linear-gradient(120deg,rgba(212,175,55,.07),rgba(110,80,15,0.020))}
+html[data-theme="light"] .commercial-step{background:rgba(255,253,246,0.40)}
+html[data-theme="light"] .core-list li{background:rgba(255,253,246,0.56)}
+html[data-theme="light"] .core-input{background:rgba(255,253,246,0.66)}
+html[data-theme="light"] #site-chat-sec .sc-card{background:var(--surface-solid,#FFFDF6)}
+html[data-theme="light"] #site-chat-sec .sc-chk{color:var(--text,#2A2312)}
+html[data-theme="light"] #site-chat-sec .sc-f{color:var(--text,#2A2312)}
+html[data-theme="light"] #site-chat-sec .sc-f select,html[data-theme="light"] #site-chat-sec .sc-f input,html[data-theme="light"] #site-chat-sec .sc-card textarea{border:1px solid rgba(110,80,15,0.132);background:var(--surface-2,#FFFDF6);color:var(--text,#2A2312)}
+html[data-theme="light"] #site-chat-sec .sc-msg{border:1px solid rgba(110,80,15,0.110)}
+html[data-theme="light"] #site-chat-sec .sc-u{background:var(--surface-2,#FFFDF6)}
+html[data-theme="light"] #site-chat-sec .sc-pre{background:var(--surface-2,#FFFDF6);border:1px solid rgba(110,80,15,0.110)}
+html[data-theme="light"] #site-chat-sec .sc-tool{border:1px solid rgba(110,80,15,0.110);background:var(--surface-2,#FFFDF6)}
+html[data-theme="light"] #site-chat-sec .sc-mapout{border:1px solid rgba(110,80,15,0.110);background:#FBF7EC}
+html[data-theme="light"] #site-chat-sec .sc-frame{border:1px solid rgba(110,80,15,0.132)}
 </style>
 </head>
 <body>
@@ -1019,6 +1146,7 @@ img{max-width:100%;display:block}
       <a href="#reviews">نظرات</a>
       <a href="#contact" data-tool="contact" data-kind="contact">تماس</a>
     </nav>
+    <button id="themeBtn" class="theme-btn" type="button" aria-label="تغییر به تم روشن" aria-pressed="false"><i class="fa-solid fa-sun" aria-hidden="true"></i></button>
     <button id="burger" aria-label="باز کردن منو" aria-expanded="false" aria-controls="drawer"><i class="fa-solid fa-bars"></i></button>
   </div>
   <div class="mega" id="mega" hidden>
@@ -1854,7 +1982,21 @@ img{max-width:100%;display:block}
     </div>
   </section>
 
-  <!-- ====== صفحات دیگر ====== -->
+    <!-- ====== دستیار مرکزی (مرحلهٔ ۴: پنج نقش در یک گفتگو) ====== -->
+  <section class="sec main-sec" id="site-chat-sec" aria-labelledby="scTitle">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="kick"><i class="fa-solid fa-comments"></i> دستیار مرکزی</span>
+        <h2 id="scTitle">یک دستیار، <em>پنج نقش</em></h2>
+        <div class="orn" aria-hidden="true"><i></i></div>
+        <p class="sub">مربی سقراطی، تحلیلگر یادگیری، مشاور برنامه‌ریزی، طراح محتوا و مشاور تحصیلی. هوش مصنوعی اختیاری است و تا رضایت ندهی خاموش می‌ماند؛ بدون آن، حالت آفلاین قاعده‌محور (محدودتر) کار می‌کند.</p>
+      </div>
+      <div id="site-chat"></div>
+      <noscript><p class="core-empty">این بخش به جاوااسکریپت نیاز دارد.</p></noscript>
+    </div>
+  </section>
+
+<!-- ====== صفحات دیگر ====== -->
   <section class="sec main-sec" id="pages" aria-labelledby="pagesTitle">
     <div class="wrap">
       <div class="sec-head reveal">
@@ -3153,5 +3295,569 @@ drawRoles();suggest();
   C.init().then(render);
 })();
 </script>
+<script>
+/* site-chat.js — دستیار مرکزی مستر پلنر، مرحلهٔ ۳ (نقش اول: مربی سقراطی PQRST)
+   - فقط از طریق ورکر امن (بدون هیچ کلیدی در مرورگر)
+   - رضایت «ارسال به AI» و «نگه‌داشتن گفتگو» جدا از هم و جدا از پروفایل یادگیری (MestrPlannerCore)
+   - حالت آفلاین قاعده‌محور، با برچسب روشن که هوش مصنوعی نیست
+   - همهٔ متن‌ها با textContent رندر می‌شوند (بدون innerHTML) */
+(function (root) {
+  'use strict';
+  const CFG = {
+    ENDPOINT: 'https://mesterplanner-ai-v2.stv-30775.workers.dev/',
+    HOSTS: ['mesterplanner-ai-v2.stv-30775.workers.dev'],
+    TIMEOUT_MS: 20000, SEND_HISTORY: 6, HIST_TEXT: 1000, USER_TEXT: 2000, KEEP_MAX: 30, TOPIC_MAX: 100,
+    CONTEXT_MAX: 1500, USAGE_DAYS: 60, K_CONSENT: 'mp.chat.consent.v1', K_CONVO: 'mp.chat.convo.v1', K_CAPDAY: 'mp.chat.capday.v1', K_USAGE: 'mp.usage.v1'
+  };
+  const STAGES = [['P', 'P — پیش‌مطالعه'], ['Q', 'Q — پرسش'], ['R', 'R — مطالعه'], ['S', 'S — بازگویی'], ['T', 'T — آزمون']];
+  const NATS = [['read', 'خواندنی'], ['analytic', 'تحلیلی'], ['calc', 'محاسباتی']];
+  /* نقش‌ها: needsStage فقط برای مربی سقراطی؛ usesData یعنی می‌تواند خلاصهٔ آمار یادگیری (با رضایت جدا) بگیرد */
+  const ROLES = [
+    { id: 'socratic', label: '🎓 مربی سقراطی (PQRST)', needsStage: true, ph: 'پاسخ یا فکر خود را بنویسید…' },
+    { id: 'analyst', label: '📊 تحلیلگر یادگیری', usesData: true, ph: 'مثلاً: وضعیت این هفتهٔ من چطور است؟' },
+    { id: 'planner', label: '🗓️ مشاور برنامه‌ریزی', usesData: true, ph: 'مثلاً: ۳ ساعت در روز وقت دارم و ۱۰ روز دیگر آزمون دارم.' },
+    { id: 'content', label: '✍️ طراح محتوای آموزشی', ph: 'مثلاً: ۵ تمرین سطح متوسط با کلید پاسخ بساز.' },
+    { id: 'advisor', label: '🧭 مشاور تحصیلی و آینده‌نگر', ph: 'مثلاً: بین دو رشته مردد هستم؛ چه پرسش‌هایی از خودم بپرسم؟' }
+  ];
+  const ROLE_IDS = ROLES.map(r => r.id);
+
+  /* قالب‌های آفلاین (همان منطق مربی PQRST) */
+  const QT = {
+    read: ['«%» در یک جمله یعنی چه؟', 'مهم‌ترین نکته‌های «%» کدام‌اند و چرا مهم‌اند؟', '«%» با چه مبحث دیگری ارتباط دارد؟'],
+    analytic: ['ایدهٔ اصلی «%» چیست و در کجا به کار می‌رود؟', 'اگر شرط یا داده‌ای عوض شود، در «%» چه تغییر می‌کند؟', 'یک نمونه از «%» را گام‌به‌گام تحلیل کنید.'],
+    calc: ['فرمول‌ها یا روش‌های اصلی «%» چیست و هر کدام کجا به کار می‌رود؟', 'در «%» رایج‌ترین خطای محاسبه چیست؟', 'یک مسئلهٔ نمونه را بدون نگاه به حل بنویسید و حل کنید.']
+  };
+  const HINTS = {
+    P: ['عنوان‌ها، تصاویر و خلاصهٔ پایان فصل را مرور کنید.', 'سه کلیدواژهٔ اصلی را بنویسید و حدس بزنید فصل دربارهٔ چیست.', 'ساختار کلی را در ۲ جمله بنویسید؛ دقیق بودن لازم نیست.'],
+    Q: ['از عنوان‌ها به‌صورت «چرا؟» و «چگونه؟» پرسش بسازید.', 'پرسشی بسازید که پاسخش یک جمله نباشد.', 'پرسش را طوری بنویسید که پاسخش به یک مثال نیاز داشته باشد.'],
+    R: ['فقط به‌دنبال پاسخ پرسش‌هایتان بخوانید.', 'پس از هر بخش، کتاب را ببندید و یک جمله بنویسید.', 'اگر پاسخ پیدا نشد، پرسش را دقیق‌تر کنید یا بخش قبل را دوباره بخوانید.'],
+    S: ['کتاب را ببندید و بلند یا روی کاغذ بازگو کنید.', 'اول عنوان‌ها، بعد جزئیات را به یاد بیاورید.', 'هر جا گیر کردید، همان‌جا را علامت بزنید و فقط همان را بخوانید.'],
+    T: ['بدون کمک پاسخ دهید، بعد خودتان را درست‌کنید.', 'پاسخ را با یادداشت‌هایتان مقایسه کنید و اختلاف را بنویسید.', 'علت اختلاف را مشخص کنید: فراموشی، مفهوم، برداشت ناقص یا بی‌دقتی.']
+  };
+  /* کد خطای ورکر به پیام فارسی (جزئیات فنی هرگز نمایش داده نمی‌شود) */
+  const MSG = {
+    daily_cap: 'سقف استفادهٔ امروز از هوش مصنوعی پر شده است. تا پایان امروز با حالت آفلاین ادامه می‌دهیم.',
+    rate_limited: 'درخواست‌ها پشت‌سرهم بود؛ چند لحظه بعد دوباره امتحان کنید.',
+    disabled: 'هوش مصنوعی موقتاً غیرفعال است؛ حالت آفلاین فعال شد.',
+    too_long: 'متن بیش از حد بلند است؛ کوتاه‌ترش کنید.',
+    bad_request: 'درخواست معتبر نبود.',
+    forbidden_origin: 'این صفحه اجازهٔ دسترسی به سرویس را ندارد.',
+    provider_timeout: 'پاسخ دیر رسید؛ این بار حالت آفلاین جواب می‌دهد.',
+    provider_blocked: 'برای این متن پاسخی ساخته نشد.'
+  };
+
+  const S = (x, m) => String(x == null ? '' : x).slice(0, m);
+  const utcDay = (t) => new Date(t || Date.now()).toISOString().slice(0, 10);
+  const uid = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+
+
+  const faN = (n) => String(n);
+  /* خلاصهٔ آمار یادگیری از هسته؛ فقط عدد و برچسب مبحث کوتاه‌شده. بدون متن یادداشت/کارها. اگر هسته نباشد یا داده کافی نباشد، همین صریح گفته می‌شود. */
+  function buildContext(core) {
+    if (!core || typeof core.dashboard !== 'function') return Promise.resolve('داده کافی نیست: هستهٔ یادگیری در این صفحه در دسترس نیست.');
+    return core.dashboard().then(d => {
+      const L = [];
+      const p = d.progress || {};
+      if (p.status === 'ok') L.push('پیشرفت ۷ روز اخیر: ' + p.last7.sessions + ' جلسه، ' + p.last7.min + ' دقیقه تمرکز' + (p.compare ? '؛ تغییر نسبت به ۷ روز قبل: ' + p.compare.deltaMin + ' دقیقه' : '') + '؛ روزهای پیاپی: ' + p.streakDays + (p.completionRate != null ? '؛ درصد تکمیل جلسه‌ها: ' + p.completionRate + '٪' : '') + '.');
+      else L.push('پیشرفت: ' + S(p.reason || 'داده کافی نیست.', 140));
+      const t = d.today || {};
+      if (t.status === 'ok') L.push('امروز: ' + t.focusMinToday + ' دقیقه تمرکز' + (t.goal ? ' از هدف ' + t.goal.minutes + ' دقیقه' : '') + '؛ کارهای باز: ' + (t.pendingCount || 0) + '.');
+      else L.push('امروز: ' + S(t.reason || 'داده کافی نیست.', 140));
+      const r = d.review || {};
+      if (r.status === 'ok') L.push('مرور: ' + (r.items || []).length + ' مبحث سررسید امروز از ' + r.total + ' مبحث مرور.');
+      else L.push('مرور: ' + S(r.reason || 'داده کافی نیست.', 140));
+      const g = d.practice || {};
+      if (g.status === 'ok') {
+        if ((g.weak || []).length) L.push('ضعیف‌ترین مباحث آزمونک: ' + g.weak.map(w => S(w.label || '?', 30) + ' (' + w.accuracy + '٪)').join('، ') + '.');
+        if ((g.forgot || []).length) L.push('بیشترین «فراموش‌شده» در مرور: ' + g.forgot.map(w => S(w.label || '?', 30) + ' (' + w.forgot + ')').join('، ') + '.');
+      } else L.push('تمرین: ' + S(g.reason || 'داده کافی نیست.', 140));
+      return L.join('\n').slice(0, CFG.CONTEXT_MAX);
+    }).catch(() => 'داده کافی نیست: خواندن آمار یادگیری ممکن نشد.');
+  }
+
+  /* ================= مرحلهٔ ۶: توابع خالص (بدون DOM و بدون شبکه) ================= */
+  const MAP = { MAX_NODES: 40, MAX_DEPTH: 3, LABEL: 40, WRAP: 24 };
+  /* فهرست تورفته → درخت. ورودی هرچه باشد، خروجی محدود و امن است (عمق، تعداد گره و طول برچسب). */
+  function parseOutline(text, topic) {
+    const lines = String(text == null ? '' : text).replace(/\r/g, '').split('\n').slice(0, 300);
+    const items = [];
+    lines.forEach(raw => {
+      if (!raw.trim()) return;
+      const m = /^([ \t]*)(?:([-*•·–]|\d+[.)]|[۰-۹]+[.)])[ \t]+)?(.*)$/.exec(raw);
+      let label = (m[3] || '').replace(/[*_`#>]+/g, '').replace(/\s+/g, ' ').trim();
+      if (!label) return;
+      items.push({ ind: m[1].replace(/\t/g, '  ').length, bullet: !!m[2], label: S(label, MAP.LABEL) });
+    });
+    if (!items.length) return null;
+    let root, rest = items;
+    if (!items[0].bullet) { root = { label: items[0].label, children: [] }; rest = items.slice(1); }
+    else root = { label: S(topic, MAP.LABEL).trim() || 'نقشهٔ ذهنی', children: [] };
+    let count = 1; const stack = [{ ind: -1, node: root, depth: 0 }];
+    for (const it of rest) {
+      if (count >= MAP.MAX_NODES) break;
+      while (stack.length > 1 && stack[stack.length - 1].ind >= it.ind) stack.pop();
+      let par = stack[stack.length - 1];
+      { let k = stack.length - 1; while (k > 0 && stack[k].depth >= MAP.MAX_DEPTH) k--; par = stack[k]; }   /* عمق بیش از حد: به نزدیک‌ترین پدر مجاز می‌چسبد */
+      const node = { label: it.label, children: [] }; par.node.children.push(node); count++;
+      stack.push({ ind: it.ind, node, depth: par.depth + 1 });
+    }
+    return { root, count };
+  }
+  const countNodes = (n) => 1 + n.children.reduce((a, c) => a + countNodes(c), 0);
+  function wrapLabel(s) {
+    s = String(s); if (s.length <= MAP.WRAP) return [s];
+    const w = s.split(' '); let a = '', b = '';
+    w.forEach(x => { if (!b && (a + ' ' + x).trim().length <= MAP.WRAP) a = (a + ' ' + x).trim(); else b = (b + ' ' + x).trim(); });
+    if (!a) { a = s.slice(0, MAP.WRAP); b = s.slice(MAP.WRAP); }
+    return [a, S(b, MAP.WRAP)];
+  }
+  /* چیدمان درخت راست‌به‌چپ: ریشه سمت راست. فقط عدد برمی‌گرداند؛ رندر جدا انجام می‌شود. */
+  function layoutTree(root) {
+    const nodes = [], edges = [], PADX = 14, GAPX = 46, ROWH = 52, CW = 7.6;
+    const widthOf = (lines) => Math.max(56, Math.max.apply(null, lines.map(l => l.length)) * CW + PADX * 2);
+    let leaf = 0; const colW = [];
+    (function measure(n, d) { n.lines = wrapLabel(n.label); n.w = widthOf(n.lines); colW[d] = Math.max(colW[d] || 0, n.w); n.children.forEach(c => measure(c, d + 1)); })(root, 0);
+    (function place(n, d) {
+      n.d = d;
+      if (!n.children.length) { n.y = leaf * ROWH + ROWH / 2; leaf++; }
+      else { n.children.forEach(c => place(c, d + 1)); n.y = (n.children[0].y + n.children[n.children.length - 1].y) / 2; }
+    })(root, 0);
+    const colX = []; let x = 0; for (let d = 0; d < colW.length; d++) { colX[d] = x; x += colW[d] + GAPX; }
+    const W = Math.max(0, x - GAPX) + 20, H = leaf * ROWH + 10;
+    (function collect(n, p) {
+      const w = colW[n.d], cx = W - 10 - colX[n.d] - w / 2;   /* راست‌به‌چپ */
+      const o = { label: n.label, lines: n.lines, x: cx, y: n.y + 5, w: n.w, h: n.lines.length > 1 ? 40 : 30, d: n.d };
+      nodes.push(o); if (p) edges.push({ x1: p.x - p.w / 2, y1: p.y, x2: o.x + o.w / 2, y2: o.y });
+      n.children.forEach(c => collect(c, o));
+    })(root, null);
+    return { nodes, edges, W: Math.ceil(W), H: Math.ceil(H) };
+  }
+
+  /* ---- مرور تطبیقی: ترتیب پیشنهادی مرور با قاعدهٔ ساده از داده‌های خود کاربر؛ هوش مصنوعی نیست ---- */
+  function buildAdaptive(d) {
+    d = d || {}; const r = d.review || {}, g = d.practice || {}, by = {};
+    const A = (label, add, why) => { const k = S(label || '؟', 60); const o = by[k] || (by[k] = { label: k, score: 0, why: [] }); o.score += add; if (why && o.why.indexOf(why) < 0) o.why.push(why); };
+    if (r.status === 'ok') (Array.isArray(r.items) ? r.items : []).filter(x => x && typeof x === 'object').forEach(x => A(x.topicLabel || x.label, 100, 'سررسید مرور امروز'));
+    if (g.status === 'ok') {
+      (Array.isArray(g.forgot) ? g.forgot : []).filter(x => x && typeof x === 'object').forEach(x => A(x.label, 20 + 10 * Math.min(5, +x.forgot || 0), 'قبلاً «فراموش‌شده» ثبت کرده‌اید (' + faD(+x.forgot || 0) + ' بار)'));
+      (Array.isArray(g.weak) ? g.weak : []).filter(x => x && typeof x === 'object' && x.accuracy < 70).forEach(x => A(x.label, 30 + (70 - x.accuracy), 'دقت آزمونک ' + faD(x.accuracy) + '٪'));
+    }
+    const list = Object.keys(by).map(k => by[k]).sort((a, b) => b.score - a.score).slice(0, 6);
+    if (!list.length) {
+      if (r.status !== 'ok' && g.status !== 'ok') return { ok: false, reason: 'داده کافی نیست: هنوز مبحثی برای مرور ثبت نشده و آزمونک کافی هم ندارید.' };
+      return { ok: true, items: [], note: 'امروز مرور سررسید یا مبحث ضعیفِ مشخصی نیست.' };
+    }
+    return { ok: true, items: list, note: 'ترتیب با یک قاعدهٔ ساده ساخته شده است: ابتدا سررسید مرور، بعد «فراموش‌شده» و دقت پایین. هوش مصنوعی نیست.' };
+  }
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const MAPCOL = ['#D4AF37', '#F6E7B4', '#4ADE80', '#93C5FD'];
+  function renderSvg(doc, tree) {
+    const L = layoutTree(tree.root), svg = doc.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('xmlns', SVGNS); svg.setAttribute('viewBox', '0 0 ' + L.W + ' ' + L.H); svg.setAttribute('width', L.W); svg.setAttribute('height', L.H);
+    svg.setAttribute('role', 'img'); svg.setAttribute('direction', 'rtl');
+    const bg = doc.createElementNS(SVGNS, 'rect'); bg.setAttribute('width', L.W); bg.setAttribute('height', L.H); bg.setAttribute('fill', '#07080C'); svg.appendChild(bg);
+    L.edges.forEach(e => {
+      const p = doc.createElementNS(SVGNS, 'path'), mx = (e.x1 + e.x2) / 2;
+      p.setAttribute('d', 'M' + e.x1 + ' ' + e.y1 + 'C' + mx + ' ' + e.y1 + ' ' + mx + ' ' + e.y2 + ' ' + e.x2 + ' ' + e.y2);
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#9E6F19'); p.setAttribute('stroke-width', '1.5'); svg.appendChild(p);
+    });
+    L.nodes.forEach(n => {
+      const col = MAPCOL[Math.min(n.d, MAPCOL.length - 1)], g = doc.createElementNS(SVGNS, 'g');
+      const r = doc.createElementNS(SVGNS, 'rect');
+      r.setAttribute('x', n.x - n.w / 2); r.setAttribute('y', n.y - n.h / 2); r.setAttribute('width', n.w); r.setAttribute('height', n.h); r.setAttribute('rx', 10);
+      r.setAttribute('fill', n.d === 0 ? '#2a2108' : '#11151E'); r.setAttribute('stroke', col); r.setAttribute('stroke-width', n.d === 0 ? 2 : 1.2); g.appendChild(r);
+      n.lines.forEach((ln, i) => {
+        const t = doc.createElementNS(SVGNS, 'text');
+        t.setAttribute('x', n.x); t.setAttribute('y', n.y + (n.lines.length > 1 ? (i ? 8 : -6) : 5)); t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('font-size', '13'); t.setAttribute('font-family', 'Vazirmatn,Tahoma,sans-serif'); t.setAttribute('fill', '#F8FAFC'); t.setAttribute('direction', 'rtl');
+        t.textContent = ln; g.appendChild(t);
+      });
+      svg.appendChild(g);
+    });
+    return svg;
+  }
+
+  /* ---- پروندهٔ مهارتی: فقط از دادهٔ همین مرورگر؛ بدون هوش مصنوعی و بدون ارسال ---- */
+  const PF = { MIN_Q: 5, MAX_TOPICS: 30 };
+  function buildPortfolio(data, nowTs) {
+    data = data || {};
+    const ss = Array.isArray(data.sessions) ? data.sessions : [], qs = Array.isArray(data.quizzes) ? data.quizzes : [], rv = Array.isArray(data.reviews) ? data.reviews : [];
+    const by = {}; const T = (id, label) => { const k = String(id || label || '?'); return by[k] || (by[k] = { label: S(label || '؟', 60), sec: 0, sessions: 0, completed: 0, qTotal: 0, qCorrect: 0, quizzes: 0, reviews: 0, reviewCount: 0 }); };
+    ss.forEach(s => { if (!s || typeof s !== 'object') return; const t = T(s.topicId, s.topicLabel); t.sec += Math.max(0, +s.activeSec || 0); t.sessions++; if (s.completed) t.completed++; });
+    qs.forEach(q => { if (!q || typeof q !== 'object') return; const t = T(q.topicId, q.topicLabel); t.qTotal += Math.max(0, +q.total || 0); t.qCorrect += Math.max(0, +q.correct || 0); t.quizzes++; });
+    rv.forEach(r => { if (!r || typeof r !== 'object') return; const t = T(r.topicId, r.topicLabel); t.reviews++; t.reviewCount += Math.max(0, +r.reviewCount || 0); });
+    const topics = Object.keys(by).map(k => { const t = by[k]; return { label: t.label, min: Math.round(t.sec / 60), sessions: t.sessions, completed: t.completed, quizzes: t.quizzes, qTotal: t.qTotal, acc: t.qTotal >= PF.MIN_Q ? Math.round(t.qCorrect / t.qTotal * 100) : null, reviews: t.reviews, reviewCount: t.reviewCount }; })
+      .sort((a, b) => b.min - a.min || b.qTotal - a.qTotal).slice(0, PF.MAX_TOPICS);
+    const totals = { min: topics.reduce((a, t) => a + t.min, 0), sessions: topics.reduce((a, t) => a + t.sessions, 0), questions: topics.reduce((a, t) => a + t.qTotal, 0) };
+    if (!topics.length) return { ok: false, reason: 'داده کافی نیست: هنوز جلسهٔ تمرکز، مرور یا آزمونکی در این مرورگر ثبت نشده است.', generatedAt: nowTs };
+    return { ok: true, topics, totals, generatedAt: nowTs };
+  }
+  const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const faD = (n) => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  function portfolioHtml(p, name) {
+    name = S(name, 40).trim();
+    const date = new Date(p.generatedAt || Date.now()).toISOString().slice(0, 10);
+    const rows = (p.topics || []).map(t => '<tr><td>' + esc(t.label) + '</td><td>' + faD(t.min) + '</td><td>' + faD(t.sessions) + '</td><td>' + (t.acc == null ? (t.qTotal ? 'داده کافی نیست (' + faD(t.qTotal) + ' سؤال)' : '—') : faD(t.acc) + '٪ از ' + faD(t.qTotal) + ' سؤال') + '</td><td>' + (t.reviews ? faD(t.reviewCount) + ' بار مرور' : '—') + '</td></tr>').join('');
+    return '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>پروندهٔ مهارتی</title><sty' + 'le>' +
+      'body{font-family:Tahoma,Vazirmatn,sans-serif;margin:24px;color:#111;line-height:1.9}h1{font-size:1.3rem;margin:0 0 4px}.m{color:#555;font-size:.85rem}table{border-collapse:collapse;width:100%;margin-top:14px;font-size:.88rem}th,td{border:1px solid #bbb;padding:6px 8px;text-align:right}th{background:#f2ead0}.f{margin-top:16px;color:#555;font-size:.8rem;border-top:1px solid #ccc;padding-top:8px}' +
+      '</sty' + 'le></he' + 'ad><bo' + 'dy><h1>پروندهٔ مهارتی' + (name ? ' — ' + esc(name) : '') + '</h1><div class="m">تاریخ ساخت: ' + esc(date) + ' · مجموع: ' + faD(p.totals.min) + ' دقیقه تمرکز، ' + faD(p.totals.sessions) + ' جلسه، ' + faD(p.totals.questions) + ' سؤال آزمونک</div>' +
+      '<table><thead><tr><th>مبحث</th><th>دقیقهٔ تمرکز</th><th>جلسه</th><th>دقت آزمونک</th><th>مرور</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="f">این پرونده فقط از ثبت‌های خود شما در همین مرورگر ساخته شده است؛ سند رسمی نیست و با دیگران مقایسه نشده است. دقت آزمونک فقط وقتی نمایش داده می‌شود که دست‌کم ' + faD(PF.MIN_Q) + ' سؤال ثبت شده باشد.</div></bo' + 'dy></ht' + 'ml>';
+  }
+
+  function create(opt) {
+    opt = opt || {};
+    const ls = opt.storage || root.localStorage, fetchFn = opt.fetch || (root.fetch && root.fetch.bind(root)), now = opt.now || (() => Date.now());
+    const endpoint = opt.endpoint || CFG.ENDPOINT, hosts = opt.hosts || CFG.HOSTS;
+    const get = (k, d) => { try { const v = JSON.parse(ls.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+    const set = (k, v) => { try { ls.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+    const del = (k) => { try { ls.removeItem(k); } catch (e) {} };
+    const isOnline = opt.online || (() => !(root.navigator && root.navigator.onLine === false));
+    const allowed = (u) => { try { const x = new URL(u); return x.protocol === 'https:' && hosts.indexOf(x.hostname) >= 0; } catch (e) { return false; } };
+
+    let busy = false, memConvo = [];
+    const listeners = [];
+    const emit = () => listeners.forEach(f => { try { f(); } catch (e) {} });
+
+    const E = {
+      CFG, MSG, utcDay,
+      /* ---- شمارندهٔ محلی استفاده: فقط عدد، بدون متن؛ هرگز ارسال نمی‌شود ---- */
+      usage: {
+        hit(key) {
+          if (!/^[a-z0-9_.]{1,40}$/.test(String(key))) return false;
+          const d = get(CFG.K_USAGE, {}), day = utcDay(now()); const days = (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
+          const cur = days[day] && typeof days[day] === 'object' ? days[day] : (days[day] = {});
+          cur[key] = (+cur[key] || 0) + 1;
+          Object.keys(days).sort().slice(0, -CFG.USAGE_DAYS).forEach(k => { delete days[k]; });
+          return set(CFG.K_USAGE, days);
+        },
+        summary() {
+          const days = get(CFG.K_USAGE, {}), tot = {}, today = {}, td = utcDay(now());
+          Object.keys(days || {}).forEach(dk => { const o = days[dk]; if (!o || typeof o !== 'object') return; Object.keys(o).forEach(k => { if (!/^[a-z0-9_.]{1,40}$/.test(k)) return; const n = +o[k] || 0; tot[k] = (tot[k] || 0) + n; if (dk === td) today[k] = n; }); });
+          return { total: tot, today, days: Object.keys(days || {}).length };
+        },
+        clear() { del(CFG.K_USAGE); emit(); }
+      },
+      /* ---- خروجی صوتی: صدای خود مرورگر، بدون سرور و بدون هزینه ---- */
+      speak(text) {
+        const synth = opt.synth || root.speechSynthesis, U = opt.Utter || root.SpeechSynthesisUtterance;
+        if (!synth || !U) return { ok: false, error: 'این مرورگر خواندن صوتی را پشتیبانی نمی‌کند.' };
+        let voices = []; try { voices = synth.getVoices() || []; } catch (e) {}
+        const v = voices.filter(x => /^fa/i.test(String(x.lang || '')))[0];
+        if (!v) return { ok: false, error: 'صدای فارسی روی این دستگاه نصب نیست؛ برای جلوگیری از خواندن اشتباه، صدا پخش نشد.' };
+        const t = S(text, 3000).trim(); if (!t) return { ok: false, error: 'متنی برای خواندن نیست.' };
+        try { synth.cancel(); const u = new U(t); u.lang = 'fa-IR'; u.voice = v; synth.speak(u); } catch (e) { return { ok: false, error: 'پخش صدا ممکن نشد.' }; }
+        E.usage.hit('tts'); return { ok: true };
+      },
+      stopSpeak() { const synth = opt.synth || root.speechSynthesis; try { synth && synth.cancel(); } catch (e) {} },
+      /* ---- نقشهٔ ذهنی: هوش مصنوعی (با رضایت) یا فهرست تورفتهٔ خود کاربر ---- */
+      async mindmap(o) {
+        const topic = S(o.topic, CFG.TOPIC_MAX).trim(), own = S(o.userText, CFG.USER_TEXT).trim();
+        if (busy) return { ok: false, error: 'درخواست قبلی هنوز در حال انجام است.' };
+        const local = (note) => {
+          const t = parseOutline(own, topic);
+          if (!t || t.count < 4) return { ok: false, error: (note ? note + ' ' : '') + 'در حالت آفلاین، نقشه فقط از فهرست تورفتهٔ خودتان ساخته می‌شود: دست‌کم سه مورد با «- » بنویسید و زیرشاخه‌ها را با فاصله تو بدهید.' };
+          E.usage.hit('mindmap.local'); return { ok: true, mode: 'local', tree: t, note };
+        };
+        if (!topic && !own) return { ok: false, error: 'مبحث را بنویسید.' };
+        const st = E.status(); if (!st.ai) return local(st.why ? '(' + st.why + ')' : '');
+        busy = true; emit();
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), CFG.TIMEOUT_MS); let note = '';
+        try {
+          const body = { role: 'content', format: 'mindmap', topic, userText: own || ('نقشهٔ ذهنی برای مبحث «' + topic + '»'), requestId: uid() };
+          const r = await fetchFn(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal, credentials: 'omit' });
+          if (r.ok) {
+            const j = await r.json(); const t = j && typeof j.text === 'string' ? parseOutline(j.text, topic) : null;
+            if (t && t.count >= 4) { E.usage.hit('mindmap.ai'); return { ok: true, mode: 'ai', tree: t }; }
+            note = 'پاسخ هوش مصنوعی قابل تبدیل به نقشه نبود.';
+          } else {
+            let code = ''; try { const j = await r.json(); code = j && j.error && String(j.error.code || ''); } catch (e) {}
+            if (code === 'daily_cap') set(CFG.K_CAPDAY, utcDay(now()));
+            note = MSG[code] || ('خطای سرویس (' + r.status + ').');
+            if (code === 'rate_limited' || code === 'too_long' || code === 'bad_request' || code === 'forbidden_origin') return { ok: false, error: note, code };
+          }
+        } catch (e) { note = e && e.name === 'AbortError' ? MSG.provider_timeout : 'ارتباط برقرار نشد.'; }
+        finally { clearTimeout(tm); busy = false; emit(); }
+        return local(note);
+      },
+      async adaptive() {
+        const core = opt.core || root.MestrPlannerCore;
+        if (!core || typeof core.dashboard !== 'function') return { ok: false, reason: 'داده کافی نیست: هستهٔ یادگیری در این صفحه در دسترس نیست.' };
+        let d; try { d = await core.dashboard(); } catch (e) { return { ok: false, reason: 'داده کافی نیست: خواندن داده‌ها ممکن نشد.' }; }
+        const r = buildAdaptive(d); if (r.ok) E.usage.hit('adaptive'); return r;
+      },
+      /* ---- پروندهٔ مهارتی: ساخت محلی از داده‌های خود کاربر ---- */
+      async portfolio() {
+        const core = opt.core || root.MestrPlannerCore;
+        if (!core || typeof core.exportData !== 'function') return { ok: false, reason: 'داده کافی نیست: هستهٔ یادگیری در این صفحه در دسترس نیست.' };
+        let data; try { data = await core.exportData(); } catch (e) { return { ok: false, reason: 'داده کافی نیست: خواندن داده‌ها ممکن نشد.' }; }
+        const p = buildPortfolio(data, now()); if (p.ok) E.usage.hit('portfolio'); return p;
+      },
+      onChange(f) { listeners.push(f); },
+      consent() { const c = get(CFG.K_CONSENT, {}); return { ai: !!c.ai, keep: !!c.keep, learn: !!c.learn, at: c.at || null }; },
+      setConsent(patch) {
+        const c = E.consent(); if ('ai' in patch) c.ai = !!patch.ai; if ('keep' in patch) c.keep = !!patch.keep; if ('learn' in patch) c.learn = !!patch.learn;
+        if (!c.ai) c.learn = false;   /* بدون رضایت AI، رضایت ارسال آمار هم معنا ندارد */
+        c.at = now(); set(CFG.K_CONSENT, c);
+        if (!c.keep) del(CFG.K_CONVO);          /* با پس‌گرفتن رضایت، گفتگوی ذخیره‌شده پاک می‌شود */
+        else set(CFG.K_CONVO, memConvo.slice(-CFG.KEEP_MAX));
+        emit(); return c;
+      },
+      convo() { return E.consent().keep ? A(get(CFG.K_CONVO, [])) : memConvo; },
+      clear() { memConvo = []; del(CFG.K_CONVO); emit(); },
+      capReachedToday() { return get(CFG.K_CAPDAY, '') === utcDay(now()); },
+      status() {
+        const c = E.consent();
+        if (!c.ai) return { ai: false, why: 'رضایت ارسال به هوش مصنوعی داده نشده است' };
+        if (!allowed(endpoint)) return { ai: false, why: 'آدرس سرویس مجاز نیست' };
+        if (!isOnline()) return { ai: false, why: 'اینترنت قطع است' };
+        if (E.capReachedToday()) return { ai: false, why: 'سقف امروز پر شده است' };
+        if (!fetchFn) return { ai: false, why: 'مرورگر پشتیبانی نمی‌کند' };
+        return { ai: true, why: '' };
+      },
+      push(m) {
+        const msg = { r: m.r, t: S(m.t, 4000), mode: m.mode || '', role: ROLE_IDS.indexOf(m.role) >= 0 ? m.role : 'socratic', at: now() };
+        memConvo.push(msg); if (memConvo.length > CFG.KEEP_MAX) memConvo = memConvo.slice(-CFG.KEEP_MAX);
+        if (E.consent().keep) set(CFG.K_CONVO, memConvo);
+        emit(); return msg;
+      },
+      /* پاسخ قاعده‌محور آفلاین: هوش مصنوعی نیست */
+      localReply(o) {
+        const nat = QT[o.nature] ? o.nature : 'read', stage = HINTS[o.stage] ? o.stage : 'P';
+        const hint = Math.max(0, Math.min(3, +o.hint || 0)), topic = S(o.topic, CFG.TOPIC_MAX).trim() || 'این مبحث';
+        const n = E.convo().filter(m => m.r === 'user').length;
+        const q = QT[nat][(n > 0 ? n - 1 : 0) % QT[nat].length].replace('%', topic);
+        const hs = HINTS[stage].slice(0, hint);
+        return q + (hs.length ? '\n\nراهنمایی:\n- ' + hs.join('\n- ') : '');
+      },
+      /* پاسخ آفلاین هر نقش: قاعده‌محور و صادقانه؛ هوش مصنوعی نیست */
+      localRole(o, ctx) {
+        const role = ROLE_IDS.indexOf(o.role) >= 0 ? o.role : 'socratic', topic = S(o.topic, CFG.TOPIC_MAX).trim() || 'مبحث موردنظر';
+        if (role === 'socratic') return E.localReply(o);
+        if (role === 'analyst') return 'تحلیل آفلاین (فقط نمایش آمار شما، بدون تفسیر هوشمند):\n' + (ctx || 'برای دیدن آمار، رضایت «ارسال/نمایش خلاصهٔ آمار» را بدهید یا جلسه‌های تمرکز ثبت کنید.');
+        if (role === 'planner') return 'طرح ساده و قاعده‌محور:\n- هر روز ۲ تا ۳ بلوک ۲۵ دقیقه‌ای با ۵ دقیقه استراحت.\n- ابتدا مباحث سررسید مرور، سپس مبحث جدید.\n- آخر هر روز ۵ دقیقه بازگویی از حافظه.\n' + (ctx ? '\nآمار شما:\n' + ctx : '\nبرای طرح دقیق‌تر زمان در دسترس و تاریخ آزمون را بنویسید و هوش مصنوعی را روشن کنید.');
+        if (role === 'content') return 'پرسش‌های مرور برای «' + topic + '» (قالب آماده، نه ساختهٔ هوش مصنوعی):\n- ' + QT.read[0].replace('%', topic) + '\n- ' + QT.analytic[1].replace('%', topic) + '\n- ' + QT.calc[1].replace('%', topic) + '\nپاسخ‌ها را با کتاب خود تطبیق دهید.';
+        return 'مشاورهٔ آفلاین ممکن نیست؛ این‌ها پرسش‌های تأمل است:\n- به کدام درس‌ها بدون فشار بیرونی علاقه دارم؟\n- در کدام کارها بهتر پیشرفت کرده‌ام و شواهدش چیست؟\n- محدودیت‌های واقعی (زمان، هزینه، محل) چیست؟\n- شرایط و ظرفیت‌ها را از منبع رسمی بررسی کنید.\nبرای تصمیم‌های مهم با یک مشاور انسانی هم صحبت کنید.';
+      },
+      async _send(o) {
+        const text = S(o.userText, CFG.USER_TEXT).trim();
+        if (!text) return { ok: false, error: 'متن را بنویسید.' };
+        if (busy) return { ok: false, error: 'درخواست قبلی هنوز در حال انجام است.' };
+        busy = true;
+        try {
+          const role = ROLE_IDS.indexOf(o.role) >= 0 ? o.role : 'socratic', def = ROLES.filter(r => r.id === role)[0];
+          const prior = E.convo().filter(m => (m.role || 'socratic') === role).slice(-CFG.SEND_HISTORY).map(m => ({ r: m.r === 'user' ? 'user' : 'assistant', t: S(m.t, CFG.HIST_TEXT) }));
+          E.push({ r: 'user', t: text, role });
+          const base = { role, stage: o.stage, nature: o.nature, topic: o.topic, hint: o.hint };
+          const wantCtx = !!(def.usesData && E.consent().learn && E.consent().ai);
+          const ctx = wantCtx ? await (opt.context ? opt.context() : buildContext(root.MestrPlannerCore)) : '';
+          const st = E.status();
+          if (!st.ai) { const m = E.push({ r: 'assistant', t: E.localRole(base, def.usesData && E.consent().learn ? await (opt.context ? opt.context() : buildContext(root.MestrPlannerCore)) : ''), mode: 'local', role }); return { ok: true, mode: 'local', note: st.why, msg: m }; }
+          const body = { role, topic: S(o.topic, CFG.TOPIC_MAX), userText: text, history: prior, requestId: uid() };
+          if (def.needsStage) { body.stage = STAGES.some(s => s[0] === o.stage) ? o.stage : 'P'; body.nature = S(o.nature, 20); body.hintLevel = Math.max(0, Math.min(3, +o.hint || 0)); }
+          if (ctx) body.context = S(ctx, CFG.CONTEXT_MAX);
+          const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), CFG.TIMEOUT_MS);
+          let note = '';
+          try {
+            const r = await fetchFn(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal, credentials: 'omit' });
+            if (r.ok) {
+              const j = await r.json();
+              if (j && typeof j.text === 'string' && j.text.trim()) { const m = E.push({ r: 'assistant', t: j.text, mode: 'ai', role }); return { ok: true, mode: 'ai', msg: m }; }
+              note = 'پاسخ نامعتبر بود؛ حالت آفلاین جواب می‌دهد.';
+            } else {
+              let code = ''; try { const j = await r.json(); code = j && j.error && String(j.error.code || ''); } catch (e) {}
+              if (code === 'daily_cap') set(CFG.K_CAPDAY, utcDay(now()));
+              note = MSG[code] || ('خطای سرویس (' + r.status + '). حالت آفلاین جواب می‌دهد.');
+              if (code === 'rate_limited' || code === 'too_long' || code === 'bad_request' || code === 'forbidden_origin') {
+                memConvo.pop(); if (E.consent().keep) set(CFG.K_CONVO, memConvo);   /* پیام بی‌پاسخ نماند */
+                return { ok: false, error: note, code };   /* بدون جایگزین آفلاین؛ کاربر خودش دوباره امتحان می‌کند */
+              }
+            }
+          } catch (e) { note = e && e.name === 'AbortError' ? MSG.provider_timeout : 'ارتباط برقرار نشد؛ حالت آفلاین جواب می‌دهد.'; }
+          finally { clearTimeout(t); }
+          const m = E.push({ r: 'assistant', t: E.localRole(base, ctx), mode: 'local', role });
+          return { ok: true, mode: 'local', note, msg: m };
+        } finally { busy = false; emit(); }
+      }
+    };
+    E.send = async (o) => { const r = await E._send(o); if (r && r.ok && r.msg) E.usage.hit('send.' + (r.msg.role || 'socratic') + '.' + (r.mode === 'ai' ? 'ai' : 'local')); return r; };
+    const A = (x) => Array.isArray(x) ? x.filter(m => m && (m.r === 'user' || m.r === 'assistant') && typeof m.t === 'string').slice(-CFG.KEEP_MAX) : [];
+    return E;
+  }
+
+  /* ---------------- رابط (فقط DOM امن) ---------------- */
+  function mount(container, engine, opt2) {
+    opt2 = opt2 || {}; const doc = container.ownerDocument, E = engine || create(opt2);
+    const el = (t, c, x) => { const e = doc.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    container.textContent = '';
+    const card = el('section', 'sc-card'); card.setAttribute('aria-label', 'دستیار مرکزی');
+    card.appendChild(el('h2', 'sc-h', '🧠 دستیار مرکزی'));
+    const pill = el('div', 'sc-pill'); pill.setAttribute('role', 'status'); card.appendChild(pill);
+    card.appendChild(el('p', 'sc-muted', 'یک دستیار با پنج نقش در یک گفتگوی مشترک. بدون هوش مصنوعی هم کار می‌کند (حالت آفلاین قاعده‌محور و محدودتر).'));
+
+    const chk = (id, label) => { const w = el('label', 'sc-chk'); const i = el('input'); i.type = 'checkbox'; i.id = id; w.appendChild(i); w.appendChild(el('span', null, label)); card.appendChild(w); return i; };
+    const cAi = chk('scAi', 'اجازه می‌دهم متن این گفتگو (مرحله، مبحث و پیام‌هایم) برای دریافت پیشنهاد به سرویس هوش مصنوعی Gemini از طریق سرور مستر پلنر فرستاده شود. نام و داده‌های دیگرم فرستاده نمی‌شود. هوش مصنوعی ممکن است اشتباه کند.');
+    const cKeep = chk('scKeep', 'گفتگو روی همین دستگاه نگه داشته شود (جدا از پروفایل یادگیری؛ هر وقت خواستید پاک می‌شود).');
+
+    const cLearn = chk('scLearn', 'اجازه می‌دهم خلاصهٔ آمار یادگیری‌ام (فقط عدد و برچسب کوتاه مباحث؛ بدون یادداشت‌ها و کارها) همراه درخواست‌های «تحلیلگر» و «مشاور برنامه‌ریزی» فرستاده شود. این رضایت جدا از رضایت بالاست و هر وقت بخواهید پس گرفته می‌شود.');
+    const pv = el('details', 'sc-muted'); const pvs = el('summary', null, 'پیش‌نمایش دقیق آنچه فرستاده می‌شود'); const pvt = el('pre', 'sc-pre'); pv.appendChild(pvs); pv.appendChild(pvt); card.appendChild(pv);
+    pv.addEventListener('toggle', () => { if (!pv.open) return; pvt.textContent = 'در حال خواندن…'; (opt2.context ? opt2.context() : buildContext(root.MestrPlannerCore)).then(t => { pvt.textContent = t; }); });
+    const roleRow = el('div', 'sc-row');
+    const wr = el('label', 'sc-f', 'نقش دستیار'); const sRole = el('select'); sRole.id = 'scRole';
+    ROLES.forEach(r => { const op = el('option', null, r.label); op.value = r.id; sRole.appendChild(op); }); wr.appendChild(sRole); roleRow.appendChild(wr); card.appendChild(roleRow);
+    const row = el('div', 'sc-row');
+    const sel = (id, label, opts) => { const w = el('label', 'sc-f', label); const s = el('select'); s.id = id; opts.forEach(o => { const op = el('option', null, o[1]); op.value = o[0]; s.appendChild(op); }); w.appendChild(s); row.appendChild(w); return s; };
+    const sStage = sel('scStage', 'مرحله', STAGES), sNat = sel('scNat', 'ماهیت مبحث', NATS);
+    card.appendChild(row);
+    const wt = el('label', 'sc-f', 'مبحث'); const topic = el('input'); topic.type = 'text'; topic.id = 'scTopic'; topic.maxLength = 100; topic.placeholder = 'مثلاً: قانون اهم'; wt.appendChild(topic); card.appendChild(wt);
+
+    const list = el('div', 'sc-list'); list.setAttribute('aria-live', 'polite'); card.appendChild(list);
+    const ta = el('textarea'); ta.id = 'scText'; ta.maxLength = 2000; ta.placeholder = 'پاسخ یا فکر خود را بنویسید…'; card.appendChild(ta);
+    const acts = el('div', 'sc-row');
+    const bSend = el('button', 'sc-btn sc-pri', 'ارسال'); bSend.type = 'button'; bSend.id = 'scSend';
+    const bHint = el('button', 'sc-btn', '💡 راهنمایی (۰/۳)'); bHint.type = 'button'; bHint.id = 'scHint';
+    const bClr = el('button', 'sc-btn', 'پاک کردن گفتگو'); bClr.type = 'button'; bClr.id = 'scClear';
+    acts.appendChild(bSend); acts.appendChild(bHint); acts.appendChild(bClr); card.appendChild(acts);
+    const msg = el('div', 'sc-muted'); msg.id = 'scMsg'; msg.setAttribute('role', 'status'); card.appendChild(msg);
+    card.appendChild(el('p', 'sc-muted', 'پاسخ هوش مصنوعی فقط راهنماست و قطعی نیست؛ با کتاب و منبع رسمی تطبیق دهید. این ابزار مشاورهٔ پزشکی، روان‌شناختی یا حقوقی نیست.'));
+    let hint = 0; const fa = (n) => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+    /* ---- ابزارهای مرحلهٔ ۶: هرکدام یک پنل جمع‌شونده ---- */
+    const panel = (title, id) => { const d = el('details', 'sc-tool'); d.id = id; d.appendChild(el('summary', null, title)); card.appendChild(d); return d; };
+    const btn = (label, id, pri) => { const b = el('button', 'sc-btn' + (pri ? ' sc-pri' : ''), label); b.type = 'button'; b.id = id; return b; };
+    const download = (name, blob) => { const a = doc.createElement('a'); a.href = (opt2.URL || root.URL).createObjectURL(blob); a.download = name; doc.body.appendChild(a); a.click(); a.remove(); setTimeout(() => { try { (opt2.URL || root.URL).revokeObjectURL(a.href); } catch (e) {} }, 2000); };
+
+    /* نقشهٔ ذهنی */
+    const pMap = panel('🗺️ نقشهٔ ذهنی', 'scMapPanel');
+    pMap.appendChild(el('p', 'sc-muted', 'با هوش مصنوعی (اگر رضایت داده‌اید) نقشه‌ای از «مبحث» بالا می‌سازد. بدون آن، از فهرست تورفتهٔ خودتان نقشه می‌کشد. هیچ‌کدام ذخیره نمی‌شود.'));
+    const mapTa = el('textarea'); mapTa.id = 'scMapText'; mapTa.maxLength = 2000; mapTa.placeholder = 'اختیاری با هوش مصنوعی؛ لازم در حالت آفلاین. مثال:\nقانون اهم\n- ولتاژ\n  - اختلاف پتانسیل\n- جریان\n- مقاومت'; pMap.appendChild(mapTa);
+    const mapGo = btn('ساخت نقشه', 'scMapGo', true), mapPng = btn('دانلود PNG', 'scMapPng'), mapSvg = btn('دانلود SVG', 'scMapSvg'); mapPng.hidden = mapSvg.hidden = true;
+    const mr = el('div', 'sc-row'); mr.appendChild(mapGo); mr.appendChild(mapPng); mr.appendChild(mapSvg); pMap.appendChild(mr);
+    const mapMsg = el('div', 'sc-muted'); mapMsg.id = 'scMapMsg'; mapMsg.setAttribute('role', 'status'); pMap.appendChild(mapMsg);
+    const mapOut = el('div', 'sc-mapout'); mapOut.id = 'scMapOut'; pMap.appendChild(mapOut);
+    let curSvg = null;
+    mapGo.addEventListener('click', async () => {
+      if (mapGo.disabled) return; mapGo.disabled = true; mapMsg.textContent = 'در حال ساخت…';
+      try {
+        const r = await E.mindmap({ topic: topic.value, userText: mapTa.value });
+        mapOut.textContent = ''; curSvg = null; mapPng.hidden = mapSvg.hidden = true;
+        if (!r.ok) { mapMsg.textContent = r.error; return; }
+        curSvg = renderSvg(doc, r.tree); curSvg.setAttribute('aria-label', 'نقشهٔ ذهنی: ' + r.tree.root.label); mapOut.appendChild(curSvg); mapOut.scrollLeft = mapOut.scrollWidth;   /* ریشه سمت راست است */
+        mapPng.hidden = mapSvg.hidden = false;
+        mapMsg.textContent = (r.mode === 'ai' ? 'ساختهٔ هوش مصنوعی (راهنماست و ممکن است اشتباه کند؛ با کتاب تطبیق دهید).' : 'ساخته‌شده از فهرست خودتان — هوش مصنوعی نیست.') + (r.note ? ' ' + r.note : '');
+      } finally { mapGo.disabled = false; }
+    });
+    const svgText = () => '<?xml version="1.0" encoding="UTF-8"?>\n' + new (opt2.XMLSerializer || root.XMLSerializer)().serializeToString(curSvg);
+    mapSvg.addEventListener('click', () => { if (curSvg) download('mind-map.svg', new root.Blob([svgText()], { type: 'image/svg+xml' })); });
+    mapPng.addEventListener('click', () => {
+      if (!curSvg) return; const W = +curSvg.getAttribute('width'), H = +curSvg.getAttribute('height'), k = 2;
+      if (W * k > 8000 || H * k > 8000) { mapMsg.textContent = 'نقشه برای PNG بیش از حد بزرگ است؛ SVG را دانلود کنید.'; return; }
+      const img = new root.Image(); img.onload = () => {
+        const c = doc.createElement('canvas'); c.width = W * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); g.drawImage(img, 0, 0);
+        c.toBlob(b => { if (b) download('mind-map.png', b); else mapMsg.textContent = 'ساخت PNG ممکن نشد؛ SVG را دانلود کنید.'; }, 'image/png');
+      }; img.onerror = () => { mapMsg.textContent = 'ساخت PNG ممکن نشد؛ SVG را دانلود کنید.'; };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText());
+    });
+
+    /* مرور تطبیقی */
+    const pAd = panel('🔁 مرور تطبیقی', 'scAdPanel');
+    pAd.appendChild(el('p', 'sc-muted', 'ترتیب پیشنهادی مرور امروز از روی ثبت‌های خودتان (سررسید مرور، «فراموش‌شده»، دقت آزمونک). فقط روی همین دستگاه محاسبه می‌شود؛ هوش مصنوعی ندارد و چیزی ارسال نمی‌شود.'));
+    const adGo = btn('پیشنهاد مرور امروز', 'scAdGo', true); pAd.appendChild(adGo);
+    const adMsg = el('div', 'sc-muted'); adMsg.id = 'scAdMsg'; adMsg.setAttribute('role', 'status'); pAd.appendChild(adMsg);
+    const adList = el('ol', 'sc-adlist'); adList.id = 'scAdList'; pAd.appendChild(adList);
+    adGo.addEventListener('click', async () => {
+      adGo.disabled = true; adMsg.textContent = 'در حال محاسبه…'; adList.textContent = '';
+      try {
+        const r = await E.adaptive();
+        if (!r.ok) { adMsg.textContent = r.reason; return; }
+        r.items.forEach(it => { const li = el('li'); li.appendChild(el('b', null, it.label)); li.appendChild(el('div', 'sc-muted', it.why.join(' · '))); adList.appendChild(li); });
+        adMsg.textContent = r.note;
+      } finally { adGo.disabled = false; }
+    });
+
+    /* پروندهٔ مهارتی */
+    const pPf = panel('🎖️ پروندهٔ مهارتی', 'scPfPanel');
+    pPf.appendChild(el('p', 'sc-muted', 'خلاصهٔ ثبت‌های خودتان (تمرکز، مرور، آزمونک) به‌صورت یک صفحهٔ قابل چاپ. فقط روی همین دستگاه ساخته می‌شود؛ هوش مصنوعی ندارد و چیزی ارسال نمی‌شود. یادداشت‌ها و کارها در آن نیست.'));
+    const wn = el('label', 'sc-f', 'نام (اختیاری، ذخیره نمی‌شود)'); const pfName = el('input'); pfName.type = 'text'; pfName.id = 'scPfName'; pfName.maxLength = 40; wn.appendChild(pfName); pPf.appendChild(wn);
+    const pfGo = btn('ساخت پیش‌نمایش', 'scPfGo', true), pfDl = btn('دانلود فایل (برای چاپ)', 'scPfDl'); pfDl.hidden = true;
+    const pr = el('div', 'sc-row'); pr.appendChild(pfGo); pr.appendChild(pfDl); pPf.appendChild(pr);
+    const pfMsg = el('div', 'sc-muted'); pfMsg.id = 'scPfMsg'; pfMsg.setAttribute('role', 'status'); pPf.appendChild(pfMsg);
+    const pfFrame = el('iframe', 'sc-frame'); pfFrame.id = 'scPfFrame'; pfFrame.setAttribute('sandbox', ''); pfFrame.setAttribute('title', 'پیش‌نمایش پروندهٔ مهارتی'); pfFrame.hidden = true; pPf.appendChild(pfFrame);
+    let pfHtml = '';
+    pfGo.addEventListener('click', async () => {
+      pfGo.disabled = true; pfMsg.textContent = 'در حال ساخت…';
+      try {
+        const p = await E.portfolio(); pfFrame.hidden = pfDl.hidden = true; pfHtml = '';
+        if (!p.ok) { pfMsg.textContent = p.reason; return; }
+        pfHtml = portfolioHtml(p, pfName.value); pfFrame.srcdoc = pfHtml; pfFrame.hidden = pfDl.hidden = false; pfMsg.textContent = 'آماده است. نام فقط در همین فایل می‌آید.';
+      } finally { pfGo.disabled = false; }
+    });
+    pfDl.addEventListener('click', () => { if (pfHtml) download('skill-portfolio.html', new root.Blob([pfHtml], { type: 'text/html' })); });
+
+    /* شمارندهٔ محلی */
+    const pUs = panel('📈 شمارندهٔ استفادهٔ من', 'scUsPanel');
+    pUs.appendChild(el('p', 'sc-muted', 'فقط شمارش (مثلاً چند بار از هر نقش یا از نقشهٔ ذهنی استفاده کرده‌اید)، بدون هیچ متنی، و فقط روی همین دستگاه. به هیچ‌جا فرستاده نمی‌شود؛ خودتان می‌توانید کپی یا پاک کنید.'));
+    const usPre = el('pre', 'sc-pre'); usPre.id = 'scUsPre'; pUs.appendChild(usPre);
+    const usCp = btn('کپی', 'scUsCopy'), usClr = btn('پاک کردن شمارنده', 'scUsClear'); const ur = el('div', 'sc-row'); ur.appendChild(usCp); ur.appendChild(usClr); pUs.appendChild(ur);
+    const usMsg = el('div', 'sc-muted'); usMsg.id = 'scUsMsg'; usMsg.setAttribute('role', 'status'); pUs.appendChild(usMsg);
+    const roleName = (id) => (ROLES.filter(r => r.id === id)[0] || {}).label || id;
+    const usLabel = (k) => { let m = /^send\.([a-z]+)\.(ai|local)$/.exec(k); if (m) return 'پیام — ' + roleName(m[1]) + (m[2] === 'ai' ? ' (هوش مصنوعی)' : ' (آفلاین)'); if (k === 'tts') return '🔊 خواندن صوتی'; if (k === 'mindmap.ai') return '🗺️ نقشهٔ ذهنی (هوش مصنوعی)'; if (k === 'mindmap.local') return '🗺️ نقشهٔ ذهنی (از فهرست خودم)'; if (k === 'portfolio') return '🎖️ پروندهٔ مهارتی'; if (k === 'adaptive') return '🔁 مرور تطبیقی'; return k; };
+    const usText = () => { const s = E.usage.summary(), ks = Object.keys(s.total).sort(); if (!ks.length) return 'هنوز استفاده‌ای ثبت نشده است.'; return 'امروز / مجموع (' + fa(s.days) + ' روز اخیر)\n' + ks.map(k => usLabel(k) + ': ' + fa(s.today[k] || 0) + ' / ' + fa(s.total[k])).join('\n'); };
+    usCp.addEventListener('click', async () => { try { await (opt2.clipboard || root.navigator.clipboard).writeText(usText()); usMsg.textContent = 'کپی شد.'; } catch (e) { usMsg.textContent = 'کپی ممکن نشد؛ متن بالا را دستی انتخاب کنید.'; } });
+    usClr.addEventListener('click', () => { E.usage.clear(); usPre.textContent = usText(); usMsg.textContent = 'شمارنده پاک شد.'; });
+    pUs.addEventListener('toggle', () => { if (pUs.open) usPre.textContent = usText(); });
+    container.appendChild(card);
+    function curRole() { return ROLES.filter(r => r.id === sRole.value)[0] || ROLES[0]; }
+    function render() {
+      const c = E.consent(), st = E.status(), rd = curRole();
+      cAi.checked = c.ai; cKeep.checked = c.keep; cLearn.checked = c.learn; cLearn.disabled = !c.ai;
+      row.hidden = !rd.needsStage; bHint.hidden = !rd.needsStage; ta.placeholder = rd.ph;
+      cLearn.parentNode.hidden = pv.hidden = !rd.usesData;
+      pill.textContent = st.ai ? '🟢 هوش مصنوعی فعال' : '⚪ حالت آفلاین قاعده‌محور — ' + st.why;
+      bHint.textContent = '💡 راهنمایی (' + fa(hint) + '/۳)';
+      list.textContent = '';
+      E.convo().slice(-CFG.SEND_HISTORY * 2).forEach(m => {
+        const d = el('div', 'sc-msg ' + (m.r === 'user' ? 'sc-u' : 'sc-a'));
+        const rl = ROLES.filter(x => x.id === (m.role || 'socratic'))[0] || ROLES[0];
+        d.appendChild(el('b', null, m.r === 'user' ? 'شما — ' + rl.label : (m.mode === 'ai' ? rl.label + ' · هوش مصنوعی (راهنما، قطعی نیست)' : rl.label + ' · آفلاین (قاعده‌محور، هوش مصنوعی نیست)')));
+        d.appendChild(el('div', 'sc-t', m.t));
+        if (m.r !== 'user') { const sp = el('button', 'sc-btn sc-spk', '🔊 خواندن'); sp.type = 'button'; sp.setAttribute('aria-label', 'خواندن این پاسخ با صدا'); sp.addEventListener('click', () => { const r = E.speak(m.t); msg.textContent = r.ok ? 'در حال خواندن… (برای توقف دوباره پاسخ دیگری را بخوانید یا «پاک کردن گفتگو» را بزنید)' : r.error; }); d.appendChild(sp); }
+        list.appendChild(d);
+      });
+    }
+    E.onChange(render);
+    cAi.addEventListener('change', () => E.setConsent({ ai: cAi.checked }));
+    cKeep.addEventListener('change', () => E.setConsent({ keep: cKeep.checked }));
+    cLearn.addEventListener('change', () => E.setConsent({ learn: cLearn.checked }));
+    sRole.addEventListener('change', () => render());
+    sStage.addEventListener('change', () => { hint = 0; render(); });
+    bHint.addEventListener('click', () => { hint = Math.min(3, hint + 1); render(); });
+    bClr.addEventListener('click', () => { E.stopSpeak(); E.clear(); msg.textContent = 'گفتگو پاک شد.'; });
+    bSend.addEventListener('click', async () => {
+      if (bSend.disabled) return; bSend.disabled = true; msg.textContent = 'در حال ارسال…';
+      const text = ta.value;
+      try {
+        const r = await E.send({ role: sRole.value, stage: sStage.value, nature: sNat.value, topic: topic.value, userText: text, hint });
+        if (r.ok) { ta.value = ''; msg.textContent = r.note || ''; } else msg.textContent = r.error;
+      } finally { bSend.disabled = false; render(); }
+    });
+    render();
+    return { engine: E, render };
+  }
+
+  const API = { create, mount, buildContext, ROLES, CFG, parseOutline, layoutTree, renderSvg, buildPortfolio, portfolioHtml, countNodes, buildAdaptive };
+  root.SiteChat = API;
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>(function(){try{var m=document.getElementById("site-chat");if(m&&window.SiteChat)window.SiteChat.mount(m)}catch(e){}})();</script>
+<script>(function(){var b=document.getElementById("themeBtn");if(!b)return;var r=document.documentElement;
+function apply(l){if(l)r.setAttribute("data-theme","light");else r.removeAttribute("data-theme");
+b.setAttribute("aria-pressed",l?"true":"false");b.setAttribute("aria-label",l?"تغییر به تم تیره":"تغییر به تم روشن");
+var i=b.querySelector("i");if(i)i.className=l?"fa-solid fa-moon":"fa-solid fa-sun";
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",l?"#FBF7EC":"#07080C")}
+apply(r.getAttribute("data-theme")==="light");
+b.addEventListener("click",function(){var l=r.getAttribute("data-theme")!=="light";apply(l);try{if(l)localStorage.setItem("mp.theme","light");else localStorage.removeItem("mp.theme")}catch(e){}})})();</script>
 </body>
 </html>
