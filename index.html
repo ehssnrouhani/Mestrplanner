@@ -3307,7 +3307,7 @@ drawRoles();suggest();
     ENDPOINT: 'https://mesterplanner-ai-v2.stv-30775.workers.dev/',
     HOSTS: ['mesterplanner-ai-v2.stv-30775.workers.dev'],
     TIMEOUT_MS: 20000, SEND_HISTORY: 6, HIST_TEXT: 1000, USER_TEXT: 2000, KEEP_MAX: 30, TOPIC_MAX: 100,
-    CONTEXT_MAX: 1500, USAGE_DAYS: 60, K_CONSENT: 'mp.chat.consent.v1', K_CONVO: 'mp.chat.convo.v1', K_CAPDAY: 'mp.chat.capday.v1', K_USAGE: 'mp.usage.v1'
+    CONTEXT_MAX: 1500, USAGE_DAYS: 60, K_CONSENT: 'mp.chat.consent.v1', K_CONVO: 'mp.chat.convo.v1', K_CAPDAY: 'mp.chat.capday.v1', K_USAGE: 'mp.usage.v1', K_TREE: 'mp.tree.v1'
   };
   const STAGES = [['P', 'P — پیش‌مطالعه'], ['Q', 'Q — پرسش'], ['R', 'R — مطالعه'], ['S', 'S — بازگویی'], ['T', 'T — آزمون']];
   const NATS = [['read', 'خواندنی'], ['analytic', 'تحلیلی'], ['calc', 'محاسباتی']];
@@ -3426,7 +3426,7 @@ drawRoles();suggest();
     const W = Math.max(0, x - GAPX) + 20, H = leaf * ROWH + 10;
     (function collect(n, p) {
       const w = colW[n.d], cx = W - 10 - colX[n.d] - w / 2;   /* راست‌به‌چپ */
-      const o = { label: n.label, lines: n.lines, x: cx, y: n.y + 5, w: n.w, h: n.lines.length > 1 ? 40 : 30, d: n.d };
+      const o = { label: n.label, lines: n.lines, x: cx, y: n.y + 5, w: n.w, h: n.lines.length > 1 ? 40 : 30, d: n.d, st: n.st || '', agg: !!n.agg };
       nodes.push(o); if (p) edges.push({ x1: p.x - p.w / 2, y1: p.y, x2: o.x + o.w / 2, y2: o.y });
       n.children.forEach(c => collect(c, o));
     })(root, null);
@@ -3449,31 +3449,113 @@ drawRoles();suggest();
     }
     return { ok: true, items: list, note: 'ترتیب با یک قاعدهٔ ساده ساخته شده است: ابتدا سررسید مرور، بعد «فراموش‌شده» و دقت پایین. هوش مصنوعی نیست.' };
   }
+  /* ---- درخت دانش: ساختار را خود کاربر می‌نویسد؛ رنگ هر مبحث فقط از ثبت‌های خودش با قاعدهٔ ساده؛ هوش مصنوعی نیست ---- */
+  const TR = { MIN_Q: 5, MASTER: 80, WEAK: 60 };
+  const ST = {
+    mastered: { g: '✓', c: '#4ADE80', t: 'نسبتاً مسلط (دقت ۸۰٪ یا بیشتر با دست‌کم ۵ سؤال)', k: 'نسبتاً مسلط', sev: 1 },
+    mid: { g: '~', c: '#93C5FD', t: 'در حال پیشرفت (دقت ۶۰ تا ۷۹٪)', k: 'در حال پیشرفت', sev: 2 },
+    review: { g: '↻', c: '#FBBF24', t: 'نیازمند مرور («فراموش‌شده» ثبت شده)', k: 'نیازمند مرور', sev: 3 },
+    weak: { g: '!', c: '#F87171', t: 'ضعیف (دقت کمتر از ۶۰٪ با دست‌کم ۵ سؤال)', k: 'ضعیف', sev: 4 },
+    nodata: { g: '·', c: '#6B7280', t: 'داده کافی نیست', k: 'داده کافی نیست', sev: 0 }
+  };
+  const ST_ORDER = ['mastered', 'mid', 'review', 'weak', 'nodata'];
+  /* هم‌ارزسازی متن فارسی؛ باید با شناسهٔ مبحث هسته (events.js) یکی باشد */
+  const normT = (x) => String(x == null ? '' : x).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const topicIdOf = (label) => { const n = normT(label); return n ? 't:' + n.slice(0, 90) : null; };
+  function topicStats(data) {
+    data = data || {}; const by = {};
+    const T = (o) => { const k = o.topicId || topicIdOf(o.topicLabel); if (!k) return null; return by[k] || (by[k] = { sec: 0, qTotal: 0, qCorrect: 0, forgot: 0 }); };
+    const L = (x) => Array.isArray(x) ? x.filter(i => i && typeof i === 'object') : [];
+    L(data.sessions).forEach(x => { const t = T(x); if (t) t.sec += Math.max(0, +x.activeSec || 0); });
+    L(data.quizzes).forEach(x => { const t = T(x); if (!t) return; const tot = Math.max(0, +x.total || 0); t.qTotal += tot; t.qCorrect += Math.min(tot, Math.max(0, +x.correct || 0)); });
+    L(data.reviews).forEach(x => { const t = T(x); if (t) L(x.history).forEach(h => { if (h.result === 'forgot') t.forgot++; }); });
+    return by;
+  }
+  function nodeStatus(st) {
+    if (!st) return { status: 'nodata', acc: null, min: 0, qTotal: 0, forgot: 0 };
+    const acc = st.qTotal >= TR.MIN_Q ? Math.round(100 * st.qCorrect / st.qTotal) : null;
+    let s = 'nodata';
+    if (acc !== null && acc < TR.WEAK) s = 'weak'; else if (st.forgot > 0) s = 'review'; else if (acc !== null) s = acc >= TR.MASTER ? 'mastered' : 'mid';
+    return { status: s, acc, min: Math.round(st.sec / 60), qTotal: st.qTotal, forgot: st.forgot };
+  }
+  /* خروجی: درخت حاشیه‌نویسی‌شده (st و agg)، شمارش وضعیت‌ها و مبحث پیشنهادی بعدی. هیچ عددی ساخته نمی‌شود. */
+  function buildKnowledgeTree(tree, data) {
+    if (!tree || !tree.root) return { ok: false, reason: 'داده کافی نیست: هنوز ساختاری برای درخت ننوشته‌اید.' };
+    const stats = topicStats(data), all = [];
+    const walk = (n) => {
+      const o = { label: n.label, children: n.children.map(walk) }; const own = nodeStatus(stats[topicIdOf(n.label)]);
+      o.info = own; all.push(o);
+      if (own.status !== 'nodata') { o.st = own.status; o.agg = false; }
+      else {
+        const kids = o.children.filter(c => c.st && c.st !== 'nodata');
+        if (kids.length) { o.st = kids.reduce((a, c) => ST[c.st].sev > ST[a].sev ? c.st : a, kids[0].st); o.agg = true; } else { o.st = 'nodata'; o.agg = false; }
+      }
+      return o;
+    };
+    const root = walk(tree.root), counts = { mastered: 0, mid: 0, review: 0, weak: 0, nodata: 0 };
+    all.forEach(n => { if (!n.agg) counts[n.st]++; });
+    const withData = all.filter(n => n.info.status !== 'nodata').length;
+    let next = null;
+    const weak = all.filter(n => n.info.status === 'weak').sort((a, b) => a.info.acc - b.info.acc)[0];
+    const rev = all.filter(n => n.info.status === 'review').sort((a, b) => b.info.forgot - a.info.forgot)[0];
+    const fresh = all.filter(n => !n.children.length && n.info.status === 'nodata' && !n.info.qTotal && !n.info.min)[0];
+    if (weak) next = { label: weak.label, why: 'دقت آزمونک ' + faD(weak.info.acc) + '٪ (کمترین در درخت شما)' };
+    else if (rev) next = { label: rev.label, why: faD(rev.info.forgot) + ' بار «فراموش‌شده» ثبت کرده‌اید' };
+    else if (fresh) next = { label: fresh.label, why: 'هنوز هیچ ثبتی برای آن ندارید' };
+    return { ok: true, root, counts, total: all.length, withData, next, note: 'رنگ‌ها با یک قاعدهٔ ساده از ثبت‌های خودتان در این مرورگر ساخته شده‌اند (هوش مصنوعی نیست). مبحثی که ثبت کافی ندارد خاکستری می‌ماند.' };
+  }
+  function treeToOutline(root) {
+    const L = [S(root.label, MAP.LABEL)];
+    (function w(n, d) { n.children.forEach(c => { L.push(' '.repeat((d) * 2) + '- ' + S(c.label, MAP.LABEL)); w(c, d + 1); }); })(root, 0);
+    return L.join('\n');
+  }
+
   const SVGNS = 'http://www.w3.org/2000/svg';
   const MAPCOL = ['#D4AF37', '#F6E7B4', '#4ADE80', '#93C5FD'];
-  function renderSvg(doc, tree) {
+  /* opt.legend: برای درخت دانش، رنگ وضعیت + نماد متنی (برای افراد کوررنگ) + راهنما داخل خود تصویر */
+  function renderSvg(doc, tree, opt) {
+    opt = opt || {};
     const L = layoutTree(tree.root), svg = doc.createElementNS(SVGNS, 'svg');
-    svg.setAttribute('xmlns', SVGNS); svg.setAttribute('viewBox', '0 0 ' + L.W + ' ' + L.H); svg.setAttribute('width', L.W); svg.setAttribute('height', L.H);
+    const LW = opt.legend ? 360 : 0, W = Math.max(L.W, LW), dx = W - L.W, LH = opt.legend ? 74 : 0, H = L.H + LH;
+    svg.setAttribute('xmlns', SVGNS); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', W); svg.setAttribute('height', H);
     svg.setAttribute('role', 'img'); svg.setAttribute('direction', 'rtl');
-    const bg = doc.createElementNS(SVGNS, 'rect'); bg.setAttribute('width', L.W); bg.setAttribute('height', L.H); bg.setAttribute('fill', '#07080C'); svg.appendChild(bg);
+    const bg = doc.createElementNS(SVGNS, 'rect'); bg.setAttribute('width', W); bg.setAttribute('height', H); bg.setAttribute('fill', '#07080C'); svg.appendChild(bg);
+    let body = svg; if (dx > 0) { body = doc.createElementNS(SVGNS, 'g'); body.setAttribute('transform', 'translate(' + dx + ',0)'); svg.appendChild(body); }
     L.edges.forEach(e => {
       const p = doc.createElementNS(SVGNS, 'path'), mx = (e.x1 + e.x2) / 2;
       p.setAttribute('d', 'M' + e.x1 + ' ' + e.y1 + 'C' + mx + ' ' + e.y1 + ' ' + mx + ' ' + e.y2 + ' ' + e.x2 + ' ' + e.y2);
-      p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#9E6F19'); p.setAttribute('stroke-width', '1.5'); svg.appendChild(p);
+      p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#9E6F19'); p.setAttribute('stroke-width', '1.5'); body.appendChild(p);
     });
     L.nodes.forEach(n => {
-      const col = MAPCOL[Math.min(n.d, MAPCOL.length - 1)], g = doc.createElementNS(SVGNS, 'g');
+      const known = n.st && ST[n.st], col = known ? ST[n.st].c : MAPCOL[Math.min(n.d, MAPCOL.length - 1)], g = doc.createElementNS(SVGNS, 'g');
       const r = doc.createElementNS(SVGNS, 'rect');
       r.setAttribute('x', n.x - n.w / 2); r.setAttribute('y', n.y - n.h / 2); r.setAttribute('width', n.w); r.setAttribute('height', n.h); r.setAttribute('rx', 10);
-      r.setAttribute('fill', n.d === 0 ? '#2a2108' : '#11151E'); r.setAttribute('stroke', col); r.setAttribute('stroke-width', n.d === 0 ? 2 : 1.2); g.appendChild(r);
+      r.setAttribute('fill', n.d === 0 ? '#2a2108' : '#11151E'); r.setAttribute('stroke', col); r.setAttribute('stroke-width', n.d === 0 ? 2 : 1.6);
+      if (known && n.agg) r.setAttribute('stroke-dasharray', '5 3');
+      g.appendChild(r);
       n.lines.forEach((ln, i) => {
         const t = doc.createElementNS(SVGNS, 'text');
         t.setAttribute('x', n.x); t.setAttribute('y', n.y + (n.lines.length > 1 ? (i ? 8 : -6) : 5)); t.setAttribute('text-anchor', 'middle');
         t.setAttribute('font-size', '13'); t.setAttribute('font-family', 'Vazirmatn,Tahoma,sans-serif'); t.setAttribute('fill', '#F8FAFC'); t.setAttribute('direction', 'rtl');
         t.textContent = ln; g.appendChild(t);
       });
-      svg.appendChild(g);
+      if (known) {
+        const m = doc.createElementNS(SVGNS, 'text'); m.setAttribute('x', n.x + n.w / 2 - 9); m.setAttribute('y', n.y - n.h / 2 + 12); m.setAttribute('text-anchor', 'middle');
+        m.setAttribute('font-size', '11'); m.setAttribute('font-weight', '700'); m.setAttribute('fill', col); m.textContent = ST[n.st].g; g.appendChild(m);
+      }
+      body.appendChild(g);
     });
+    if (opt.legend) {
+      const row = (items, y) => items.forEach((k, i) => {
+        const t = doc.createElementNS(SVGNS, 'text'); t.setAttribute('x', W - 10 - i * 118); t.setAttribute('y', y); t.setAttribute('text-anchor', 'start');
+        t.setAttribute('font-size', '11'); t.setAttribute('font-family', 'Vazirmatn,Tahoma,sans-serif'); t.setAttribute('fill', ST[k].c); t.setAttribute('direction', 'rtl');
+        t.textContent = ST[k].g + ' ' + ST[k].k; svg.appendChild(t);
+      });
+      row(['mastered', 'mid', 'review'], L.H + 16); row(['weak', 'nodata'], L.H + 34);
+      const n2 = doc.createElementNS(SVGNS, 'text'); n2.setAttribute('x', W - 10); n2.setAttribute('y', L.H + 56); n2.setAttribute('text-anchor', 'start');
+      n2.setAttribute('font-size', '10'); n2.setAttribute('font-family', 'Vazirmatn,Tahoma,sans-serif'); n2.setAttribute('fill', '#9CA3AF'); n2.setAttribute('direction', 'rtl');
+      n2.textContent = 'خط‌چین: رنگ از زیرمبحث‌ها آمده است. قاعدهٔ ساده، نه هوش مصنوعی.'; svg.appendChild(n2);
+    }
     return svg;
   }
 
@@ -3593,6 +3675,33 @@ drawRoles();suggest();
         if (!core || typeof core.exportData !== 'function') return { ok: false, reason: 'داده کافی نیست: هستهٔ یادگیری در این صفحه در دسترس نیست.' };
         let data; try { data = await core.exportData(); } catch (e) { return { ok: false, reason: 'داده کافی نیست: خواندن داده‌ها ممکن نشد.' }; }
         const p = buildPortfolio(data, now()); if (p.ok) E.usage.hit('portfolio'); return p;
+      },
+      /* ---- درخت دانش ---- */
+      tree: {
+        load() { const o = get(CFG.K_TREE, null); return o && typeof o === 'object' && typeof o.outline === 'string' ? S(o.outline, 2000) : ''; },
+        save(text) {
+          const t = parseOutline(text, 'درخت دانش');
+          if (!t || t.count < 2) return { ok: false, error: 'دست‌کم یک سرفصل و یک زیرمبحث بنویسید (زیرمبحث‌ها با «- » و تورفتگی).' };
+          if (!set(CFG.K_TREE, { outline: treeToOutline(t.root) })) return { ok: false, error: 'ذخیره روی این دستگاه ممکن نشد.' };
+          return { ok: true, count: t.count, truncated: t.count >= MAP.MAX_NODES };
+        },
+        clear() { del(CFG.K_TREE); },
+        async build() {
+          const t = parseOutline(E.tree.load(), 'درخت دانش');
+          if (!t) return { ok: false, reason: 'داده کافی نیست: هنوز ساختاری برای درخت ننوشته‌اید.' };
+          const core = opt.core || root.MestrPlannerCore; let data = null, note = '';
+          if (core && typeof core.exportData === 'function') { try { data = await core.exportData(); } catch (e) { note = 'خواندن ثبت‌ها ممکن نشد؛ همهٔ مباحث خاکستری است.'; } }
+          else note = 'هستهٔ یادگیری در این صفحه در دسترس نیست؛ همهٔ مباحث خاکستری است.';
+          const r = buildKnowledgeTree(t, data); if (!r.ok) return r;
+          if (note) r.note = note + ' ' + r.note;
+          E.usage.hit('tree'); return r;
+        },
+        /* فقط پیشنهاد: متن را برمی‌گرداند؛ ذخیره نمی‌شود تا کاربر بپذیرد */
+        async suggest(topic) {
+          const r = await E.mindmap({ topic, userText: '' });
+          if (!r.ok) return r; if (r.mode !== 'ai') return { ok: false, error: 'پیشنهاد خودکار فقط با هوش مصنوعی (و رضایت شما) ممکن است.' };
+          return { ok: true, outline: treeToOutline(r.tree.root) };
+        }
       },
       onChange(f) { listeners.push(f); },
       consent() { const c = get(CFG.K_CONSENT, {}); return { ai: !!c.ai, keep: !!c.keep, learn: !!c.learn, at: c.at || null }; },
@@ -3794,6 +3903,56 @@ drawRoles();suggest();
     });
     pfDl.addEventListener('click', () => { if (pfHtml) download('skill-portfolio.html', new root.Blob([pfHtml], { type: 'text/html' })); });
 
+    /* درخت دانش */
+    const pTr = panel('🌳 درخت دانش', 'scTreePanel');
+    pTr.appendChild(el('p', 'sc-muted', 'ساختار مباحث (سرفصل ← زیرمبحث) را خودتان می‌نویسید؛ رنگ هر مبحث از ثبت‌های خودتان در همین مرورگر (تمرکز، آزمونک، مرور) با یک قاعدهٔ ساده ساخته می‌شود. هوش مصنوعی نیست و عددی ساخته نمی‌شود. نام هر زیرمبحث باید همان نامی باشد که در تمرکز/آزمونک می‌نویسید.'));
+    const trTa = el('textarea'); trTa.id = 'scTreeText'; trTa.maxLength = 2000; trTa.placeholder = 'مثال:\nفیزیک دهم\n- حرکت\n  - سرعت\n  - شتاب\n- نیرو\n  - قانون نیوتن\n- الکتریسیته\n  - قانون اهم'; pTr.appendChild(trTa);
+    const trGo = btn('ذخیره و ساخت درخت', 'scTreeGo', true), trAi = btn('پیشنهاد ساختار با هوش مصنوعی', 'scTreeAi'), trClr = btn('پاک کردن درخت ذخیره‌شده', 'scTreeClear');
+    const trPng = btn('دانلود PNG', 'scTreePng'), trSvg = btn('دانلود SVG', 'scTreeSvg'); trPng.hidden = trSvg.hidden = true;
+    const trRow = el('div', 'sc-row'); [trGo, trAi, trClr, trPng, trSvg].forEach(b => trRow.appendChild(b)); pTr.appendChild(trRow);
+    const trMsg = el('div', 'sc-muted'); trMsg.id = 'scTreeMsg'; trMsg.setAttribute('role', 'status'); pTr.appendChild(trMsg);
+    const trOut = el('div', 'sc-mapout'); trOut.id = 'scTreeOut'; pTr.appendChild(trOut);
+    const trSum = el('ul', 'sc-adlist'); trSum.id = 'scTreeSum'; trSum.setAttribute('aria-live', 'polite'); pTr.appendChild(trSum);
+    const trNext = el('div', 'sc-muted'); trNext.id = 'scTreeNext'; pTr.appendChild(trNext);
+    let trSvgEl = null; trTa.value = E.tree.load();
+    const trShow = async () => {
+      trOut.textContent = ''; trSum.textContent = ''; trNext.textContent = ''; trSvgEl = null; trPng.hidden = trSvg.hidden = true;
+      const r = await E.tree.build(); if (!r.ok) { trMsg.textContent = r.reason; return; }
+      trSvgEl = renderSvg(doc, { root: r.root }, { legend: true }); trSvgEl.setAttribute('aria-label', 'درخت دانش: ' + r.root.label); trOut.appendChild(trSvgEl); trOut.scrollLeft = trOut.scrollWidth;
+      trPng.hidden = trSvg.hidden = false;
+      ST_ORDER.forEach(k => { if (r.counts[k]) trSum.appendChild(el('li', null, ST[k].g + ' ' + ST[k].t + ': ' + fa(r.counts[k]))); });
+      trNext.textContent = (r.next ? 'مبحث پیشنهادی بعدی: «' + r.next.label + '» — ' + r.next.why + '. ' : 'مبحث پیشنهادی مشخصی نیست. ') + r.note;
+      trMsg.textContent = fa(r.withData) + ' مبحث از ' + fa(r.total) + ' مبحث دارای ثبت است.';
+    };
+    trGo.addEventListener('click', async () => {
+      trGo.disabled = true;
+      try {
+        const sv = E.tree.save(trTa.value); if (!sv.ok) { trMsg.textContent = sv.error; return; }
+        trTa.value = E.tree.load(); await trShow(); if (sv.truncated) trMsg.textContent += ' (حداکثر ۴۰ مورد و ۳ سطح نگه داشته می‌شود.)';
+      } finally { trGo.disabled = false; }
+    });
+    trAi.addEventListener('click', async () => {
+      trAi.disabled = true; trMsg.textContent = 'در حال پیشنهاد…';
+      try {
+        const r = await E.tree.suggest(topic.value || trTa.value.split('\n')[0]);
+        if (!r.ok) { trMsg.textContent = r.error; return; }
+        trTa.value = r.outline; trMsg.textContent = 'پیشنهاد هوش مصنوعی (ممکن است اشتباه کند): ویرایشش کنید و فقط اگر پذیرفتید «ذخیره و ساخت درخت» را بزنید. هنوز ذخیره نشده است.';
+      } finally { trAi.disabled = false; }
+    });
+    trClr.addEventListener('click', () => { E.tree.clear(); trTa.value = ''; trOut.textContent = ''; trSum.textContent = ''; trNext.textContent = ''; trSvgEl = null; trPng.hidden = trSvg.hidden = true; trMsg.textContent = 'درخت ذخیره‌شده پاک شد.'; });
+    const trSvgText = () => '<?xml version="1.0" encoding="UTF-8"?>\n' + new (opt2.XMLSerializer || root.XMLSerializer)().serializeToString(trSvgEl);
+    trSvg.addEventListener('click', () => { if (trSvgEl) download('knowledge-tree.svg', new root.Blob([trSvgText()], { type: 'image/svg+xml' })); });
+    trPng.addEventListener('click', () => {
+      if (!trSvgEl) return; const W = +trSvgEl.getAttribute('width'), H = +trSvgEl.getAttribute('height'), k = 2;
+      if (W * k > 8000 || H * k > 8000) { trMsg.textContent = 'درخت برای PNG بیش از حد بزرگ است؛ SVG را دانلود کنید.'; return; }
+      const img = new root.Image(); img.onload = () => {
+        const c = doc.createElement('canvas'); c.width = W * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); g.drawImage(img, 0, 0);
+        c.toBlob(b => { if (b) download('knowledge-tree.png', b); else trMsg.textContent = 'ساخت PNG ممکن نشد؛ SVG را دانلود کنید.'; }, 'image/png');
+      }; img.onerror = () => { trMsg.textContent = 'ساخت PNG ممکن نشد؛ SVG را دانلود کنید.'; };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(trSvgText());
+    });
+    pTr.addEventListener('toggle', () => { if (pTr.open && !trSvgEl && E.tree.load()) trShow(); });
+
     /* شمارندهٔ محلی */
     const pUs = panel('📈 شمارندهٔ استفادهٔ من', 'scUsPanel');
     pUs.appendChild(el('p', 'sc-muted', 'فقط شمارش (مثلاً چند بار از هر نقش یا از نقشهٔ ذهنی استفاده کرده‌اید)، بدون هیچ متنی، و فقط روی همین دستگاه. به هیچ‌جا فرستاده نمی‌شود؛ خودتان می‌توانید کپی یا پاک کنید.'));
@@ -3801,7 +3960,7 @@ drawRoles();suggest();
     const usCp = btn('کپی', 'scUsCopy'), usClr = btn('پاک کردن شمارنده', 'scUsClear'); const ur = el('div', 'sc-row'); ur.appendChild(usCp); ur.appendChild(usClr); pUs.appendChild(ur);
     const usMsg = el('div', 'sc-muted'); usMsg.id = 'scUsMsg'; usMsg.setAttribute('role', 'status'); pUs.appendChild(usMsg);
     const roleName = (id) => (ROLES.filter(r => r.id === id)[0] || {}).label || id;
-    const usLabel = (k) => { let m = /^send\.([a-z]+)\.(ai|local)$/.exec(k); if (m) return 'پیام — ' + roleName(m[1]) + (m[2] === 'ai' ? ' (هوش مصنوعی)' : ' (آفلاین)'); if (k === 'tts') return '🔊 خواندن صوتی'; if (k === 'mindmap.ai') return '🗺️ نقشهٔ ذهنی (هوش مصنوعی)'; if (k === 'mindmap.local') return '🗺️ نقشهٔ ذهنی (از فهرست خودم)'; if (k === 'portfolio') return '🎖️ پروندهٔ مهارتی'; if (k === 'adaptive') return '🔁 مرور تطبیقی'; return k; };
+    const usLabel = (k) => { let m = /^send\.([a-z]+)\.(ai|local)$/.exec(k); if (m) return 'پیام — ' + roleName(m[1]) + (m[2] === 'ai' ? ' (هوش مصنوعی)' : ' (آفلاین)'); if (k === 'tts') return '🔊 خواندن صوتی'; if (k === 'mindmap.ai') return '🗺️ نقشهٔ ذهنی (هوش مصنوعی)'; if (k === 'mindmap.local') return '🗺️ نقشهٔ ذهنی (از فهرست خودم)'; if (k === 'portfolio') return '🎖️ پروندهٔ مهارتی'; if (k === 'adaptive') return '🔁 مرور تطبیقی'; if (k === 'tree') return '🌳 درخت دانش'; return k; };
     const usText = () => { const s = E.usage.summary(), ks = Object.keys(s.total).sort(); if (!ks.length) return 'هنوز استفاده‌ای ثبت نشده است.'; return 'امروز / مجموع (' + fa(s.days) + ' روز اخیر)\n' + ks.map(k => usLabel(k) + ': ' + fa(s.today[k] || 0) + ' / ' + fa(s.total[k])).join('\n'); };
     usCp.addEventListener('click', async () => { try { await (opt2.clipboard || root.navigator.clipboard).writeText(usText()); usMsg.textContent = 'کپی شد.'; } catch (e) { usMsg.textContent = 'کپی ممکن نشد؛ متن بالا را دستی انتخاب کنید.'; } });
     usClr.addEventListener('click', () => { E.usage.clear(); usPre.textContent = usText(); usMsg.textContent = 'شمارنده پاک شد.'; });
@@ -3845,7 +4004,7 @@ drawRoles();suggest();
     return { engine: E, render };
   }
 
-  const API = { create, mount, buildContext, ROLES, CFG, parseOutline, layoutTree, renderSvg, buildPortfolio, portfolioHtml, countNodes, buildAdaptive };
+  const API = { create, mount, buildContext, ROLES, CFG, parseOutline, layoutTree, renderSvg, buildPortfolio, portfolioHtml, countNodes, buildAdaptive, buildKnowledgeTree, treeToOutline, topicIdOf, topicStats, nodeStatus };
   root.SiteChat = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
